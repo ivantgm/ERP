@@ -1,0 +1,9 @@
+{
+    "id": 1,
+    "nome": "Maria da Silva",
+    "login": "maria",
+    "senha": "",
+    "administrador": false,
+    "id_grupo_usuario": 1,
+    "menu": {}
+}

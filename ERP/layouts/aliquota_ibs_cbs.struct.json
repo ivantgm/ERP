@@ -1,0 +1,145 @@
+{
+    "versao": 1,
+    "caption": "Alíquotas do IBS e da CBS",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "aliquota_ibs_cbs"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código interno",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "vigencia_inicio": {
+            "caption": "Início",
+            "hint": "Primeiro dia em que vale.",
+            "tipo": "data",
+            "editavel": true,
+            "requerido": true,
+            "banco": {
+                "coluna": "vigencia_inicio"
+            }
+        },
+        "vigencia_fim": {
+            "caption": "Fim",
+            "hint": "Último dia em que vale. Vazio quer dizer sem prazo.",
+            "tipo": "data",
+            "editavel": true,
+            "banco": {
+                "coluna": "vigencia_fim"
+            }
+        },
+        "aliq_ibs_uf": {
+            "caption": "IBS do estado %",
+            "hint": "Alíquota do IBS que é do estado, em %.",
+            "tipo": "decimal",
+            "editavel": true,
+            "requerido": true,
+            "precisao": 4,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "aliq_ibs_uf"
+            }
+        },
+        "aliq_ibs_mun": {
+            "caption": "IBS do município %",
+            "hint": "Alíquota do IBS que é do município, em %.",
+            "tipo": "decimal",
+            "editavel": true,
+            "requerido": true,
+            "precisao": 4,
+            "banco": {
+                "coluna": "aliq_ibs_mun"
+            }
+        },
+        "aliq_cbs": {
+            "caption": "CBS %",
+            "hint": "Alíquota da CBS, em %.",
+            "tipo": "decimal",
+            "editavel": true,
+            "requerido": true,
+            "precisao": 4,
+            "banco": {
+                "coluna": "aliq_cbs"
+            }
+        },
+        "uf": {
+            "caption": "UF",
+            "hint": "Só para uma alíquota própria de um estado. Vazio, vale para todos.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "opcoes_tabela": {
+                "tabela": "uf",
+                "valor": "uf"
+            },
+            "nova_linha": true,
+            "banco": {
+                "coluna": "uf"
+            }
+        },
+        "municipio": {
+            "caption": "Município",
+            "hint": "Só para uma alíquota própria de um município. Vazio, vale para todos. Digite o código, o código do IBGE ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "id"
+                    },
+                    "lookup": "chave",
+                    "largura": 6
+                },
+                "cod_ibge": {
+                    "caption": "Código IBGE",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 11,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "cod_ibge"
+                    }
+                },
+                "nome": {
+                    "caption": "Município",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "nome"
+                    },
+                    "lookup": "pesquisa"
+                },
+                "uf": {
+                    "caption": "UF",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "uf"
+                    },
+                    "lookup": "leitura",
+                    "largura": 4
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_municipio",
+                "tabela": "municipio",
+                "chave": "id",
+                "exibir": "nome"
+            },
+            "nova_linha": true
+        }
+    }
+}

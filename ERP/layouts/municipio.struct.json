@@ -1,0 +1,55 @@
+{
+    "versao": 1,
+    "caption": "Municípios",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "municipio"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Nome do município. Pode se repetir em estados diferentes.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "tamanho_maximo": 100,
+            "banco": {
+                "coluna": "nome"
+            }
+        },
+        "uf": {
+            "caption": "UF",
+            "hint": "Estado do município. A lista vem do cadastro de estados.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes_tabela": {
+                "tabela": "uf",
+                "valor": "uf"
+            },
+            "banco": {
+                "coluna": "uf"
+            }
+        },
+        "cod_ibge": {
+            "caption": "Código IBGE",
+            "hint": "Código do município no IBGE, com 7 números, usado nas notas fiscais. Não pode ser igual ao de outro município.",
+            "tipo": "inteiro",
+            "editavel": true,
+            "unico": true,
+            "banco": {
+                "coluna": "cod_ibge"
+            }
+        }
+    }
+}

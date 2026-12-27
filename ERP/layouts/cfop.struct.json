@@ -1,0 +1,56 @@
+{
+    "versao": 1,
+    "caption": "CFOP",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "cfop"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código interno",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "codigo": {
+            "caption": "CFOP",
+            "hint": "Código Fiscal de Operações e Prestações, com 4 números. Digite com ou sem o ponto. Não pode ser igual ao de outro.\nO primeiro número diz o tipo da operação: 1, 2 e 3 são entradas; 5, 6 e 7 são saídas.",
+            "tipo": "texto",
+            "mascara": "9.999",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "banco": {
+                "coluna": "codigo"
+            }
+        },
+        "descricao": {
+            "caption": "Descrição",
+            "hint": "Nome da operação, como está na tabela oficial.",
+            "tipo": "texto",
+            "linhas": 4,
+            "editavel": true,
+            "requerido": true,
+            "tamanho_maximo": 500,
+            "banco": {
+                "coluna": "descricao"
+            }
+        },
+        "aplicacao": {
+            "caption": "Quando usar",
+            "hint": "Explicação oficial de quando este CFOP deve ser usado.",
+            "tipo": "texto",
+            "linhas": 8,
+            "na_pesquisa": false,
+            "editavel": true,
+            "tamanho_maximo": 4000,
+            "banco": {
+                "coluna": "aplicacao"
+            }
+        }
+    }
+}

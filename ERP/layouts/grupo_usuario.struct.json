@@ -1,0 +1,43 @@
+{
+    "versao": 1,
+    "caption": "Grupos de usuários",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "grupo_usuario"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "descricao": {
+            "caption": "Descrição",
+            "hint": "Nome do grupo, como Vendas ou Caixa. Não pode ser igual ao de outro grupo.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "tamanho_maximo": 100,
+            "banco": {
+                "coluna": "descricao"
+            }
+        },
+        "menu": {
+            "caption": "Menu",
+            "ajuda": "permissoes",
+            "hint": "Permissões que os usuários do grupo herdam. Selecione um item do menu e marque as opções ao lado.\nSem \"Modificável no usuário\", a permissão não pode ser trocada no cadastro do usuário.",
+            "tipo": "objeto",
+            "campos": {},
+            "banco": {
+                "gravar": "blob",
+                "coluna": "menu"
+            }
+        }
+    }
+}

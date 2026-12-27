@@ -1,0 +1,137 @@
+{
+    "versao": 1,
+    "caption": "Naturezas de operação",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "natureza_operacao"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Texto da natureza da operação que sai na nota, como Venda de mercadoria. Não pode ser igual ao de outra.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "tamanho_maximo": 60,
+            "banco": {
+                "coluna": "nome"
+            }
+        },
+        "tipo": {
+            "caption": "Tipo",
+            "hint": "O que a operação é. Remessa serve também para bonificação e brinde.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes": [
+                {
+                    "valor": "V",
+                    "caption": "Venda"
+                },
+                {
+                    "valor": "D",
+                    "caption": "Devolução de venda"
+                },
+                {
+                    "valor": "C",
+                    "caption": "Devolução de compra"
+                },
+                {
+                    "valor": "T",
+                    "caption": "Transferência"
+                },
+                {
+                    "valor": "R",
+                    "caption": "Remessa"
+                },
+                {
+                    "valor": "O",
+                    "caption": "Outra"
+                }
+            ],
+            "nova_linha": true,
+            "banco": {
+                "coluna": "tipo"
+            }
+        },
+        "entrada_saida": {
+            "caption": "Entrada ou saída",
+            "hint": "Saída é a nota da mercadoria que sai da empresa. Entrada, a da que chega, como na devolução de uma venda.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes": [
+                {
+                    "valor": "E",
+                    "caption": "Entrada"
+                },
+                {
+                    "valor": "S",
+                    "caption": "Saída"
+                }
+            ],
+            "valor_inicial": "S",
+            "banco": {
+                "coluna": "entrada_saida"
+            }
+        },
+        "finalidade": {
+            "caption": "Finalidade",
+            "hint": "Finalidade da nota. Quase sempre é Normal. As devoluções usam Devolução.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes": [
+                {
+                    "valor": "1",
+                    "caption": "Normal"
+                },
+                {
+                    "valor": "2",
+                    "caption": "Complementar"
+                },
+                {
+                    "valor": "3",
+                    "caption": "Ajuste"
+                },
+                {
+                    "valor": "4",
+                    "caption": "Devolução"
+                },
+                {
+                    "valor": "5",
+                    "caption": "Nota de crédito"
+                },
+                {
+                    "valor": "6",
+                    "caption": "Nota de débito"
+                }
+            ],
+            "valor_inicial": 1,
+            "banco": {
+                "coluna": "finalidade"
+            }
+        },
+        "ativo": {
+            "caption": "Ativo",
+            "hint": "Desmarque se ela não é mais usada.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "valor_inicial": true,
+            "banco": {
+                "coluna": "ativo"
+            }
+        }
+    }
+}

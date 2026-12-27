@@ -1,0 +1,44 @@
+{
+    "versao": 1,
+    "caption": "Unidades",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "unidade"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "sigla": {
+            "caption": "Sigla",
+            "hint": "Como aparece na nota, com até 6 letras ou números, como UN, CX e KG. Não pode ser igual à de outra.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "tamanho_maximo": 6,
+            "caixa": "upper",
+            "banco": {
+                "coluna": "sigla"
+            }
+        },
+        "descricao": {
+            "caption": "Descrição",
+            "hint": "Nome da unidade, como Caixa.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "tamanho_maximo": 60,
+            "banco": {
+                "coluna": "descricao"
+            }
+        }
+    }
+}

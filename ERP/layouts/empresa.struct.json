@@ -1,0 +1,432 @@
+{
+    "versao": 1,
+    "caption": "Empresas",
+    "tipo": "objeto",
+    "herda": {
+        "layout": "pessoa",
+        "coluna": "id_pessoa"
+    },
+    "banco": {
+        "tabela": "empresa"
+    },
+    "campos": {
+        "inscricao_municipal": {
+            "caption": "Inscrição municipal",
+            "hint": "Número da empresa no cadastro da prefeitura. Pode ficar vazio.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 20,
+            "banco": {
+                "coluna": "inscricao_municipal"
+            }
+        },
+        "matriz_filial": {
+            "caption": "Matriz/Filial",
+            "hint": "Diga se a empresa é a matriz ou uma filial. Pode ficar vazio.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "opcoes": [
+                {
+                    "valor": "M",
+                    "caption": "Matriz"
+                },
+                {
+                    "valor": "F",
+                    "caption": "Filial"
+                }
+            ],
+            "banco": {
+                "coluna": "matriz_filial"
+            }
+        },
+        "cnae": {
+            "caption": "CNAE",
+            "hint": "Atividade principal da empresa. Digite o código ou parte da descrição. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "campos": {
+                "id": {
+                    "caption": "Código interno",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "codigo": {
+                    "caption": "CNAE",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "mascara": "9999-9/99",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "codigo"
+                    },
+                    "lookup": "chave"
+                },
+                "descricao": {
+                    "caption": "Descrição",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "descricao"
+                    },
+                    "lookup": "pesquisa"
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_cnae",
+                "tabela": "cnae",
+                "chave": "id",
+                "exibir": "descricao"
+            }
+        },
+        "fiscal": {
+            "caption": "Fiscal",
+            "hint": "Dados para emitir a NF-e e a NFC-e, e o certificado digital da empresa.",
+            "tipo": "objeto",
+            "campos": {
+                "crt": {
+                    "caption": "Regime tributário",
+                    "hint": "Regime da empresa que vai na nota (CRT). As regras tributárias usam CSOSN no Simples e no MEI, e CST nos outros dois.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "opcoes": [
+                        {
+                            "valor": "1",
+                            "caption": "Simples Nacional"
+                        },
+                        {
+                            "valor": "2",
+                            "caption": "Simples, com excesso de sublimite"
+                        },
+                        {
+                            "valor": "3",
+                            "caption": "Regime Normal"
+                        },
+                        {
+                            "valor": "4",
+                            "caption": "MEI"
+                        }
+                    ],
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "crt"
+                    }
+                },
+                "regime_ibs_cbs": {
+                    "caption": "Regime do IBS e da CBS",
+                    "hint": "Vazio na maioria das empresas. Preencha se a do Simples optou pelo regime regular do IBS e da CBS, o híbrido, ou se a do Regime Normal tem opção pelo Simples ainda pendente.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "opcoes": [
+                        {
+                            "valor": "1",
+                            "caption": "Simples com regime regular (híbrido)"
+                        },
+                        {
+                            "valor": "2",
+                            "caption": "Normal, Simples pendente"
+                        },
+                        {
+                            "valor": "3",
+                            "caption": "Normal, Simples com excesso pendente"
+                        },
+                        {
+                            "valor": "4",
+                            "caption": "Normal, Simples híbrido pendente"
+                        }
+                    ],
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "regime_ibs_cbs"
+                    }
+                },
+                "utiliza_nfe": {
+                    "nova_linha": true,
+                    "caption": "Utiliza NF-e",
+                    "hint": "Marque se a empresa emite NF-e, a nota fiscal eletrônica.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "utiliza_nfe"
+                    }
+                },
+                "numero_ult_nfe": {
+                    "caption": "Último número NF-e",
+                    "hint": "Número da última NF-e emitida nesta série. A próxima usa o número seguinte.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "tamanho_maximo": 9,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "numero_ult_nfe"
+                    }
+                },
+                "serie_nfe": {
+                    "caption": "Série NF-e",
+                    "hint": "Série da NF-e, de 0 a 999.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "tamanho_maximo": 3,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "serie_nfe"
+                    }
+                },
+                "homologacao": {
+                    "caption": "Homologação",
+                    "hint": "Marque para usar o ambiente de testes da Sefaz, em que as notas não têm valor fiscal. Desmarcado, usa o de produção.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "homologacao"
+                    }
+                },
+                "forma_emissao": {
+                    "caption": "Forma de emissão",
+                    "hint": "Normal é a do dia a dia. SVC-AN e SVC-RS são as contingências, para quando a Sefaz do estado está fora do ar.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "opcoes": [
+                        {
+                            "valor": "1",
+                            "caption": "Normal"
+                        },
+                        {
+                            "valor": "6",
+                            "caption": "SVC-AN"
+                        },
+                        {
+                            "valor": "7",
+                            "caption": "SVC-RS"
+                        }
+                    ],
+                    "banco": {
+                        "coluna": "forma_emissao"
+                    }
+                },
+                "utiliza_nfce": {
+                    "nova_linha": true,
+                    "caption": "Utiliza NFC-e",
+                    "hint": "Marque se a empresa emite NFC-e, a nota fiscal do consumidor.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "utiliza_nfce"
+                    }
+                },
+                "numero_ult_nfce": {
+                    "caption": "Último número NFC-e",
+                    "hint": "Número da última NFC-e emitida nesta série. A próxima usa o número seguinte.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "tamanho_maximo": 9,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "numero_ult_nfce"
+                    }
+                },
+                "serie_nfce": {
+                    "caption": "Série NFC-e",
+                    "hint": "Série da NFC-e, de 0 a 999.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "tamanho_maximo": 3,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "serie_nfce"
+                    }
+                },
+                "senha_pfx": {
+                    "nova_linha": true,
+                    "caption": "Senha do certificado",
+                    "hint": "Senha do arquivo PFX. É gravada criptografada e não aparece depois. Ao editar, deixe em branco para manter a atual.",
+                    "tipo": "senha",
+                    "editavel": true,
+                    "recuperavel": true,
+                    "tamanho_maximo": 100,
+                    "banco": {
+                        "coluna": "senha_pfx"
+                    }
+                },
+                "pfx": {
+                    "caption": "Certificado (PFX)",
+                    "hint": "Arquivo do certificado digital A1, com extensão .pfx ou .p12. Ele fica guardado no banco de dados. Remover tira também a senha.",
+                    "tipo": "arquivo",
+                    "editavel": true,
+                    "extensoes": [
+                        "pfx",
+                        "p12"
+                    ],
+                    "banco": {
+                        "coluna": "pfx"
+                    }
+                },
+                "simples": {
+                    "caption": "Percentuais do Simples",
+                    "hint": "Percentuais que mudam com o faturamento, um por mês e atividade. Quem informa é o contador. Só para empresa do Simples.",
+                    "tipo": "lista",
+                    "ordem": [
+                        {
+                            "campo": "competencia",
+                            "decrescente": true
+                        },
+                        {
+                            "campo": "ativ_sn"
+                        },
+                        {
+                            "campo": "id"
+                        }
+                    ],
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "oculto": true,
+                            "chave_primaria": true,
+                            "auto_incremento": true,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "competencia": {
+                            "caption": "Mês",
+                            "hint": "Qualquer dia do mês em que os percentuais valem. O programa grava o primeiro dia dele.",
+                            "tipo": "data",
+                            "editavel": true,
+                            "requerido": true,
+                            "valor_inicial": "hoje",
+                            "banco": {
+                                "coluna": "competencia"
+                            }
+                        },
+                        "ativ_sn": {
+                            "caption": "Atividade",
+                            "hint": "Atividade do Simples Nacional a que os percentuais se referem.",
+                            "tipo": "lista_fechada",
+                            "editavel": true,
+                            "requerido": true,
+                            "opcoes": [
+                                {
+                                    "valor": "01",
+                                    "caption": "01 Revenda ou venda do que industrializou - Anexo I"
+                                },
+                                {
+                                    "valor": "02",
+                                    "caption": "02 Demais bens materiais, sem ICMS - Anexo I"
+                                },
+                                {
+                                    "valor": "03",
+                                    "caption": "03 Industrialização incentivada na Zona Franca - Anexo II"
+                                },
+                                {
+                                    "valor": "04",
+                                    "caption": "04 Demais bens, Zona Franca, sem ICMS - Anexo II"
+                                },
+                                {
+                                    "valor": "90",
+                                    "caption": "90 Operações não tributáveis"
+                                }
+                            ],
+                            "valor_inicial": "01",
+                            "banco": {
+                                "coluna": "ativ_sn"
+                            }
+                        },
+                        "aliq_cred_icms": {
+                            "caption": "Crédito de ICMS %",
+                            "hint": "Percentual de crédito de ICMS que o cliente pode aproveitar, nos CSOSN 101, 201 e 900.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 4,
+                            "nova_linha": true,
+                            "banco": {
+                                "coluna": "aliq_cred_icms"
+                            }
+                        },
+                        "aliq_ibs": {
+                            "caption": "IBS %",
+                            "hint": "Alíquota efetiva do IBS no Simples.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 4,
+                            "banco": {
+                                "coluna": "aliq_ibs"
+                            }
+                        },
+                        "aliq_cbs": {
+                            "caption": "CBS %",
+                            "hint": "Alíquota efetiva da CBS no Simples.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 4,
+                            "banco": {
+                                "coluna": "aliq_cbs"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "tabela",
+                        "tabela": "empresa_simples",
+                        "ligacao": "id_empresa"
+                    }
+                },
+                "ie_st": {
+                    "caption": "Inscrições de ST",
+                    "hint": "Inscrição estadual de substituto tributário da empresa em cada um dos outros estados. Só para quem tem.",
+                    "tipo": "lista",
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "oculto": true,
+                            "chave_primaria": true,
+                            "auto_incremento": true,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "uf": {
+                            "caption": "UF",
+                            "hint": "Estado da inscrição.",
+                            "tipo": "lista_fechada",
+                            "editavel": true,
+                            "requerido": true,
+                            "opcoes_tabela": {
+                                "tabela": "uf",
+                                "valor": "uf"
+                            },
+                            "banco": {
+                                "coluna": "uf"
+                            }
+                        },
+                        "ie": {
+                            "caption": "Inscrição estadual",
+                            "hint": "Só os números, de 2 a 14. Os pontos e traços digitados são retirados ao gravar.",
+                            "tipo": "texto",
+                            "editavel": true,
+                            "requerido": true,
+                            "tamanho_maximo": 20,
+                            "banco": {
+                                "coluna": "ie"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "tabela",
+                        "tabela": "empresa_ie_st",
+                        "ligacao": "id_empresa"
+                    }
+                }
+            }
+        }
+    }
+}

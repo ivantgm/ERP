@@ -1,0 +1,75 @@
+{
+    "versao": 1,
+    "caption": "Famílias de produtos",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "produto_familia"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Nome comum aos produtos que só mudam na cor, no tamanho ou em outra opção, como Camiseta básica. Não pode ser igual ao de outra.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "tamanho_maximo": 120,
+            "banco": {
+                "coluna": "nome"
+            }
+        },
+        "opcao_1": {
+            "caption": "Opção 1",
+            "hint": "O que muda de um produto para outro, como Cor. Use a mesma ordem em que quer mostrar nos anúncios.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 30,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "opcao_1"
+            }
+        },
+        "opcao_2": {
+            "caption": "Opção 2",
+            "hint": "Outra opção que muda, como Tamanho. Pode ficar vazio.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 30,
+            "banco": {
+                "coluna": "opcao_2"
+            }
+        },
+        "opcao_3": {
+            "caption": "Opção 3",
+            "hint": "A terceira opção que muda. Pode ficar vazio. A Shopee aceita só duas.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 30,
+            "banco": {
+                "coluna": "opcao_3"
+            }
+        },
+        "descricao": {
+            "caption": "Descrição",
+            "hint": "Descrição que vale para todos os produtos da família, em texto simples.",
+            "tipo": "texto",
+            "editavel": true,
+            "linhas": 8,
+            "nova_linha": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "descricao"
+            }
+        }
+    }
+}

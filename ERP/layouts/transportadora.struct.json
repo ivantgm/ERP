@@ -1,0 +1,50 @@
+{
+    "versao": 1,
+    "caption": "Transportadoras",
+    "tipo": "objeto",
+    "herda": {
+        "layout": "pessoa",
+        "coluna": "id_pessoa"
+    },
+    "banco": {
+        "tabela": "transportadora"
+    },
+    "campos": {
+        "rntrc": {
+            "caption": "RNTRC",
+            "hint": "Número da transportadora no Registro Nacional de Transportadores Rodoviários de Cargas, da ANTT. Pode ficar vazio.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 20,
+            "banco": {
+                "coluna": "rntrc"
+            }
+        },
+        "id_grupo": {
+            "caption": "Grupo",
+            "hint": "Grupo da transportadora. A lista tem só os grupos marcados para Transportadora, no cadastro de grupos. Pode ficar vazio.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "opcoes_tabela": {
+                "tabela": "grupo",
+                "valor": "id",
+                "exibir": "descricao",
+                "flags": "cadastro",
+                "bit": "4"
+            },
+            "banco": {
+                "coluna": "id_grupo"
+            }
+        },
+        "site": {
+            "caption": "Site",
+            "hint": "Endereço do site da transportadora na internet, como www.exemplo.com.br. Pode ficar vazio.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 200,
+            "banco": {
+                "coluna": "site"
+            }
+        }
+    }
+}

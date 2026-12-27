@@ -1,0 +1,44 @@
+{
+    "versao": 1,
+    "caption": "CNAE",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "cnae"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código interno",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "codigo": {
+            "caption": "CNAE",
+            "hint": "Código da atividade na Classificação Nacional de Atividades Econômicas, com 7 números. Digite com ou sem os sinais. Não pode ser igual ao de outro.",
+            "tipo": "texto",
+            "mascara": "9999-9/99",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "banco": {
+                "coluna": "codigo"
+            }
+        },
+        "descricao": {
+            "caption": "Descrição",
+            "hint": "Nome da atividade, como está na tabela do IBGE.",
+            "tipo": "texto",
+            "linhas": 4,
+            "editavel": true,
+            "requerido": true,
+            "tamanho_maximo": 500,
+            "banco": {
+                "coluna": "descricao"
+            }
+        }
+    }
+}

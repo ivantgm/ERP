@@ -1,0 +1,25 @@
+# Compilação
+/build/
+x64/
+.vs/
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.tlog
+*.log
+*.vcxproj.user
+CMakeUserPresets.json
+
+# Dados do usuário: bancos, cópias e arquivos temporários do SQLite
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Sobra de teste
+/saida_x.txt
+
+# Certificados digitais, que nunca devem ser publicados
+*.pfx
+*.p12

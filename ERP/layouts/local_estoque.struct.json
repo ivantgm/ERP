@@ -1,0 +1,109 @@
+{
+    "versao": 1,
+    "caption": "Locais de estoque",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "local_estoque"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Nome do local, como Loja ou Depósito dos fundos. Não pode ser igual ao de outro.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "tamanho_maximo": 60,
+            "banco": {
+                "coluna": "nome"
+            }
+        },
+        "empresa": {
+            "caption": "Empresa",
+            "hint": "Empresa dona do estoque deste local. A nota do que sair daqui é dela. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "requerido": true,
+            "nova_linha": true,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id_pessoa"
+                    }
+                },
+                "nome": {
+                    "caption": "Empresa",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "id_pessoa",
+                        "tabela": "pessoa",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_empresa",
+                "tabela": "empresa",
+                "chave": "id_pessoa",
+                "exibir": "id_pessoa"
+            }
+        },
+        "tipo": {
+            "caption": "Tipo",
+            "hint": "Próprio é um lugar seu, como a loja ou o depósito. Full é o estoque que fica no canal de venda, como o do Mercado Livre. De terceiros é o que está com outra pessoa.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes": [
+                {
+                    "valor": "P",
+                    "caption": "Próprio"
+                },
+                {
+                    "valor": "F",
+                    "caption": "Full"
+                },
+                {
+                    "valor": "T",
+                    "caption": "De terceiros"
+                }
+            ],
+            "valor_inicial": "P",
+            "nova_linha": true,
+            "banco": {
+                "coluna": "tipo"
+            }
+        },
+        "ativo": {
+            "caption": "Ativo",
+            "hint": "Desmarque se o local não é mais usado. Ele deixa de receber movimentos, e os antigos continuam.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "valor_inicial": true,
+            "banco": {
+                "coluna": "ativo"
+            }
+        }
+    }
+}

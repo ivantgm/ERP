@@ -1,0 +1,40 @@
+{
+    "versao": 1,
+    "caption": "Vendedores",
+    "tipo": "objeto",
+    "herda": {
+        "layout": "pessoa",
+        "coluna": "id_pessoa"
+    },
+    "banco": {
+        "tabela": "vendedor"
+    },
+    "campos": {
+        "id_grupo": {
+            "caption": "Grupo",
+            "hint": "Grupo do vendedor. A lista tem só os grupos marcados para Vendedor, no cadastro de grupos. Pode ficar vazio.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "opcoes_tabela": {
+                "tabela": "grupo",
+                "valor": "id",
+                "exibir": "descricao",
+                "flags": "cadastro",
+                "bit": "5"
+            },
+            "banco": {
+                "coluna": "id_grupo"
+            }
+        },
+        "comissao": {
+            "caption": "Comissão %",
+            "hint": "Percentual de comissão do vendedor, de 0 a 100, como 2,5. Pode ficar vazio.",
+            "tipo": "decimal",
+            "editavel": true,
+            "precisao": 2,
+            "banco": {
+                "coluna": "comissao"
+            }
+        }
+    }
+}

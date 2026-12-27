@@ -1,0 +1,130 @@
+{
+    "versao": 1,
+    "caption": "CEP",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "cep"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código interno",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "cep": {
+            "caption": "CEP",
+            "hint": "CEP, com 8 números. Digite com ou sem o traço. Não pode ser igual ao de outro.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "mascara": "99999-999",
+            "banco": {
+                "coluna": "cep"
+            }
+        },
+        "rua": {
+            "caption": "Rua",
+            "hint": "Rua, avenida ou praça, com o tipo na frente, como em Avenida Brasil.\nDeixe vazio se a cidade tem um CEP só: nos endereços, só o município é preenchido.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 150,
+            "banco": {
+                "coluna": "rua"
+            }
+        },
+        "complemento": {
+            "caption": "Dados adicionais",
+            "hint": "Parte da rua que usa este CEP, como: até 999 - lado ímpar. Só para consulta: não vai para o endereço das pessoas.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 100,
+            "banco": {
+                "coluna": "complemento"
+            }
+        },
+        "bairro": {
+            "caption": "Bairro",
+            "hint": "Bairro da rua. Em um distrito ou povoado com CEP próprio, o nome dele.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 100,
+            "banco": {
+                "coluna": "bairro"
+            }
+        },
+        "municipio": {
+            "caption": "Município",
+            "hint": "Digite o código, o código do IBGE ou parte do nome do município. F3 pesquisa e F2 abre o cadastro. O estado vem junto com ele.",
+            "tipo": "objeto",
+            "editavel": true,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "id"
+                    },
+                    "lookup": "chave",
+                    "largura": 6
+                },
+                "cod_ibge": {
+                    "caption": "Código IBGE",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 11,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "cod_ibge"
+                    }
+                },
+                "nome": {
+                    "caption": "Município",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "nome"
+                    },
+                    "lookup": "pesquisa"
+                },
+                "uf": {
+                    "caption": "UF",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "uf"
+                    },
+                    "lookup": "leitura",
+                    "largura": 4
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_municipio",
+                "tabela": "municipio",
+                "chave": "id",
+                "exibir": "nome"
+            },
+            "requerido": true
+        },
+        "nome": {
+            "caption": "Nome do local",
+            "hint": "Para o CEP que é só de um lugar, como uma empresa, um órgão público ou uma agência dos Correios.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 100,
+            "banco": {
+                "coluna": "nome"
+            }
+        }
+    }
+}

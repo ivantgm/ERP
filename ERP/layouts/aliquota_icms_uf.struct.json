@@ -1,0 +1,75 @@
+{
+    "versao": 1,
+    "caption": "Alíquotas de ICMS por estado",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "aliquota_icms_uf"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código interno",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "uf": {
+            "caption": "UF",
+            "hint": "Estado da alíquota.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes_tabela": {
+                "tabela": "uf",
+                "valor": "uf"
+            },
+            "banco": {
+                "coluna": "uf"
+            }
+        },
+        "aliq_interna": {
+            "caption": "Alíquota interna %",
+            "hint": "Alíquota padrão do ICMS dentro do estado, em %, sem o FCP. Serve à venda dentro do estado e ao DIFAL. O produto com outra alíquota usa a da regra tributária.",
+            "tipo": "decimal",
+            "editavel": true,
+            "requerido": true,
+            "precisao": 2,
+            "banco": {
+                "coluna": "aliq_interna"
+            }
+        },
+        "aliq_fcp": {
+            "caption": "FCP %",
+            "hint": "Fundo de combate à pobreza, em %, se valer para todos os produtos. Pode ficar vazio.",
+            "tipo": "decimal",
+            "editavel": true,
+            "precisao": 2,
+            "banco": {
+                "coluna": "aliq_fcp"
+            }
+        },
+        "vigencia_inicio": {
+            "caption": "Início",
+            "hint": "Primeiro dia em que vale.",
+            "tipo": "data",
+            "editavel": true,
+            "requerido": true,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "vigencia_inicio"
+            }
+        },
+        "vigencia_fim": {
+            "caption": "Fim",
+            "hint": "Último dia em que vale. Vazio quer dizer sem prazo.",
+            "tipo": "data",
+            "editavel": true,
+            "banco": {
+                "coluna": "vigencia_fim"
+            }
+        }
+    }
+}

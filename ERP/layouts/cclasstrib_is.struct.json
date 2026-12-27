@@ -1,0 +1,64 @@
+{
+    "versao": 1,
+    "caption": "Classificação do Imposto Seletivo",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "cclasstrib_is"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código interno",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "codigo": {
+            "caption": "cClassTribIS",
+            "hint": "Código da classificação do Imposto Seletivo, com 6 números. Na revenda de um produto que já pagou o imposto, é o 410003. Não pode ser igual ao de outra.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "mascara": "999999",
+            "banco": {
+                "coluna": "codigo"
+            }
+        },
+        "descricao": {
+            "caption": "Descrição",
+            "hint": "Nome da classificação na tabela oficial.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "tamanho_maximo": 300,
+            "linhas": 3,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "descricao"
+            }
+        },
+        "vigencia_inicio": {
+            "caption": "Início",
+            "hint": "Primeiro dia em que vale.",
+            "tipo": "data",
+            "editavel": true,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "vigencia_inicio"
+            }
+        },
+        "vigencia_fim": {
+            "caption": "Fim",
+            "hint": "Último dia em que vale. Vazio quer dizer sem prazo.",
+            "tipo": "data",
+            "editavel": true,
+            "banco": {
+                "coluna": "vigencia_fim"
+            }
+        }
+    }
+}

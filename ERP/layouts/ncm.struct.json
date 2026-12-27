@@ -1,0 +1,53 @@
+{
+    "versao": 1,
+    "caption": "NCM",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "ncm"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código interno",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "codigo": {
+            "caption": "NCM",
+            "hint": "Nomenclatura Comum do Mercosul, com 8 números. Digite com ou sem os pontos. Não pode ser igual ao de outro.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "mascara": "9999.99.99",
+            "banco": {
+                "coluna": "codigo"
+            }
+        },
+        "seletivo": {
+            "caption": "Sujeito ao Imposto Seletivo",
+            "hint": "Marque se o NCM está na tabela oficial do Imposto Seletivo, como cigarros, bebidas alcoólicas e refrigerantes.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "banco": {
+                "coluna": "seletivo"
+            }
+        },
+        "descricao": {
+            "caption": "Descrição",
+            "hint": "Descrição da tabela oficial, do mais específico para o mais geral, separados por <.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "tamanho_maximo": 4000,
+            "linhas": 8,
+            "banco": {
+                "coluna": "descricao"
+            }
+        }
+    }
+}

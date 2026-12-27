@@ -1,0 +1,119 @@
+{
+    "id": 1,
+    "sku": "CAM-AZ-M",
+    "tipo": "P",
+    "condicao": "N",
+    "ativo": true,
+    "nome": "Camiseta básica azul M",
+    "categoria": {
+        "id": 2,
+        "caminho": "Roupas > Camisetas"
+    },
+    "familia": {
+        "id": 1,
+        "nome": "Camiseta básica"
+    },
+    "unidade": {
+        "id": 50,
+        "sigla": "UN",
+        "descricao": "Unidade"
+    },
+    "marca": {
+        "id": 1,
+        "nome": "Exemplo"
+    },
+    "modelo": "Básica",
+    "id_grupo": null,
+    "gtin": "",
+    "motivo_sem_gtin": "",
+    "codigo_barras": "",
+    "controle_lote": "N",
+    "codigo_balanca": null,
+    "validade_balanca": null,
+    "maior_18": false,
+    "preco": {
+        "preco_custo": 20.5,
+        "preco_venda": 49.9,
+        "preco_tabelado": false
+    },
+    "atributos": [
+        {
+            "id": 1,
+            "nome": "Cor",
+            "valor": "Azul",
+            "unidade": ""
+        }
+    ],
+    "medidas": {
+        "emb_altura": 3,
+        "emb_largura": 20,
+        "emb_comprimento": 25,
+        "emb_peso": 220,
+        "peso_liquido": 0.18
+    },
+    "anuncio": {
+        "descricao": "Camiseta de algodão.",
+        "garantia_tipo": "V",
+        "garantia_prazo": 30,
+        "garantia_unidade": "D",
+        "prazo_fabricacao": 0
+    },
+    "fotos": [
+        {
+            "id": 1,
+            "posicao": 1,
+            "descricao": "Frente",
+            "arquivo": ""
+        }
+    ],
+    "fiscal": {
+        "familia_tributaria": {
+            "id": 1,
+            "nome": "Camisetas nacionais"
+        },
+        "fci": "",
+        "escala_relevante": "",
+        "cnpj_fabricante": ""
+    },
+    "kit": [
+        {
+            "id": 1,
+            "posicao": 1,
+            "componente": {
+                "id": 2,
+                "sku": "CAM-AZ-M",
+                "nome": "Camiseta azul M",
+                "un": "UN"
+            },
+            "quantidade": 1,
+            "percentual_nota": 100.5
+        }
+    ],
+    "composicao": [
+        {
+            "id": 1,
+            "ingrediente": {
+                "id": 2,
+                "sku": "CAM-AZ-M",
+                "nome": "Camiseta azul M",
+                "un": "UN"
+            },
+            "quantidade": 0.05
+        }
+    ],
+    "embalagens": [
+        {
+            "id": 1,
+            "unidade": {
+                "id": 15,
+                "sigla": "CX",
+                "descricao": "Caixa"
+            },
+            "fator": 12.5,
+            "preco_venda": 550.5,
+            "gtin": "",
+            "codigo_barras": "",
+            "ativo": true
+        }
+    ]
+}

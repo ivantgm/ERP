@@ -1,0 +1,23 @@
+{
+    "id_grupo": 1,
+    "restricoes": "L",
+    "ativo": true,
+    "consumidor_final": true,
+    "credito": {
+        "limite_credito": 1500.5,
+        "data_limite_credito": "2027-12-31",
+        "spc": "2026-12-25",
+        "renda": 3500.5,
+        "valor_min_venda": 50.5
+    },
+    "dependentes": [
+        {
+            "id": 1,
+            "pessoa": {
+                "id": 2,
+                "nome": "Maria da Silva"
+            },
+            "parentesco": "Esposa"
+        }
+    ]
+}

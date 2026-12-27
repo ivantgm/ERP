@@ -1,0 +1,26 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "ERP (Debug)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/debug/ERP",
+            "cwd": "${workspaceFolder}/build/debug",
+            "MIMode": "gdb",
+            "setupCommands": [
+                { "text": "-enable-pretty-printing", "ignoreFailures": true }
+            ],
+            "preLaunchTask": "Compilar Debug"
+        },
+        {
+            "name": "ERP (Release)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/release/ERP",
+            "cwd": "${workspaceFolder}/build/release",
+            "MIMode": "gdb",
+            "preLaunchTask": "Compilar Release"
+        }
+    ]
+}

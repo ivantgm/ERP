@@ -1,0 +1,111 @@
+{
+    "versao": 1,
+    "caption": "Lotes",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "produto_lote"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "produto": {
+            "caption": "Produto",
+            "hint": "Produto do lote. O controle de lote dele, no cadastro de produtos, diz o que é obrigatório aqui. Digite o SKU ou parte da descrição. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "requerido": true,
+            "nova_linha": true,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "sku": {
+                    "caption": "SKU",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 16,
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "sku"
+                    }
+                },
+                "nome": {
+                    "caption": "Descrição",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                },
+                "un": {
+                    "caption": "Unidade",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "leitura",
+                    "largura": 7,
+                    "banco": {
+                        "coluna": "id_unidade",
+                        "tabela": "unidade",
+                        "chave": "id",
+                        "exibir": "sigla"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_produto",
+                "tabela": "produto",
+                "chave": "id",
+                "exibir": "nome"
+            }
+        },
+        "lote": {
+            "caption": "Lote",
+            "hint": "Número do lote, como está na embalagem, com até 20 letras ou números. No controle Lote e validade, pode ficar vazio.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 20,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "lote"
+            }
+        },
+        "fabricacao": {
+            "caption": "Fabricação",
+            "hint": "Data de fabricação. Pode ficar vazia, mas sem o lote, a fabricação e a validade a nota sai sem a rastreabilidade.",
+            "tipo": "data",
+            "editavel": true,
+            "banco": {
+                "coluna": "fabricacao"
+            }
+        },
+        "validade": {
+            "caption": "Validade",
+            "hint": "Último dia em que o produto pode ser vendido. Precisa ser depois da fabricação.",
+            "tipo": "data",
+            "editavel": true,
+            "banco": {
+                "coluna": "validade"
+            }
+        }
+    }
+}

@@ -1,0 +1,112 @@
+{
+    "versao": 1,
+    "caption": "Classificação do IBS e da CBS",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "cclasstrib"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código interno",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "codigo": {
+            "caption": "cClassTrib",
+            "hint": "Código da classificação tributária, com 6 números. Os três primeiros são o CST. Não pode ser igual ao de outra.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "mascara": "999999",
+            "banco": {
+                "coluna": "codigo"
+            }
+        },
+        "red_ibs": {
+            "caption": "Redução do IBS %",
+            "hint": "Quanto a alíquota do IBS diminui, em %.",
+            "tipo": "decimal",
+            "editavel": true,
+            "precisao": 4,
+            "banco": {
+                "coluna": "red_ibs"
+            }
+        },
+        "red_cbs": {
+            "caption": "Redução da CBS %",
+            "hint": "Quanto a alíquota da CBS diminui, em %.",
+            "tipo": "decimal",
+            "editavel": true,
+            "precisao": 4,
+            "banco": {
+                "coluna": "red_cbs"
+            }
+        },
+        "descricao": {
+            "caption": "Descrição",
+            "hint": "Nome da classificação na tabela oficial.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "tamanho_maximo": 300,
+            "linhas": 3,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "descricao"
+            }
+        },
+        "exige_regular": {
+            "caption": "Exige tributação regular",
+            "hint": "Marque se a nota também precisa dizer como seria a tributação sem o benefício. A regra tributária pede, então, a segunda classificação.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "exige_regular"
+            }
+        },
+        "vale_nfe": {
+            "caption": "Vale na NF-e",
+            "hint": "Marque se pode ser usada na NF-e.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "banco": {
+                "coluna": "vale_nfe"
+            }
+        },
+        "vale_nfce": {
+            "caption": "Vale na NFC-e",
+            "hint": "Marque se pode ser usada na NFC-e, a nota do consumidor.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "banco": {
+                "coluna": "vale_nfce"
+            }
+        },
+        "vigencia_inicio": {
+            "caption": "Início",
+            "hint": "Primeiro dia em que vale.",
+            "tipo": "data",
+            "editavel": true,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "vigencia_inicio"
+            }
+        },
+        "vigencia_fim": {
+            "caption": "Fim",
+            "hint": "Último dia em que vale. Vazio quer dizer sem prazo.",
+            "tipo": "data",
+            "editavel": true,
+            "banco": {
+                "coluna": "vigencia_fim"
+            }
+        }
+    }
+}

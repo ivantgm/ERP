@@ -1,0 +1,14 @@
+{
+    "id": 1,
+    "cep": "13010000",
+    "rua": "Rua das Flores",
+    "complemento": "até 999 - lado ímpar",
+    "bairro": "Centro",
+    "municipio": {
+        "id": 1,
+        "cod_ibge": 3509502,
+        "nome": "Campinas",
+        "uf": "SP"
+    },
+    "nome": ""
+}

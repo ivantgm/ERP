@@ -1,0 +1,46 @@
+{
+    "versao": 1,
+    "caption": "Estados (UF)",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "uf"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Nome do estado, como São Paulo.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "tamanho_maximo": 100,
+            "banco": {
+                "coluna": "nome"
+            }
+        },
+        "uf": {
+            "caption": "UF",
+            "hint": "Sigla do estado, com duas letras, como SP. Não pode ser igual à de outro estado.\nEla não muda depois que o estado tem municípios.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "caixa": "upper",
+            "mascara": "AA",
+            "tamanho_minimo": 2,
+            "tamanho_maximo": 2,
+            "banco": {
+                "coluna": "uf"
+            }
+        }
+    }
+}

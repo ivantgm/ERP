@@ -1,0 +1,89 @@
+{
+    "id": 1,
+    "nome": "Camisetas nacionais",
+    "cest": "2800100",
+    "ex_tipi": "",
+    "ncm": {
+        "id": 1,
+        "codigo": "61091000",
+        "descricao": "Camisetas"
+    },
+    "origem_tipo": "R",
+    "origem": 0,
+    "info_adicional": "",
+    "regras": [
+        {
+            "id": 1,
+            "vigencia_inicio": "2026-01-01",
+            "vigencia_fim": "2027-02-28",
+            "natureza": {
+                "id": 1,
+                "nome": "Venda de mercadoria"
+            },
+            "regime": "S",
+            "uf_origem": "SP",
+            "destino": "D",
+            "uf_destino": "",
+            "destinatario": "T",
+            "cfop": {
+                "id": 1,
+                "codigo": "5102",
+                "descricao": "Venda de mercadoria"
+            },
+            "csosn": "102",
+            "cst_icms": "",
+            "icms": {
+                "mod_bc": 3,
+                "aliq_icms": 18.5,
+                "reducao_bc": 1.5,
+                "dif_icms": 1.5,
+                "mot_deson": 9,
+                "deduz_deson": false,
+                "cbenef": "",
+                "cbenef_rbc": "",
+                "ccred_presumido": "",
+                "aliq_cred_presumido": 1.5,
+                "aliq_icms_destino": 18.5,
+                "aliq_fcp": 1.5
+            },
+            "st": {
+                "mod_bc_st": 4,
+                "mva": 40.5,
+                "pauta_st": 1.5,
+                "aliq_icms_st": 18.5,
+                "reducao_bc_st": 1.5,
+                "aliq_fcp_st": 1.5,
+                "aliq_st_retido": 18.5,
+                "aliq_fcp_st_retido": 1.5
+            },
+            "federais": {
+                "cst_ipi": "",
+                "enq_ipi": "999",
+                "aliq_ipi": 1.5,
+                "cst_pis": "49",
+                "aliq_pis": 1.65,
+                "cst_cofins": "49",
+                "aliq_cofins": 7.6
+            },
+            "reforma": {
+                "cclasstrib": {
+                    "id": 1,
+                    "codigo": "000001",
+                    "descricao": "Tributação integral"
+                },
+                "cclasstrib_reg": {
+                    "id": 1,
+                    "codigo": "000001",
+                    "descricao": "Tributação integral"
+                },
+                "cclasstrib_is": {
+                    "id": 1,
+                    "codigo": "410003",
+                    "descricao": "Já tributado"
+                },
+                "ativ_sn": "01"
+            },
+            "mensagem": ""
+        }
+    ]
+}

@@ -1,0 +1,1170 @@
+{
+    "versao": 1,
+    "caption": "Produtos",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "produto"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "sku": {
+            "caption": "SKU",
+            "hint": "Código que você dá ao produto, com letras e números. Cada cor ou tamanho é um produto, com o seu. Não pode ser igual ao de outro.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "tamanho_maximo": 50,
+            "caixa": "upper",
+            "banco": {
+                "coluna": "sku"
+            }
+        },
+        "tipo": {
+            "caption": "Tipo",
+            "hint": "Produto é o comum. Kit junta outros produtos em uma venda. Composto é preparado na hora, como uma porção ou um drinque. Insumo é comprado só para o preparo, e não é vendido.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes": [
+                {
+                    "valor": "P",
+                    "caption": "Produto"
+                },
+                {
+                    "valor": "K",
+                    "caption": "Kit"
+                },
+                {
+                    "valor": "C",
+                    "caption": "Composto"
+                },
+                {
+                    "valor": "I",
+                    "caption": "Insumo"
+                }
+            ],
+            "valor_inicial": "P",
+            "banco": {
+                "coluna": "tipo"
+            }
+        },
+        "condicao": {
+            "caption": "Condição",
+            "hint": "Se o produto é novo, usado ou recondicionado.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes": [
+                {
+                    "valor": "N",
+                    "caption": "Novo"
+                },
+                {
+                    "valor": "U",
+                    "caption": "Usado"
+                },
+                {
+                    "valor": "R",
+                    "caption": "Recondicionado"
+                }
+            ],
+            "valor_inicial": "N",
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "condicao"
+            }
+        },
+        "ativo": {
+            "caption": "Ativo",
+            "hint": "Desmarque se ele não é mais vendido. O cadastro continua.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "valor_inicial": true,
+            "banco": {
+                "coluna": "ativo"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Nome do produto, como sai na nota.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "tamanho_maximo": 120,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "nome"
+            }
+        },
+        "categoria": {
+            "caption": "Categoria",
+            "hint": "O que o produto é, como Roupas > Camisetas. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "nova_linha": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "caminho": {
+                    "caption": "Categoria",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "caminho"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_categoria",
+                "tabela": "categoria",
+                "chave": "id",
+                "exibir": "caminho"
+            }
+        },
+        "familia": {
+            "caption": "Família",
+            "hint": "Junta os produtos que só mudam na cor, no tamanho ou em outra opção. Deixe vazio se ele não tem variações. Com uma família, informe o valor de cada opção na aba Atributos. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "nome": {
+                    "caption": "Família",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_familia",
+                "tabela": "produto_familia",
+                "chave": "id",
+                "exibir": "nome"
+            }
+        },
+        "unidade": {
+            "caption": "Unidade",
+            "hint": "A menor unidade em que ele é vendido, como UN ou KG. Digite a sigla ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "requerido": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código interno",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "sigla": {
+                    "caption": "Unidade",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "sigla"
+                    }
+                },
+                "descricao": {
+                    "caption": "Descrição",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "descricao"
+                    }
+                }
+            },
+            "nova_linha": true,
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_unidade",
+                "tabela": "unidade",
+                "chave": "id",
+                "exibir": "descricao"
+            }
+        },
+        "marca": {
+            "caption": "Marca",
+            "hint": "Marca do produto. Pode ficar vazio. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "nome": {
+                    "caption": "Marca",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_marca",
+                "tabela": "marca",
+                "chave": "id",
+                "exibir": "nome"
+            }
+        },
+        "modelo": {
+            "caption": "Modelo",
+            "hint": "Modelo do produto. Pode ficar vazio.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 60,
+            "banco": {
+                "coluna": "modelo"
+            }
+        },
+        "id_grupo": {
+            "caption": "Grupo",
+            "hint": "Separação livre, como Promoção. A lista tem só os grupos marcados para Produto, no cadastro de grupos. Pode ficar vazio.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "opcoes_tabela": {
+                "tabela": "grupo",
+                "valor": "id",
+                "exibir": "descricao",
+                "flags": "cadastro",
+                "bit": "3"
+            },
+            "banco": {
+                "coluna": "id_grupo"
+            }
+        },
+        "gtin": {
+            "caption": "GTIN",
+            "hint": "Número do código de barras oficial, o EAN, com 8, 12, 13 ou 14 números.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 14,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "gtin"
+            }
+        },
+        "motivo_sem_gtin": {
+            "caption": "Motivo sem GTIN",
+            "hint": "Por que o produto não tem GTIN. O Mercado Livre pede em algumas categorias. Pode ficar vazio.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "opcoes": [
+                {
+                    "valor": "A",
+                    "caption": "Artesanal"
+                },
+                {
+                    "valor": "K",
+                    "caption": "Kit"
+                },
+                {
+                    "valor": "N",
+                    "caption": "Não registrado"
+                },
+                {
+                    "valor": "O",
+                    "caption": "Outro"
+                }
+            ],
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "motivo_sem_gtin"
+            }
+        },
+        "codigo_barras": {
+            "caption": "Outro código de barras",
+            "hint": "Código de barras que não é um GTIN, como o da etiqueta da própria loja. De 3 a 30 letras ou números.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 30,
+            "tamanho_minimo": 3,
+            "banco": {
+                "coluna": "codigo_barras"
+            }
+        },
+        "controle_lote": {
+            "caption": "Controle de lote",
+            "hint": "O que informar na entrada do estoque. Uma camiseta, por exemplo, pode ficar sem lote.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes": [
+                {
+                    "valor": "V",
+                    "caption": "Lote e validade"
+                },
+                {
+                    "valor": "L",
+                    "caption": "Só lote"
+                },
+                {
+                    "valor": "N",
+                    "caption": "Sem lote"
+                }
+            ],
+            "valor_inicial": "V",
+            "na_pesquisa": false,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "controle_lote"
+            }
+        },
+        "codigo_balanca": {
+            "caption": "Código na balança",
+            "hint": "Número do produto na balança. Só para o vendido por peso, na unidade KG. Não pode ser igual ao de outro.",
+            "tipo": "inteiro",
+            "editavel": true,
+            "unico": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "codigo_balanca"
+            }
+        },
+        "validade_balanca": {
+            "caption": "Validade na etiqueta",
+            "rotulo": "Validade na etiqueta (dias)",
+            "hint": "Dias de validade que a balança põe na etiqueta, contados da pesagem.",
+            "tipo": "inteiro",
+            "editavel": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "validade_balanca"
+            }
+        },
+        "maior_18": {
+            "caption": "Só para maiores de 18",
+            "hint": "Marque nas bebidas alcoólicas e nos cigarros. O caixa vai mostrar um aviso.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "maior_18"
+            }
+        },
+        "preco": {
+            "caption": "Preço",
+            "hint": "Preços do produto.",
+            "tipo": "objeto",
+            "campos": {
+                "preco_custo": {
+                    "caption": "Preço de custo",
+                    "hint": "Quanto o produto custa para você, por unidade.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "preco_custo"
+                    }
+                },
+                "preco_venda": {
+                    "caption": "Preço de venda",
+                    "hint": "Preço de uma unidade. No produto por peso, o do quilo.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "banco": {
+                        "coluna": "preco_venda"
+                    }
+                },
+                "preco_tabelado": {
+                    "caption": "Preço tabelado",
+                    "hint": "Marque se o preço é fixado pelo fabricante, como o do cigarro. A venda não vai aceitar desconto nem acréscimo.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "preco_tabelado"
+                    }
+                }
+            }
+        },
+        "atributos": {
+            "caption": "Atributos",
+            "hint": "Características do produto, como cor, tamanho e voltagem. Se ele tem uma família, cada opção dela precisa de um valor aqui.",
+            "tipo": "lista",
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "nome": {
+                    "caption": "Atributo",
+                    "hint": "Nome da característica. Escolha ou digite outro. Para uma opção da família, use o mesmo nome dela.",
+                    "tipo": "lista_aberta",
+                    "editavel": true,
+                    "requerido": true,
+                    "tamanho_maximo": 60,
+                    "opcoes": [
+                        {
+                            "valor": "Capacidade",
+                            "caption": "Capacidade"
+                        },
+                        {
+                            "valor": "Cor",
+                            "caption": "Cor"
+                        },
+                        {
+                            "valor": "Material",
+                            "caption": "Material"
+                        },
+                        {
+                            "valor": "Sabor",
+                            "caption": "Sabor"
+                        },
+                        {
+                            "valor": "Tamanho",
+                            "caption": "Tamanho"
+                        },
+                        {
+                            "valor": "Voltagem",
+                            "caption": "Voltagem"
+                        }
+                    ],
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                },
+                "valor": {
+                    "caption": "Valor",
+                    "hint": "O valor neste produto, como Azul, M ou 220.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "requerido": true,
+                    "tamanho_maximo": 255,
+                    "banco": {
+                        "coluna": "valor"
+                    }
+                },
+                "unidade": {
+                    "caption": "Unidade",
+                    "hint": "Unidade do valor, se houver, como V, ml ou cm.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 20,
+                    "banco": {
+                        "coluna": "unidade"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "produto_atributo",
+                "ligacao": "id_produto"
+            }
+        },
+        "medidas": {
+            "caption": "Medidas",
+            "hint": "Medidas do produto com a caixa ou o envelope em que ele é enviado.",
+            "tipo": "objeto",
+            "campos": {
+                "emb_altura": {
+                    "caption": "Altura",
+                    "rotulo": "Altura (cm)",
+                    "hint": "Altura do pacote fechado, em cm. Preencha as três medidas e o peso, ou deixe os quatro vazios.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "emb_altura"
+                    }
+                },
+                "emb_largura": {
+                    "caption": "Largura",
+                    "rotulo": "Largura (cm)",
+                    "hint": "Largura do pacote fechado, em cm.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "emb_largura"
+                    }
+                },
+                "emb_comprimento": {
+                    "caption": "Comprimento",
+                    "rotulo": "Comprimento (cm)",
+                    "hint": "Comprimento do pacote fechado, em cm.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "emb_comprimento"
+                    }
+                },
+                "emb_peso": {
+                    "caption": "Peso com embalagem",
+                    "rotulo": "Peso com embalagem (g)",
+                    "hint": "Peso do pacote fechado, em gramas.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "emb_peso"
+                    }
+                },
+                "peso_liquido": {
+                    "caption": "Peso líquido",
+                    "rotulo": "Peso líquido (kg)",
+                    "hint": "Peso só do produto, em kg. Pode ficar vazio.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 3,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "peso_liquido"
+                    }
+                }
+            }
+        },
+        "anuncio": {
+            "caption": "Descrição",
+            "hint": "Textos e prazos para os anúncios.",
+            "tipo": "objeto",
+            "campos": {
+                "descricao": {
+                    "caption": "Descrição do anúncio",
+                    "hint": "Texto do anúncio, simples, sem formatação.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "linhas": 5,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "descricao"
+                    }
+                },
+                "garantia_tipo": {
+                    "caption": "Garantia",
+                    "hint": "Quem dá a garantia. Pode ficar vazio.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "opcoes": [
+                        {
+                            "valor": "F",
+                            "caption": "De fábrica"
+                        },
+                        {
+                            "valor": "V",
+                            "caption": "Do vendedor"
+                        },
+                        {
+                            "valor": "S",
+                            "caption": "Sem garantia"
+                        }
+                    ],
+                    "nova_linha": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "garantia_tipo"
+                    }
+                },
+                "garantia_prazo": {
+                    "caption": "Prazo da garantia",
+                    "hint": "Quanto tempo dura a garantia.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "garantia_prazo"
+                    }
+                },
+                "garantia_unidade": {
+                    "caption": "Unidade do prazo",
+                    "hint": "Se o prazo da garantia é em dias, meses ou anos.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "opcoes": [
+                        {
+                            "valor": "D",
+                            "caption": "Dias"
+                        },
+                        {
+                            "valor": "M",
+                            "caption": "Meses"
+                        },
+                        {
+                            "valor": "A",
+                            "caption": "Anos"
+                        }
+                    ],
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "garantia_unidade"
+                    }
+                },
+                "prazo_fabricacao": {
+                    "caption": "Prazo de fabricação",
+                    "rotulo": "Prazo de fabricação (dias)",
+                    "hint": "Dias para fabricar depois da venda. Zero é pronta entrega.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "valor_inicial": 0,
+                    "nova_linha": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "prazo_fabricacao"
+                    }
+                }
+            }
+        },
+        "fotos": {
+            "caption": "Fotos",
+            "hint": "Fotos do produto, na ordem em que vão aparecer no anúncio. A primeira é a principal. Incluir Arquivos aceita várias de uma vez, e Subir e Descer mudam a ordem.",
+            "tipo": "lista",
+            "posicao": "posicao",
+            "ordem": [
+                {
+                    "campo": "posicao"
+                },
+                {
+                    "campo": "id"
+                }
+            ],
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "posicao": {
+                    "caption": "Posição",
+                    "hint": "Ordem no anúncio. O programa numera. Para mudar, use Subir e Descer na tabela.",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "posicao"
+                    }
+                },
+                "descricao": {
+                    "caption": "Descrição",
+                    "hint": "O que a foto mostra, como Frente ou Etiqueta. É só para você se achar.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 100,
+                    "banco": {
+                        "coluna": "descricao"
+                    }
+                },
+                "arquivo": {
+                    "caption": "Foto",
+                    "hint": "Arquivo JPG ou PNG. A foto grande é reduzida para 1920 pontos, o máximo do Mercado Livre. O ideal é ter de 1200 a 1920 pontos, com fundo branco.",
+                    "tipo": "imagem",
+                    "editavel": true,
+                    "requerido": true,
+                    "extensoes": [
+                        "jpg",
+                        "jpeg",
+                        "png",
+                        "webp",
+                        "bmp",
+                        "gif"
+                    ],
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "arquivo"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "produto_foto",
+                "ligacao": "id_produto"
+            }
+        },
+        "fiscal": {
+            "caption": "Fiscal",
+            "hint": "Dados do produto para a nota. O NCM e os impostos vêm da família tributária.",
+            "tipo": "objeto",
+            "campos": {
+                "familia_tributaria": {
+                    "caption": "Família tributária",
+                    "hint": "Traz o NCM, a origem e as regras de impostos. Pode ficar vazio ao gravar, mas a nota vai precisar dela. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Família tributária",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_familia_tributaria",
+                        "tabela": "familia_tributaria",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "fci": {
+                    "caption": "Número da FCI",
+                    "hint": "Ficha de Conteúdo de Importação, com 32 letras e números. Só para as origens 3, 5 e 8 da família tributária.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "caixa": "upper",
+                    "mascara": "********-****-****-****-************",
+                    "gravar_mascara": true,
+                    "nova_linha": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "fci"
+                    }
+                },
+                "escala_relevante": {
+                    "caption": "Escala relevante",
+                    "hint": "Se o produto com CEST é fabricado em escala industrial relevante. Pergunte ao fabricante ou ao contador. Pode ficar vazio.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "opcoes": [
+                        {
+                            "valor": "S",
+                            "caption": "Sim"
+                        },
+                        {
+                            "valor": "N",
+                            "caption": "Não"
+                        }
+                    ],
+                    "nova_linha": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "escala_relevante"
+                    }
+                },
+                "cnpj_fabricante": {
+                    "caption": "CNPJ do fabricante",
+                    "hint": "CNPJ de quem fabrica. Obrigatório se a escala não é relevante.",
+                    "tipo": "cpf-cnpj",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "cnpj_fabricante"
+                    }
+                }
+            }
+        },
+        "kit": {
+            "caption": "Kit",
+            "hint": "Produtos que formam o kit. Só para o tipo Kit.",
+            "tipo": "lista",
+            "ordem": [
+                {
+                    "campo": "posicao"
+                },
+                {
+                    "campo": "id"
+                }
+            ],
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "posicao": {
+                    "caption": "Posição",
+                    "hint": "Ordem no kit. O 1 é o produto principal. Vazio, ele vai para o fim.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "banco": {
+                        "coluna": "posicao"
+                    }
+                },
+                "componente": {
+                    "caption": "Produto",
+                    "hint": "Digite o código, o SKU ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "requerido": true,
+                    "nova_linha": true,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "sku": {
+                            "caption": "SKU",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 16,
+                            "banco": {
+                                "coluna": "sku"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Descrição",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        },
+                        "un": {
+                            "caption": "Unidade",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "leitura",
+                            "largura": 7,
+                            "banco": {
+                                "coluna": "id_unidade",
+                                "tabela": "unidade",
+                                "chave": "id",
+                                "exibir": "sigla"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_componente",
+                        "tabela": "produto",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "quantidade": {
+                    "caption": "Quantidade",
+                    "hint": "Quantas unidades dele vão no kit.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "requerido": true,
+                    "valor_inicial": 1,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "quantidade"
+                    }
+                },
+                "percentual_nota": {
+                    "caption": "% na nota",
+                    "hint": "Parte do preço do kit que é deste produto, na nota. Preencha em todos, somando 100, ou em nenhum.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "soma": true,
+                    "banco": {
+                        "coluna": "percentual_nota"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "produto_kit",
+                "ligacao": "id_produto"
+            }
+        },
+        "composicao": {
+            "caption": "Composição",
+            "hint": "Ficha técnica: o que é gasto para preparar uma unidade. Só para o tipo Composto.",
+            "tipo": "lista",
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "ingrediente": {
+                    "caption": "Ingrediente",
+                    "hint": "Digite o código, o SKU ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "requerido": true,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "sku": {
+                            "caption": "SKU",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 16,
+                            "banco": {
+                                "coluna": "sku"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Descrição",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        },
+                        "un": {
+                            "caption": "Unidade",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "leitura",
+                            "largura": 7,
+                            "banco": {
+                                "coluna": "id_unidade",
+                                "tabela": "unidade",
+                                "chave": "id",
+                                "exibir": "sigla"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_ingrediente",
+                        "tabela": "produto",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "quantidade": {
+                    "caption": "Quantidade",
+                    "hint": "Quanto gasta, na unidade do ingrediente. Uma dose de 50 ml gasta 0,05 de uma garrafa de 1 litro.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "requerido": true,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "quantidade"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "produto_composicao",
+                "ligacao": "id_produto"
+            }
+        },
+        "embalagens": {
+            "caption": "Outras embalagens",
+            "hint": "Outras formas de vender o mesmo produto, com o mesmo estoque, como o fardo ou a caixa.",
+            "tipo": "lista",
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "unidade": {
+                    "caption": "Unidade",
+                    "hint": "Unidade desta embalagem, como FARDO ou CX. Digite a sigla ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "requerido": true,
+                    "campos": {
+                        "id": {
+                            "caption": "Código interno",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "sigla": {
+                            "caption": "Unidade",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "banco": {
+                                "coluna": "sigla"
+                            }
+                        },
+                        "descricao": {
+                            "caption": "Descrição",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "descricao"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_unidade",
+                        "tabela": "unidade",
+                        "chave": "id",
+                        "exibir": "descricao"
+                    }
+                },
+                "fator": {
+                    "caption": "Quantas unidades",
+                    "hint": "Quantas unidades do produto vêm dentro, como 12 em um fardo de 12 latas.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "requerido": true,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "fator"
+                    }
+                },
+                "preco_venda": {
+                    "caption": "Preço de venda",
+                    "hint": "Preço da embalagem fechada. Vazio, vale o preço do produto vezes a quantidade.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "banco": {
+                        "coluna": "preco_venda"
+                    }
+                },
+                "gtin": {
+                    "caption": "GTIN",
+                    "hint": "Código de barras oficial desta embalagem, com 8, 12, 13 ou 14 números.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 14,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "gtin"
+                    }
+                },
+                "codigo_barras": {
+                    "caption": "Outro código de barras",
+                    "hint": "Código que não é um GTIN. De 3 a 30 letras ou números.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 30,
+                    "tamanho_minimo": 3,
+                    "banco": {
+                        "coluna": "codigo_barras"
+                    }
+                },
+                "ativo": {
+                    "caption": "Ativo",
+                    "hint": "Desmarque se ela não é mais vendida.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "valor_inicial": true,
+                    "banco": {
+                        "coluna": "ativo"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "produto_embalagem",
+                "ligacao": "id_produto"
+            }
+        }
+    }
+}

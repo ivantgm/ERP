@@ -1,0 +1,53 @@
+{
+    "id": 1,
+    "nome": "João da Silva",
+    "fantasia": "",
+    "cpf_cnpj": "52998224725",
+    "rg_ie": "",
+    "ie": "",
+    "indicador_ie": 9,
+    "suframa": "",
+    "nascimento": "1980-05-20",
+    "enderecos": [
+        {
+            "id": 1,
+            "cep": "13010000",
+            "rua": "Rua das Flores",
+            "numero": "10",
+            "complemento": "",
+            "bairro": "Centro",
+            "municipio": {
+                "id": 1,
+                "cod_ibge": 3509502,
+                "nome": "Campinas",
+                "uf": "SP"
+            },
+            "padrao": true
+        }
+    ],
+    "telefones": [
+        {
+            "id": 1,
+            "descricao": "Celular",
+            "numero": "19999990000",
+            "padrao": true
+        }
+    ],
+    "emails": [
+        {
+            "id": 1,
+            "descricao": "Pessoal",
+            "email": "joao@example.com",
+            "padrao": true
+        }
+    ],
+    "conta_corrente": [
+        {
+            "id": 1,
+            "data": "2026-12-25",
+            "historico": "Pagamento recebido",
+            "obs": "",
+            "valor": 150.5
+        }
+    ]
+}

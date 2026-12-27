@@ -1,0 +1,1420 @@
+{
+    "versao": 1,
+    "caption": "Famílias tributárias",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "familia_tributaria"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Nome do tipo de produto, como Camisetas nacionais. Muitos produtos podem usar a mesma família. Não pode ser igual ao de outra.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "tamanho_maximo": 40,
+            "banco": {
+                "coluna": "nome"
+            }
+        },
+        "cest": {
+            "caption": "CEST",
+            "hint": "Código Especificador da Substituição Tributária, com 7 números. Precisa dele o produto que tem ST.",
+            "tipo": "texto",
+            "editavel": true,
+            "mascara": "99.999.99",
+            "banco": {
+                "coluna": "cest"
+            }
+        },
+        "ex_tipi": {
+            "caption": "EX TIPI",
+            "hint": "Exceção da tabela do IPI, com 2 ou 3 números. Quase sempre fica vazio.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 3,
+            "banco": {
+                "coluna": "ex_tipi"
+            }
+        },
+        "ncm": {
+            "caption": "NCM",
+            "hint": "NCM dos produtos desta família. Digite o código ou parte da descrição. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "requerido": true,
+            "campos": {
+                "id": {
+                    "caption": "Código interno",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "codigo": {
+                    "caption": "NCM",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "mascara": "9999.99.99",
+                    "lookup": "chave",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "codigo"
+                    }
+                },
+                "descricao": {
+                    "caption": "Descrição",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "banco": {
+                        "coluna": "descricao"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_ncm",
+                "tabela": "ncm",
+                "chave": "id",
+                "exibir": "descricao"
+            }
+        },
+        "origem_tipo": {
+            "caption": "Procedência",
+            "hint": "Se a empresa fabrica, compra para revender ou importa o produto.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes": [
+                {
+                    "valor": "F",
+                    "caption": "Fabricação própria"
+                },
+                {
+                    "valor": "R",
+                    "caption": "Revenda"
+                },
+                {
+                    "valor": "I",
+                    "caption": "Importação direta"
+                }
+            ],
+            "valor_inicial": "R",
+            "nova_linha": true,
+            "banco": {
+                "coluna": "origem_tipo"
+            }
+        },
+        "origem": {
+            "caption": "Origem da mercadoria",
+            "hint": "Origem que vai na nota, de 0 a 8. As 3, 5 e 8 pedem o número da FCI no produto.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes": [
+                {
+                    "valor": "0",
+                    "caption": "0 Nacional"
+                },
+                {
+                    "valor": "1",
+                    "caption": "1 Estrangeira, importação direta"
+                },
+                {
+                    "valor": "2",
+                    "caption": "2 Estrangeira, comprada no Brasil"
+                },
+                {
+                    "valor": "3",
+                    "caption": "3 Nacional, mais de 40% e até 70% importado"
+                },
+                {
+                    "valor": "4",
+                    "caption": "4 Nacional, processo produtivo básico"
+                },
+                {
+                    "valor": "5",
+                    "caption": "5 Nacional, até 40% importado"
+                },
+                {
+                    "valor": "6",
+                    "caption": "6 Estrangeira, importação direta, sem similar"
+                },
+                {
+                    "valor": "7",
+                    "caption": "7 Estrangeira, comprada no Brasil, sem similar"
+                },
+                {
+                    "valor": "8",
+                    "caption": "8 Nacional, mais de 70% importado"
+                }
+            ],
+            "valor_inicial": 0,
+            "banco": {
+                "coluna": "origem"
+            }
+        },
+        "info_adicional": {
+            "caption": "Informação adicional do item",
+            "hint": "Texto que sai junto de cada item desta família na nota. Pode ficar vazio.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 500,
+            "linhas": 2,
+            "nova_linha": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "info_adicional"
+            }
+        },
+        "regras": {
+            "caption": "Regras",
+            "hint": "Uma regra para cada situação e período. A nota usa a mais específica entre as que valem no dia. Use Novo para acrescentar e Editar, ou dois cliques, para alterar.",
+            "tipo": "lista",
+            "ajuda": "regras-tributarias",
+            "ordem": [
+                {
+                    "campo": "vigencia_inicio",
+                    "decrescente": true
+                },
+                {
+                    "campo": "id"
+                }
+            ],
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "vigencia_inicio": {
+                    "caption": "Início",
+                    "hint": "Primeiro dia em que vale.",
+                    "tipo": "data",
+                    "editavel": true,
+                    "requerido": true,
+                    "banco": {
+                        "coluna": "vigencia_inicio"
+                    }
+                },
+                "vigencia_fim": {
+                    "caption": "Fim",
+                    "hint": "Último dia em que vale. Vazio quer dizer sem prazo.",
+                    "tipo": "data",
+                    "editavel": true,
+                    "banco": {
+                        "coluna": "vigencia_fim"
+                    }
+                },
+                "natureza": {
+                    "caption": "Natureza",
+                    "hint": "Natureza da operação em que a regra vale. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "requerido": true,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 6,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Natureza",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_natureza",
+                        "tabela": "natureza_operacao",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "regime": {
+                    "caption": "Regime",
+                    "hint": "Simples vale para as empresas do Simples Nacional e para o MEI. Normal vale para o Regime Normal e para o Simples com excesso de sublimite.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "requerido": true,
+                    "opcoes": [
+                        {
+                            "valor": "S",
+                            "caption": "Simples"
+                        },
+                        {
+                            "valor": "N",
+                            "caption": "Normal"
+                        }
+                    ],
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "regime"
+                    }
+                },
+                "uf_origem": {
+                    "caption": "UF de origem",
+                    "hint": "Estado da empresa que emite a nota. Vazio vale para todos.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "opcoes_tabela": {
+                        "tabela": "uf",
+                        "valor": "uf"
+                    },
+                    "banco": {
+                        "coluna": "uf_origem"
+                    }
+                },
+                "destino": {
+                    "caption": "Destino",
+                    "hint": "Se a mercadoria fica no mesmo estado ou vai para outro.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "requerido": true,
+                    "opcoes": [
+                        {
+                            "valor": "D",
+                            "caption": "Dentro do estado"
+                        },
+                        {
+                            "valor": "F",
+                            "caption": "Fora do estado"
+                        }
+                    ],
+                    "banco": {
+                        "coluna": "destino"
+                    }
+                },
+                "uf_destino": {
+                    "caption": "UF de destino",
+                    "hint": "Estado de quem recebe. Vazio vale para todos.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "opcoes_tabela": {
+                        "tabela": "uf",
+                        "valor": "uf"
+                    },
+                    "banco": {
+                        "coluna": "uf_destino"
+                    }
+                },
+                "destinatario": {
+                    "caption": "Destinatário",
+                    "hint": "Quem recebe a mercadoria. A regra de um destinatário certo vale mais que a de Todos.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "requerido": true,
+                    "opcoes": [
+                        {
+                            "valor": "T",
+                            "caption": "Todos"
+                        },
+                        {
+                            "valor": "N",
+                            "caption": "Consumidor não contribuinte"
+                        },
+                        {
+                            "valor": "C",
+                            "caption": "Consumidor contribuinte"
+                        },
+                        {
+                            "valor": "R",
+                            "caption": "Revenda"
+                        }
+                    ],
+                    "valor_inicial": "T",
+                    "banco": {
+                        "coluna": "destinatario"
+                    }
+                },
+                "cfop": {
+                    "caption": "CFOP",
+                    "hint": "Código fiscal da operação. Digite o código ou parte da descrição. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "requerido": true,
+                    "nova_linha": true,
+                    "campos": {
+                        "id": {
+                            "caption": "Código interno",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "banco": {
+                                "coluna": "id"
+                            },
+                            "na_tabela": false
+                        },
+                        "codigo": {
+                            "caption": "CFOP",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "mascara": "9.999",
+                            "lookup": "chave",
+                            "banco": {
+                                "coluna": "codigo"
+                            }
+                        },
+                        "descricao": {
+                            "caption": "Descrição",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "descricao"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_cfop",
+                        "tabela": "cfop",
+                        "chave": "id",
+                        "exibir": "descricao"
+                    }
+                },
+                "csosn": {
+                    "caption": "CSOSN",
+                    "hint": "Situação do ICMS no regime Simples.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "opcoes": [
+                        {
+                            "valor": "101",
+                            "caption": "101 Tributada com crédito"
+                        },
+                        {
+                            "valor": "102",
+                            "caption": "102 Tributada sem crédito"
+                        },
+                        {
+                            "valor": "103",
+                            "caption": "103 Isenta por faixa de receita"
+                        },
+                        {
+                            "valor": "201",
+                            "caption": "201 Com crédito e ST"
+                        },
+                        {
+                            "valor": "202",
+                            "caption": "202 Sem crédito e com ST"
+                        },
+                        {
+                            "valor": "203",
+                            "caption": "203 Isenta por faixa de receita, com ST"
+                        },
+                        {
+                            "valor": "300",
+                            "caption": "300 Imune"
+                        },
+                        {
+                            "valor": "400",
+                            "caption": "400 Não tributada"
+                        },
+                        {
+                            "valor": "500",
+                            "caption": "500 ICMS já cobrado por ST"
+                        },
+                        {
+                            "valor": "900",
+                            "caption": "900 Outros"
+                        }
+                    ],
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "csosn"
+                    }
+                },
+                "cst_icms": {
+                    "caption": "CST do ICMS",
+                    "hint": "Situação do ICMS no regime Normal.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "opcoes": [
+                        {
+                            "valor": "00",
+                            "caption": "00 Tributada integralmente"
+                        },
+                        {
+                            "valor": "10",
+                            "caption": "10 Tributada com ST"
+                        },
+                        {
+                            "valor": "20",
+                            "caption": "20 Com redução de base"
+                        },
+                        {
+                            "valor": "30",
+                            "caption": "30 Isenta ou não tributada, com ST"
+                        },
+                        {
+                            "valor": "40",
+                            "caption": "40 Isenta"
+                        },
+                        {
+                            "valor": "41",
+                            "caption": "41 Não tributada"
+                        },
+                        {
+                            "valor": "50",
+                            "caption": "50 Suspensão"
+                        },
+                        {
+                            "valor": "51",
+                            "caption": "51 Diferimento"
+                        },
+                        {
+                            "valor": "60",
+                            "caption": "60 ICMS já cobrado por ST"
+                        },
+                        {
+                            "valor": "70",
+                            "caption": "70 Com redução de base e ST"
+                        },
+                        {
+                            "valor": "90",
+                            "caption": "90 Outras"
+                        }
+                    ],
+                    "banco": {
+                        "coluna": "cst_icms"
+                    }
+                },
+                "icms": {
+                    "caption": "ICMS",
+                    "hint": "Alíquota, redução e benefícios do ICMS.",
+                    "tipo": "objeto",
+                    "campos": {
+                        "mod_bc": {
+                            "caption": "Base de cálculo",
+                            "hint": "Como a base do ICMS é formada. O comum é o valor da operação.",
+                            "tipo": "lista_fechada",
+                            "editavel": true,
+                            "opcoes": [
+                                {
+                                    "valor": "0",
+                                    "caption": "Margem de valor agregado"
+                                },
+                                {
+                                    "valor": "1",
+                                    "caption": "Pauta"
+                                },
+                                {
+                                    "valor": "2",
+                                    "caption": "Preço tabelado máximo"
+                                },
+                                {
+                                    "valor": "3",
+                                    "caption": "Valor da operação"
+                                }
+                            ],
+                            "valor_inicial": 3,
+                            "banco": {
+                                "coluna": "mod_bc"
+                            }
+                        },
+                        "aliq_icms": {
+                            "caption": "Alíquota %",
+                            "hint": "Só se for diferente da padrão. Vazia, dentro do estado vale a da tabela de alíquotas de ICMS por estado, e entre estados, a de 4%, 7% ou 12%.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "aliq_icms"
+                            }
+                        },
+                        "reducao_bc": {
+                            "caption": "Redução da base %",
+                            "hint": "Quanto a base do ICMS diminui, em %.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 4,
+                            "banco": {
+                                "coluna": "reducao_bc"
+                            }
+                        },
+                        "dif_icms": {
+                            "caption": "Diferimento %",
+                            "hint": "Parte do ICMS que fica para depois, em %, nos CST 51 e 90.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 4,
+                            "banco": {
+                                "coluna": "dif_icms"
+                            }
+                        },
+                        "mot_deson": {
+                            "caption": "Motivo da desoneração",
+                            "hint": "Por que o ICMS não é cobrado, nos CST 20, 30, 40, 41, 50, 70 e 90.",
+                            "tipo": "lista_fechada",
+                            "editavel": true,
+                            "opcoes": [
+                                {
+                                    "valor": "1",
+                                    "caption": "Táxi"
+                                },
+                                {
+                                    "valor": "3",
+                                    "caption": "Produtor agropecuário"
+                                },
+                                {
+                                    "valor": "4",
+                                    "caption": "Frotista ou locadora"
+                                },
+                                {
+                                    "valor": "5",
+                                    "caption": "Diplomático ou consular"
+                                },
+                                {
+                                    "valor": "6",
+                                    "caption": "Utilitários e motos da Amazônia Ocidental"
+                                },
+                                {
+                                    "valor": "7",
+                                    "caption": "Suframa"
+                                },
+                                {
+                                    "valor": "8",
+                                    "caption": "Venda a órgão público"
+                                },
+                                {
+                                    "valor": "9",
+                                    "caption": "Outros"
+                                },
+                                {
+                                    "valor": "10",
+                                    "caption": "Deficiente condutor"
+                                },
+                                {
+                                    "valor": "11",
+                                    "caption": "Deficiente não condutor"
+                                },
+                                {
+                                    "valor": "12",
+                                    "caption": "Fomento e desenvolvimento agropecuário"
+                                },
+                                {
+                                    "valor": "90",
+                                    "caption": "Solicitado pelo fisco"
+                                }
+                            ],
+                            "nova_linha": true,
+                            "banco": {
+                                "coluna": "mot_deson"
+                            }
+                        },
+                        "deduz_deson": {
+                            "caption": "Desoneração deduz do total",
+                            "hint": "Marque se o valor do ICMS desonerado diminui o total da nota.",
+                            "tipo": "sim_nao",
+                            "editavel": true,
+                            "banco": {
+                                "coluna": "deduz_deson"
+                            }
+                        },
+                        "cbenef": {
+                            "caption": "Código do benefício",
+                            "hint": "Código do benefício fiscal (cBenef), nos estados que exigem.",
+                            "tipo": "texto",
+                            "editavel": true,
+                            "tamanho_maximo": 10,
+                            "caixa": "upper",
+                            "nova_linha": true,
+                            "banco": {
+                                "coluna": "cbenef"
+                            }
+                        },
+                        "cbenef_rbc": {
+                            "caption": "Benefício da redução",
+                            "hint": "Código do benefício fiscal da redução de base (cBenefRBC). Só Santa Catarina exige.",
+                            "tipo": "texto",
+                            "editavel": true,
+                            "tamanho_maximo": 10,
+                            "caixa": "upper",
+                            "banco": {
+                                "coluna": "cbenef_rbc"
+                            }
+                        },
+                        "ccred_presumido": {
+                            "caption": "Crédito presumido",
+                            "hint": "Código do crédito presumido de ICMS, só nos estados que usam.",
+                            "tipo": "texto",
+                            "editavel": true,
+                            "tamanho_maximo": 10,
+                            "caixa": "upper",
+                            "banco": {
+                                "coluna": "ccred_presumido"
+                            }
+                        },
+                        "aliq_cred_presumido": {
+                            "caption": "Crédito presumido %",
+                            "hint": "Percentual do crédito presumido de ICMS.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 4,
+                            "banco": {
+                                "coluna": "aliq_cred_presumido"
+                            }
+                        },
+                        "aliq_icms_destino": {
+                            "caption": "Alíquota no destino %",
+                            "hint": "Alíquota interna do estado de destino, para o DIFAL. Vazia, vale a da tabela de alíquotas de ICMS por estado.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "nova_linha": true,
+                            "banco": {
+                                "coluna": "aliq_icms_destino"
+                            }
+                        },
+                        "aliq_fcp": {
+                            "caption": "FCP %",
+                            "hint": "Fundo de combate à pobreza, em %. Vazio, vale o da tabela de alíquotas de ICMS por estado.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "aliq_fcp"
+                            }
+                        }
+                    }
+                },
+                "st": {
+                    "caption": "ST",
+                    "hint": "Substituição tributária do ICMS.",
+                    "tipo": "objeto",
+                    "campos": {
+                        "mod_bc_st": {
+                            "caption": "Base de cálculo da ST",
+                            "hint": "Como a base da ST é formada. O comum é a margem de valor agregado.",
+                            "tipo": "lista_fechada",
+                            "editavel": true,
+                            "opcoes": [
+                                {
+                                    "valor": "0",
+                                    "caption": "Preço tabelado ou máximo sugerido"
+                                },
+                                {
+                                    "valor": "1",
+                                    "caption": "Lista negativa"
+                                },
+                                {
+                                    "valor": "2",
+                                    "caption": "Lista positiva"
+                                },
+                                {
+                                    "valor": "3",
+                                    "caption": "Lista neutra"
+                                },
+                                {
+                                    "valor": "4",
+                                    "caption": "Margem de valor agregado (MVA)"
+                                },
+                                {
+                                    "valor": "5",
+                                    "caption": "Pauta"
+                                },
+                                {
+                                    "valor": "6",
+                                    "caption": "Valor da operação"
+                                }
+                            ],
+                            "valor_inicial": 4,
+                            "banco": {
+                                "coluna": "mod_bc_st"
+                            }
+                        },
+                        "mva": {
+                            "caption": "MVA %",
+                            "hint": "Margem de valor agregado, em %.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 4,
+                            "banco": {
+                                "coluna": "mva"
+                            }
+                        },
+                        "pauta_st": {
+                            "caption": "Valor da pauta",
+                            "hint": "Valor da base por unidade, quando ela é por pauta ou preço tabelado.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "pauta_st"
+                            }
+                        },
+                        "aliq_icms_st": {
+                            "caption": "Alíquota da ST %",
+                            "hint": "Alíquota do ICMS da ST no estado de destino.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "nova_linha": true,
+                            "banco": {
+                                "coluna": "aliq_icms_st"
+                            }
+                        },
+                        "reducao_bc_st": {
+                            "caption": "Redução da base da ST %",
+                            "hint": "Quanto a base da ST diminui, em %.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 4,
+                            "banco": {
+                                "coluna": "reducao_bc_st"
+                            }
+                        },
+                        "aliq_fcp_st": {
+                            "caption": "FCP da ST %",
+                            "hint": "Fundo de combate à pobreza da ST, em %.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "aliq_fcp_st"
+                            }
+                        },
+                        "aliq_st_retido": {
+                            "caption": "ST retido %",
+                            "hint": "Alíquota da ST já paga na compra, com o FCP, no CST 60 e no CSOSN 500.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "nova_linha": true,
+                            "banco": {
+                                "coluna": "aliq_st_retido"
+                            }
+                        },
+                        "aliq_fcp_st_retido": {
+                            "caption": "FCP da ST retido %",
+                            "hint": "Alíquota do FCP da ST já paga na compra.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "aliq_fcp_st_retido"
+                            }
+                        }
+                    }
+                },
+                "federais": {
+                    "caption": "IPI, PIS e Cofins",
+                    "hint": "IPI, PIS e Cofins.",
+                    "tipo": "objeto",
+                    "campos": {
+                        "cst_ipi": {
+                            "caption": "CST do IPI",
+                            "hint": "Situação do IPI. Vazio, a nota sai sem o grupo do IPI.",
+                            "tipo": "lista_fechada",
+                            "editavel": true,
+                            "opcoes": [
+                                {
+                                    "valor": "00",
+                                    "caption": "00 Entrada com crédito"
+                                },
+                                {
+                                    "valor": "01",
+                                    "caption": "01 Entrada tributada com alíquota zero"
+                                },
+                                {
+                                    "valor": "02",
+                                    "caption": "02 Entrada isenta"
+                                },
+                                {
+                                    "valor": "03",
+                                    "caption": "03 Entrada não tributada"
+                                },
+                                {
+                                    "valor": "04",
+                                    "caption": "04 Entrada imune"
+                                },
+                                {
+                                    "valor": "05",
+                                    "caption": "05 Entrada com suspensão"
+                                },
+                                {
+                                    "valor": "49",
+                                    "caption": "49 Outras entradas"
+                                },
+                                {
+                                    "valor": "50",
+                                    "caption": "50 Saída tributada"
+                                },
+                                {
+                                    "valor": "51",
+                                    "caption": "51 Saída tributada com alíquota zero"
+                                },
+                                {
+                                    "valor": "52",
+                                    "caption": "52 Saída isenta"
+                                },
+                                {
+                                    "valor": "53",
+                                    "caption": "53 Saída não tributada"
+                                },
+                                {
+                                    "valor": "54",
+                                    "caption": "54 Saída imune"
+                                },
+                                {
+                                    "valor": "55",
+                                    "caption": "55 Saída com suspensão"
+                                },
+                                {
+                                    "valor": "99",
+                                    "caption": "99 Outras saídas"
+                                }
+                            ],
+                            "banco": {
+                                "coluna": "cst_ipi"
+                            }
+                        },
+                        "enq_ipi": {
+                            "caption": "Enquadramento do IPI",
+                            "hint": "Código de enquadramento legal do IPI, com 3 números. O comum é 999.",
+                            "tipo": "texto",
+                            "editavel": true,
+                            "mascara": "999",
+                            "banco": {
+                                "coluna": "enq_ipi"
+                            }
+                        },
+                        "aliq_ipi": {
+                            "caption": "IPI %",
+                            "hint": "Alíquota do IPI.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "aliq_ipi"
+                            }
+                        },
+                        "cst_pis": {
+                            "caption": "CST do PIS",
+                            "hint": "Situação do PIS.",
+                            "tipo": "lista_fechada",
+                            "editavel": true,
+                            "opcoes": [
+                                {
+                                    "valor": "01",
+                                    "caption": "01 Tributável, alíquota básica"
+                                },
+                                {
+                                    "valor": "02",
+                                    "caption": "02 Tributável, alíquota diferenciada"
+                                },
+                                {
+                                    "valor": "03",
+                                    "caption": "03 Tributável por quantidade"
+                                },
+                                {
+                                    "valor": "04",
+                                    "caption": "04 Monofásica, revenda a alíquota zero"
+                                },
+                                {
+                                    "valor": "05",
+                                    "caption": "05 Substituição tributária"
+                                },
+                                {
+                                    "valor": "06",
+                                    "caption": "06 Tributável a alíquota zero"
+                                },
+                                {
+                                    "valor": "07",
+                                    "caption": "07 Isenta"
+                                },
+                                {
+                                    "valor": "08",
+                                    "caption": "08 Sem incidência"
+                                },
+                                {
+                                    "valor": "09",
+                                    "caption": "09 Com suspensão"
+                                },
+                                {
+                                    "valor": "49",
+                                    "caption": "49 Outras saídas"
+                                },
+                                {
+                                    "valor": "50",
+                                    "caption": "50 Crédito, só receita tributada"
+                                },
+                                {
+                                    "valor": "51",
+                                    "caption": "51 Crédito, só receita não tributada"
+                                },
+                                {
+                                    "valor": "52",
+                                    "caption": "52 Crédito, só exportação"
+                                },
+                                {
+                                    "valor": "53",
+                                    "caption": "53 Crédito, tributada e não tributada"
+                                },
+                                {
+                                    "valor": "54",
+                                    "caption": "54 Crédito, tributada e exportação"
+                                },
+                                {
+                                    "valor": "55",
+                                    "caption": "55 Crédito, não tributada e exportação"
+                                },
+                                {
+                                    "valor": "56",
+                                    "caption": "56 Crédito, todas as receitas"
+                                },
+                                {
+                                    "valor": "60",
+                                    "caption": "60 Crédito presumido, só receita tributada"
+                                },
+                                {
+                                    "valor": "61",
+                                    "caption": "61 Crédito presumido, só não tributada"
+                                },
+                                {
+                                    "valor": "62",
+                                    "caption": "62 Crédito presumido, só exportação"
+                                },
+                                {
+                                    "valor": "63",
+                                    "caption": "63 Crédito presumido, tributada e não tributada"
+                                },
+                                {
+                                    "valor": "64",
+                                    "caption": "64 Crédito presumido, tributada e exportação"
+                                },
+                                {
+                                    "valor": "65",
+                                    "caption": "65 Crédito presumido, não tributada e exportação"
+                                },
+                                {
+                                    "valor": "66",
+                                    "caption": "66 Crédito presumido, todas as receitas"
+                                },
+                                {
+                                    "valor": "67",
+                                    "caption": "67 Crédito presumido, outras"
+                                },
+                                {
+                                    "valor": "70",
+                                    "caption": "70 Aquisição sem crédito"
+                                },
+                                {
+                                    "valor": "71",
+                                    "caption": "71 Aquisição isenta"
+                                },
+                                {
+                                    "valor": "72",
+                                    "caption": "72 Aquisição com suspensão"
+                                },
+                                {
+                                    "valor": "73",
+                                    "caption": "73 Aquisição a alíquota zero"
+                                },
+                                {
+                                    "valor": "74",
+                                    "caption": "74 Aquisição sem incidência"
+                                },
+                                {
+                                    "valor": "75",
+                                    "caption": "75 Aquisição por substituição tributária"
+                                },
+                                {
+                                    "valor": "98",
+                                    "caption": "98 Outras entradas"
+                                },
+                                {
+                                    "valor": "99",
+                                    "caption": "99 Outras"
+                                }
+                            ],
+                            "nova_linha": true,
+                            "banco": {
+                                "coluna": "cst_pis"
+                            }
+                        },
+                        "aliq_pis": {
+                            "caption": "PIS %",
+                            "hint": "Alíquota do PIS.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 4,
+                            "banco": {
+                                "coluna": "aliq_pis"
+                            }
+                        },
+                        "cst_cofins": {
+                            "caption": "CST da Cofins",
+                            "hint": "Situação da Cofins.",
+                            "tipo": "lista_fechada",
+                            "editavel": true,
+                            "opcoes": [
+                                {
+                                    "valor": "01",
+                                    "caption": "01 Tributável, alíquota básica"
+                                },
+                                {
+                                    "valor": "02",
+                                    "caption": "02 Tributável, alíquota diferenciada"
+                                },
+                                {
+                                    "valor": "03",
+                                    "caption": "03 Tributável por quantidade"
+                                },
+                                {
+                                    "valor": "04",
+                                    "caption": "04 Monofásica, revenda a alíquota zero"
+                                },
+                                {
+                                    "valor": "05",
+                                    "caption": "05 Substituição tributária"
+                                },
+                                {
+                                    "valor": "06",
+                                    "caption": "06 Tributável a alíquota zero"
+                                },
+                                {
+                                    "valor": "07",
+                                    "caption": "07 Isenta"
+                                },
+                                {
+                                    "valor": "08",
+                                    "caption": "08 Sem incidência"
+                                },
+                                {
+                                    "valor": "09",
+                                    "caption": "09 Com suspensão"
+                                },
+                                {
+                                    "valor": "49",
+                                    "caption": "49 Outras saídas"
+                                },
+                                {
+                                    "valor": "50",
+                                    "caption": "50 Crédito, só receita tributada"
+                                },
+                                {
+                                    "valor": "51",
+                                    "caption": "51 Crédito, só receita não tributada"
+                                },
+                                {
+                                    "valor": "52",
+                                    "caption": "52 Crédito, só exportação"
+                                },
+                                {
+                                    "valor": "53",
+                                    "caption": "53 Crédito, tributada e não tributada"
+                                },
+                                {
+                                    "valor": "54",
+                                    "caption": "54 Crédito, tributada e exportação"
+                                },
+                                {
+                                    "valor": "55",
+                                    "caption": "55 Crédito, não tributada e exportação"
+                                },
+                                {
+                                    "valor": "56",
+                                    "caption": "56 Crédito, todas as receitas"
+                                },
+                                {
+                                    "valor": "60",
+                                    "caption": "60 Crédito presumido, só receita tributada"
+                                },
+                                {
+                                    "valor": "61",
+                                    "caption": "61 Crédito presumido, só não tributada"
+                                },
+                                {
+                                    "valor": "62",
+                                    "caption": "62 Crédito presumido, só exportação"
+                                },
+                                {
+                                    "valor": "63",
+                                    "caption": "63 Crédito presumido, tributada e não tributada"
+                                },
+                                {
+                                    "valor": "64",
+                                    "caption": "64 Crédito presumido, tributada e exportação"
+                                },
+                                {
+                                    "valor": "65",
+                                    "caption": "65 Crédito presumido, não tributada e exportação"
+                                },
+                                {
+                                    "valor": "66",
+                                    "caption": "66 Crédito presumido, todas as receitas"
+                                },
+                                {
+                                    "valor": "67",
+                                    "caption": "67 Crédito presumido, outras"
+                                },
+                                {
+                                    "valor": "70",
+                                    "caption": "70 Aquisição sem crédito"
+                                },
+                                {
+                                    "valor": "71",
+                                    "caption": "71 Aquisição isenta"
+                                },
+                                {
+                                    "valor": "72",
+                                    "caption": "72 Aquisição com suspensão"
+                                },
+                                {
+                                    "valor": "73",
+                                    "caption": "73 Aquisição a alíquota zero"
+                                },
+                                {
+                                    "valor": "74",
+                                    "caption": "74 Aquisição sem incidência"
+                                },
+                                {
+                                    "valor": "75",
+                                    "caption": "75 Aquisição por substituição tributária"
+                                },
+                                {
+                                    "valor": "98",
+                                    "caption": "98 Outras entradas"
+                                },
+                                {
+                                    "valor": "99",
+                                    "caption": "99 Outras"
+                                }
+                            ],
+                            "nova_linha": true,
+                            "banco": {
+                                "coluna": "cst_cofins"
+                            }
+                        },
+                        "aliq_cofins": {
+                            "caption": "Cofins %",
+                            "hint": "Alíquota da Cofins.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 4,
+                            "banco": {
+                                "coluna": "aliq_cofins"
+                            }
+                        }
+                    }
+                },
+                "reforma": {
+                    "caption": "IBS, CBS e Seletivo",
+                    "hint": "IBS, CBS, Imposto Seletivo e a atividade do Simples. As alíquotas do IBS e da CBS vêm da tabela delas.",
+                    "tipo": "objeto",
+                    "campos": {
+                        "cclasstrib": {
+                            "caption": "Classificação do IBS e da CBS",
+                            "hint": "Classificação do item no IBS e na CBS. O CST são os três primeiros números. Digite o código ou parte da descrição. F3 pesquisa e F2 abre o cadastro.",
+                            "tipo": "objeto",
+                            "editavel": true,
+                            "campos": {
+                                "id": {
+                                    "caption": "Código interno",
+                                    "tipo": "inteiro",
+                                    "editavel": false,
+                                    "banco": {
+                                        "coluna": "id"
+                                    }
+                                },
+                                "codigo": {
+                                    "caption": "cClassTrib",
+                                    "tipo": "texto",
+                                    "editavel": false,
+                                    "mascara": "999999",
+                                    "lookup": "chave",
+                                    "banco": {
+                                        "coluna": "codigo"
+                                    }
+                                },
+                                "descricao": {
+                                    "caption": "Descrição",
+                                    "tipo": "texto",
+                                    "editavel": false,
+                                    "lookup": "pesquisa",
+                                    "banco": {
+                                        "coluna": "descricao"
+                                    }
+                                }
+                            },
+                            "banco": {
+                                "gravar": "lookup",
+                                "coluna": "id_cclasstrib",
+                                "tabela": "cclasstrib",
+                                "chave": "id",
+                                "exibir": "descricao"
+                            }
+                        },
+                        "cclasstrib_reg": {
+                            "caption": "Classificação da tributação regular",
+                            "hint": "Só quando a classificação de cima exige: como o item seria tributado sem o benefício. Digite o código ou parte da descrição. F3 pesquisa e F2 abre o cadastro.",
+                            "tipo": "objeto",
+                            "editavel": true,
+                            "nova_linha": true,
+                            "campos": {
+                                "id": {
+                                    "caption": "Código interno",
+                                    "tipo": "inteiro",
+                                    "editavel": false,
+                                    "banco": {
+                                        "coluna": "id"
+                                    }
+                                },
+                                "codigo": {
+                                    "caption": "cClassTrib",
+                                    "tipo": "texto",
+                                    "editavel": false,
+                                    "mascara": "999999",
+                                    "lookup": "chave",
+                                    "banco": {
+                                        "coluna": "codigo"
+                                    }
+                                },
+                                "descricao": {
+                                    "caption": "Descrição",
+                                    "tipo": "texto",
+                                    "editavel": false,
+                                    "lookup": "pesquisa",
+                                    "banco": {
+                                        "coluna": "descricao"
+                                    }
+                                }
+                            },
+                            "banco": {
+                                "gravar": "lookup",
+                                "coluna": "id_cclasstrib_reg",
+                                "tabela": "cclasstrib",
+                                "chave": "id",
+                                "exibir": "descricao"
+                            }
+                        },
+                        "cclasstrib_is": {
+                            "caption": "Classificação do Imposto Seletivo",
+                            "hint": "Só para produto sujeito ao Imposto Seletivo. Na revenda do que já pagou o imposto, é o 410003. Digite o código ou parte da descrição. F3 pesquisa e F2 abre o cadastro.",
+                            "tipo": "objeto",
+                            "editavel": true,
+                            "nova_linha": true,
+                            "campos": {
+                                "id": {
+                                    "caption": "Código interno",
+                                    "tipo": "inteiro",
+                                    "editavel": false,
+                                    "banco": {
+                                        "coluna": "id"
+                                    }
+                                },
+                                "codigo": {
+                                    "caption": "cClassTribIS",
+                                    "tipo": "texto",
+                                    "editavel": false,
+                                    "mascara": "999999",
+                                    "lookup": "chave",
+                                    "banco": {
+                                        "coluna": "codigo"
+                                    }
+                                },
+                                "descricao": {
+                                    "caption": "Descrição",
+                                    "tipo": "texto",
+                                    "editavel": false,
+                                    "lookup": "pesquisa",
+                                    "banco": {
+                                        "coluna": "descricao"
+                                    }
+                                }
+                            },
+                            "banco": {
+                                "gravar": "lookup",
+                                "coluna": "id_cclasstrib_is",
+                                "tabela": "cclasstrib_is",
+                                "chave": "id",
+                                "exibir": "descricao"
+                            }
+                        },
+                        "ativ_sn": {
+                            "caption": "Atividade do Simples",
+                            "hint": "Atividade do Simples Nacional, que a nota pede em cada item da empresa do Simples.",
+                            "tipo": "lista_fechada",
+                            "editavel": true,
+                            "opcoes": [
+                                {
+                                    "valor": "01",
+                                    "caption": "01 Revenda ou venda do que industrializou - Anexo I"
+                                },
+                                {
+                                    "valor": "02",
+                                    "caption": "02 Demais bens materiais, sem ICMS - Anexo I"
+                                },
+                                {
+                                    "valor": "03",
+                                    "caption": "03 Industrialização incentivada na Zona Franca - Anexo II"
+                                },
+                                {
+                                    "valor": "04",
+                                    "caption": "04 Demais bens, Zona Franca, sem ICMS - Anexo II"
+                                },
+                                {
+                                    "valor": "90",
+                                    "caption": "90 Operações não tributáveis"
+                                }
+                            ],
+                            "nova_linha": true,
+                            "banco": {
+                                "coluna": "ativ_sn"
+                            }
+                        }
+                    }
+                },
+                "mensagem": {
+                    "caption": "Mensagem na nota",
+                    "hint": "Texto que esta regra acrescenta às informações da nota, como a base legal de um benefício.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 500,
+                    "linhas": 2,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "mensagem"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "familia_tributaria_regra",
+                "ligacao": "id_familia_tributaria"
+            }
+        }
+    }
+}

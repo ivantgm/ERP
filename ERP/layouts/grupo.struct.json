@@ -1,0 +1,51 @@
+{
+    "versao": 1,
+    "caption": "Grupos",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "grupo"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "descricao": {
+            "caption": "Descrição",
+            "hint": "Nome do grupo, como Atacado. Não pode ser igual ao de outro grupo.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "tamanho_maximo": 100,
+            "banco": {
+                "coluna": "descricao"
+            }
+        },
+        "cadastro": {
+            "caption": "Cadastros",
+            "hint": "Cadastros em que este grupo pode ser usado. Marque pelo menos um.\nDesmarcar um cadastro não muda os registros dele que já usam o grupo: só deixa de oferecer o grupo nas próximas escolhas.",
+            "tipo": "flags",
+            "editavel": true,
+            "requerido": true,
+            "flags": [
+                "Cliente",
+                "Fornecedor",
+                "Produto",
+                "Transportadora",
+                "Vendedor",
+                "Serviço",
+                "Funcionário"
+            ],
+            "banco": {
+                "coluna": "cadastro"
+            }
+        }
+    }
+}

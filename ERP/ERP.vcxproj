@@ -1,0 +1,510 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{6d0c7a5e-3b1f-4f0a-9c52-8e4b7d21f6a3}</ProjectGuid>
+    <RootNamespace>ERP</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)Class;$(ProjectDir)Ctrl;$(ProjectDir)Dados;$(ProjectDir)Frame;$(ProjectDir)Panel;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)Class;$(ProjectDir)Ctrl;$(ProjectDir)Dados;$(ProjectDir)Frame;$(ProjectDir)Panel;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="AppERP.cpp" />
+    <ClCompile Include="Class\ClassAtualizacao.cpp" />
+    <ClCompile Include="Class\ClassCadastro.cpp" />
+    <ClCompile Include="Class\ClassConfig.cpp" />
+    <ClCompile Include="Class\ClassDatabase.cpp" />
+    <ClCompile Include="Class\ClassDatabaseFactory.cpp" />
+    <ClCompile Include="Class\ClassEstoque.cpp" />
+    <ClCompile Include="Class\ClassEstrutura.cpp" />
+    <ClCompile Include="Class\ClassGrade.cpp" />
+    <ClCompile Include="Class\ClassImagem.cpp" />
+    <ClCompile Include="Class\ArquivoBanco.cpp" />
+    <ClCompile Include="Class\ClassMascara.cpp" />
+    <ClCompile Include="Class\ClassMenu.cpp" />
+    <ClCompile Include="Class\ClassMySQL.cpp" />
+    <ClCompile Include="Class\ClassPesquisaRecente.cpp" />
+    <ClCompile Include="Class\ClassPovoar.cpp" />
+    <ClCompile Include="Class\ClassRegistro.cpp" />
+    <ClCompile Include="Class\ClassSQLite.cpp" />
+    <ClCompile Include="Class\ClassUsuario.cpp" />
+    <ClCompile Include="Class\Util.cpp" />
+    <ClCompile Include="Class\Vigencia.cpp" />
+    <ClCompile Include="Ctrl\CheckBoxCtrl.cpp" />
+    <ClCompile Include="Ctrl\ChoiceCtrl.cpp" />
+    <ClCompile Include="Ctrl\ComboBoxCtrl.cpp" />
+    <ClCompile Include="Ctrl\ComboFlags.cpp" />
+    <ClCompile Include="Ctrl\DateTextCtrl.cpp" />
+    <ClCompile Include="Ctrl\ImageCtrl.cpp" />
+    <ClCompile Include="Ctrl\Miniatura.cpp" />
+    <ClCompile Include="Ctrl\FileCtrl.cpp" />
+    <ClCompile Include="Ctrl\Grid.cpp" />
+    <ClCompile Include="Ctrl\JSONCtrlFactory.cpp" />
+    <ClCompile Include="Ctrl\JSONCtrl.cpp" />
+    <ClCompile Include="Ctrl\Lookup.cpp" />
+    <ClCompile Include="Ctrl\NumberCtrl.cpp" />
+    <ClCompile Include="Ctrl\TextCtrl.cpp" />
+    <ClCompile Include="Dados\Atualizacoes.cpp" />
+    <ClCompile Include="Dados\DadosFiscais.cpp" />
+    <ClCompile Include="Dados\DadosIBGE.cpp" />
+    <ClCompile Include="Dados\DadosImpostos.cpp" />
+    <ClCompile Include="Dados\DadosNCM.cpp" />
+    <ClCompile Include="Frame\BalaoAjuda.cpp" />
+    <ClCompile Include="Frame\CadastrosLookup.cpp" />
+    <ClCompile Include="Frame\FrameCadastro.cpp" />
+    <ClCompile Include="Frame\FrameCadastroCEP.cpp" />
+    <ClCompile Include="Frame\FrameCadastroCFOP.cpp" />
+    <ClCompile Include="Frame\FrameCadastroCNAE.cpp" />
+    <ClCompile Include="Frame\FrameCadastroCliente.cpp" />
+    <ClCompile Include="Frame\FrameCadastroEmpresa.cpp" />
+    <ClCompile Include="Frame\FrameCadastroFornecedor.cpp" />
+    <ClCompile Include="Frame\FrameCadastroGrupo.cpp" />
+    <ClCompile Include="Frame\FrameCadastroGrupoUsuario.cpp" />
+    <ClCompile Include="Frame\FrameCadastroMunicipio.cpp" />
+    <ClCompile Include="Frame\FrameCadastroPessoa.cpp" />
+    <ClCompile Include="Frame\FrameCadastroTransportadora.cpp" />
+    <ClCompile Include="Frame\FrameCadastroUF.cpp" />
+    <ClCompile Include="Frame\FrameCadastroUsuario.cpp" />
+    <ClCompile Include="Frame\FrameCadastroVendedor.cpp" />
+    <ClCompile Include="Frame\FrameCalendario.cpp" />
+    <ClCompile Include="Frame\FrameColunasGrid.cpp" />
+    <ClCompile Include="Frame\FrameConexao.cpp" />
+    <ClCompile Include="Frame\FrameConfigBanco.cpp" />
+    <ClCompile Include="Frame\FrameEstrutura.cpp" />
+    <ClCompile Include="Frame\FrameGrade.cpp" />
+    <ClCompile Include="Frame\FrameJson.cpp" />
+    <ClCompile Include="Frame\FrameLogin.cpp" />
+    <ClCompile Include="Frame\FrameOrdenacao.cpp" />
+    <ClCompile Include="Frame\FramePesquisa.cpp" />
+    <ClCompile Include="Frame\FramePrincipal.cpp" />
+    <ClCompile Include="Frame\FrameSobre.cpp" />
+    <ClCompile Include="Frame\FrameTerminalSQL.cpp" />
+    <ClCompile Include="Frame\FrameCadastroCategoria.cpp" />
+    <ClCompile Include="Frame\FrameCadastroProdutoFamilia.cpp" />
+    <ClCompile Include="Frame\FrameCadastroLocalEstoque.cpp" />
+    <ClCompile Include="Frame\FrameCadastroProdutoLote.cpp" />
+    <ClCompile Include="Frame\FrameCadastroMovimentoEstoque.cpp" />
+    <ClCompile Include="Frame\FramePesquisaSaldoEstoque.cpp" />
+    <ClCompile Include="Frame\FrameCadastroMarca.cpp" />
+    <ClCompile Include="Frame\FrameCadastroUnidade.cpp" />
+    <ClCompile Include="Frame\FrameCadastroNCM.cpp" />
+    <ClCompile Include="Frame\FrameCadastroNaturezaOperacao.cpp" />
+    <ClCompile Include="Frame\FrameCadastroClassTrib.cpp" />
+    <ClCompile Include="Frame\FrameCadastroClassTribIS.cpp" />
+    <ClCompile Include="Frame\FrameCadastroAliquotaICMS.cpp" />
+    <ClCompile Include="Frame\FrameCadastroAliquotaIBSCBS.cpp" />
+    <ClCompile Include="Frame\FrameCadastroFamiliaTributaria.cpp" />
+    <ClCompile Include="Frame\FrameCadastroCEST.cpp" />
+    <ClCompile Include="Frame\FrameCadastroIPI.cpp" />
+    <ClCompile Include="Frame\FrameCadastroPisCofins.cpp" />
+    <ClCompile Include="Frame\FrameCadastroProduto.cpp" />
+    <ClCompile Include="Panel\PanelJson.cpp" />
+    <ClCompile Include="Panel\PanelMenu.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Class\ClassAtualizacao.h" />
+    <ClInclude Include="Class\ClassCadastro.h" />
+    <ClInclude Include="Class\ClassConfig.h" />
+    <ClInclude Include="Class\ClassDatabase.h" />
+    <ClInclude Include="Class\ClassDatabaseFactory.h" />
+    <ClInclude Include="Class\ClassEstoque.h" />
+    <ClInclude Include="Class\ClassEstrutura.h" />
+    <ClInclude Include="Class\ClassException.h" />
+    <ClInclude Include="Class\ClassGrade.h" />
+    <ClInclude Include="Class\ClassImagem.h" />
+    <ClInclude Include="Class\ArquivoBanco.h" />
+    <ClInclude Include="Class\ClassMascara.h" />
+    <ClInclude Include="Class\ClassMenu.h" />
+    <ClInclude Include="Class\ClassMySQL.h" />
+    <ClInclude Include="Class\ClassPesquisaRecente.h" />
+    <ClInclude Include="Class\ClassPovoar.h" />
+    <ClInclude Include="Class\ClassRegistro.h" />
+    <ClInclude Include="Class\ClassSQLite.h" />
+    <ClInclude Include="Class\ClassUsuario.h" />
+    <ClInclude Include="Class\ConfigBanco.h" />
+    <ClInclude Include="Class\Util.h" />
+    <ClInclude Include="Class\Vigencia.h" />
+    <ClInclude Include="Ctrl\CheckBoxCtrl.h" />
+    <ClInclude Include="Ctrl\ChoiceCtrl.h" />
+    <ClInclude Include="Ctrl\ComboBoxCtrl.h" />
+    <ClInclude Include="Ctrl\ComboFlags.h" />
+    <ClInclude Include="Ctrl\CpfCnpjCtrl.h" />
+    <ClInclude Include="Ctrl\DateTextCtrl.h" />
+    <ClInclude Include="Ctrl\DoubleCtrl.h" />
+    <ClInclude Include="Ctrl\ImageCtrl.h" />
+    <ClInclude Include="Ctrl\Miniatura.h" />
+    <ClInclude Include="Ctrl\FileCtrl.h" />
+    <ClInclude Include="Ctrl\Grid.h" />
+    <ClInclude Include="Ctrl\IntegerCtrl.h" />
+    <ClInclude Include="Ctrl\JSONCtrlFactory.h" />
+    <ClInclude Include="Ctrl\JSONCtrl.h" />
+    <ClInclude Include="Ctrl\Lookup.h" />
+    <ClInclude Include="Ctrl\MemoCtrl.h" />
+    <ClInclude Include="Ctrl\NumberCtrl.h" />
+    <ClInclude Include="Ctrl\PasswordCtrl.h" />
+    <ClInclude Include="Ctrl\TextCtrl.h" />
+    <ClInclude Include="Dados\DadosFiscais.h" />
+    <ClInclude Include="Dados\DadosIBGE.h" />
+    <ClInclude Include="Dados\DadosImpostos.h" />
+    <ClInclude Include="Dados\DadosNCM.h" />
+    <ClInclude Include="Frame\BalaoAjuda.h" />
+    <ClInclude Include="Frame\CadastrosLookup.h" />
+    <ClInclude Include="Frame\FrameBasico.h" />
+    <ClInclude Include="Frame\FrameCadastro.h" />
+    <ClInclude Include="Frame\FrameCadastroCEP.h" />
+    <ClInclude Include="Frame\FrameCadastroCFOP.h" />
+    <ClInclude Include="Frame\FrameCadastroCNAE.h" />
+    <ClInclude Include="Frame\FrameCadastroCliente.h" />
+    <ClInclude Include="Frame\FrameCadastroEmpresa.h" />
+    <ClInclude Include="Frame\FrameCadastroFornecedor.h" />
+    <ClInclude Include="Frame\FrameCadastroGrupo.h" />
+    <ClInclude Include="Frame\FrameCadastroGrupoUsuario.h" />
+    <ClInclude Include="Frame\FrameCadastroMunicipio.h" />
+    <ClInclude Include="Frame\FrameCadastroPessoa.h" />
+    <ClInclude Include="Frame\FrameCadastroTransportadora.h" />
+    <ClInclude Include="Frame\FrameCadastroUF.h" />
+    <ClInclude Include="Frame\FrameCadastroUsuario.h" />
+    <ClInclude Include="Frame\FrameCadastroVendedor.h" />
+    <ClInclude Include="Frame\FrameCalendario.h" />
+    <ClInclude Include="Frame\FrameColunasGrid.h" />
+    <ClInclude Include="Frame\FrameConexao.h" />
+    <ClInclude Include="Frame\FrameConfigBanco.h" />
+    <ClInclude Include="Frame\FrameEstrutura.h" />
+    <ClInclude Include="Frame\FrameGrade.h" />
+    <ClInclude Include="Frame\FrameJson.h" />
+    <ClInclude Include="Frame\FrameLogin.h" />
+    <ClInclude Include="Frame\FrameOrdenacao.h" />
+    <ClInclude Include="Frame\FramePesquisa.h" />
+    <ClInclude Include="Frame\FramePesquisaCEP.h" />
+    <ClInclude Include="Frame\FramePesquisaCFOP.h" />
+    <ClInclude Include="Frame\FramePesquisaCNAE.h" />
+    <ClInclude Include="Frame\FramePesquisaCliente.h" />
+    <ClInclude Include="Frame\FramePesquisaEmpresa.h" />
+    <ClInclude Include="Frame\FramePesquisaFornecedor.h" />
+    <ClInclude Include="Frame\FramePesquisaGrupo.h" />
+    <ClInclude Include="Frame\FramePesquisaGrupoUsuario.h" />
+    <ClInclude Include="Frame\FramePesquisaMunicipio.h" />
+    <ClInclude Include="Frame\FramePesquisaPessoa.h" />
+    <ClInclude Include="Frame\FramePesquisaTransportadora.h" />
+    <ClInclude Include="Frame\FramePesquisaUF.h" />
+    <ClInclude Include="Frame\FramePesquisaUsuario.h" />
+    <ClInclude Include="Frame\FramePesquisaVendedor.h" />
+    <ClInclude Include="Frame\FramePrincipal.h" />
+    <ClInclude Include="Frame\FrameSobre.h" />
+    <ClInclude Include="Frame\FrameTerminalSQL.h" />
+    <ClInclude Include="Frame\FrameCadastroCategoria.h" />
+    <ClInclude Include="Frame\FrameCadastroProdutoFamilia.h" />
+    <ClInclude Include="Frame\FrameCadastroLocalEstoque.h" />
+    <ClInclude Include="Frame\FrameCadastroProdutoLote.h" />
+    <ClInclude Include="Frame\FrameCadastroMovimentoEstoque.h" />
+    <ClInclude Include="Frame\FramePesquisaSaldoEstoque.h" />
+    <ClInclude Include="Frame\FrameCadastroMarca.h" />
+    <ClInclude Include="Frame\FrameCadastroUnidade.h" />
+    <ClInclude Include="Frame\FrameCadastroNCM.h" />
+    <ClInclude Include="Frame\FrameCadastroNaturezaOperacao.h" />
+    <ClInclude Include="Frame\FrameCadastroClassTrib.h" />
+    <ClInclude Include="Frame\FrameCadastroClassTribIS.h" />
+    <ClInclude Include="Frame\FrameCadastroAliquotaICMS.h" />
+    <ClInclude Include="Frame\FrameCadastroAliquotaIBSCBS.h" />
+    <ClInclude Include="Frame\FrameCadastroFamiliaTributaria.h" />
+    <ClInclude Include="Frame\FramePesquisaCategoria.h" />
+    <ClInclude Include="Frame\FramePesquisaProdutoFamilia.h" />
+    <ClInclude Include="Frame\FramePesquisaLocalEstoque.h" />
+    <ClInclude Include="Frame\FramePesquisaProdutoLote.h" />
+    <ClInclude Include="Frame\FramePesquisaMovimentoEstoque.h" />
+    <ClInclude Include="Frame\FramePesquisaMarca.h" />
+    <ClInclude Include="Frame\FramePesquisaUnidade.h" />
+    <ClInclude Include="Frame\FramePesquisaNCM.h" />
+    <ClInclude Include="Frame\FramePesquisaNaturezaOperacao.h" />
+    <ClInclude Include="Frame\FramePesquisaClassTrib.h" />
+    <ClInclude Include="Frame\FramePesquisaClassTribIS.h" />
+    <ClInclude Include="Frame\FramePesquisaAliquotaICMS.h" />
+    <ClInclude Include="Frame\FramePesquisaAliquotaIBSCBS.h" />
+    <ClInclude Include="Frame\FramePesquisaFamiliaTributaria.h" />
+    <ClInclude Include="Frame\FrameCadastroCEST.h" />
+    <ClInclude Include="Frame\FrameCadastroIPI.h" />
+    <ClInclude Include="Frame\FrameCadastroPisCofins.h" />
+    <ClInclude Include="Frame\FramePesquisaCEST.h" />
+    <ClInclude Include="Frame\FramePesquisaIPI.h" />
+    <ClInclude Include="Frame\FramePesquisaPisCofins.h" />
+    <ClInclude Include="Frame\FrameCadastroProduto.h" />
+    <ClInclude Include="Frame\FramePesquisaProduto.h" />
+    <ClInclude Include="Panel\PanelJson.h" />
+    <ClInclude Include="Panel\PanelMenu.h" />
+  </ItemGroup>
+  <!-- Manual que o F1 abre no navegador, na pasta "manual" ao lado do executavel. -->
+  <ItemGroup>
+    <CopyFileToFolders Include="..\manual\manual.html">
+      <DestinationFolders>$(OutDir)manual</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="..\manual\imagens\*.*">
+      <DestinationFolders>$(OutDir)manual\imagens</DestinationFolders>
+    </CopyFileToFolders>
+  </ItemGroup>
+  <!-- Layouts dos cadastros, lidos da pasta "layouts" ao lado do executavel. -->
+  <ItemGroup>
+    <CopyFileToFolders Include="layouts\pessoa.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\pessoa.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\uf.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\uf.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\municipio.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\municipio.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\transportadora.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\transportadora.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\cliente.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\empresa.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\cliente.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\empresa.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\fornecedor.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\fornecedor.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\vendedor.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\vendedor.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\cfop.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\cfop.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\cnae.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\cnae.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\categoria.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\categoria.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\produto_familia.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\produto_familia.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\local_estoque.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\local_estoque.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\produto_estoque.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\produto_estoque.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\produto_lote.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\produto_lote.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\marca.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\marca.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\unidade.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\unidade.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\ncm.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\ncm.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\natureza_operacao.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\natureza_operacao.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\cclasstrib.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\cclasstrib.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\cclasstrib_is.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\cclasstrib_is.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\aliquota_icms_uf.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\aliquota_icms_uf.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\aliquota_ibs_cbs.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\aliquota_ibs_cbs.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\familia_tributaria.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\familia_tributaria.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\cest.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\cest.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\ipi.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\ipi.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\pis_cofins.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\pis_cofins.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\produto.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\produto.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\cep.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\cep.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\grupo.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\grupo.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\usuario.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\usuario.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\grupo_usuario.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\grupo_usuario.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- Plugins de autenticacao da libmariadb (MySQL 8). Sem a biblioteca instalada, nao copia nada. -->
+  <Target Name="CopiarPluginsMySQL" AfterTargets="Build">
+    <ItemGroup Condition="'$(_ZVcpkgCurrentInstalledDir)'!=''">
+      <PluginMySQL Include="$(_ZVcpkgCurrentInstalledDir)$(_ZVcpkgConfigSubdir)plugins\libmariadb\*.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PluginMySQL)" DestinationFolder="$(OutDir)plugins" SkipUnchangedFiles="true" />
+    <Warning Condition="Exists('$(OutDir)libmariadb.dll') and !Exists('$(OutDir)plugins\caching_sha2_password.dll')" Text="Plugins da libmariadb nao encontrados: o login no MySQL 8 vai falhar." />
+  </Target>
+</Project>

@@ -1,0 +1,14 @@
+{
+    "id": 1,
+    "ncm": {
+        "id": 1,
+        "codigo": "61091000",
+        "descricao": "Camisetas"
+    },
+    "ex": "01",
+    "nao_tributado": false,
+    "aliquota": 6.5,
+    "descricao": "",
+    "vigencia_inicio": "2026-01-01",
+    "vigencia_fim": ""
+}

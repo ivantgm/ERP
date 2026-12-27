@@ -1,0 +1,12 @@
+# Fim de linha fixo, igual no Windows e no Linux, seja qual for a configuração do Git.
+* text=auto eol=lf
+
+# Código e projeto do Visual Studio
+*.cpp text eol=crlf
+*.h text eol=crlf
+*.sln text eol=crlf
+*.vcxproj text eol=crlf
+*.filters text eol=crlf
+ERP/layouts/*.json text eol=crlf
+
+*.png binary

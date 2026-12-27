@@ -1,0 +1,201 @@
+{
+    "versao": 1,
+    "caption": "Clientes",
+    "tipo": "objeto",
+    "herda": {
+        "layout": "pessoa",
+        "coluna": "id_pessoa"
+    },
+    "banco": {
+        "tabela": "cliente"
+    },
+    "campos": {
+        "id_grupo": {
+            "caption": "Grupo",
+            "hint": "Grupo do cliente. A lista tem só os grupos marcados para Cliente, no cadastro de grupos. Pode ficar vazio.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "opcoes_tabela": {
+                "tabela": "grupo",
+                "valor": "id",
+                "exibir": "descricao",
+                "flags": "cadastro",
+                "bit": "1"
+            },
+            "banco": {
+                "coluna": "id_grupo"
+            }
+        },
+        "restricoes": {
+            "caption": "Restrições",
+            "hint": "Diga se o cliente está liberado ou bloqueado.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "valor_inicial": "L",
+            "opcoes": [
+                {
+                    "valor": "L",
+                    "caption": "Liberado"
+                },
+                {
+                    "valor": "B",
+                    "caption": "Bloqueado"
+                }
+            ],
+            "banco": {
+                "coluna": "restricoes"
+            }
+        },
+        "ativo": {
+            "caption": "Ativo",
+            "hint": "Desmarque se ele não é mais cliente. O cadastro e o histórico continuam.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "valor_inicial": true,
+            "banco": {
+                "coluna": "ativo"
+            }
+        },
+        "consumidor_final": {
+            "caption": "Consumidor final",
+            "hint": "Marque se ele compra para uso próprio, e não para revender ou usar na produção. É a sugestão para as notas, e a venda pode mudar.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "valor_inicial": true,
+            "banco": {
+                "coluna": "consumidor_final"
+            }
+        },
+        "credito": {
+            "caption": "Crédito",
+            "hint": "Dados para vender a prazo para este cliente.",
+            "tipo": "objeto",
+            "campos": {
+                "limite_credito": {
+                    "caption": "Limite de crédito",
+                    "hint": "Quanto o cliente pode ficar devendo. Pode ficar vazio.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "limite_credito"
+                    }
+                },
+                "data_limite_credito": {
+                    "caption": "Data do limite de crédito",
+                    "hint": "Data do limite de crédito do cliente. Pode ficar vazio.",
+                    "tipo": "data",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "data_limite_credito"
+                    }
+                },
+                "spc": {
+                    "caption": "SPC",
+                    "hint": "Data da última consulta do cliente no SPC, o serviço de proteção ao crédito. Pode ficar vazio.",
+                    "tipo": "data",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "spc"
+                    }
+                },
+                "renda": {
+                    "caption": "Renda",
+                    "hint": "Renda do cliente. Pode ficar vazio.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "nova_linha": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "renda"
+                    }
+                },
+                "valor_min_venda": {
+                    "caption": "Valor mínimo da venda",
+                    "hint": "Menor valor de uma venda para este cliente. Pode ficar vazio.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "valor_min_venda"
+                    }
+                }
+            }
+        },
+        "dependentes": {
+            "caption": "Dependentes",
+            "hint": "Pessoas da família do cliente. Use Novo para acrescentar e Editar, ou dois cliques, para alterar.",
+            "tipo": "lista",
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "pessoa": {
+                    "caption": "Pessoa",
+                    "hint": "Digite o código ou parte do nome da pessoa. F3 pesquisa e F2 abre o cadastro de pessoas, onde você também pode incluir uma nova.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "requerido": true,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Nome",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_pessoa",
+                        "tabela": "pessoa",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "parentesco": {
+                    "caption": "Parentesco",
+                    "hint": "O que a pessoa é do cliente, como filho, esposa ou avó.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 30,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "parentesco"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "cliente_dependente",
+                "ligacao": "id_cliente"
+            }
+        }
+    }
+}

@@ -1,0 +1,83 @@
+{
+    "versao": 1,
+    "caption": "Categorias",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "categoria"
+    },
+    "ordem": [
+        {
+            "campo": "caminho"
+        }
+    ],
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Nome da categoria, sem o das de cima, como Camisetas. Não pode ter o sinal >.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "tamanho_maximo": 100,
+            "banco": {
+                "coluna": "nome"
+            }
+        },
+        "pai": {
+            "caption": "Categoria acima",
+            "hint": "Categoria em que esta fica. Deixe vazio se ela for a primeira de cima. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "nova_linha": true,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "caminho": {
+                    "caption": "Categoria",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "banco": {
+                        "coluna": "caminho"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_pai",
+                "tabela": "categoria",
+                "chave": "id",
+                "exibir": "caminho"
+            }
+        },
+        "caminho": {
+            "caption": "Caminho",
+            "hint": "O programa monta, com as categorias de cima, como em Roupas > Camisetas. Duas categorias não podem ter o mesmo.",
+            "tipo": "texto",
+            "editavel": false,
+            "unico": true,
+            "tamanho_maximo": 500,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "caminho"
+            }
+        }
+    }
+}

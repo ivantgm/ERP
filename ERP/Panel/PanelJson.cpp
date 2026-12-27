@@ -1,0 +1,998 @@
+﻿#include "PanelJson.h"
+#include "BalaoAjuda.h"
+#include "ChoiceCtrl.h"
+#include "ClassEstrutura.h"
+#include "ClassImagem.h"
+#include "FileCtrl.h"
+#include "FrameJson.h"
+#include "Grid.h"
+#include "JSONCtrlFactory.h"
+#include "Lookup.h"
+#include "Miniatura.h"
+#include "Util.h"
+#include <wx/display.h>
+#include <wx/filedlg.h>
+#include <wx/notebook.h>
+#include <wx/wupdlock.h>
+#include <wx/scrolwin.h>
+#include <algorithm>
+#include <numeric>
+
+using Json = PanelJson::Json;
+
+// Tamanhos em caracteres. Quando a soma dos campos passa do maximo, comeca outra linha.
+static const int TAMANHO_MAXIMO_LINHA = 96;
+static const int TAMANHO_MINIMO_CAMPO = 8;
+
+// Altura minima de uma tabela. Nas abas ela e baixa, para o formulario caber na janela sem a barra
+// de rolagem; o espaco que sobrar na janela continua sendo dela.
+static const int ALTURA_TABELA = 160;
+static const int ALTURA_TABELA_NA_ABA = 90;
+
+PanelJson::PanelJson(wxWindow* parent, const wxString& titulo, const Json& dados, const Json& estrutura,
+    FuncoesLookup lookups)
+    : wxPanel(parent), estrutura(estrutura), dados(dados), lookups(std::move(lookups))
+{
+    if (!dados.is_structured()) {
+        throw ERPException(L"O JSON precisa ser um objeto ou uma lista para virar formulário.");
+    }
+
+    m_rolagem = new wxScrolledWindow(this, wxID_ANY, wxDefaultPosition, wxDefaultSize,
+        wxVSCROLL | wxHSCROLL | wxTAB_TRAVERSAL);
+    m_rolagem->SetScrollRate(10, 10);
+    wxBoxSizer* conteudo = new wxBoxSizer(wxVERTICAL);
+    if (this->dados.is_object()) {
+        CriarFormulario(m_rolagem, conteudo, this->dados, this->estrutura, wxEmptyString);
+    }
+    else {
+        CriarTabela(m_rolagem, conteudo, this->dados, this->estrutura, titulo);
+    }
+    m_rolagem->SetSizer(conteudo);
+
+    wxBoxSizer* principal = new wxBoxSizer(wxVERTICAL);
+    principal->Add(m_rolagem, 1, wxEXPAND);
+    SetSizer(principal);
+    caminho_base = TextoDoAtributo(Atributo(this->estrutura, "banco"), "tabela");
+    Bind(wxEVT_CHAR_HOOK, &PanelJson::OnTecla, this);
+    PermitirEdicao(true); // bloqueia os campos que a estrutura diz que nao sao editaveis
+}
+
+// Abre as abas em que o controle esta.
+static void AbrirAbas(wxWindow* controle)
+{
+    for (wxWindow* janela = controle; !janela->IsTopLevel(); janela = janela->GetParent()) {
+        if (wxNotebook* abas = wxDynamicCast(janela->GetParent(), wxNotebook)) {
+            abas->SetSelection(abas->FindPage(janela));
+        }
+    }
+}
+
+int PanelJson::Aba(void) const
+{
+    return m_abas ? m_abas->GetSelection() : -1;
+}
+
+void PanelJson::SetAba(int aba)
+{
+    if (m_abas && aba >= 0 && aba < static_cast<int>(m_abas->GetPageCount())) {
+        m_abas->ChangeSelection(aba);
+    }
+}
+
+PanelJson::~PanelJson(void)
+{
+    // Se a janela toda esta fechando, o wxWidgets fecha os itens junto com ela.
+    if (!wxGetTopLevelParent(this)->IsBeingDeleted()) {
+        for (FrameJson* frame : ItensAbertos()) {
+            frame->Destroy();
+        }
+    }
+}
+
+bool PanelJson::MostrarAjuda(wxWindow* janela, const std::vector<const Json*>& nos)
+{
+    wxString titulo, hint, secao;
+    for (const Json* no : nos) {
+        if (hint.empty()) {
+            hint = TextoDoAtributo(*no, "hint");
+            titulo = TextoDoAtributo(*no, "caption");
+        }
+        if (secao.empty()) {
+            secao = TextoDoAtributo(*no, "ajuda");
+        }
+    }
+    wxWindow* tela = wxGetTopLevelParent(janela);
+    const TelaComAjuda* com_ajuda = dynamic_cast<const TelaComAjuda*>(tela);
+    if (secao.empty() && com_ajuda) {
+        secao = com_ajuda->SecaoAjuda();
+    }
+    if (!hint.empty()) {
+        BalaoAjuda::Mostrar(janela, titulo.empty() ? wxString("Ajuda") : titulo, hint, secao);
+    }
+    else if (!secao.empty()) {
+        BalaoAjuda::MostrarDaTela(tela, secao);
+    }
+    return !hint.empty() || !secao.empty();
+}
+
+void PanelJson::OnTecla(wxKeyEvent& event)
+{
+    wxWindow* foco = FindFocus();
+    if (foco && event.GetKeyCode() == WXK_F1 && event.GetModifiers() == wxMOD_NONE) {
+        std::vector<const Json*> nos;
+        for (const wxWindow* janela = foco; janela && janela != this; janela = janela->GetParent()) {
+            const auto ajuda = ajudas.find(janela);
+            if (ajuda != ajudas.end()) {
+                nos.push_back(ajuda->second.no);
+            }
+        }
+        nos.push_back(&estrutura);
+        if (MostrarAjuda(foco, nos)) {
+            return;
+        }
+    }
+    if ((event.GetKeyCode() == WXK_RETURN || event.GetKeyCode() == WXK_NUMPAD_ENTER) && event.GetModifiers() == wxMOD_NONE) {
+        const auto campo = ajudas.find(foco);
+        if (edicao && campo != ajudas.end() && campo->second.no->contains("busca")) {
+            foco->Navigate(); // sair do campo faz a busca
+            return;
+        }
+    }
+    if (event.GetKeyCode() == WXK_F1 && event.GetModifiers() == (wxMOD_CONTROL | wxMOD_SHIFT)) {
+        const wxString caminho = CaminhoDoFoco();
+        if (!caminho.empty()) {
+            try {
+                CopiarTexto(caminho);
+            }
+            catch (const ERPException& e) {
+                wxMessageBox(e.Mensagem(), "Erro", wxOK | wxICON_ERROR, this);
+            }
+            return;
+        }
+    }
+    event.Skip();
+}
+
+wxString PanelJson::ComBase(const wxString& caminho) const
+{
+    // Em um cadastro que herda de outro, o campo proprio e da tabela dele.
+    const wxString primeiro = caminho.BeforeFirst('.').BeforeFirst('[');
+    const wxString origem = TextoDoAtributo(NoDoCampo(estrutura, primeiro.utf8_string()), "origem");
+    const wxString& base = origem.empty() ? caminho_base : origem;
+    return base + (base.empty() || caminho.StartsWith("[") ? "" : ".") + caminho;
+}
+
+wxString PanelJson::CaminhoDoFoco(void) const
+{
+    wxString caminho;
+    for (const wxWindow* janela = FindFocus(); janela && janela != this; janela = janela->GetParent()) {
+        for (const Tabela& tabela : tabelas) {
+            if (tabela.grid == janela) {
+                const int coluna = tabela.grid->GetGridCursorCol() - (tabela.coluna_item ? 1 : 0);
+                caminho = "[]";
+                if (coluna >= 0 && coluna < static_cast<int>(tabela.chaves.size())) {
+                    caminho += "." + wxString::FromUTF8(tabela.chaves[coluna]);
+                }
+            }
+        }
+        const auto ajuda = ajudas.find(janela);
+        if (ajuda != ajudas.end()) {
+            caminho = ajuda->second.caminho + caminho;
+            break;
+        }
+    }
+    return caminho.empty() ? caminho : ComBase(caminho);
+}
+
+const Json& PanelJson::LerDados(void)
+{
+    for (FrameJson* frame : ItensAbertos()) {
+        if (frame->Alterado()) {
+            frame->TrazerParaFrente();
+            throw ERPException(wxString::Format(
+                L"A janela \"%s\" tem alterações. Salve ou cancele essa janela antes.", frame->GetTitle()));
+        }
+    }
+
+    // Confere todos antes de mudar algum.
+    std::vector<Json> novos;
+    for (const Campo& campo : campos) {
+        try {
+            campo.controle->Resolver();
+            novos.push_back(campo.controle->LerValor());
+        }
+        catch (const ERPException&) {
+            AbrirAbas(campo.controle->Janela());
+            campo.controle->Focar();
+            throw;
+        }
+    }
+    for (size_t i = 0; i < campos.size(); i++) {
+        *campos[i].valor = std::move(novos[i]);
+        campos[i].controle->Confirmar(*campos[i].valor);
+    }
+    return dados;
+}
+
+bool PanelJson::Alterado(void) const
+{
+    const std::vector<FrameJson*> itens = ItensAbertos();
+    return alterado || std::any_of(itens.begin(), itens.end(), [](const FrameJson* frame) { return frame->Alterado(); });
+}
+
+void PanelJson::MarcarAlterado(void)
+{
+    alterado = true;
+    if (ao_alterar) {
+        ao_alterar();
+    }
+}
+
+void PanelJson::SetLerArquivo(JSONCtrl::FuncaoLerArquivo funcao)
+{
+    ler_arquivo = std::move(funcao);
+    for (const Campo& campo : campos) {
+        campo.controle->SetLerArquivo(ler_arquivo);
+    }
+    for (const Tabela& tabela : tabelas) {
+        if (tabela.miniatura) {
+            tabela.miniatura->SetLerArquivo(ler_arquivo);
+        }
+    }
+}
+
+void PanelJson::PermitirEdicao(bool permitir)
+{
+    const wxWindowUpdateLocker bloqueio(this);
+    edicao = permitir;
+    for (const Campo& campo : campos) {
+        campo.controle->PermitirEdicao(permitir && campo.controle->Editavel());
+    }
+    for (const Tabela& tabela : tabelas) {
+        for (wxButton* botao : tabela.botoes) { // sem nenhum, o painel deles some
+            tabela.grid->MostrarBotao(botao, permitir);
+        }
+    }
+    for (FrameJson* frame : ItensAbertos()) {
+        frame->PermitirEdicao(permitir);
+    }
+}
+
+void PanelJson::Limpar(void)
+{
+    for (FrameJson* frame : ItensAbertos()) {
+        frame->Destroy();
+    }
+    for (const Campo& campo : campos) {
+        campo.controle->Limpar();
+    }
+    for (Tabela& tabela : tabelas) {
+        *tabela.lista = Json::array();
+        tabela.ids.clear();
+        MostrarTabela(&tabela - tabelas.data(), -1);
+    }
+}
+
+bool PanelJson::FocarPrimeiroCampo(void)
+{
+    const auto campo = std::find_if(campos.begin(), campos.end(), [](const Campo& item) { return item.controle->Editavel(); });
+    if (campo != campos.end()) {
+        AbrirAbas(campo->controle->Janela());
+        campo->controle->Focar();
+    }
+    return campo != campos.end();
+}
+
+PanelJson::Campo* PanelJson::Procurar(const Json::json_pointer& caminho)
+{
+    const Json* valor = dados.contains(caminho) ? &dados.at(caminho) : nullptr;
+    const auto campo = std::find_if(campos.begin(), campos.end(), [&](const Campo& item) { return item.valor == valor; });
+    return campo != campos.end() ? &*campo : nullptr;
+}
+
+void PanelJson::FocarCampo(const Json::json_pointer& caminho)
+{
+    if (const Campo* campo = Procurar(caminho)) {
+        AbrirAbas(campo->controle->Janela());
+        campo->controle->Focar();
+        return;
+    }
+    for (const Tabela& tabela : tabelas) {
+        if (dados.contains(caminho) && tabela.lista == &dados.at(caminho)) {
+            AbrirAbas(tabela.grid);
+            tabela.grid->SetFocus();
+        }
+    }
+}
+
+Json PanelJson::LerCampo(const Json::json_pointer& caminho)
+{
+    const Campo* campo = Procurar(caminho);
+    if (campo) {
+        return campo->controle->LerValor();
+    }
+    for (const Tabela& tabela : tabelas) {
+        if (dados.contains(caminho) && tabela.lista == &dados.at(caminho)) {
+            return *tabela.lista;
+        }
+    }
+    return Json();
+}
+
+void PanelJson::Preencher(const Json::json_pointer& caminho, const Json& valor)
+{
+    if (const Campo* campo = Procurar(caminho)) {
+        campo->controle->Preencher(valor);
+        alterado = true;
+    }
+}
+
+void PanelJson::EscolherOpcao(const Json::json_pointer& caminho, const Json& valor)
+{
+    const Campo* campo = Procurar(caminho);
+    if (ChoiceCtrl* lista = campo ? dynamic_cast<ChoiceCtrl*>(campo->controle) : nullptr) {
+        lista->Escolher(valor);
+    }
+}
+
+void PanelJson::SetTextoVazio(const Json::json_pointer& caminho, const wxString& texto)
+{
+    const Campo* campo = Procurar(caminho);
+    if (campo) {
+        campo->controle->SetTextoVazio(texto);
+    }
+}
+
+void PanelJson::Bloquear(const Json::json_pointer& caminho)
+{
+    if (Campo* campo = Procurar(caminho)) {
+        campo->controle->Bloquear();
+        PermitirEdicao(edicao);
+    }
+}
+
+wxSize PanelJson::TamanhoFormulario(void) const
+{
+    return m_rolagem->GetSizer()->GetMinSize();
+}
+
+void PanelJson::AjustarJanela(wxTopLevelWindow* janela, const wxSize& extra) const
+{
+    const wxWindow* pai = janela->GetParent();
+    const wxSize tela = wxDisplay(pai ? pai : janela).GetClientArea().GetSize();
+    wxSize tamanho = FromDIP(wxSize(760, 420));
+    const bool tem_tabela = m_abas && !tabelas.empty();
+    tamanho.IncTo(TamanhoFormulario() + extra + FromDIP(wxSize(0, tem_tabela ? ALTURA_TABELA - ALTURA_TABELA_NA_ABA : 0)));
+    tamanho.DecTo(wxSize(tela.x * 9 / 10, tela.y * 9 / 10));
+    janela->SetSize(tamanho);
+    janela->CentreOnParent();
+}
+
+void PanelJson::CriarFormulario(wxWindow* painel, wxSizer* sizer, Json& objeto, const Json& no, const wxString& prefixo)
+{
+    CriarCampos(painel, sizer, objeto, no, prefixo);
+    CriarAbas(painel, sizer, objeto, no, prefixo);
+}
+
+void PanelJson::CriarCampos(wxWindow* painel, wxSizer* sizer, Json& objeto, const Json& no, const wxString& prefixo)
+{
+    wxBoxSizer* linha = nullptr;
+    int tamanho_linha = 0;
+    for (auto& item : objeto.items()) {
+        Json& valor = item.value();
+        const Json& no_campo = NoDoCampo(no, item.key());
+        const wxString tipo = TextoDoAtributo(no_campo, "tipo");
+        const bool mostrar_nulo = !tipo.empty() && tipo != "objeto" && tipo != "lista";
+        const bool lookup = valor.is_object() && EhLookup(no_campo);
+        if ((valor.is_structured() && !lookup) || (valor.is_null() && !mostrar_nulo) || Marcado(no_campo, "oculto")) {
+            continue;
+        }
+
+        // O rotulo vem antes do campo, para a ordem do Tab e das teclas de atalho.
+        const wxString nome = NomeDoCampo(no_campo, item.key(), prefixo);
+        const wxString texto_rotulo = Atributo(no_campo, "rotulo").is_string() ? TextoDoAtributo(no_campo, "rotulo") : nome;
+        wxStaticText* rotulo = new wxStaticText(painel, wxID_ANY, wxControl::EscapeMnemonics(texto_rotulo));
+        JSONCtrl* campo = valor.is_object() ? CriarLookup(painel, { &no_campo, nome }, valor) :
+            JSONCtrlFactory::Criar(painel, { &no_campo, nome }, valor);
+        wxWindow* controle = campo->Janela();
+        campo->Confirmar(valor);
+        campo->ao_alterar = [this] { MarcarAlterado(); };
+        const int largura = TamanhoDoAtributo(no_campo, "largura");
+        const int tamanho = std::clamp(largura > 0 ? largura : std::max(campo->Largura(), static_cast<int>(texto_rotulo.length())),
+            TAMANHO_MINIMO_CAMPO, TAMANHO_MAXIMO_LINHA);
+
+        if (!linha || tamanho_linha + tamanho > TAMANHO_MAXIMO_LINHA || Marcado(no_campo, "nova_linha")) {
+            linha = new wxBoxSizer(wxHORIZONTAL);
+            sizer->Add(linha, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 6);
+            tamanho_linha = 0;
+        }
+        tamanho_linha += tamanho;
+
+        // Cada campo ocupa a linha em proporcao ao seu tamanho; a caixa de marcar e os numeros nao esticam.
+        if (!campo->ComRotulo()) {
+            rotulo->Destroy(); // o controle ja tem o texto
+            linha->Add(controle, 0, wxALIGN_BOTTOM | wxRIGHT | wxBOTTOM, 4);
+        }
+        else {
+            wxBoxSizer* coluna = new wxBoxSizer(wxVERTICAL);
+            coluna->Add(rotulo, 0, wxBOTTOM, 2);
+            coluna->Add(controle, 0, campo->Estica() ? wxEXPAND : 0);
+            linha->Add(coluna, campo->Estica() ? tamanho : 0, wxRIGHT, 6);
+        }
+        campos.push_back({ &valor, campo, campo->Texto() });
+        ajudas[controle] = { &no_campo, prefixo + wxString::FromUTF8(item.key()) };
+        if (const Lookup* do_campo = dynamic_cast<const Lookup*>(campo)) {
+            for (const Lookup::Edit& edit : do_campo->Edits()) {
+                ajudas[edit.controle] = { &NoDoCampo(no_campo, edit.campo),
+                    prefixo + wxString::FromUTF8(item.key() + "." + edit.campo) };
+            }
+        }
+        wxString chaves = "/" + prefixo + wxString::FromUTF8(item.key());
+        chaves.Replace(".", "/");
+        const Json::json_pointer caminho(chaves.utf8_string());
+        const Json* objeto_no = &no;
+        controle->Bind(wxEVT_KILL_FOCUS, [this, caminho, objeto_no](wxFocusEvent& event) {
+            event.Skip();
+            Buscar(*objeto_no, caminho);
+            CallAfter([this, caminho] { ConferirAoSair(caminho); }); // o foco ainda esta mudando
+            if (ao_sair) {
+                ao_sair(caminho);
+            }
+        });
+    }
+}
+
+void PanelJson::ConferirAoSair(const Json::json_pointer& caminho)
+{
+    const Campo* campo = Procurar(caminho);
+    if (!campo || !edicao || !campo->controle->Editavel() || !campo->controle->ConfereAoSair() ||
+        !campo->controle->Mudou()) { // o que ja estava gravado, mesmo errado, nao prende a pessoa
+        return;
+    }
+    // Nos botoes da tela, nao: o Cancelar vale com qualquer texto, e o Gravar ja confere.
+    wxWindow* foco = FindFocus();
+    if (!foco || foco == campo->controle->Janela() || !IsDescendant(foco)) {
+        return;
+    }
+    try {
+        campo->controle->Conferir();
+    }
+    catch (const ERPException& e) {
+        AbrirAbas(campo->controle->Janela());
+        campo->controle->Focar();
+        wxMessageBox(e.Mensagem(), "Erro", wxOK | wxICON_ERROR, this);
+    }
+}
+
+bool PanelJson::EhLookup(const Json& no) const
+{
+    return lookups.pesquisar && TextoDoAtributo(Atributo(no, "banco"), "gravar") == "lookup";
+}
+
+void PanelJson::Buscar(const Json& no, const Json::json_pointer& caminho)
+{
+    Campo* origem = Procurar(caminho);
+    if (!origem || !buscar || !edicao || !origem->controle->No().contains("busca") ||
+        origem->controle->Texto() == origem->buscado) {
+        return;
+    }
+    wxString valor;
+    try {
+        valor = TextoDoJson(origem->controle->LerValor());
+    }
+    catch (const ERPException&) {
+        return; // incompleto: quem avisa e o Salvar
+    }
+    origem->buscado = origem->controle->Texto();
+    if (valor.empty()) {
+        return;
+    }
+    try {
+        const Json achado = buscar(no, caminho.back(), valor);
+        const wxWindowUpdateLocker bloqueio(this);
+        for (const auto& item : achado.items()) {
+            const Campo* destino = Procurar(caminho.parent_pointer() / item.key());
+            if (destino && destino != origem) {
+                destino->controle->Preencher(item.value());
+            }
+        }
+        if (!achado.empty()) {
+            MarcarAlterado();
+        }
+    }
+    catch (const ERPException& e) {
+        const wxString mensagem = e.Mensagem(); // o foco ainda esta mudando
+        CallAfter([this, mensagem] { wxMessageBox(mensagem, "Erro", wxOK | wxICON_ERROR, this); });
+    }
+}
+
+JSONCtrl* PanelJson::CriarLookup(wxWindow* painel, const JSONCtrl::Campo& campo, const Json& valor)
+{
+    const Json* no = campo.no;
+    Lookup::Funcoes funcoes;
+    funcoes.texto = [no](const std::string& nome, const Json& valor) {
+        return JSONCtrlFactory::TextoDaCelula(Atributo(valor, nome.c_str()), NoDoCampo(*no, nome));
+    };
+    funcoes.ler = [this, no](const std::string& nome, const wxString& codigo) { return lookups.ler(*no, nome, codigo); };
+    funcoes.pesquisar = [this, no](const wxString& texto, bool mostrar, Json& valor) {
+        return lookups.pesquisar(wxGetTopLevelParent(this), *no, texto, mostrar, valor);
+    };
+    funcoes.cadastrar = [this, no](Json& valor) { return lookups.cadastrar(wxGetTopLevelParent(this), *no, valor); };
+    return new Lookup(painel, this, campo, Lookup::EditsDaEstrutura(*no), valor, JSONCtrlFactory::ValorVazio(*no, valor), funcoes);
+}
+
+void PanelJson::CriarAbas(wxWindow* painel, wxSizer* sizer, Json& objeto, const Json& no, const wxString& prefixo)
+{
+    wxNotebook* abas = nullptr;
+    for (auto& item : objeto.items()) {
+        Json& valor = item.value();
+        const Json& no_campo = NoDoCampo(no, item.key());
+        const bool lista = valor.is_array() && (!valor.empty() || !Atributo(no_campo, "campos").empty());
+        if (!(valor.is_object() && !EhLookup(no_campo)) && !lista || Marcado(no_campo, "oculto")) {
+            continue;
+        }
+        if (!abas) {
+            abas = new wxNotebook(painel, wxID_ANY);
+        }
+        const wxString nome = NomeDoCampo(no_campo, item.key(), prefixo);
+        wxPanel* pagina = new wxPanel(abas);
+        ajudas[pagina] = { &no_campo, prefixo + wxString::FromUTF8(item.key()) };
+        wxBoxSizer* conteudo = new wxBoxSizer(wxVERTICAL);
+        if (valor.is_object()) {
+            CriarFormulario(pagina, conteudo, valor, no_campo, prefixo + wxString::FromUTF8(item.key()) + ".");
+        }
+        else {
+            CriarTabela(pagina, conteudo, valor, no_campo, nome);
+        }
+        pagina->SetSizer(conteudo);
+        abas->AddPage(pagina, wxControl::EscapeMnemonics(nome));
+    }
+    // So entra no sizer com as paginas prontas, para o tamanho ja contar com elas.
+    if (abas) {
+        sizer->Add(abas, 1, wxEXPAND | wxALL, 6);
+        if (painel == m_rolagem) {
+            m_abas = abas;
+        }
+    }
+}
+
+void PanelJson::CriarTabela(wxWindow* painel, wxSizer* sizer, Json& lista, const Json& no, const wxString& nome)
+{
+    const Json& itens = lista; // so leitura: o [] de um JSON nao constante cria o campo que falta
+    // Uma coluna para cada campo simples ou lookup, da estrutura e dos objetos da lista.
+    std::vector<std::string> chaves;
+    const auto adicionar = [&](const std::string& chave) {
+        if (!Marcado(NoDoCampo(no, chave), "oculto") && std::find(chaves.begin(), chaves.end(), chave) == chaves.end()) {
+            chaves.push_back(chave);
+        }
+    };
+    const Json& descritos = Atributo(no, "campos");
+    for (const auto& campo : descritos.items()) {
+        const wxString tipo = TextoDoAtributo(campo.value(), "tipo");
+        if ((tipo != "objeto" && tipo != "lista") || EhLookup(campo.value())) {
+            adicionar(campo.key());
+        }
+    }
+    for (const auto& item : itens) {
+        if (!item.is_object()) {
+            continue;
+        }
+        for (const auto& campo : item.items()) {
+            if (!campo.value().is_structured()) {
+                adicionar(campo.key());
+            }
+        }
+    }
+    // Itens que nao sao objetos, ou que so tem outros objetos, aparecem inteiros.
+    const bool coluna_item = std::any_of(itens.begin(), itens.end(), [&](const Json& item) {
+        return !item.is_object() || chaves.empty();
+    });
+
+    Grid* grid = new Grid(painel);
+    grid->SetNomeArquivo(nome);
+    const size_t indice = tabelas.size();
+    tabelas.push_back({ &lista, &no, nome, grid, chaves, coluna_item, {}, {}, wxString(TextoDoAtributo(no, "campo_padrao")).utf8_string() });
+    for (size_t i = 0; i < itens.size(); i++) {
+        tabelas[indice].ids.push_back(proximo_id++);
+    }
+    tabelas[indice].posicao = TextoDoAtributo(no, "posicao").utf8_string();
+    for (const std::string& chave : chaves) {
+        if (tabelas[indice].imagem.empty() && TextoDoAtributo(NoDoCampo(no, chave), "tipo") == "imagem") {
+            tabelas[indice].imagem = chave;
+            tabelas[indice].miniatura = new Miniatura(painel, FromDIP(wxSize(180, ALTURA_TABELA_NA_ABA)));
+        }
+    }
+    if (!descritos.empty()) {
+        CriarBotoesTabela(indice);
+    }
+    MostrarTabela(indice, -1);
+    grid->SetMinSize(FromDIP(wxSize(300, painel == m_rolagem ? ALTURA_TABELA : ALTURA_TABELA_NA_ABA)));
+    grid->Bind(wxEVT_GRID_CELL_LEFT_DCLICK, [this, indice](wxGridEvent& event) {
+        AbrirItem(indice, event.GetRow());
+    });
+    if (!tabelas[indice].miniatura) {
+        sizer->Add(grid->Janela(), 1, wxEXPAND | wxALL, 6);
+        return;
+    }
+    grid->Bind(wxEVT_GRID_SELECT_CELL, [this, indice](wxGridEvent& event) {
+        event.Skip();
+        MostrarImagem(tabelas[indice], event.GetRow());
+    });
+    wxBoxSizer* lado_a_lado = new wxBoxSizer(wxHORIZONTAL);
+    lado_a_lado->Add(grid->Janela(), 1, wxEXPAND);
+    lado_a_lado->Add(tabelas[indice].miniatura, 0, wxEXPAND | wxLEFT, 6);
+    sizer->Add(lado_a_lado, 1, wxEXPAND | wxALL, 6);
+}
+
+void PanelJson::CriarBotoesTabela(size_t indice)
+{
+    Tabela& tabela = tabelas[indice];
+    const auto adicionar = [&](const wxString& rotulo, const wxArtID& icone, std::function<void(void)> funcao) {
+        tabela.botoes.push_back(tabela.grid->AdicionarBotao(rotulo, icone, funcao, Grid::Painel::EmCima));
+    };
+    // As janelas abrem depois que o botao devolver o foco para a tabela. Sem poder
+    // editar, os dois cliques abrem o item para consulta.
+    adicionar("No&vo", wxART_NEW, [this, indice] {
+        CallAfter([this, indice] { IncluirItem(indice); });
+    });
+    adicionar("E&ditar", wxART_EDIT, [this, indice] {
+        CallAfter([this, indice] { AbrirItem(indice, tabelas[indice].grid->GetGridCursorRow()); });
+    });
+    adicionar("Exclui&r", wxART_DELETE, [this, indice] { ExcluirItem(indice); });
+    if (!tabela.imagem.empty()) {
+        adicionar("Incluir &Arquivos", wxART_FILE_OPEN, [this, indice] { EscolherImagens(indice); });
+    }
+    if (!tabela.posicao.empty()) {
+        adicionar("Sub&ir", wxART_GO_UP, [this, indice] { MoverItem(indice, -1); });
+        adicionar("De&scer", wxART_GO_DOWN, [this, indice] { MoverItem(indice, 1); });
+    }
+}
+
+void PanelJson::MostrarImagem(const Tabela& tabela, int linha)
+{
+    if (tabela.miniatura) {
+        const int item = ItemDaLinha(tabela, linha);
+        tabela.miniatura->SetConteudo(item < 0 ? wxString() : TextoDoJson(Atributo(tabela.lista->at(item), tabela.imagem.c_str())));
+    }
+}
+
+void PanelJson::EscolherImagens(size_t indice)
+{
+    const Tabela& tabela = tabelas[indice];
+    wxFileDialog dialogo(wxGetTopLevelParent(this), "Incluir arquivos", wxEmptyString, wxEmptyString,
+        FileCtrl::Filtro(NoDoCampo(*tabela.no, tabela.imagem), tabela.nome), wxFD_OPEN | wxFD_FILE_MUST_EXIST | wxFD_MULTIPLE);
+    if (dialogo.ShowModal() == wxID_OK) {
+        wxArrayString arquivos;
+        dialogo.GetPaths(arquivos);
+        IncluirImagens(indice, arquivos);
+    }
+}
+
+void PanelJson::IncluirImagens(const Json::json_pointer& caminho, const wxArrayString& arquivos)
+{
+    for (size_t i = 0; i < tabelas.size(); i++) {
+        if (dados.contains(caminho) && tabelas[i].lista == &dados.at(caminho)) {
+            IncluirImagens(i, arquivos);
+        }
+    }
+}
+
+void PanelJson::IncluirImagens(size_t indice, const wxArrayString& arquivos)
+{
+    Tabela& tabela = tabelas[indice];
+    wxString falhas;
+    int novo = -1;
+    {
+        const wxBusyCursor espera;
+        for (const wxString& arquivo : arquivos) {
+            try {
+                Json item = ItemNovo(tabela);
+                item[tabela.imagem] = ClassImagem::LerArquivo(arquivo).utf8_string();
+                novo = static_cast<int>(tabela.lista->size());
+                tabela.lista->push_back(item);
+                tabela.ids.push_back(proximo_id++);
+            }
+            catch (const ERPException& e) {
+                falhas += (falhas.empty() ? "" : "\n\n") + wxFileNameFromPath(arquivo) + ": " + e.Mensagem();
+            }
+        }
+    }
+    if (novo >= 0) {
+        AcertarPosicoes(tabela);
+        MostrarTabela(indice, novo);
+        MarcarAlterado();
+    }
+    if (!falhas.empty()) {
+        throw ERPException(falhas);
+    }
+}
+
+void PanelJson::AcertarPosicoes(Tabela& tabela)
+{
+    if (tabela.posicao.empty()) {
+        return;
+    }
+    Json& itens = *tabela.lista;
+    std::vector<int> ordem = OrdemDosItens(tabela);
+    std::stable_partition(ordem.begin(), ordem.end(), [&](int item) { return !itens[item][tabela.posicao].is_null(); });
+    for (size_t i = 0; i < ordem.size(); i++) {
+        itens[ordem[i]][tabela.posicao] = i + 1;
+    }
+}
+
+void PanelJson::MoverItem(size_t indice, int linhas)
+{
+    Tabela& tabela = tabelas[indice];
+    const int linha = tabela.grid->GetGridCursorRow();
+    const int item = ItemDaLinha(tabela, linha), vizinho = ItemDaLinha(tabela, linha + linhas);
+    if (item < 0 || vizinho < 0) {
+        return;
+    }
+    AcertarPosicoes(tabela); // duas iguais nao trocariam de lugar
+    std::swap((*tabela.lista)[item][tabela.posicao], (*tabela.lista)[vizinho][tabela.posicao]);
+    MostrarTabela(indice, item);
+    MarcarAlterado();
+}
+
+std::vector<int> PanelJson::OrdemDosItens(const Tabela& tabela) const
+{
+    const Json& itens = *tabela.lista;
+    std::vector<int> ordem(itens.size());
+    std::iota(ordem.begin(), ordem.end(), 0);
+    const std::vector<ClassEstrutura::Ordem> campos = ClassEstrutura::LerOrdem(*tabela.no);
+    if (campos.empty()) {
+        return ordem;
+    }
+    std::sort(ordem.begin(), ordem.end(), [&](int a, int b) {
+        for (const ClassEstrutura::Ordem& campo : campos) {
+            const Json& no = NoDoCampo(*tabela.no, campo.campo);
+            const Json& valor_a = Atributo(itens[a], campo.campo.c_str());
+            const Json& valor_b = Atributo(itens[b], campo.campo.c_str());
+            int resultado = 0;
+            if (Marcado(no, "chave_primaria") && (valor_a.is_null() || valor_b.is_null())) {
+                resultado = static_cast<int>(valor_a.is_null()) - static_cast<int>(valor_b.is_null()); // o novo e o ultimo
+            }
+            else {
+                resultado = JSONCtrlFactory::Comparar(valor_a, valor_b, no);
+            }
+            if (resultado != 0) {
+                return campo.decrescente ? resultado > 0 : resultado < 0;
+            }
+        }
+        return campos.back().decrescente ? a > b : a < b;
+    });
+    return ordem;
+}
+
+int PanelJson::ItemDaLinha(const Tabela& tabela, int linha) const
+{
+    return linha >= 0 && linha < static_cast<int>(tabela.linhas.size()) ? tabela.linhas[linha] : -1;
+}
+
+void PanelJson::MostrarTabela(size_t indice, int item_do_cursor)
+{
+    Tabela& tabela = tabelas[indice];
+    tabela.linhas = OrdemDosItens(tabela);
+    const Json& itens = *tabela.lista;
+    DataSet dataset;
+    if (tabela.coluna_item) {
+        dataset.colunas.push_back({ tabela.nome, std::all_of(itens.begin(), itens.end(), [](const Json& item) { return item.is_number(); }) });
+    }
+    for (const auto& chave : tabela.chaves) {
+        const auto valor = [&](const Json& item) -> const Json& { return Atributo(item, chave.c_str()); };
+        const bool numerica = std::any_of(itens.begin(), itens.end(), [&](const Json& item) { return valor(item).is_number(); }) &&
+            std::all_of(itens.begin(), itens.end(), [&](const Json& item) { return valor(item).is_null() || valor(item).is_number(); });
+        const Json& no_campo = NoDoCampo(*tabela.no, chave);
+        dataset.colunas.push_back({ wxString::FromUTF8(chave), JSONCtrlFactory::ColunaNumerica(no_campo, numerica),
+            NomeDoCampo(no_campo, chave, wxEmptyString) });
+    }
+    for (const int item : tabela.linhas) {
+        dataset.linhas.push_back(LinhaDaTabela(tabela, itens[item]));
+    }
+    AcumularColunas(tabela, dataset);
+    tabela.grid->SetDados(dataset);
+    std::vector<Grid::Soma> somas;
+    for (const auto& chave : tabela.chaves) {
+        const Json& no_campo = NoDoCampo(*tabela.no, chave);
+        if (Marcado(no_campo, "soma")) {
+            somas.push_back({ wxString::FromUTF8(chave), JSONCtrlFactory::TextoDaSoma(itens, chave, no_campo) });
+        }
+    }
+    tabela.grid->SetSomas(somas);
+    if (!itens.empty() && !dataset.colunas.empty()) {
+        const auto posicao = std::find(tabela.linhas.begin(), tabela.linhas.end(), item_do_cursor);
+        const int linha = posicao == tabela.linhas.end() ? 0 : static_cast<int>(posicao - tabela.linhas.begin());
+        tabela.grid->SetGridCursor(linha, std::max(tabela.grid->GetGridCursorCol(), 0));
+    }
+    MostrarImagem(tabela, tabela.grid->GetGridCursorRow());
+}
+
+void PanelJson::AcumularColunas(const Tabela& tabela, DataSet& dataset) const
+{
+    const std::vector<ClassEstrutura::Acumular> acumular = ClassEstrutura::LerAcumular(*tabela.no);
+    // Do fim para o comeco, para a posicao das outras colunas nao mudar.
+    for (size_t chave = tabela.chaves.size(); chave-- > 0;) {
+        for (size_t qual = acumular.size(); qual-- > 0;) {
+            if (acumular[qual].campo != tabela.chaves[chave]) {
+                continue;
+            }
+            std::vector<int> ordem = tabela.linhas;
+            if (acumular[qual].decrescente) {
+                std::reverse(ordem.begin(), ordem.end());
+            }
+            std::vector<wxString> textos = JSONCtrlFactory::TextosAcumulados(*tabela.lista, ordem, acumular[qual].campo,
+                NoDoCampo(*tabela.no, acumular[qual].campo));
+            if (acumular[qual].decrescente) {
+                std::reverse(textos.begin(), textos.end());
+            }
+            const size_t coluna = chave + (tabela.coluna_item ? 1 : 0) + 1;
+            // O nome guarda o ajuste da coluna, e nao pode ser o de um campo.
+            const wxString nome = wxString::Format("%s.acumulado%s", wxString::FromUTF8(acumular[qual].campo),
+                qual == 0 ? wxString() : wxString::Format("%zu", qual + 1));
+            dataset.colunas.insert(dataset.colunas.begin() + coluna, { nome, true, acumular[qual].caption });
+            for (size_t linha = 0; linha < dataset.linhas.size(); linha++) {
+                dataset.linhas[linha].insert(dataset.linhas[linha].begin() + coluna, textos[linha]);
+            }
+        }
+    }
+}
+
+std::vector<wxString> PanelJson::LinhaDaTabela(const Tabela& tabela, const Json& item) const
+{
+    std::vector<wxString> linha;
+    if (tabela.coluna_item) {
+        linha.push_back(!item.is_object() || tabela.chaves.empty() ? JSONCtrlFactory::TextoDaCelula(item, Atributo(*tabela.no, "item")) : wxString());
+    }
+    for (const auto& chave : tabela.chaves) {
+        const bool tem = item.is_object() && item.contains(chave);
+        linha.push_back(tem ? JSONCtrlFactory::TextoDaCelula(item[chave], NoDoCampo(*tabela.no, chave)) : wxString());
+    }
+    return linha;
+}
+
+std::vector<FrameJson*> PanelJson::ItensAbertos(void) const
+{
+    std::vector<FrameJson*> frames;
+    for (const auto& aberto : itens_abertos) {
+        FrameJson* frame = aberto.second.get();
+        if (frame && !frame->IsBeingDeleted()) {
+            frames.push_back(frame);
+        }
+    }
+    return frames;
+}
+
+wxString PanelJson::CaminhoDaTabela(const Tabela& tabela) const
+{
+    for (const wxWindow* janela = tabela.grid; janela != this; janela = janela->GetParent()) {
+        const auto ajuda = ajudas.find(janela);
+        if (ajuda != ajudas.end()) {
+            return ComBase(ajuda->second.caminho);
+        }
+    }
+    return caminho_base;
+}
+
+void PanelJson::SetRegistro(const wxString& caminho)
+{
+    registro = caminho;
+    if (!registro.empty()) {
+        for (const Tabela& tabela : tabelas) {
+            tabela.grid->SetRegistro(registro + "\\" + CaminhoDaTabela(tabela));
+        }
+    }
+}
+
+void PanelJson::AbrirItem(size_t indice_tabela, int linha)
+{
+    const Tabela& tabela = tabelas[indice_tabela];
+    const int indice = ItemDaLinha(tabela, linha);
+    if (indice < 0) {
+        return;
+    }
+    const Json& item = (*tabela.lista)[indice];
+    if (item.is_structured() && !item.empty()) { // outro valor ja aparece inteiro na tabela
+        MostrarItem(indice_tabela, tabela.ids[indice], wxString::Format("%s - item %d", tabela.nome, linha + 1), item);
+    }
+}
+
+Json PanelJson::ItemNovo(const Tabela& tabela) const
+{
+    Json no = *tabela.no; // o item e um objeto com os campos da lista
+    no["tipo"] = "objeto";
+    Json item = JSONCtrlFactory::ValorVazio(no, tabela.lista->empty() ? Json() : (*tabela.lista)[0]);
+    ClassEstrutura::PorValoresIniciais(no, item);
+    if (tabela.lista->empty()) {
+        Json lista = Json::array({ item });
+        ClassEstrutura::AcertarPadrao(lista, tabela.padrao); // o primeiro ja nasce padrao
+        item = lista[0];
+    }
+    return item;
+}
+
+void PanelJson::IncluirItem(size_t indice_tabela)
+{
+    const Tabela& tabela = tabelas[indice_tabela];
+    MostrarItem(indice_tabela, proximo_id++, tabela.nome + " - novo", ItemNovo(tabela));
+}
+
+void PanelJson::MostrarItem(size_t indice_tabela, int id, const wxString& titulo, const Json& item)
+{
+    const Tabela& tabela = tabelas[indice_tabela];
+    wxWeakRef<FrameJson>& aberto = itens_abertos[id];
+    if (aberto && !aberto->IsBeingDeleted()) {
+        aberto->TrazerParaFrente();
+        return;
+    }
+    try {
+        aberto = new FrameJson(wxGetTopLevelParent(this), titulo, item,
+            item.is_object() ? *tabela.no : Atributo(*tabela.no, "item"),
+            [this, indice_tabela, id](const Json& dados) {
+                SalvarItem(indice_tabela, id, dados);
+                return true;
+            }, lookups);
+        aberto->PermitirEdicao(edicao);
+        aberto->SetCaminho(CaminhoDaTabela(tabela) + "[]");
+        aberto->SetRegistro(registro);
+        aberto->SetBuscar(buscar);
+        aberto->SetLerArquivo(ler_arquivo);
+        aberto->SetEscCancela(true);
+        aberto->Show();
+        if (edicao) {
+            aberto->FocarPrimeiroCampo();
+        }
+    }
+    catch (const ERPException& e) {
+        wxMessageBox(e.Mensagem(), "Erro", wxOK | wxICON_ERROR, this);
+    }
+}
+
+void PanelJson::ExcluirItem(size_t indice_tabela)
+{
+    Tabela& tabela = tabelas[indice_tabela];
+    const int linha = tabela.grid->GetGridCursorRow();
+    const int indice = ItemDaLinha(tabela, linha);
+    if (indice < 0) {
+        return;
+    }
+    if (wxMessageBox(wxString::Format(L"Deseja excluir o item %d de \"%s\"?", linha + 1, tabela.nome),
+            L"Confirmação", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
+        return;
+    }
+    const auto aberto = itens_abertos.find(tabela.ids[indice]);
+    if (aberto != itens_abertos.end() && aberto->second) {
+        aberto->second->Destroy();
+    }
+    // O cursor fica na mesma linha ou, se era a ultima, na anterior.
+    const int vizinho = ItemDaLinha(tabela, ItemDaLinha(tabela, linha + 1) < 0 ? linha - 1 : linha + 1);
+    tabela.lista->erase(indice);
+    tabela.ids.erase(tabela.ids.begin() + indice);
+    ClassEstrutura::AcertarPadrao(*tabela.lista, tabela.padrao);
+    AcertarPosicoes(tabela);
+    MostrarTabela(indice_tabela, vizinho > indice ? vizinho - 1 : vizinho);
+    MarcarAlterado();
+}
+
+void PanelJson::SalvarItem(size_t indice_tabela, int id, const Json& item)
+{
+    Tabela& tabela = tabelas[indice_tabela];
+    Json& lista = *tabela.lista;
+    const int linha = static_cast<int>(std::find(tabela.ids.begin(), tabela.ids.end(), id) - tabela.ids.begin());
+    if (linha == static_cast<int>(lista.size())) { // novo
+        lista.push_back(item);
+        tabela.ids.push_back(id);
+    }
+    else {
+        const Json posicao = Atributo(lista[linha], tabela.posicao.c_str()); // pode ter mudado com a janela aberta
+        lista[linha] = item;
+        if (!tabela.posicao.empty()) {
+            lista[linha][tabela.posicao] = posicao;
+        }
+    }
+    AcertarPosicoes(tabela);
+    if (!tabela.padrao.empty()) {
+        ClassEstrutura::AcertarPadrao(lista, tabela.padrao, ClassEstrutura::EhPadrao(item, tabela.padrao) ? linha : -1);
+    }
+    MostrarTabela(indice_tabela, linha);
+    MarcarAlterado();
+}

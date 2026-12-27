@@ -1,0 +1,40 @@
+{
+    "inscricao_municipal": "123456",
+    "matriz_filial": "M",
+    "cnae": {
+        "id": 1,
+        "codigo": "4761003",
+        "descricao": "Comércio varejista de artigos de papelaria"
+    },
+    "fiscal": {
+        "crt": 1,
+        "regime_ibs_cbs": 1,
+        "utiliza_nfe": true,
+        "numero_ult_nfe": 1,
+        "serie_nfe": 1,
+        "homologacao": true,
+        "forma_emissao": 1,
+        "utiliza_nfce": false,
+        "numero_ult_nfce": 1,
+        "serie_nfce": 1,
+        "senha_pfx": "",
+        "pfx": "",
+        "simples": [
+            {
+                "id": 1,
+                "competencia": "2027-03-01",
+                "ativ_sn": "01",
+                "aliq_cred_icms": 1.25,
+                "aliq_ibs": 0.05,
+                "aliq_cbs": 0.75
+            }
+        ],
+        "ie_st": [
+            {
+                "id": 1,
+                "uf": "RJ",
+                "ie": "12345678"
+            }
+        ]
+    }
+}

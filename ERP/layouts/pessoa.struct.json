@@ -1,0 +1,466 @@
+{
+    "versao": 1,
+    "caption": "Pessoas",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "pessoa"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Nome completo da pessoa ou razão social da empresa.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "tamanho_maximo": 100,
+            "banco": {
+                "coluna": "nome"
+            }
+        },
+        "fantasia": {
+            "caption": "Nome fantasia",
+            "hint": "Como a empresa é conhecida. Pode ficar vazio.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 100,
+            "banco": {
+                "coluna": "fantasia"
+            }
+        },
+        "cpf_cnpj": {
+            "caption": "CPF/CNPJ",
+            "hint": "CPF, com 11 caracteres, ou CNPJ, com 14, que pode ter letras. Digite com ou sem os pontos.\nPode ficar vazio, mas duas pessoas não podem ter o mesmo.",
+            "tipo": "cpf-cnpj",
+            "editavel": true,
+            "unico": true,
+            "tamanho_maximo": 20,
+            "banco": {
+                "coluna": "cpf_cnpj"
+            }
+        },
+        "rg_ie": {
+            "caption": "RG",
+            "hint": "RG da pessoa. A inscrição estadual fica no campo ao lado.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 30,
+            "banco": {
+                "coluna": "rg_ie"
+            }
+        },
+        "ie": {
+            "caption": "Inscrição estadual",
+            "hint": "Só os números, de 2 a 14. Os pontos e traços digitados são retirados ao gravar. Para isento de inscrição, deixe vazio e escolha Isento ao lado.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 20,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "ie"
+            }
+        },
+        "indicador_ie": {
+            "caption": "Contribuinte do ICMS",
+            "hint": "A nota pede este dado de quem recebe. Contribuinte tem inscrição estadual. Isento é o contribuinte dispensado dela. As pessoas físicas quase sempre são Não contribuinte.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "opcoes": [
+                {
+                    "valor": "1",
+                    "caption": "Contribuinte"
+                },
+                {
+                    "valor": "2",
+                    "caption": "Isento de inscrição"
+                },
+                {
+                    "valor": "9",
+                    "caption": "Não contribuinte"
+                }
+            ],
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "indicador_ie"
+            }
+        },
+        "suframa": {
+            "caption": "Suframa",
+            "hint": "Inscrição na Suframa, com 8 ou 9 números, só para quem é da Zona Franca de Manaus ou das áreas de livre comércio.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 12,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "suframa"
+            }
+        },
+        "nascimento": {
+            "caption": "Nascimento/Abertura",
+            "hint": "Data de nascimento da pessoa ou de abertura da empresa.",
+            "tipo": "data",
+            "editavel": true,
+            "banco": {
+                "coluna": "nascimento"
+            }
+        },
+        "enderecos": {
+            "caption": "Endereços",
+            "hint": "Endereços da pessoa. Use Novo para acrescentar e Editar, ou dois cliques, para alterar.\nO endereço padrão é o que aparece na pesquisa.",
+            "ajuda": "pessoa-itens",
+            "tipo": "lista",
+            "campo_padrao": "padrao",
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "cep": {
+                    "caption": "CEP",
+                    "hint": "CEP, com 8 números. Se ele estiver no cadastro de CEP, a rua, o bairro e o município são preenchidos ao sair do campo ou teclar Enter.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "mascara": "99999-999",
+                    "busca": {
+                        "tabela": "cep",
+                        "coluna": "cep",
+                        "preenche": {
+                            "rua": "rua",
+                            "bairro": "bairro",
+                            "municipio": "id_municipio"
+                        }
+                    },
+                    "banco": {
+                        "coluna": "cep"
+                    }
+                },
+                "rua": {
+                    "caption": "Rua",
+                    "hint": "Rua, avenida ou praça, sem o número.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 150,
+                    "banco": {
+                        "coluna": "rua"
+                    }
+                },
+                "numero": {
+                    "caption": "Número",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 20,
+                    "banco": {
+                        "coluna": "numero"
+                    }
+                },
+                "complemento": {
+                    "caption": "Complemento",
+                    "hint": "Como apartamento, bloco ou sala.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 100,
+                    "banco": {
+                        "coluna": "complemento"
+                    }
+                },
+                "bairro": {
+                    "caption": "Bairro",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 100,
+                    "banco": {
+                        "coluna": "bairro"
+                    }
+                },
+                "municipio": {
+                    "caption": "Município",
+                    "hint": "Digite o código, o código do IBGE ou parte do nome do município. F3 pesquisa e F2 abre o cadastro. O estado vem junto com ele.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "banco": {
+                                "coluna": "id"
+                            },
+                            "lookup": "chave",
+                            "largura": 6
+                        },
+                        "cod_ibge": {
+                            "caption": "Código IBGE",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 11,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "cod_ibge"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Município",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "na_pesquisa": true,
+                            "banco": {
+                                "coluna": "nome"
+                            },
+                            "lookup": "pesquisa"
+                        },
+                        "uf": {
+                            "caption": "UF",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "na_pesquisa": true,
+                            "banco": {
+                                "coluna": "uf"
+                            },
+                            "lookup": "leitura",
+                            "largura": 4
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_municipio",
+                        "tabela": "municipio",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "padrao": {
+                    "caption": "Padrão",
+                    "hint": "Marque se este é o endereço principal. Só um pode ser o padrão.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "banco": {
+                        "coluna": "padrao"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "pessoa_endereco",
+                "ligacao": "id_pessoa"
+            }
+        },
+        "telefones": {
+            "caption": "Telefones",
+            "hint": "Telefones da pessoa. Use Novo para acrescentar e Editar, ou dois cliques, para alterar.\nO telefone padrão é o que aparece na pesquisa.",
+            "ajuda": "pessoa-itens",
+            "tipo": "lista",
+            "campo_padrao": "padrao",
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "descricao": {
+                    "caption": "Descrição",
+                    "hint": "Para reconhecer o telefone, como Celular ou Recado.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 50,
+                    "banco": {
+                        "coluna": "descricao"
+                    }
+                },
+                "numero": {
+                    "caption": "Telefone",
+                    "hint": "Telefone com o DDD: 10 números, ou 11 no celular. Outra quantidade, como a de um telefone de outro país, fica sem formatar.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "mascaras": [
+                        "(99) 9999-9999",
+                        "(99) 99999-9999"
+                    ],
+                    "requerido": true,
+                    "na_pesquisa": true,
+                    "tamanho_maximo": 30,
+                    "banco": {
+                        "coluna": "numero"
+                    }
+                },
+                "padrao": {
+                    "caption": "Padrão",
+                    "hint": "Marque se este é o telefone principal. Só um pode ser o padrão.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "banco": {
+                        "coluna": "padrao"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "pessoa_telefone",
+                "ligacao": "id_pessoa"
+            }
+        },
+        "emails": {
+            "caption": "E-mails",
+            "hint": "E-mails da pessoa. Use Novo para acrescentar e Editar, ou dois cliques, para alterar.\nO e-mail padrão é o que aparece na pesquisa.",
+            "ajuda": "pessoa-itens",
+            "tipo": "lista",
+            "campo_padrao": "padrao",
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "descricao": {
+                    "caption": "Descrição",
+                    "hint": "Para reconhecer o e-mail, como Pessoal ou Cobrança.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 50,
+                    "banco": {
+                        "coluna": "descricao"
+                    }
+                },
+                "email": {
+                    "caption": "E-mail",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "caixa": "lower",
+                    "requerido": true,
+                    "na_pesquisa": true,
+                    "tamanho_maximo": 150,
+                    "banco": {
+                        "coluna": "email"
+                    }
+                },
+                "padrao": {
+                    "caption": "Padrão",
+                    "hint": "Marque se este é o e-mail principal. Só um pode ser o padrão.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "banco": {
+                        "coluna": "padrao"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "pessoa_email",
+                "ligacao": "id_pessoa"
+            }
+        },
+        "conta_corrente": {
+            "caption": "Conta corrente",
+            "hint": "Créditos e débitos da pessoa, com os mais novos em cima. O Saldo de cada linha soma os valores até ela, e a soma de todos aparece embaixo da tabela. Use Novo para acrescentar e Editar, ou dois cliques, para alterar.",
+            "tipo": "lista",
+            "ordem": [
+                {
+                    "campo": "data",
+                    "decrescente": true
+                },
+                {
+                    "campo": "id",
+                    "decrescente": true
+                }
+            ],
+            "acumular": [
+                {
+                    "campo": "valor",
+                    "caption": "Saldo",
+                    "decrescente": true
+                }
+            ],
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "data": {
+                    "caption": "Data",
+                    "hint": "Data do lançamento.",
+                    "tipo": "data",
+                    "editavel": true,
+                    "requerido": true,
+                    "valor_inicial": "hoje",
+                    "banco": {
+                        "coluna": "data"
+                    }
+                },
+                "historico": {
+                    "caption": "Histórico",
+                    "hint": "O motivo do lançamento, como Pagamento recebido.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 200,
+                    "banco": {
+                        "coluna": "historico"
+                    }
+                },
+                "obs": {
+                    "caption": "Observação",
+                    "hint": "Outras informações do lançamento. Pode ter várias linhas.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "linhas": 4,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "obs"
+                    }
+                },
+                "valor": {
+                    "caption": "Valor",
+                    "rotulo": "Valor (negativo é débito)",
+                    "hint": "Valor do lançamento. No débito, use o sinal de menos, como -50,00.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "requerido": true,
+                    "precisao": 2,
+                    "soma": true,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "valor"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "pessoa_conta_corrente",
+                "ligacao": "id_pessoa"
+            }
+        }
+    }
+}

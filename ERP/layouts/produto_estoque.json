@@ -1,0 +1,37 @@
+{
+    "id": 1,
+    "data": "2026-12-26",
+    "tipo": "E",
+    "produto": {
+        "id": 2,
+        "sku": "CAM-AZ-M",
+        "nome": "Camiseta azul M",
+        "un": "UN"
+    },
+    "local": {
+        "id": 1,
+        "nome": "Loja"
+    },
+    "destino": {
+        "id": null,
+        "nome": ""
+    },
+    "lote": {
+        "id": 1,
+        "lote": "A123",
+        "validade": "2027-10-01"
+    },
+    "quantidade": 10.5,
+    "custo_unitario": 20.5,
+    "historico": "Compra da nota 123",
+    "transferencia": null,
+    "st": {
+        "st_uf": "SP",
+        "st_base": 30.5,
+        "st_aliquota": 18.5,
+        "st_valor": 5.5,
+        "icms_substituto": 3.5,
+        "fcp_st_base": 30.5,
+        "fcp_st_valor": 0.5
+    }
+}

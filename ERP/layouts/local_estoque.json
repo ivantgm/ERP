@@ -1,0 +1,10 @@
+{
+    "id": 1,
+    "nome": "Loja",
+    "empresa": {
+        "id": 3,
+        "nome": "Empresa de exemplo"
+    },
+    "tipo": "P",
+    "ativo": true
+}

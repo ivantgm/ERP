@@ -1,0 +1,2304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Manual do usuário do ERP, em DocBook 5.0.
+
+  Como fazer crescer:
+  - tela nova de cadastro: uma <section> no capítulo do assunto dela, com uma
+    tabela dos campos. O que vale para todos os cadastros fica só no capítulo
+    "cadastros", e as telas apontam para lá com <xref>;
+  - módulo novo (vendas, estoque...): um <chapter> novo, antes de "ferramentas";
+  - toda tela tem no título um <anchor> com o nome da classe dela, como
+    FrameCadastroUsuario. É por ele que o botão "Mais ajuda" do F1 abre o manual
+    na parte certa: não mude nem remova;
+  - alguns campos abrem uma seção própria, pelo atributo "ajuda" da estrutura em
+    ERP/layouts (hoje: permissoes, trocar-senha, pessoa-itens e regras-tributarias). Não mude esses ids;
+  - os primeiros passos são só abrir e usar. Nada de senha, usuário ou banco lá;
+  - o leitor é leigo: frases curtas, sem termo técnico fora das partes técnicas;
+  - tecla nova: também no apêndice "atalhos";
+  - imagem: em imagens/, no lugar indicado pelos comentários IMAGEM.
+
+  O manual.html é gerado a partir deste arquivo. Altere só este.
+-->
+<book xmlns="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink"
+      version="5.0" xml:lang="pt-BR">
+  <info>
+    <title>MILIOGO:ERP</title>
+    <subtitle>Manual do usuário</subtitle>
+    <date>27/12/2026</date>
+  </info>
+
+  <!-- ============================================================ -->
+  <chapter xml:id="inicio">
+    <title>Primeiros passos</title>
+    <para>O ERP já vem pronto para usar. Não é preciso configurar nada para começar.</para>
+
+    <section xml:id="primeiro-login">
+      <title>Abrir o ERP</title>
+      <para>Abra o ERP. Ele já começa na tela principal, pronto para usar, e nas próximas vezes é igual. Tudo o que você
+        gravar fica guardado neste computador.</para>
+      <tip><para>Ficou em dúvida em alguma tela? Aperte a tecla <keycap>F1</keycap>. Aparece uma explicação curta, com o
+        botão <guibutton>Mais ajuda (F1)</guibutton>, que abre este manual na parte certa.</para></tip>
+      <para>O próximo passo é conhecer a <link linkend="principal">tela principal</link> e aprender
+        <link linkend="cadastros">como usar os cadastros</link>.</para>
+    </section>
+
+  </chapter>
+
+  <!-- ============================================================ -->
+  <chapter xml:id="principal">
+    <title><anchor xml:id="FramePrincipal"/>Tela principal</title>
+    <para>Tudo no ERP é aberto pelo menu da tela principal. Os itens em cinza são os que o seu usuário não
+      pode usar (veja <xref linkend="permissoes"/>).</para>
+    <!-- IMAGEM: tela principal -->
+    <table>
+      <title>Itens do menu</title>
+      <tgroup cols="3">
+        <colspec colwidth="2*"/><colspec colwidth="4*"/><colspec colwidth="5*"/>
+        <thead><row><entry>Menu</entry><entry>Item</entry><entry>Para que serve</entry></row></thead>
+        <tbody>
+          <row><entry morerows="1">Arquivo</entry><entry>Trocar usuário ou conexão...</entry><entry>Entrar com outro usuário ou em outro banco</entry></row>
+          <row><entry>Sair</entry><entry>Fechar o programa</entry></row>
+          <row><entry morerows="2">Cadastros → Endereços</entry><entry>CEP</entry><entry><xref linkend="cep"/></entry></row>
+          <row><entry>Estados (UF)</entry><entry><xref linkend="estados"/></entry></row>
+          <row><entry>Municípios</entry><entry><xref linkend="municipios"/></entry></row>
+          <row><entry morerows="11">Cadastros → Fiscal</entry><entry>Alíquotas de ICMS por estado</entry><entry><xref linkend="aliquotas-icms"/></entry></row>
+          <row><entry>Alíquotas do IBS e da CBS</entry><entry><xref linkend="aliquotas-ibs-cbs"/></entry></row>
+          <row><entry>CEST</entry><entry><xref linkend="cest"/></entry></row>
+          <row><entry>CFOP</entry><entry><xref linkend="cfop"/></entry></row>
+          <row><entry>Classificação do IBS e da CBS</entry><entry><xref linkend="classificacoes"/></entry></row>
+          <row><entry>Classificação do Imposto Seletivo</entry><entry><xref linkend="classificacoes"/></entry></row>
+          <row><entry>CNAE</entry><entry><xref linkend="cnae"/></entry></row>
+          <row><entry>Famílias tributárias</entry><entry><xref linkend="familias-tributarias"/></entry></row>
+          <row><entry>IPI</entry><entry><xref linkend="ipi"/></entry></row>
+          <row><entry>Naturezas de operação</entry><entry><xref linkend="naturezas"/></entry></row>
+          <row><entry>NCM</entry><entry><xref linkend="ncm"/></entry></row>
+          <row><entry>PIS e Cofins diferenciados</entry><entry><xref linkend="pis-cofins"/></entry></row>
+          <row><entry>Cadastros</entry><entry>Grupos</entry><entry><xref linkend="grupos-cadastros"/></entry></row>
+          <row><entry morerows="5">Cadastros → Pessoas</entry><entry>Clientes</entry><entry><xref linkend="clientes"/></entry></row>
+          <row><entry>Empresas</entry><entry><xref linkend="empresas"/></entry></row>
+          <row><entry>Fornecedores</entry><entry><xref linkend="fornecedores"/></entry></row>
+          <row><entry>Pessoas</entry><entry><xref linkend="pessoas"/></entry></row>
+          <row><entry>Transportadoras</entry><entry><xref linkend="transportadoras"/></entry></row>
+          <row><entry>Vendedores</entry><entry><xref linkend="vendedores"/></entry></row>
+          <row><entry morerows="6">Cadastros → Produtos</entry><entry>Categorias</entry><entry><xref linkend="categorias"/></entry></row>
+          <row><entry>Famílias</entry><entry><xref linkend="familias-produtos"/></entry></row>
+          <row><entry>Locais de estoque</entry><entry><xref linkend="locais-estoque"/></entry></row>
+          <row><entry>Lotes</entry><entry><xref linkend="lotes"/></entry></row>
+          <row><entry>Marcas</entry><entry><xref linkend="marcas"/></entry></row>
+          <row><entry>Produtos</entry><entry><xref linkend="cadastro-produtos"/></entry></row>
+          <row><entry>Unidades</entry><entry><xref linkend="unidades"/></entry></row>
+          <row><entry morerows="1">Cadastros → Usuários</entry><entry>Grupos de usuários</entry><entry><xref linkend="grupos"/></entry></row>
+          <row><entry>Usuários</entry><entry><xref linkend="usuarios"/></entry></row>
+          <row><entry morerows="1">Operações → Estoque</entry><entry>Movimentos de estoque</entry><entry><xref linkend="movimentos-estoque"/></entry></row>
+          <row><entry>Saldo do estoque</entry><entry><xref linkend="saldo-estoque"/></entry></row>
+          <row><entry morerows="3">Ferramentas → Experimentais</entry><entry>Abrir Arquivo Json</entry><entry>Uso técnico (<xref linkend="abrir-json"/>)</entry></row>
+          <row><entry>Abrir Cadastro Json</entry><entry>Uso técnico: testa uma tela de cadastro e não grava nada</entry></row>
+          <row><entry>Estrutura Json</entry><entry>Uso técnico (<xref linkend="estrutura-json"/>)</entry></row>
+          <row><entry>Povoar Aleatório</entry><entry>Uso técnico (<xref linkend="povoar-aleatorio"/>)</entry></row>
+          <row><entry>Ferramentas</entry><entry>Terminal SQL</entry><entry>Uso técnico (<xref linkend="terminal-sql"/>)</entry></row>
+          <row><entry>Configurações</entry><entry>Banco de dados...</entry><entry>Uso técnico (<xref linkend="conexoes"/>)</entry></row>
+          <row><entry morerows="1">Sobre</entry><entry>Ajuda</entry><entry>Abrir este manual no navegador</entry></row>
+          <row><entry>Sobre o MILIOGO:ERP</entry><entry><xref linkend="sobre"/></entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+    <para>A barra de baixo mostra o usuário que entrou e o banco de dados em uso.</para>
+
+    <section xml:id="sobre">
+      <title><anchor xml:id="FrameSobre"/>Sobre o programa</title>
+      <para>Em <menuchoice><guimenu>Sobre</guimenu><guimenuitem>Sobre o MILIOGO:ERP</guimenuitem></menuchoice>, você vê o nome
+        do programa, a licença, o site e o e-mail de contato. Neste manual, ele é chamado só de ERP.</para>
+      <para>O MILIOGO:ERP é um software open source, ou seja, o código dele é aberto. Para saber mais, acesse
+        <link xlink:href="https://miliogo.com">miliogo.com</link> ou escreva para
+        <link xlink:href="mailto:ivantgm@gmail.com">ivantgm@gmail.com</link>.</para>
+      <para>Ele é distribuído sob a GNU General Public License, versão 3 (GPL 3): você pode usar, modificar e redistribuir o programa,
+        nos termos dessa licença. O programa é fornecido sem nenhuma garantia. O texto completo, em inglês, está em
+        <link xlink:href="https://www.gnu.org/licenses/gpl-3.0.html">gnu.org</link>.</para>
+    </section>
+
+    <section xml:id="sair">
+      <title>Sair</title>
+      <para>Use <menuchoice><shortcut><keycombo><keycap>Alt</keycap><keycap>F4</keycap></keycombo></shortcut>
+        <guimenu>Arquivo</guimenu><guimenuitem>Sair</guimenuitem></menuchoice> ou feche a tela principal. As outras
+        janelas do ERP fecham junto, e as que tiverem algo que não foi gravado perguntam antes.</para>
+    </section>
+  </chapter>
+
+  <!-- ============================================================ -->
+  <chapter xml:id="cadastros">
+    <title><anchor xml:id="FrameCadastro"/>Como usar os cadastros</title>
+    <para>Um cadastro é uma tela para guardar informações, como a ficha de cada usuário. Neste manual, cada ficha é
+      chamada de <emphasis>registro</emphasis>, e cada espaço para preencher, de <emphasis>campo</emphasis>. Todos os
+      cadastros funcionam do mesmo jeito: aprendendo um, você sabe usar os outros.</para>
+
+    <section xml:id="cadastro-botoes">
+      <title>Consultar, incluir e alterar</title>
+      <para>O cadastro abre vazio e travado, para nada ser mudado sem querer. Para digitar, clique antes em
+        <guibutton>Novo</guibutton> ou <guibutton>Editar</guibutton>. No fim, clique em <guibutton>Gravar</guibutton>: só
+        aí as informações ficam guardadas.</para>
+      <table>
+        <title>Botões dos cadastros</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Botão</entry><entry>O que faz</entry></row></thead>
+          <tbody>
+            <row><entry><guibutton>Novo</guibutton></entry><entry>Limpa os campos para incluir um registro</entry></row>
+            <row><entry><guibutton>Editar</guibutton></entry><entry>Libera os campos do registro que está na tela</entry></row>
+            <row><entry><guibutton>Localizar</guibutton></entry><entry>Procura um registro já gravado</entry></row>
+            <row><entry><guibutton>Excluir</guibutton></entry><entry>Exclui o registro que está na tela
+              (<xref linkend="excluir"/>)</entry></row>
+            <row><entry><guibutton>Fechar</guibutton></entry><entry>Fecha o cadastro</entry></row>
+            <row><entry><guibutton>Gravar</guibutton></entry><entry>Grava a inclusão ou a alteração</entry></row>
+            <row><entry><guibutton>Cancelar</guibutton></entry><entry>Descarta o que foi digitado, sem perguntar</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <procedure>
+        <title>Para incluir um registro</title>
+        <step><para>Clique em <guibutton>Novo</guibutton>.</para></step>
+        <step><para>Preencha os campos. O <guilabel>Código</guilabel> fica em branco: o ERP escolhe o número ao
+          gravar.</para></step>
+        <step><para>Clique em <guibutton>Gravar</guibutton>.</para></step>
+      </procedure>
+      <procedure>
+        <title>Para alterar um registro</title>
+        <step><para>Clique em <guibutton>Localizar</guibutton> e escolha o registro.</para></step>
+        <step><para>Clique em <guibutton>Editar</guibutton> e altere os campos.</para></step>
+        <step><para>Clique em <guibutton>Gravar</guibutton>.</para></step>
+      </procedure>
+      <para>Se algum campo estiver errado, o ERP explica o motivo e leva o cursor até ele. Nada é gravado até
+        você corrigir.</para>
+    </section>
+
+    <section xml:id="localizar">
+      <title><anchor xml:id="FramePesquisa"/><anchor xml:id="FramePesquisaGrupoUsuario"/><anchor xml:id="FramePesquisaUsuario"/><anchor xml:id="FramePesquisaUF"/><anchor xml:id="FramePesquisaMunicipio"/><anchor xml:id="FramePesquisaCEP"/><anchor xml:id="FramePesquisaGrupo"/><anchor xml:id="FramePesquisaPessoa"/><anchor xml:id="FramePesquisaCliente"/><anchor xml:id="FramePesquisaEmpresa"/><anchor xml:id="FramePesquisaFornecedor"/><anchor xml:id="FramePesquisaTransportadora"/><anchor xml:id="FramePesquisaVendedor"/><anchor xml:id="FramePesquisaCFOP"/><anchor xml:id="FramePesquisaCNAE"/><anchor xml:id="FramePesquisaCategoria"/><anchor xml:id="FramePesquisaProdutoFamilia"/><anchor xml:id="FramePesquisaUnidade"/><anchor xml:id="FramePesquisaNCM"/><anchor xml:id="FramePesquisaNaturezaOperacao"/><anchor xml:id="FramePesquisaClassTrib"/><anchor xml:id="FramePesquisaClassTribIS"/><anchor xml:id="FramePesquisaAliquotaICMS"/><anchor xml:id="FramePesquisaAliquotaIBSCBS"/><anchor xml:id="FramePesquisaFamiliaTributaria"/><anchor xml:id="FramePesquisaCEST"/><anchor xml:id="FramePesquisaIPI"/><anchor xml:id="FramePesquisaLocalEstoque"/><anchor xml:id="FramePesquisaMarca"/><anchor xml:id="FramePesquisaMovimentoEstoque"/><anchor xml:id="FramePesquisaPisCofins"/><anchor xml:id="FramePesquisaProduto"/><anchor xml:id="FramePesquisaProdutoLote"/>Localizar um registro</title>
+      <para>Ao clicar em <guibutton>Localizar</guibutton>, abre a tela de pesquisa. Os registros só aparecem
+        depois que você pesquisa.</para>
+      <!-- IMAGEM: tela Pesquisa, com um resultado -->
+      <procedure>
+        <step><para>Em <guilabel>Procurar</guilabel>, digite uma parte do nome ou o código. Não se preocupe com acentos
+          nem com maiúsculas: <literal>joao</literal> encontra <literal>João</literal>.</para></step>
+        <step><para>Tecle <keycap>Enter</keycap> ou clique em <guibutton>Pesquisar</guibutton>. O primeiro registro
+          encontrado já vem escolhido, com uma célula marcada.</para></step>
+        <step><para>Se não for ele, vá até a linha certa com as setas <keycap>↑</keycap> e <keycap>↓</keycap> ou
+          com um clique. Pode ser em qualquer coluna.</para></step>
+        <step><para>Tecle <keycap>Enter</keycap> de novo, clique em <guibutton>Selecionar</guibutton> ou dê dois cliques
+          na linha.</para></step>
+      </procedure>
+      <para>Para procurar outra coisa, é só digitar por cima e teclar <keycap>Enter</keycap>.</para>
+      <para>Para ver todos os registros, deixe <guilabel>Procurar</guilabel> vazio e tecle <keycap>Enter</keycap>. Se o
+        campo já tiver um texto, apague antes. Os registros aparecem uma página por vez.</para>
+      <tip><para>Você pode digitar mais de uma palavra, em qualquer ordem, mesmo que cada uma esteja em uma coluna
+        diferente. Nos municípios, por exemplo, <literal>santa rita mg</literal> mostra os que têm Santa Rita no nome e
+        ficam em Minas Gerais.</para></tip>
+      <para>Aparecem primeiro o registro com o código digitado e os que começam com o texto. Para usar
+        outra ordem, veja <xref linkend="ordenar"/>.</para>
+      <variablelist>
+        <varlistentry>
+          <term>Repetir uma pesquisa</term>
+          <listitem><para>O ERP lembra das suas 10 últimas pesquisas em cada tela. A última já vem no campo: tecle
+            <keycap>Enter</keycap> para repetir ou digite outra por cima. Para ver as outras, clique na seta do campo ou
+            use <keycap>↑</keycap> e <keycap>↓</keycap> antes de pesquisar. Elas ficam guardadas só neste
+            computador.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Muitos resultados</term>
+          <listitem><para>A tela mostra 20 registros por vez. Para ver os outros, use <guibutton>Próxima</guibutton> e
+            <guibutton>Anterior</guibutton>, ou <keycap>Page Down</keycap> e <keycap>Page Up</keycap>. Em
+            <guilabel>Registros por página</guilabel> você pode mostrar até 500; ao abrir a tela de novo, voltam a ser
+            20. Muitas vezes é mais rápido digitar mais uma palavra.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Salvar, copiar ou arrumar a tabela</term>
+          <listitem><para>Use os botões embaixo do resultado, explicados em <xref linkend="tabelas"/>. Ao salvar ou
+            copiar, vai só a página atual, ou as linhas que você selecionar nela. Se houver mais páginas, aumente antes os
+            <guilabel>Registros por página</guilabel>.</para></listitem>
+        </varlistentry>
+      </variablelist>
+      <para>Se aparecer <quote>Nenhum registro encontrado</quote>, confira o que digitou ou tente só uma parte do nome.
+        Colunas de Sim ou Não, como <guilabel>Administrador</guilabel>, não entram na procura.</para>
+    </section>
+
+    <section xml:id="ordenar">
+      <title><anchor xml:id="FrameOrdenacao"/>Escolher a ordem da pesquisa</title>
+      <para>Você pode escolher em que ordem os registros aparecem, por exemplo os municípios por estado e, dentro de cada
+        estado, por nome.</para>
+      <procedure>
+        <step><para>Na tela de pesquisa, clique em <guibutton>Ordenar</guibutton>, embaixo do resultado. Abre a janela
+          <guilabel>Ordenação da pesquisa</guilabel>.</para></step>
+        <step><para>Marque os campos que quer usar. O primeiro da lista vale mais; os outros só desempatam. No exemplo,
+          marque <guilabel>UF</guilabel> e depois <guilabel>Nome</guilabel>.</para></step>
+        <step><para>Se precisar mudar a ordem dos campos marcados, clique em um deles e use <guibutton>Subir</guibutton> ou
+          <guibutton>Descer</guibutton>.</para></step>
+        <step><para>Em <guilabel>Sentido do campo</guilabel>, escolha <literal>Crescente</literal>, de A a Z e do menor para
+          o maior, ou <literal>Decrescente</literal>, ao contrário.</para></step>
+        <step><para>Clique em <guibutton>OK</guibutton> e pesquise de novo. O resultado que já estava na tela não
+          muda.</para></step>
+      </procedure>
+      <!-- IMAGEM: janela Ordenação da pesquisa -->
+      <para>A ordem vale para o resultado inteiro, e não só para a página que aparece. Acentos e maiúsculas não fazem
+        diferença.</para>
+      <para>O ERP guarda a sua escolha para cada tela de pesquisa, só neste computador. Enquanto houver algum campo
+        marcado, o que mais se parece com o texto procurado deixa de vir primeiro. Para voltar ao normal, clique em
+        <guibutton>Ordenar</guibutton>, em <guibutton>Restaurar padrão</guibutton> e em <guibutton>OK</guibutton>.</para>
+    </section>
+
+    <section xml:id="tabelas">
+      <title><anchor xml:id="FrameColunasGrid"/>Usar as tabelas</title>
+      <para>O resultado da pesquisa aparece em uma tabela com três botões embaixo. Eles são iguais nas tabelas dos
+        formulários e no Terminal SQL. Só a pesquisa tem mais um, <guibutton>Ordenar</guibutton>, explicado em <xref
+        linkend="ordenar"/>. Nas listas dos cadastros, como os endereços de uma pessoa, há também botões em cima da
+        tabela, para incluir, editar e excluir itens (<xref linkend="pessoa-itens"/>).</para>
+      <!-- IMAGEM: tabela com os botões Salvar Tabela TXT, Copiar Clipboard e Configurar Colunas -->
+      <variablelist>
+        <varlistentry>
+          <term>Salvar Tabela TXT</term>
+          <listitem><para>Grava a tabela em um arquivo de texto, para imprimir ou enviar a alguém.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Copiar Clipboard</term>
+          <listitem><para>Copia a tabela. Depois, abra uma planilha, como o Excel, e cole com
+            <keycombo><keycap>Ctrl</keycap><keycap>V</keycap></keycombo>: cada valor fica na sua
+            célula.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Configurar Colunas</term>
+          <listitem><para>Abre uma janela para escolher o que aparece na tabela e em que ordem.</para></listitem>
+        </varlistentry>
+      </variablelist>
+      <para><guibutton>Salvar Tabela TXT</guibutton> e <guibutton>Copiar Clipboard</guibutton> levam a tabela como está na tela: só as
+        colunas que aparecem, na mesma ordem e com os mesmos títulos. Na pesquisa, vai a página
+        que está na tela.</para>
+      <para>Para levar só algumas linhas, selecione antes, arrastando o mouse por cima delas. Não precisa pegar todas as
+        colunas: as linhas vão inteiras. Para levar uma linha só, clique no número dela, à esquerda. Com uma única célula
+        marcada, vai tudo.</para>
+      <procedure>
+        <title>Para arrumar as colunas</title>
+        <step><para>Clique em <guibutton>Configurar Colunas</guibutton>. Abre a janela <guilabel>Colunas da
+          tabela</guilabel>.</para></step>
+        <step><para>Desmarque as colunas que não quer ver. Pelo menos uma precisa ficar marcada.</para></step>
+        <step><para>Para mudar uma coluna de lugar, clique no nome dela e use <guibutton>Subir</guibutton> ou
+          <guibutton>Descer</guibutton>. A primeira da lista é a que fica mais à esquerda na tabela.</para></step>
+        <step><para>Para trocar o título, clique no nome da coluna e digite outro em <guilabel>Título da
+          coluna</guilabel>.</para></step>
+        <step><para>Clique em <guibutton>OK</guibutton>. <guibutton>Cancelar</guibutton> deixa tudo como
+          estava.</para></step>
+      </procedure>
+      <!-- IMAGEM: janela Colunas da tabela -->
+      <para>Para mudar a largura de uma coluna, não precisa abrir a janela: arraste, no alto da tabela, a borda que separa
+        os títulos. Colunas com textos longos abrem com a largura limitada; é só arrastar para ver mais.</para>
+      <tip><para>Pode experimentar à vontade: nenhum dado é alterado. Para a tabela voltar a ser como era, clique em
+        <guibutton>Configurar Colunas</guibutton>, em <guibutton>Restaurar padrão</guibutton> e em
+        <guibutton>OK</guibutton>.</para></tip>
+      <para>Na pesquisa e nos cadastros, o ERP guarda os ajustes, inclusive a largura, e a tabela abre do mesmo jeito na
+        próxima vez. Eles são separados por tela e por usuário, e ficam só neste computador. No Terminal SQL e em Abrir
+        Arquivo Json, valem só enquanto a tela estiver aberta.</para>
+    </section>
+
+    <section xml:id="excluir">
+      <title>Excluir e restaurar</title>
+      <para>Localize o registro, clique em <guibutton>Excluir</guibutton> e confirme. Ele deixa de aparecer no
+        <guibutton>Localizar</guibutton> e nas listas para escolher, mas continua guardado e pode ser restaurado. Onde já
+        estava em uso, continua aparecendo.</para>
+      <para>Para restaurar, você precisa saber o valor de um campo que não se repete, como o login de um usuário, o CPF de uma pessoa, a
+        descrição de um grupo ou o código do IBGE de um município. Há dois caminhos:</para>
+      <variablelist>
+        <varlistentry>
+          <term>Pelo Localizar</term>
+          <listitem><para>Digite esse valor inteiro em <guilabel>Procurar</guilabel> e tecle <keycap>Enter</keycap>. Se
+            nenhum outro registro for encontrado e houver um excluído com ele, aparece um aviso com o nome de quem excluiu, a data e a hora. Clique em
+            <guibutton>Restaurar</guibutton>.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Ao gravar</term>
+          <listitem><para>Se você gravar um registro com o mesmo valor de um excluído, o ERP mostra o mesmo aviso e
+            pergunta se você quer restaurar. Respondendo <guibutton>Sim</guibutton>, o registro antigo volta como era, e o
+            que foi digitado agora é descartado. Respondendo <guibutton>Não</guibutton>, nada é gravado e o cursor volta
+            para o campo, para você usar outro valor.</para></listitem>
+        </varlistentry>
+      </variablelist>
+      <!-- IMAGEM: aviso de registro excluído no Localizar -->
+      <para>Um registro não pode ser restaurado se outro já estiver usando o mesmo valor. Mude antes o valor do
+        outro.</para>
+    </section>
+
+    <section xml:id="preencher">
+      <title>Preencher os campos</title>
+      <variablelist>
+        <varlistentry>
+          <term>Só com o teclado</term>
+          <listitem><para>Tecle <keycap>Tab</keycap> para ir ao próximo campo e
+            <keycombo><keycap>Shift</keycap><keycap>Tab</keycap></keycombo> para voltar. Depois do último, vêm os botões
+            <guibutton>Gravar</guibutton> e <guibutton>Cancelar</guibutton>. Nas tabelas, ande pelas linhas com as setas;
+            <keycap>Tab</keycap> sai da tabela.</para>
+            <para>A tecla <keycap>Esc</keycap> faz o mesmo que <guibutton>Cancelar</guibutton> quando você está digitando:
+            descarta tudo, sem perguntar. Quando você está só consultando, ela fecha o cadastro. Se uma lista, um calendário
+            ou a explicação do <keycap>F1</keycap> estiver aberto, fecha só isso.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Ajuda do campo</term>
+          <listitem><para>Aperte a tecla <keycap>F1</keycap> em um campo para ver a explicação dele. Para ler mais, clique
+            em <guibutton>Mais ajuda (F1)</guibutton> ou aperte <keycap>F1</keycap> de novo: o manual abre no navegador, na
+            parte que fala do assunto. A explicação some sozinha, ou com <keycap>Esc</keycap>, e não atrapalha: você pode
+            continuar digitando.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Números</term>
+          <listitem><para>Use a vírgula para as casas decimais: <literal>1234,56</literal>. Quando você sai do campo
+            ou tecla <keycap>Enter</keycap>, o ERP completa as casas que faltam: <literal>50</literal> vira
+            <literal>50,00</literal>.</para>
+            <para>Se você digitar mais casas do que o campo mostra, o valor aparece arredondado, mas é gravado completo. Para ver
+            o valor completo, pare o mouse sobre o campo.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Datas</term>
+          <listitem><para>Digite com ou sem as barras, ou escolha no calendário. Veja <xref linkend="datas"/>.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Campos com formato</term>
+          <listitem><para>Em campos como CPF ou telefone, digite só os números ou letras. Os pontos e traços
+            entram sozinhos.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Listas</term>
+          <listitem><para>Algumas só aceitam as opções oferecidas; outras deixam você digitar um valor diferente.
+            Há também listas em que se marca mais de uma opção.</para></listitem>
+        </varlistentry>
+      </variablelist>
+    </section>
+
+    <section xml:id="datas">
+      <title><anchor xml:id="FrameCalendario"/>Preencher uma data</title>
+      <para>Digite só os números ou use as barras: quando você sai do campo, o ERP completa e arruma a data.</para>
+      <table>
+        <title>Jeitos de digitar uma data</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Você digita</entry><entry>O ERP entende</entry></row></thead>
+          <tbody>
+            <row><entry><literal>01</literal></entry><entry>Dia 1º do mês e do ano atuais</entry></row>
+            <row><entry><literal>0102</literal></entry><entry>1º de fevereiro do ano atual</entry></row>
+            <row><entry><literal>010285</literal></entry><entry>01/02/1985</entry></row>
+            <row><entry><literal>01021985</literal> ou <literal>1/2/1985</literal></entry><entry>01/02/1985</entry></row>
+            <row><entry>A tecla <keycap>A</keycap></entry><entry>A data de hoje</entry></row>
+            <row><entry>A tecla <keycap>C</keycap></entry><entry>Abre o calendário</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>No calendário, clique no dia e em <guibutton>Selecionar</guibutton>, ou dê dois cliques no dia.
+        <guibutton>Cancelar</guibutton> deixa o campo como estava. Para ficar sem data, apague o que estiver no campo.</para>
+      <tip><para>Para datas antigas, como o nascimento de alguém em 1940, digite o ano com quatro números. Com só dois, o ERP
+        pode entender 2040.</para></tip>
+      <para>Se a data não existir, aparece <quote>Data inválida</quote>, e o cursor volta para você corrigir. O dia, o mês e o ano
+        seguem a ordem usada no sistema deste computador. Os exemplos acima são da ordem do Brasil.</para>
+    </section>
+
+    <section xml:id="campo-pesquisa">
+      <title>Campos que buscam em outro cadastro</title>
+      <para>Alguns campos, como o município de um endereço e o CNAE de uma empresa, usam um registro de outro cadastro. Eles
+        têm um ou mais códigos, a descrição e dois botões com imagem: a ficha, para abrir o cadastro, e a lupa, para
+        pesquisar. Com o campo vazio, o nome de cada parte aparece dentro dela, em cinza.</para>
+      <figure>
+        <title>O CNAE de uma empresa, com o código, a descrição, a ficha e a lupa</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/campo-pesquisa.png" format="PNG"/></imageobject>
+          <textobject><phrase>Cadastro de empresas, com o campo CNAE preenchido e os dois botões à direita dele</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <para>Preencha do jeito que for mais fácil:</para>
+      <variablelist>
+        <varlistentry>
+          <term>Pela descrição</term>
+          <listitem><para>Digite uma parte do nome e tecle <keycap>Enter</keycap> ou passe para outro campo. Se só um registro
+            combinar, ele já fica escolhido. Se não, abre a pesquisa: escolha como em <xref
+            linkend="localizar"/>.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Pelo código</term>
+          <listitem><para>Se você sabe um dos códigos, digite inteiro e tecle <keycap>Enter</keycap> ou passe para outro campo. O ERP
+            avisa se ele não existir ou tiver sido excluído.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Pela lupa, ou <keycap>F3</keycap></term>
+          <listitem><para>Abre a pesquisa. Se você cancelar, o campo fica como estava antes.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Pela ficha, ou <keycap>F2</keycap></term>
+          <listitem><para>Abre o cadastro, já no registro escolhido, se houver um. Use para ver os dados ou para incluir um
+            registro que falta. Quando você fechar, o registro que estiver na tela vem para o campo. Se o seu usuário não puder
+            usar esse cadastro, o ERP avisa.</para></listitem>
+        </varlistentry>
+      </variablelist>
+      <para>Para deixar o campo vazio, apague um dos códigos ou a descrição: o resto é apagado junto.</para>
+      <para>As teclas <keycap>F2</keycap> e <keycap>F3</keycap> funcionam com o cursor em qualquer parte do campo. Os botões são
+        só para o mouse: a tecla <keycap>Tab</keycap> não passa por eles. Tudo isso só vale em <guibutton>Novo</guibutton> ou
+        <guibutton>Editar</guibutton>.</para>
+    </section>
+  </chapter>
+
+  <!-- ============================================================ -->
+  <chapter xml:id="pessoas">
+    <title><anchor xml:id="FrameCadastroPessoa"/>Pessoas e empresas</title>
+    <para>Aqui ficam as pessoas e as empresas, com os endereços, os telefones, os e-mails e a conta corrente de cada uma. Abra em
+      <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Pessoas</guisubmenu><guimenuitem>Pessoas</guimenuitem></menuchoice>. Os botões de cima e o
+      <guibutton>Gravar</guibutton> estão explicados em <xref linkend="cadastros"/>.</para>
+
+    <section xml:id="pessoa-dados">
+      <title>Dados da pessoa</title>
+      <para>Só o nome é obrigatório. O resto pode ser preenchido depois.</para>
+      <figure>
+        <title>Uma pessoa em edição, com dois endereços</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/pessoas.png" format="PNG"/></imageobject>
+          <textobject><phrase>Cadastro de pessoas com os campos em cima e as abas Endereços, Telefones, E-mails e Conta corrente embaixo</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <table>
+        <title>Campos da pessoa</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Código</entry><entry>O ERP escolhe o número ao gravar.</entry></row>
+            <row><entry>Nome</entry><entry>Nome completo da pessoa ou razão social da empresa. Obrigatório.</entry></row>
+            <row><entry>Nome fantasia</entry><entry>Como a empresa é conhecida.</entry></row>
+            <row><entry>CPF/CNPJ</entry><entry>Digite com ou sem os pontos: o ERP arruma quando você sai do campo. Duas pessoas não podem ter o mesmo.</entry></row>
+            <row><entry>RG</entry><entry>RG da pessoa.</entry></row>
+            <row><entry>Inscrição estadual</entry><entry>Inscrição no estado, só com números. Se você digitar os pontos, o ERP tira ao gravar.</entry></row>
+            <row><entry>Contribuinte do ICMS</entry><entry><literal>Contribuinte</literal> é quem tem inscrição estadual, e aí ela é
+              obrigatória. <literal>Isento de inscrição</literal> é o contribuinte dispensado dela. <literal>Não contribuinte</literal> é o caso de
+              quase toda pessoa física.</entry></row>
+            <row><entry>Suframa</entry><entry>Inscrição na Suframa, só para empresas da Zona Franca de Manaus e de outras áreas de incentivo.</entry></row>
+            <row><entry>Nascimento/Abertura</entry><entry>Data em que a pessoa nasceu ou a empresa foi aberta. Pode ficar vazia. Veja <xref linkend="datas"/>.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>O ERP confere o CPF e o CNPJ. Se houver erro, aparece <quote>CPF/CNPJ inválido</quote> quando você passa
+        para outro campo, e o cursor volta para você corrigir. Quase sempre é um erro de digitação. Se não tiver o número
+        certo, deixe vazio: com um número inválido, o ERP não grava. O CPF tem 11
+        números. O CNPJ tem 14 números ou letras, porque os novos podem ter letras.</para>
+      <para>Um cadastro antigo, que já estava gravado com um número errado, abre normalmente, e você pode alterar os outros
+        campos. O ERP só confere o CPF/CNPJ dele se você mudar esse campo.</para>
+      <para>Se o CPF ou o CNPJ for de uma pessoa excluída, o ERP oferece restaurar o registro dela
+        (<xref linkend="excluir"/>).</para>
+    </section>
+
+    <section xml:id="pessoa-itens">
+      <title>Endereços, telefones e e-mails</title>
+      <para>Cada um tem a sua aba, e você pode incluir quantos quiser. Antes, clique em <guibutton>Novo</guibutton> ou em
+        <guibutton>Editar</guibutton>, no alto da tela: só então aparecem os botões da lista, em cima da tabela.</para>
+      <procedure>
+        <title>Para incluir um endereço, telefone ou e-mail</title>
+        <step><para>Clique na aba e depois no botão <guibutton>Novo</guibutton> que fica em cima da tabela. Abre uma janela.</para></step>
+        <step><para>Preencha os campos. Nos telefones e e-mails, a <guilabel>Descrição</guilabel> serve para reconhecer cada
+          um, como Celular ou Cobrança.</para></step>
+        <step><para>Clique em <guibutton>Salvar</guibutton>. A janela fecha, e o item aparece na lista.</para></step>
+        <step><para>No fim, clique em <guibutton>Gravar</guibutton> na tela da pessoa.</para></step>
+      </procedure>
+      <para>Para desistir de um item, clique em <guibutton>Cancelar</guibutton> na janela dele ou tecle
+        <keycap>Esc</keycap>. A lista fica como estava, e você continua na pessoa.</para>
+      <important><para>O que você muda nas listas só fica guardado quando clicar em <guibutton>Gravar</guibutton> na tela da
+        pessoa. Se clicar em <guibutton>Cancelar</guibutton> lá, as mudanças das listas também são
+        descartadas.</para></important>
+      <table>
+        <title>Botões das listas</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Botão</entry><entry>O que faz</entry></row></thead>
+          <tbody>
+            <row><entry><guibutton>Novo</guibutton></entry><entry>Abre uma janela para preencher um item novo</entry></row>
+            <row><entry><guibutton>Editar</guibutton></entry><entry>Abre o item marcado, para alterar. Dois cliques na linha fazem o mesmo</entry></row>
+            <row><entry><guibutton>Excluir</guibutton></entry><entry>Tira da lista o item marcado, depois de perguntar</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Quando você está só consultando uma pessoa, dê dois cliques na linha para ver o item inteiro.</para>
+      <para>Os botões de baixo, <guibutton>Salvar Tabela TXT</guibutton>, <guibutton>Copiar Clipboard</guibutton> e
+        <guibutton>Configurar Colunas</guibutton>, estão explicados em <xref linkend="tabelas"/>.</para>
+      <variablelist>
+        <varlistentry>
+          <term>O padrão</term>
+          <listitem><para>É o principal de cada lista, o que aparece na pesquisa. O primeiro que você inclui já é o padrão.
+            Para escolher outro, edite o item, marque
+            <guilabel>Padrão</guilabel> e clique em <guibutton>Salvar</guibutton>: o anterior deixa de ser. Se excluir o padrão, o primeiro da lista assume o
+            lugar.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Município</term>
+          <listitem><para>Digite uma parte do nome, no espaço maior, e tecle <keycap>Enter</keycap>. Se houver mais de
+            um, escolha na pesquisa. Para achar mais rápido, digite também a sigla do estado, como <literal>campinas
+            sp</literal>. O estado vem sozinho e não pode ser digitado à parte.</para>
+            <para>Se preferir, use um dos códigos: o primeiro é o número do município no ERP, e o segundo, com 7 números, é o
+            do IBGE. Veja <xref linkend="campo-pesquisa"/>.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>CEP</term>
+          <listitem><para>Digite os 8 números. O traço entra sozinho. Ao sair do campo ou teclar <keycap>Enter</keycap>, se o
+            CEP estiver no cadastro de CEP (<xref linkend="cep"/>), o ERP preenche a rua, o bairro e o município, no lugar do
+            que já estiver neles. Falta só o número e, se houver, o complemento. Se o CEP não estiver no cadastro, nada muda:
+            preencha você mesmo.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Telefone</term>
+          <listitem><para>Digite só os números, com o DDD. Os parênteses e o traço aparecem quando você sai do campo. Um
+            telefone de outro país também pode ser gravado, e fica como foi digitado, sem os traços e
+            espaços.</para></listitem>
+        </varlistentry>
+      </variablelist>
+      <figure>
+        <title>Um endereço em edição, com o município escolhido</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/pessoa-endereco.png" format="PNG"/></imageobject>
+          <textobject><phrase>Janela de um endereço, com os códigos, o nome e o estado do município e os botões da ficha e da lupa ao lado
+            dele</phrase></textobject>
+        </mediaobject>
+      </figure>
+    </section>
+
+    <section xml:id="conta-corrente">
+      <title>Conta corrente</title>
+      <para>Na aba <guilabel>Conta corrente</guilabel> você anota os créditos e os débitos da pessoa. Cada anotação é um
+        lançamento. Os mais novos ficam sempre em cima, e a soma de todos aparece embaixo da tabela, em <guilabel>Soma de
+        Valor</guilabel>.</para>
+      <para>A coluna <guilabel>Saldo</guilabel> mostra quanto a pessoa tinha depois de cada lançamento. O ERP faz essa conta,
+        do lançamento mais antigo para o mais novo: você não digita o saldo. O da primeira linha é o saldo atual, igual à
+        soma.</para>
+      <figure>
+        <title>A conta corrente de uma pessoa</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/pessoa-conta-corrente.png" format="PNG"/></imageobject>
+          <textobject><phrase>Aba Conta corrente, com quatro lançamentos, do mais novo para o mais antigo, a coluna Saldo ao lado do Valor e a soma embaixo, à direita</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <para>Para incluir, alterar ou excluir um lançamento, faça como nos endereços (<xref linkend="pessoa-itens"/>). Ele só
+        fica guardado quando você clica em <guibutton>Gravar</guibutton> na tela da pessoa.</para>
+      <figure>
+        <title>Um lançamento novo, de débito</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/conta-corrente-lancamento.png" format="PNG"/></imageobject>
+          <textobject><phrase>Janela do lançamento, com a data de hoje e o valor -50,00</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <table>
+        <title>Campos do lançamento</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Código</entry><entry>O ERP escolhe o número ao gravar.</entry></row>
+            <row><entry>Data</entry><entry>Já vem com a data de hoje. Mude se precisar (<xref linkend="datas"/>). Obrigatória.</entry></row>
+            <row><entry>Histórico</entry><entry>O motivo do lançamento, como Pagamento recebido.</entry></row>
+            <row><entry>Observação</entry><entry>Outras informações. Pode ter várias linhas.</entry></row>
+            <row><entry>Valor (negativo é débito)</entry><entry>Obrigatório. No crédito, digite só o valor, como <literal>100,00</literal>. No débito, ponha o sinal de menos na
+              frente, como <literal>-50,00</literal>.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Com esses dois exemplos, a soma é <literal>50,00</literal>. Se a soma aparecer com o sinal de menos, há mais débitos do
+        que créditos.</para>
+      <para>A conta corrente é uma só para cada pessoa. Os mesmos lançamentos aparecem em Clientes, Empresas, Fornecedores,
+        Transportadoras e Vendedores.</para>
+      <note><para>Por enquanto, os lançamentos são só os que você inclui. Nenhuma outra parte do ERP faz lançamentos
+        sozinha.</para></note>
+    </section>
+
+    <section xml:id="pessoa-localizar">
+      <title>Encontrar uma pessoa</title>
+      <para>O <guibutton>Localizar</guibutton> mostra também o telefone, o e-mail e o município padrão de cada pessoa, e você
+        pode procurar por qualquer um deles. Alguns exemplos:</para>
+      <itemizedlist>
+        <listitem><para><literal>maria campinas</literal>: as pessoas com Maria no nome e endereço em
+          Campinas;</para></listitem>
+        <listitem><para><literal>529.982.247-25</literal> ou <literal>52998224725</literal>: a pessoa com esse
+          CPF;</para></listitem>
+        <listitem><para><literal>12/03/1985</literal>: quem nasceu nesse dia.</para></listitem>
+      </itemizedlist>
+      <para>Só o padrão de cada lista entra na procura. Do endereço, entram o município e o estado.</para>
+    </section>
+
+    <section xml:id="clientes">
+      <title><anchor xml:id="FrameCadastroCliente"/>Clientes</title>
+      <para>Cadastre aqui as pessoas e empresas para quem você vende. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Pessoas</guisubmenu><guimenuitem>Clientes</guimenuitem></menuchoice>. A tela tem os mesmos campos
+        e listas de Pessoas, explicados neste capítulo, e mais estes:</para>
+      <table>
+        <title>Campos a mais em Clientes</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Grupo</entry><entry>Escolha na lista. Só aparecem os grupos com Cliente marcado (<xref linkend="grupos-cadastros"/>). Pode ficar
+              vazio.</entry></row>
+            <row><entry>Restrições</entry><entry><literal>Liberado</literal> ou <literal>Bloqueado</literal>. Um cliente novo começa liberado.</entry></row>
+            <row><entry>Ativo</entry><entry>Já vem marcado. Desmarque se a pessoa não é mais cliente: o cadastro dela continua guardado.</entry></row>
+            <row><entry>Consumidor final</entry><entry>Marque se o cliente compra para usar. Desmarque se ele compra para revender ou para produzir.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <figure>
+        <title>Um cliente em edição</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/cliente.png" format="PNG"/></imageobject>
+          <textobject><phrase>Cadastro de clientes, com os campos Grupo, Restrições e Ativo e as abas embaixo</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <para>Na aba <guilabel>Crédito</guilabel> ficam os dados para vender a prazo. Todos podem ficar vazios:</para>
+      <table>
+        <title>Campos da aba Crédito</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Limite de crédito</entry><entry>Quanto o cliente pode ficar devendo.</entry></row>
+            <row><entry>Data do limite de crédito</entry><entry>Data do limite de crédito do cliente.</entry></row>
+            <row><entry>SPC</entry><entry>Data da última consulta do cliente no SPC, o serviço de proteção ao crédito.</entry></row>
+            <row><entry>Renda</entry><entry>Renda do cliente.</entry></row>
+            <row><entry>Valor mínimo da venda</entry><entry>Menor valor de uma venda para este cliente.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <figure>
+        <title>A aba Crédito de um cliente</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/cliente-credito.png" format="PNG"/></imageobject>
+          <textobject><phrase>Aba Crédito, com o limite, as datas, a renda e o valor mínimo da venda</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <note><para>O ERP ainda não faz vendas. Por enquanto, as restrições, o <guilabel>Ativo</guilabel> e os dados de crédito só
+        ficam guardados: eles não impedem nada.</para></note>
+      <para>Na aba <guilabel>Dependentes</guilabel> ficam as pessoas da família do cliente. Cada dependente também é uma pessoa
+        cadastrada em Pessoas.</para>
+      <figure>
+        <title>A aba Dependentes de um cliente</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/cliente-dependentes.png" format="PNG"/></imageobject>
+          <textobject><phrase>Aba Dependentes, com uma pessoa e o parentesco dela</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <procedure>
+        <title>Para incluir um dependente</title>
+        <step><para>Com o cliente em inclusão ou edição, clique na aba <guilabel>Dependentes</guilabel> e no botão
+          <guibutton>Novo</guibutton> que fica em cima da tabela.</para></step>
+        <step><para>Em <guilabel>Pessoa</guilabel>, digite uma parte do nome e tecle <keycap>Enter</keycap>. Se ela ainda não
+          estiver cadastrada, tecle <keycap>F2</keycap>: abre o cadastro de pessoas. Inclua a pessoa, grave e feche, e ela vem
+          para o campo (<xref linkend="campo-pesquisa"/>).</para></step>
+        <step><para>Em <guilabel>Parentesco</guilabel>, escreva o que ela é do cliente, como filho, esposa ou avó. Pode ficar
+          vazio.</para></step>
+        <step><para>Clique em <guibutton>Salvar</guibutton> e, no fim, em <guibutton>Gravar</guibutton> na tela do
+          cliente.</para></step>
+      </procedure>
+      <para>Se o cliente já estiver cadastrado em Pessoas, não digite tudo de novo: veja
+        <xref linkend="aproveitar-pessoa"/>.</para>
+    </section>
+
+    <section xml:id="empresas">
+      <title><anchor xml:id="FrameCadastroEmpresa"/>Empresas</title>
+      <para>Cadastre aqui a sua empresa. Se tiver mais de uma, ou filiais, cadastre todas. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Pessoas</guisubmenu><guimenuitem>Empresas</guimenuitem></menuchoice>. A tela tem os mesmos campos
+        e listas de Pessoas, explicados neste capítulo, e mais estes, que podem ficar vazios:</para>
+      <table>
+        <title>Campos a mais em Empresas</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Inscrição municipal</entry><entry>Número da empresa no cadastro da prefeitura.</entry></row>
+            <row><entry>Matriz/Filial</entry><entry>Escolha na lista.</entry></row>
+            <row><entry>CNAE</entry><entry>Atividade principal da empresa. Digite o código, como <literal>4761-0/03</literal>, com ou sem os sinais, ou
+              palavras da descrição. Veja <xref linkend="campo-pesquisa"/>.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <figure>
+        <title>Inclusão de uma empresa</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/empresa-cadastro.png" format="PNG"/></imageobject>
+          <textobject><phrase>Cadastro de empresas, com os campos em cima, as abas Endereços, Telefones, E-mails, Conta corrente e Fiscal e o botão
+            Buscar em Pessoas embaixo, à esquerda</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <para>Se a empresa já estiver cadastrada em Pessoas, não digite tudo de novo: veja
+        <xref linkend="aproveitar-pessoa"/>.</para>
+    </section>
+
+    <section xml:id="empresa-fiscal">
+      <title>A aba Fiscal da empresa</title>
+      <para>Aqui ficam os dados das notas fiscais: a NF-e e a NFC-e, que é a nota do consumidor. Tudo pode ficar vazio. Em caso
+        de dúvida, peça os dados ao seu contador.</para>
+      <note><para>O ERP ainda não emite notas. Por enquanto, este cadastro só guarda os dados.</para></note>
+      <figure>
+        <title>Uma empresa em edição, na aba Fiscal</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/empresa.png" format="PNG"/></imageobject>
+          <textobject><phrase>Cadastro de empresas na aba Fiscal, com os dados da NF-e, da NFC-e e do certificado</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <table>
+        <title>Campos da aba Fiscal</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Regime tributário</entry><entry>Como a empresa paga os impostos: <literal>Simples Nacional</literal>, <literal>Regime Normal</literal> ou
+              <literal>MEI</literal>, por exemplo.</entry></row>
+            <row><entry>Regime do IBS e da CBS</entry><entry>Quase sempre fica vazio. Preencha se a empresa do Simples escolheu pagar o IBS e a CBS por
+              fora, ou se a opção dela pelo Simples ainda está pendente. O ERP não aceita uma opção que não combina com o regime tributário.</entry></row>
+            <row><entry>Utiliza NF-e, Utiliza NFC-e</entry><entry>Marque as notas que a empresa emite.</entry></row>
+            <row><entry>Último número NF-e, Último número NFC-e</entry><entry>Número da última nota emitida nesta série. A próxima vai usar o número seguinte.</entry></row>
+            <row><entry>Série NF-e, Série NFC-e</entry><entry>Série das notas, de 0 a 999.</entry></row>
+            <row><entry>Homologação</entry><entry>Marque para usar o ambiente de testes da Sefaz, em que as notas não têm valor. Desmarcado, as notas valem de
+              verdade. Serve para a NF-e e para a NFC-e.</entry></row>
+            <row><entry>Forma de emissão</entry><entry><literal>Normal</literal> é a do dia a dia. <literal>SVC-AN</literal> e <literal>SVC-RS</literal> são para
+              quando o sistema da Sefaz do estado está fora do ar.</entry></row>
+            <row><entry>Senha do certificado</entry><entry>Senha que veio com o certificado digital. Ela não aparece depois de gravada.</entry></row>
+            <row><entry>Certificado (PFX)</entry><entry>Arquivo do certificado digital A1 da empresa, que termina em <filename>.pfx</filename> ou
+              <filename>.p12</filename>, com até 1 MB.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Embaixo desses campos há duas listas:</para>
+      <itemizedlist>
+        <listitem><para><guilabel>Percentuais do Simples</guilabel>: para a empresa do Simples, os percentuais de cada mês e
+          atividade, que mudam com o faturamento. No mês, qualquer dia serve: o ERP grava o dia 1.</para></listitem>
+        <listitem><para><guilabel>Inscrições de ST</guilabel>: a inscrição estadual que a empresa tem em outros estados, para a
+          substituição tributária. Só uma por estado.</para></listitem>
+      </itemizedlist>
+      <procedure>
+        <title>Para guardar o certificado</title>
+        <step><para>Com a empresa em inclusão ou edição, clique em <guibutton>Escolher</guibutton>, ao lado de
+          <guilabel>Certificado (PFX)</guilabel>, e escolha o arquivo.</para></step>
+        <step><para>Digite a <guilabel>Senha do certificado</guilabel>. Confira bem: o ERP ainda não verifica se ela é a
+          certa.</para></step>
+        <step><para>Clique em <guibutton>Gravar</guibutton>. Depois disso, a tela mostra só <literal>Arquivo gravado</literal> e
+          o tamanho.</para></step>
+      </procedure>
+      <para>Quando receber um certificado novo, escolha o arquivo novo e digite a senha dele. Se você deixar a senha em branco ao
+        editar, continua valendo a que já estava gravada. <guibutton>Remover</guibutton> tira o arquivo e, ao gravar, também a
+        senha.</para>
+      <warning><para>O certificado é como a assinatura da empresa, e fica guardado junto com os dados do ERP. A senha é gravada
+        embaralhada, mas quem tiver uma cópia dos dados e o programa pode conseguir chegar até ela. Guarde bem as cópias de
+        segurança e não envie a outras pessoas.</para></warning>
+    </section>
+
+    <section xml:id="fornecedores">
+      <title><anchor xml:id="FrameCadastroFornecedor"/>Fornecedores</title>
+      <para>Cadastre aqui as pessoas e empresas de quem você compra. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Pessoas</guisubmenu><guimenuitem>Fornecedores</guimenuitem></menuchoice>. A tela tem os mesmos campos
+        e listas de Pessoas, explicados neste capítulo, e mais estes, que podem ficar vazios:</para>
+      <table>
+        <title>Campos a mais em Fornecedores</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Grupo</entry><entry>Escolha na lista. Só aparecem os grupos com Fornecedor marcado
+              (<xref linkend="grupos-cadastros"/>).</entry></row>
+            <row><entry>Site</entry><entry>Endereço na internet, como <literal>www.exemplo.com.br</literal>.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <figure>
+        <title>Um fornecedor em edição</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/fornecedor.png" format="PNG"/></imageobject>
+          <textobject><phrase>Cadastro de fornecedores, com os campos Grupo e Site</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <para>Se a pessoa ou empresa já estiver cadastrada, não digite tudo de novo: veja
+        <xref linkend="aproveitar-pessoa"/>.</para>
+    </section>
+
+    <section xml:id="transportadoras">
+      <title><anchor xml:id="FrameCadastroTransportadora"/>Transportadoras</title>
+      <para>Cadastre aqui as pessoas e empresas que fazem transporte. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Pessoas</guisubmenu><guimenuitem>Transportadoras</guimenuitem></menuchoice>. A tela tem os mesmos campos
+        e listas de Pessoas, explicados neste capítulo, e mais estes, que podem ficar vazios:</para>
+      <table>
+        <title>Campos a mais em Transportadoras</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>RNTRC</entry><entry>Número da transportadora no registro da ANTT.</entry></row>
+            <row><entry>Grupo</entry><entry>Escolha na lista. Só aparecem os grupos com Transportadora marcado
+              (<xref linkend="grupos-cadastros"/>).</entry></row>
+            <row><entry>Site</entry><entry>Endereço na internet, como <literal>www.exemplo.com.br</literal>.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <figure>
+        <title>Uma transportadora em edição</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/transportadora.png" format="PNG"/></imageobject>
+          <textobject><phrase>Cadastro de transportadoras, com os campos RNTRC, Grupo e Site</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <para>Se a pessoa ou empresa já estiver cadastrada, não digite tudo de novo: veja
+        <xref linkend="aproveitar-pessoa"/>.</para>
+    </section>
+
+    <section xml:id="vendedores">
+      <title><anchor xml:id="FrameCadastroVendedor"/>Vendedores</title>
+      <para>Cadastre aqui quem vende para você. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Pessoas</guisubmenu><guimenuitem>Vendedores</guimenuitem></menuchoice>. A tela tem os mesmos campos
+        e listas de Pessoas, explicados neste capítulo, e mais estes, que podem ficar vazios:</para>
+      <table>
+        <title>Campos a mais em Vendedores</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Grupo</entry><entry>Escolha na lista. Só aparecem os grupos com Vendedor marcado
+              (<xref linkend="grupos-cadastros"/>).</entry></row>
+            <row><entry>Comissão %</entry><entry>Quanto o vendedor ganha sobre as vendas, de 0 a 100, como
+              <literal>2,5</literal>. Ao sair do campo, aparece com duas casas: <literal>2,50</literal>.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <figure>
+        <title>Um vendedor em edição</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/vendedor.png" format="PNG"/></imageobject>
+          <textobject><phrase>Cadastro de vendedores, com os campos Grupo e Comissão %</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <para>Se a pessoa ou empresa já estiver cadastrada, não digite tudo de novo: veja
+        <xref linkend="aproveitar-pessoa"/>.</para>
+    </section>
+
+    <section xml:id="aproveitar-pessoa">
+      <title>Usar uma pessoa já cadastrada</title>
+      <para>O que você inclui em Clientes, Empresas, Fornecedores, Transportadoras ou Vendedores também fica em Pessoas. A mesma pessoa ou
+        empresa pode estar em todos esses cadastros, e você digita os dados dela uma vez só.</para>
+      <important><para>O nome, os endereços, a conta corrente e os outros dados da pessoa são os mesmos em todas essas telas. O que você mudar em uma muda
+        também nas outras.</para></important>
+      <variablelist>
+        <varlistentry>
+          <term>Se ela já está em Pessoas</term>
+          <listitem><para>Em Clientes, Empresas, Fornecedores, Transportadoras ou Vendedores, clique em <guibutton>Novo</guibutton> e preencha o
+            <guilabel>CPF/CNPJ</guilabel>: ao sair do campo, o ERP avisa que já existe e pergunta se você quer usar os dados.
+            Respondendo <guibutton>Sim</guibutton>, eles ficam no lugar do que foi digitado, e você completa os campos que
+            faltam, como o <guilabel>Grupo</guilabel>. No fim, clique em <guibutton>Gravar</guibutton>.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Se você não tem o CPF/CNPJ</term>
+          <listitem><para>Depois do <guibutton>Novo</guibutton>, clique em <guibutton>Buscar em Pessoas</guibutton>, embaixo à
+            esquerda, e escolha a pessoa pelo nome.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Se ela já está no cadastro que você abriu</term>
+          <listitem><para>O ERP avisa e oferece abrir o registro dela. Se ele tiver sido excluído, oferece
+            restaurar.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Excluir</term>
+          <listitem><para>Excluir um cliente, uma empresa, um fornecedor, uma transportadora ou um vendedor tira só daquele cadastro: os dados continuam em
+            Pessoas. Já uma pessoa não pode ser excluída em Pessoas enquanto estiver em algum desses cadastros. Exclua antes de
+            lá.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Restaurar</term>
+          <listitem><para>Funciona como em <xref linkend="excluir"/>. Se a pessoa também estiver excluída, volta
+            junto.</para></listitem>
+        </varlistentry>
+      </variablelist>
+    </section>
+  </chapter>
+
+  <!-- ============================================================ -->
+  <chapter xml:id="localidades">
+    <title>Estados, municípios e CEP</title>
+    <para>Os estados e os municípios já vêm preenchidos com a lista oficial do IBGE de 24/12/2026: os 26 estados, o Distrito Federal e
+      todos os municípios do Brasil. No dia a dia, você não precisa mexer neles. O cadastro de CEP começa vazio, e você só usa se quiser. Os botões estão explicados em
+      <xref linkend="cadastros"/>.</para>
+
+    <section xml:id="estados">
+      <title><anchor xml:id="FrameCadastroUF"/>Estados (UF)</title>
+      <para>Abra em <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Endereços</guisubmenu><guimenuitem>Estados (UF)</guimenuitem></menuchoice>.</para>
+      <!-- IMAGEM: cadastro de estados -->
+      <table>
+        <title>Campos do estado</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Nome</entry><entry>Nome do estado, como São Paulo. Obrigatório.</entry></row>
+            <row><entry>UF</entry><entry>Sigla com duas letras, como SP. Obrigatória, fica sempre em maiúsculas e não pode
+              ser igual à de outro estado.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Um estado que tem municípios não pode ser excluído, e a sigla dele não pode mudar. O nome pode ser corrigido
+        normalmente.</para>
+    </section>
+
+    <section xml:id="municipios">
+      <title><anchor xml:id="FrameCadastroMunicipio"/>Municípios</title>
+      <para>Abra em <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Endereços</guisubmenu><guimenuitem>Municípios</guimenuitem></menuchoice>. Como a
+        lista é grande, digite no <guibutton>Localizar</guibutton> o nome e a sigla do estado, como <literal>campinas
+        sp</literal>.</para>
+      <!-- IMAGEM: cadastro de municípios -->
+      <table>
+        <title>Campos do município</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Nome</entry><entry>Nome do município. Obrigatório. Pode se repetir em estados
+              diferentes.</entry></row>
+            <row><entry>UF</entry><entry>Escolha a sigla do estado na lista, que vem do cadastro de estados.
+              Obrigatória.</entry></row>
+            <row><entry>Código IBGE</entry><entry>Número do município no IBGE, com 7 números, usado nas notas fiscais. Não
+              pode ser igual ao de outro município. Se não souber, pode deixar em branco e preencher
+              depois.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+    </section>
+
+    <section xml:id="cep">
+      <title><anchor xml:id="FrameCadastroCEP"/>CEP</title>
+      <para>Com os CEPs cadastrados, você digita menos: ao colocar o CEP no endereço de uma pessoa ou empresa, a rua, o
+        bairro e o município são preenchidos sozinhos (<xref linkend="pessoa-itens"/>). Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Endereços</guisubmenu><guimenuitem>CEP</guimenuitem></menuchoice>.</para>
+      <note><para>Este cadastro começa vazio, porque a lista completa de CEPs é vendida pelos Correios. Inclua os que você mais
+        usa. Quem não quiser usar pode continuar digitando os endereços normalmente.</para></note>
+      <figure>
+        <title>Um CEP em edição</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/cep.png" format="PNG"/></imageobject>
+          <textobject><phrase>Cadastro de CEP, com a rua, os dados adicionais, o bairro, o município e o nome do
+            local</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <table>
+        <title>Campos do CEP</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>CEP</entry><entry>Os 8 números, com ou sem o traço. Obrigatório e não pode ser igual ao de outro.</entry></row>
+            <row><entry>Rua</entry><entry>Rua, avenida ou praça, com o tipo na frente, como Avenida Brasil. Deixe vazio se a cidade tem um CEP só.</entry></row>
+            <row><entry>Dados adicionais</entry><entry>A parte da rua que usa este CEP, como <literal>até 999 - lado ímpar</literal>. É só para consulta e não vai para o endereço das pessoas.</entry></row>
+            <row><entry>Bairro</entry><entry>Bairro da rua. Em um distrito ou povoado com CEP próprio, o nome dele.</entry></row>
+            <row><entry>Município</entry><entry>Digite uma parte do nome, ou o código do IBGE, e tecle <keycap>Enter</keycap>. O estado vem junto. Obrigatório. Veja
+              <xref linkend="campo-pesquisa"/>.</entry></row>
+            <row><entry>Nome do local</entry><entry>Só para o CEP que é de um lugar específico, como uma empresa, um órgão público ou uma agência dos Correios.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>O <guilabel>Código interno</guilabel> é só um número do ERP. No <guibutton>Localizar</guibutton>, você pode procurar
+        pelo CEP ou pela rua, bairro ou município.</para>
+    </section>
+  </chapter>
+
+  <!-- ============================================================ -->
+  <chapter xml:id="grupos-cadastros">
+    <title><anchor xml:id="FrameCadastroGrupo"/>Grupos para organizar os cadastros</title>
+    <para>Os grupos servem para separar os registros por tipo, como Frota própria e Terceirizada para as transportadoras. Abra em
+      <menuchoice><guimenu>Cadastros</guimenu><guimenuitem>Grupos</guimenuitem></menuchoice>. Os botões estão explicados
+      em <xref linkend="cadastros"/>.</para>
+    <note><para>Por enquanto, usam estes grupos os cadastros de <link linkend="clientes">Clientes</link>, <link linkend="fornecedores">Fornecedores</link>,
+      <link linkend="transportadoras">Transportadoras</link>, <link linkend="vendedores">Vendedores</link> e
+      <link linkend="cadastro-produtos">Produtos</link>. Os outros da lista, como serviços, ainda não existem no ERP, mas você já pode deixar os grupos prontos.</para></note>
+    <!-- IMAGEM: cadastro de grupos, com a lista Cadastros aberta -->
+    <table>
+      <title>Campos do grupo</title>
+      <tgroup cols="2">
+        <colspec colwidth="1*"/><colspec colwidth="4*"/>
+        <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+        <tbody>
+          <row><entry>Código</entry><entry>O ERP escolhe o número ao gravar.</entry></row>
+          <row><entry>Descrição</entry><entry>Nome do grupo, como Atacado. Obrigatória e não pode ser igual à de outro
+            grupo.</entry></row>
+          <row><entry>Cadastros</entry><entry>Onde o grupo vai poder ser usado: Cliente, Fornecedor, Produto,
+            Transportadora, Vendedor, Serviço ou Funcionário. Abra a lista e marque pelo menos um; pode marcar
+            vários.</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+    <para>Você pode desmarcar um cadastro quando quiser. O grupo só deixa de aparecer nas próximas escolhas; quem já usa
+      o grupo continua com ele.</para>
+    <tip><para>No <guibutton>Localizar</guibutton>, você também pode procurar pelo nome do cadastro:
+      <literal>transportadora</literal> mostra os grupos marcados para transportadoras.</para></tip>
+    <para>Não confunda com os <link linkend="grupos">Grupos de usuários</link>, que dizem o que cada pessoa pode usar no
+      ERP.</para>
+  </chapter>
+
+  <!-- ============================================================ -->
+  <chapter xml:id="codigos-fiscais">
+    <title>Códigos e regras fiscais</title>
+    <para>Aqui ficam as tabelas oficiais de códigos, as alíquotas e as regras de impostos dos produtos. Quase todas as tabelas já
+      vêm preenchidas, e no dia a dia você só consulta. Se a tabela oficial mudar, dá para incluir ou alterar um código, como em
+      qualquer cadastro (<xref linkend="cadastros"/>).</para>
+    <important><para>Preencha as alíquotas e as famílias tributárias junto com o seu contador. O ERP confere erros de digitação, mas
+      não sabe dizer se um imposto está certo.</para></important>
+
+    <section xml:id="cfop">
+      <title><anchor xml:id="FrameCadastroCFOP"/>CFOP</title>
+      <para>O CFOP é o código que diz, na nota fiscal, qual é a operação, como uma venda ou uma compra. O ERP já vem com os
+        619 códigos da tabela oficial. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Fiscal</guisubmenu><guimenuitem>CFOP</guimenuitem></menuchoice>.</para>
+      <para>No <guibutton>Localizar</guibutton>, digite o código, com ou sem o ponto, ou palavras da descrição, como
+        <literal>compra comercialização</literal>. Depois de escolher, leia o campo <guilabel>Quando usar</guilabel>, com a
+        explicação oficial. Ela não aparece na pesquisa, só na tela do CFOP.</para>
+      <!-- IMAGEM: cadastro de CFOP -->
+      <table>
+        <title>Campos do CFOP</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>CFOP</entry><entry>Código com 4 números. Obrigatório e não pode ser igual ao de outro. Os que começam
+              com 1, 2 e 3 são entradas; com 5, 6 e 7, saídas.</entry></row>
+            <row><entry>Descrição</entry><entry>Nome da operação. Obrigatória.</entry></row>
+            <row><entry>Quando usar</entry><entry>Explicação de quando o código deve ser usado.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>O <guilabel>Código interno</guilabel> é só um número do ERP. Não use no lugar do CFOP.</para>
+    </section>
+
+    <section xml:id="cnae">
+      <title><anchor xml:id="FrameCadastroCNAE"/>CNAE</title>
+      <para>O CNAE é o código da atividade de uma empresa, como cultivo de arroz. O ERP já vem com os 1.332 códigos da lista
+        do IBGE de 24/12/2026. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Fiscal</guisubmenu><guimenuitem>CNAE</guimenuitem></menuchoice>.</para>
+      <para>No <guibutton>Localizar</guibutton>, digite o código, com ou sem os sinais, ou palavras da descrição, como
+        <literal>arroz</literal>.</para>
+      <!-- IMAGEM: cadastro de CNAE -->
+      <table>
+        <title>Campos do CNAE</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>CNAE</entry><entry>Código com 7 números, como <literal>0111-3/01</literal>. Obrigatório e não pode ser
+              igual ao de outro.</entry></row>
+            <row><entry>Descrição</entry><entry>Nome da atividade. Obrigatória.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>O <guilabel>Código interno</guilabel> é só um número do ERP. Não use no lugar do CNAE.</para>
+    </section>
+
+    <section xml:id="ncm">
+      <title><anchor xml:id="FrameCadastroNCM"/>NCM</title>
+      <para>O NCM é o código que diz o que é o produto. O ERP já vem com os 10.516 códigos da tabela oficial. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Fiscal</guisubmenu><guimenuitem>NCM</guimenuitem></menuchoice>.</para>
+      <para>No <guibutton>Localizar</guibutton>, digite o código, com ou sem os pontos, ou palavras da descrição, como
+        <literal>camisetas algodao</literal>. A descrição começa pelo mais específico e termina no mais geral, separados por
+        &lt;.</para>
+      <table>
+        <title>Campos do NCM</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>NCM</entry><entry>Código com 8 números. Obrigatório e não pode ser igual ao de outro.</entry></row>
+            <row><entry>Sujeito ao Imposto Seletivo</entry><entry>Já vem marcado nos códigos da tabela oficial, como os de cigarros e bebidas alcoólicas.</entry></row>
+            <row><entry>Descrição</entry><entry>Descrição da tabela oficial. Obrigatória.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+    </section>
+
+    <section xml:id="cest">
+      <title><anchor xml:id="FrameCadastroCEST"/>CEST</title>
+      <para>O CEST identifica os produtos que podem ter substituição tributária do ICMS. O ERP já vem com os 1.043 códigos da tabela oficial.
+        Estar na tabela não quer dizer que o produto tem substituição no seu estado: quem diz é a lei de cada estado. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Fiscal</guisubmenu><guimenuitem>CEST</guimenuitem></menuchoice>.</para>
+      <table>
+        <title>Campos do CEST</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>CEST</entry><entry>Código com 7 números. Obrigatório e não pode ser igual ao de outro.</entry></row>
+            <row><entry>Segmento</entry><entry>Ramo do produto, que são os dois primeiros números do código.</entry></row>
+            <row><entry>Descrição</entry><entry>Descrição da tabela oficial. Obrigatória.</entry></row>
+            <row><entry>NCM</entry><entry>Os NCM a que se aplica, inteiros ou só o começo: <literal>8703</literal> vale para todos os que começam com ele. Separe por espaço.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+    </section>
+
+    <section xml:id="naturezas">
+      <title><anchor xml:id="FrameCadastroNaturezaOperacao"/>Naturezas de operação</title>
+      <para>Dizem o que cada nota é: uma venda, uma devolução, uma transferência. O ERP já vem com três. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Fiscal</guisubmenu><guimenuitem>Naturezas de operação</guimenuitem></menuchoice>.</para>
+      <table>
+        <title>Campos das naturezas de operação</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Nome</entry><entry>Texto que sai na nota, como <literal>Venda de mercadoria</literal>. Obrigatório e não pode ser igual ao de outra.</entry></row>
+            <row><entry>Tipo</entry><entry>O que a operação é. Remessa serve também para bonificação e brinde.</entry></row>
+            <row><entry>Entrada ou saída</entry><entry>Saída é a nota da mercadoria que sai da empresa. Entrada, a da que chega, como na devolução de uma venda.</entry></row>
+            <row><entry>Finalidade</entry><entry>Quase sempre é Normal. As devoluções usam Devolução.</entry></row>
+            <row><entry>Ativo</entry><entry>Desmarque se ela não é mais usada.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+    </section>
+
+    <section xml:id="classificacoes">
+      <title><anchor xml:id="FrameCadastroClassTrib"/><anchor xml:id="FrameCadastroClassTribIS"/>Classificações do IBS, da CBS e do Imposto Seletivo</title>
+      <para>São os códigos que a nota usa para os impostos novos, da reforma tributária. Já vêm preenchidos com as tabelas oficiais. São duas
+        telas: <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Fiscal</guisubmenu><guimenuitem>Classificação do IBS e da CBS</guimenuitem></menuchoice> e
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Fiscal</guisubmenu><guimenuitem>Classificação do Imposto Seletivo</guimenuitem></menuchoice>.</para>
+      <table>
+        <title>Campos das classificações</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>cClassTrib, cClassTribIS</entry><entry>Código com 6 números. Obrigatório e não pode ser igual ao de outra.</entry></row>
+            <row><entry>Redução do IBS %, Redução da CBS %</entry><entry>Quanto a alíquota diminui. Só no IBS e na CBS.</entry></row>
+            <row><entry>Descrição</entry><entry>Nome na tabela oficial. Obrigatória.</entry></row>
+            <row><entry>Exige tributação regular</entry><entry>Marcado quando a nota também precisa dizer como seria a tributação sem o benefício. Só no IBS e na CBS.</entry></row>
+            <row><entry>Vale na NF-e, Vale na NFC-e</entry><entry>As notas em que o código pode ser usado. Só no IBS e na CBS.</entry></row>
+            <row><entry>Início, Fim</entry><entry>Primeiro e último dia em que vale. Sem o fim, vale sem prazo. Veja <xref linkend="datas"/>.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+    </section>
+
+    <section xml:id="aliquotas-icms">
+      <title><anchor xml:id="FrameCadastroAliquotaICMS"/>Alíquotas de ICMS por estado</title>
+      <para>Guarda a alíquota padrão do ICMS dentro de cada estado. O ERP já vem com a dos 27 estados, consultada em
+        26/12/2026. Confira com o seu contador pelo menos a do seu estado e as dos estados para onde você vende. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Fiscal</guisubmenu><guimenuitem>Alíquotas de ICMS por estado</guimenuitem></menuchoice>.</para>
+      <table>
+        <title>Campos das alíquotas de ICMS</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>UF</entry><entry>Estado da alíquota. Obrigatória.</entry></row>
+            <row><entry>Alíquota interna %</entry><entry>Alíquota do ICMS nas vendas dentro do estado, sem o FCP. Obrigatória.</entry></row>
+            <row><entry>FCP %</entry><entry>Fundo de combate à pobreza, só se valer para todos os produtos, ou quase todos.</entry></row>
+            <row><entry>Início, Fim</entry><entry>Primeiro e último dia em que vale. Sem o fim, vale sem prazo. Veja <xref linkend="datas"/>.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Quando a alíquota mudar, não altere a antiga: preencha o <guilabel>Fim</guilabel> dela e inclua outra. O ERP não aceita duas
+        do mesmo estado no mesmo dia.</para>
+    </section>
+
+    <section xml:id="aliquotas-ibs-cbs">
+      <title><anchor xml:id="FrameCadastroAliquotaIBSCBS"/>Alíquotas do IBS e da CBS</title>
+      <para>O ERP já vem com as de 2026 e de 2027. Confira com o seu contador, porque as datas e os valores de 2027 ainda podem mudar. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Fiscal</guisubmenu><guimenuitem>Alíquotas do IBS e da CBS</guimenuitem></menuchoice>.</para>
+      <table>
+        <title>Campos das alíquotas do IBS e da CBS</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Início, Fim</entry><entry>Primeiro e último dia em que vale. Sem o fim, vale sem prazo. Veja <xref linkend="datas"/>.</entry></row>
+            <row><entry>IBS do estado %, IBS do município %, CBS %</entry><entry>As alíquotas. Obrigatórias.</entry></row>
+            <row><entry>UF, Município</entry><entry>Só para um lugar com alíquota própria. Vazios, a alíquota vale para todo o país. Com o município, o ERP preenche a UF.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Como no ICMS, quando mudar, termine a antiga e inclua outra.</para>
+    </section>
+
+    <section xml:id="ipi">
+      <title><anchor xml:id="FrameCadastroIPI"/>Alíquotas do IPI</title>
+      <para>O ERP já vem com a alíquota de todos os NCM e com as exceções, da tabela oficial do IPI (TIPI) que valia em 26/12/2026. As de 2027
+        ainda podem mudar: confira com o seu contador. Abra em <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Fiscal</guisubmenu><guimenuitem>IPI</guimenuitem></menuchoice>.</para>
+      <table>
+        <title>Campos do IPI</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>NCM</entry><entry>NCM da alíquota. Obrigatório. Veja <xref linkend="ncm"/>.</entry></row>
+            <row><entry>Ex</entry><entry>Número da exceção, com 2 ou 3 números. Vazio na alíquota geral do NCM.</entry></row>
+            <row><entry>Não tributado (NT)</entry><entry>Marcado quando a tabela oficial traz NT no lugar da alíquota. Não é o mesmo que alíquota zero.</entry></row>
+            <row><entry>Alíquota %</entry><entry>Alíquota do IPI. Fica vazia só no que não é tributado.</entry></row>
+            <row><entry>Descrição da exceção</entry><entry>Os produtos da exceção.</entry></row>
+            <row><entry>Início, Fim</entry><entry>Primeiro e último dia em que vale. O que já valia antes de 2026 está com 01/01/2026.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Quando mudar, termine a antiga e inclua outra.</para>
+    </section>
+
+    <section xml:id="pis-cofins">
+      <title><anchor xml:id="FrameCadastroPisCofins"/>PIS e Cofins diferenciados</title>
+      <para>Traz os produtos e as receitas que não pagam a alíquota básica do PIS e da Cofins: os monofásicos, os de alíquota zero, os de
+        substituição tributária e outros. O ERP já vem com os 169 códigos das tabelas oficiais do Sped que valiam em 26/12/2026. Os de isenção,
+        sem incidência e suspensão não vêm. Abra em <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Fiscal</guisubmenu><guimenuitem>PIS e Cofins diferenciados</guimenuitem></menuchoice>.</para>
+      <para>O produto que não está aqui paga a alíquota básica, que depende do regime da empresa. Muitos códigos só valem em certas condições,
+        como o tipo de comprador: leia a descrição e confirme com o seu contador.</para>
+      <table>
+        <title>Campos do PIS e da Cofins diferenciados</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Tabela, Código</entry><entry>A tabela do Sped e o código do produto nela, com 3 números. Obrigatórios.</entry></row>
+            <row><entry>CST</entry><entry>Situação do PIS e da Cofins na venda. Obrigatório.</entry></row>
+            <row><entry>Descrição</entry><entry>Produto ou receita, como na tabela oficial. Obrigatória.</entry></row>
+            <row><entry>NCM</entry><entry>Os NCM a que se aplica, inteiros ou só o começo: <literal>8703</literal> vale para todos os que começam com ele. Separe por espaço. As exceções não entram aqui.</entry></row>
+            <row><entry>NCM no texto oficial</entry><entry>O que a tabela oficial diz sobre os NCM, com as exceções.</entry></row>
+            <row><entry>PIS %, Cofins %</entry><entry>As alíquotas, quando são em %.</entry></row>
+            <row><entry>Unidade, PIS em reais, Cofins em reais</entry><entry>Os valores por unidade, como por litro, quando não são em %.</entry></row>
+            <row><entry>Início, Fim</entry><entry>Primeiro e último dia em que vale. Sem o fim, vale sem prazo. Veja <xref linkend="datas"/>.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+    </section>
+
+    <section xml:id="familias-tributarias">
+      <title><anchor xml:id="FrameCadastroFamiliaTributaria"/>Famílias tributárias</title>
+      <para>Uma família tributária junta os produtos que pagam os mesmos impostos, como <literal>Camisetas nacionais</literal>. Assim, as
+        regras são preenchidas uma vez só. Não confunda com a família de produtos (<xref linkend="familias-produtos"/>). Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Fiscal</guisubmenu><guimenuitem>Famílias tributárias</guimenuitem></menuchoice>.</para>
+      <figure>
+        <title>Uma família tributária em edição, com três regras</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/familia-tributaria.png" format="PNG"/></imageobject>
+          <textobject><phrase>Cadastro de famílias tributárias, com o NCM e a origem em cima e a lista de regras embaixo</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <table>
+        <title>Campos das famílias tributárias</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Nome</entry><entry>Nome do tipo de produto. Obrigatório e não pode ser igual ao de outra.</entry></row>
+            <row><entry>CEST</entry><entry>Código com 7 números, para os produtos que têm substituição tributária (ST). Veja <xref linkend="cest"/>.</entry></row>
+            <row><entry>EX TIPI</entry><entry>Exceção da tabela do IPI, com 2 ou 3 números. Quase sempre fica vazio. Veja <xref linkend="ipi"/>.</entry></row>
+            <row><entry>NCM</entry><entry>NCM dos produtos. Obrigatório. Veja <xref linkend="ncm"/>.</entry></row>
+            <row><entry>Procedência</entry><entry>Se a empresa fabrica, revende ou importa o produto.</entry></row>
+            <row><entry>Origem da mercadoria</entry><entry>Origem que vai na nota. Para o produto nacional, quase sempre é 0.</entry></row>
+            <row><entry>Informação adicional do item</entry><entry>Texto que sai junto de cada item na nota.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Ao gravar uma alteração, o ERP avisa quantos produtos usam a família: a mudança vale para as próximas notas deles. Avisa também se a
+        origem escolhida não aceita o número da FCI e há produtos com ele preenchido.</para>
+    </section>
+
+    <section xml:id="regras-tributarias">
+      <title>Regras das famílias tributárias</title>
+      <para>Cada regra diz quais impostos valem em uma situação e em um período. Com a família em inclusão ou edição, clique em
+        <guibutton>Novo</guibutton>, em cima da lista de regras.</para>
+      <figure>
+        <title>Uma regra aberta, na aba ICMS</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/regra-tributaria.png" format="PNG"/></imageobject>
+          <textobject><phrase>Janela de uma regra, com a situação em cima e as abas ICMS, ST, IPI, PIS e Cofins, e IBS, CBS e Seletivo embaixo</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <para>Em cima fica a situação em que a regra vale:</para>
+      <table>
+        <title>Quando a regra vale</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Início, Fim</entry><entry>Primeiro e último dia em que vale. Sem o fim, vale sem prazo. Veja <xref linkend="datas"/>.</entry></row>
+            <row><entry>Natureza</entry><entry>Natureza da operação (<xref linkend="naturezas"/>). Obrigatória.</entry></row>
+            <row><entry>Regime</entry><entry><literal>Simples</literal> para a empresa do Simples Nacional e o MEI. <literal>Normal</literal> para as outras.</entry></row>
+            <row><entry>Destino</entry><entry>Dentro ou fora do estado.</entry></row>
+            <row><entry>UF de origem, UF de destino</entry><entry>Só para uma regra de estados certos. Vazios, valem para todos.</entry></row>
+            <row><entry>Destinatário</entry><entry>Quem recebe a mercadoria. <literal>Todos</literal> é o mais comum.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Depois vêm o <guilabel>CFOP</guilabel> e a situação do ICMS: o <guilabel>CSOSN</guilabel>, no regime Simples, ou o
+        <guilabel>CST do ICMS</guilabel>, no Normal. As abas têm os detalhes de cada imposto, e aperte <keycap>F1</keycap> em um campo
+        para saber o que ele é. Percentual vazio no ICMS usa a tabela de alíquotas por estado.</para>
+      <para>Quando um imposto mudar, preencha o <guilabel>Fim</guilabel> da regra antiga e inclua outra. O ERP não aceita duas regras
+        iguais em tudo que diz quando elas valem, no mesmo dia. Regra com ST em uma família sem <guilabel>CEST</guilabel> é gravada, com um
+        aviso.</para>
+    </section>
+  </chapter>
+
+  <!-- ============================================================ -->
+  <chapter xml:id="produtos">
+    <title>Produtos</title>
+    <para>O cadastro de produtos usa categorias, famílias, marcas e unidades, que também ficam neste menu. As unidades já vêm prontas, e as
+      outras são opcionais. Os locais e os lotes, do mesmo menu, estão em <xref linkend="estoque"/>.</para>
+
+    <section xml:id="cadastro-produtos">
+      <title><anchor xml:id="FrameCadastroProduto"/>Produtos</title>
+      <para>Cada cor, tamanho ou voltagem é um produto, com o seu próprio código, o SKU. Uma camiseta em 2 cores e 3 tamanhos são 6 produtos, que
+        uma família junta (<xref linkend="familias-produtos"/>). Produto sem variação não precisa de família. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Produtos</guisubmenu><guimenuitem>Produtos</guimenuitem></menuchoice>.</para>
+      <para>Para gravar, bastam o SKU, o nome, o tipo, a unidade, a condição e o controle de lote, e os quatro últimos, menos a unidade, já vêm
+        preenchidos. O resto você pode completar depois. A venda ainda não existe.</para>
+      <figure>
+        <title>Um produto em edição, com os atributos que a família pede</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/produto.png" format="PNG"/></imageobject>
+          <textobject><phrase>Cadastro de produtos, com os dados principais em cima e as abas embaixo</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <table>
+        <title>Dados principais do produto</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>SKU</entry><entry>O código que você dá ao produto. Não pode ser igual ao de outro.</entry></row>
+            <row><entry>Tipo</entry><entry>Produto é o comum. Kit junta outros produtos em uma venda. Composto é preparado na hora, como uma porção ou um drinque. Insumo é comprado só para o preparo.</entry></row>
+            <row><entry>Condição</entry><entry>Novo, usado ou recondicionado.</entry></row>
+            <row><entry>Ativo</entry><entry>Desmarque se ele não é mais vendido.</entry></row>
+            <row><entry>Nome</entry><entry>Como sai na nota, com até 120 letras.</entry></row>
+            <row><entry>Categoria</entry><entry>O que o produto é. Veja <xref linkend="categorias"/>.</entry></row>
+            <row><entry>Família</entry><entry>A que junta as variações. Veja <xref linkend="familias-produtos"/>.</entry></row>
+            <row><entry>Unidade</entry><entry>A menor unidade em que ele é vendido. Para a lata e o fardo, use a lata e ponha o fardo em <guilabel>Outras embalagens</guilabel>. Veja <xref linkend="unidades"/>.</entry></row>
+            <row><entry>Grupo</entry><entry>Separação livre, como Promoção. Só aparecem os grupos marcados para Produto.</entry></row>
+            <row><entry>Marca, Modelo</entry><entry>Podem ficar vazios. A marca é escolhida do cadastro de marcas. Veja <xref linkend="marcas"/>.</entry></row>
+            <row><entry>GTIN</entry><entry>Código de barras oficial, o EAN, com 8, 12, 13 ou 14 números, que são os que a nota fiscal aceita. O ERP confere o último número e avisa se outro produto tem o mesmo.</entry></row>
+            <row><entry>Motivo sem GTIN</entry><entry>Por que ele não tem GTIN. Só para o produto sem GTIN.</entry></row>
+            <row><entry>Outro código de barras</entry><entry>O que não é um GTIN, como o da etiqueta da loja.</entry></row>
+            <row><entry>Controle de lote</entry><entry>O que é pedido no estoque: lote e validade, só o lote, ou nada. Uma camiseta pode ficar sem lote. Veja <xref linkend="lotes"/>.</entry></row>
+            <row><entry>Código na balança, Validade na etiqueta</entry><entry>Só para o produto vendido por peso, com a unidade KG.</entry></row>
+            <row><entry>Só para maiores de 18</entry><entry>Para bebidas alcoólicas e cigarros.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <table>
+        <title>Abas do produto</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Preço</entry><entry>Custo e venda, por unidade. <guilabel>Preço tabelado</guilabel> é para o que o fabricante fixa, como o cigarro.</entry></row>
+            <row><entry>Atributos</entry><entry>Características, como cor e voltagem. Com uma família, cada opção dela precisa de um valor, e dois produtos não podem ter a mesma combinação.</entry></row>
+            <row><entry>Medidas</entry><entry>Tamanho e peso do pacote fechado. Preencha os quatro ou nenhum. O peso líquido é só do produto.</entry></row>
+            <row><entry>Descrição</entry><entry>Texto do anúncio, garantia e prazo de fabricação. Zero é pronta entrega.</entry></row>
+            <row><entry>Fotos</entry><entry>As fotos do produto, na ordem do anúncio. Veja <xref linkend="produto-fotos"/>.</entry></row>
+            <row><entry>Fiscal</entry><entry>A família tributária, que traz o NCM e os impostos (<xref linkend="familias-tributarias"/>). O número da FCI só serve para as origens 3, 5 e 8, e pode ser digitado com ou sem os traços. Se a escala não é relevante, o CNPJ do fabricante é obrigatório.</entry></row>
+            <row><entry>Kit</entry><entry>Os produtos do kit e a quantidade de cada um. O da posição 1 é o principal. O percentual na nota é opcional e soma 100. Um kit não entra em outro. Na tabela aparecem o código, o SKU, a descrição e a unidade de cada produto.</entry></row>
+            <row><entry>Composição</entry><entry>Os ingredientes do composto e quanto gasta de cada um, na unidade do ingrediente. Uma dose de 50 ml gasta 0,05 de uma garrafa de 1 litro.</entry></row>
+            <row><entry>Outras embalagens</entry><entry>O fardo, a caixa ou o pacote do mesmo produto, com o código de barras e o preço de cada um. Sem preço, vale o do produto vezes a quantidade.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>O produto que faz parte de um kit ou de um composto não pode ser excluído. Tire de lá antes ou só desmarque
+        <guilabel>Ativo</guilabel>.</para>
+      <para>Enquanto o produto tem estoque, ele também não pode ser excluído, mudar o <guilabel>Controle de lote</guilabel> nem virar kit ou
+        composto. Acerte o estoque antes (<xref linkend="movimentos-estoque"/>).</para>
+      <para>Depois de gravar, o ERP pode mostrar avisos, como o de um GTIN repetido ou o de uma marca diferente na mesma família. O produto já está
+        gravado: corrija só se for o caso.</para>
+    </section>
+
+    <section xml:id="produto-fotos">
+      <title>Fotos do produto</title>
+      <para>Ficam na aba <guilabel>Fotos</guilabel>. A primeira é a principal, e a foto da linha marcada aparece ao lado da tabela.</para>
+      <procedure>
+        <title>Para incluir fotos</title>
+        <step><para>Com o produto em edição, abra a aba <guilabel>Fotos</guilabel> e clique em <guibutton>Incluir Arquivos</guibutton>.</para></step>
+        <step><para>Escolha as fotos. Pode marcar várias de uma vez.</para></step>
+        <step><para>Use <guibutton>Subir</guibutton> e <guibutton>Descer</guibutton> para deixar na ordem do anúncio.</para></step>
+        <step><para>Se quiser, abra uma foto e escreva em <guilabel>Descrição</guilabel> o que ela mostra, como Frente. É só para você se achar.</para></step>
+        <step><para>Clique em <guibutton>Gravar</guibutton>.</para></step>
+      </procedure>
+      <para>Use arquivos JPG ou PNG. A foto grande é reduzida para 1920 pontos, sem mudar o arquivo do seu computador. O ideal é ter de 1200 a
+        1920 pontos, com fundo branco.</para>
+    </section>
+
+    <section xml:id="categorias">
+      <title><anchor xml:id="FrameCadastroCategoria"/>Categorias</title>
+      <para>Servem para separar os produtos, e uma pode ficar dentro de outra, como Camisetas dentro de Roupas. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Produtos</guisubmenu><guimenuitem>Categorias</guimenuitem></menuchoice>.</para>
+      <table>
+        <title>Campos das categorias</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Nome</entry><entry>Só o nome desta, como <literal>Camisetas</literal>. Obrigatório, sem o sinal &gt;.</entry></row>
+            <row><entry>Categoria acima</entry><entry>A categoria em que esta fica. Deixe vazio se ela não fica dentro de nenhuma.</entry></row>
+            <row><entry>Caminho</entry><entry>O ERP monta sozinho, como <literal>Roupas &gt; Camisetas</literal>. Não pode ser igual ao de outra.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Se você mudar o nome de uma categoria, o caminho das que estão dentro dela muda junto. Para excluir uma categoria, exclua ou mude
+        de lugar antes as que estão dentro dela.</para>
+    </section>
+
+    <section xml:id="familias-produtos">
+      <title><anchor xml:id="FrameCadastroProdutoFamilia"/>Famílias de produtos</title>
+      <para>Juntam os produtos que só mudam na cor, no tamanho ou em outra opção, como todas as cores de uma camiseta. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Produtos</guisubmenu><guimenuitem>Famílias</guimenuitem></menuchoice>.</para>
+      <table>
+        <title>Campos das famílias de produtos</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Nome</entry><entry>Nome comum aos produtos, como <literal>Camiseta básica</literal>. Obrigatório e não pode ser igual ao de outra.</entry></row>
+            <row><entry>Opção 1, Opção 2, Opção 3</entry><entry>O que muda de um produto para outro, como <literal>Cor</literal> e <literal>Tamanho</literal>. Preencha nesta ordem, sem repetir.</entry></row>
+            <row><entry>Descrição</entry><entry>Descrição que vale para todos os produtos da família.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Para criar de uma vez os produtos de todas as cores e tamanhos, use <guibutton>Gerar grade</guibutton>, explicado a seguir.</para>
+    </section>
+
+    <section xml:id="gerar-grade">
+      <title><anchor xml:id="FrameGrade"/>Gerar grade</title>
+      <para>Cria um produto para cada combinação das opções da família, como Azul P, Azul M e Azul G. O que já existe não é criado de novo.</para>
+      <figure>
+        <title>Uma grade de camisetas, em que três produtos já existem</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/gerar-grade.png" format="PNG"/></imageobject>
+          <textobject><phrase>Tela Gerar grade, com as cores e os tamanhos em cima e a tabela de produtos embaixo</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <procedure>
+        <title>Para gerar a grade</title>
+        <step><para>No cadastro de famílias, abra a família e clique em <guibutton>Gerar grade</guibutton>. Ela precisa ter ao menos uma opção
+          preenchida, como Cor.</para></step>
+        <step><para>Em <guilabel>Copiar os outros dados deste produto</guilabel>, escolha um produto da família para servir de modelo, ou
+          <literal>(nenhum)</literal>.</para></step>
+        <step><para>Confira o <guilabel>Começo do SKU</guilabel>, a unidade, o controle de lote e o preço de venda, que valem para todos os
+          novos.</para></step>
+        <step><para>Escreva os valores de cada opção, um em cada linha. A tabela mostra os produtos que serão criados.</para></step>
+        <step><para>Se precisar, marque uma linha e use <guibutton>Alterar SKU</guibutton>, ou <guibutton>Tirar ou devolver</guibutton> para não
+          criar aquele produto.</para></step>
+        <step><para>Clique em <guibutton>Criar produtos</guibutton> e confirme.</para></step>
+      </procedure>
+      <para>O GTIN, os códigos de barras e da balança, o número da FCI e as fotos não são copiados do modelo, porque são de cada produto.
+        Complete depois, no cadastro de produtos. Se uma combinação for de um produto excluído, o ERP restaura esse produto. São até 500
+        combinações de uma vez.</para>
+    </section>
+
+    <section xml:id="marcas">
+      <title><anchor xml:id="FrameCadastroMarca"/>Marcas</title>
+      <para>São as marcas que você escolhe no cadastro de produtos. O único campo é o <guilabel>Nome</guilabel>, como deve aparecer nos anúncios.
+        Ele é obrigatório e não pode ser igual ao de outra. Abra em <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Produtos</guisubmenu><guimenuitem>Marcas</guimenuitem></menuchoice>.</para>
+      <para>No produto, <keycap>F3</keycap> pesquisa a marca, e <keycap>F2</keycap> abre este cadastro, para incluir uma nova.</para>
+    </section>
+
+    <section xml:id="unidades">
+      <title><anchor xml:id="FrameCadastroUnidade"/>Unidades</title>
+      <para>São as unidades de venda e de estoque, como UN, CX e KG. O ERP já vem com 52. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Produtos</guisubmenu><guimenuitem>Unidades</guimenuitem></menuchoice>.</para>
+      <table>
+        <title>Campos das unidades</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Sigla</entry><entry>Como aparece na nota, com até 6 letras ou números. Obrigatória e não pode ser igual à de outra.</entry></row>
+            <row><entry>Descrição</entry><entry>Nome da unidade, como <literal>Caixa</literal>. Obrigatória.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+    </section>
+  </chapter>
+
+  <!-- ============================================================ -->
+  <chapter xml:id="estoque">
+    <title>Estoque</title>
+    <para>O estoque mostra quanto você tem de cada produto, em cada lugar. Você nunca digita o saldo: lança o que entra e o que sai, e o ERP faz a
+      conta. Comece cadastrando um local.</para>
+
+    <section xml:id="locais-estoque">
+      <title><anchor xml:id="FrameCadastroLocalEstoque"/>Locais de estoque</title>
+      <para>São as lojas, os depósitos e os outros lugares em que os produtos ficam. Cada um é de uma empresa, que precisa estar cadastrada antes
+        (<xref linkend="empresas"/>). Abra em <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Produtos</guisubmenu><guimenuitem>Locais de estoque</guimenuitem></menuchoice>.</para>
+      <table>
+        <title>Campos dos locais de estoque</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Nome</entry><entry>Como <literal>Loja</literal> ou <literal>Depósito dos fundos</literal>. Obrigatório e não pode ser igual ao de outro.</entry></row>
+            <row><entry>Empresa</entry><entry>A dona do estoque deste local. Obrigatória. Se você só tem uma, ela já vem preenchida.</entry></row>
+            <row><entry>Tipo</entry><entry>Próprio é um lugar seu. Full é o estoque que fica no canal de venda, como o do Mercado Livre. De terceiros é o que está com outra pessoa.</entry></row>
+            <row><entry>Ativo</entry><entry>Desmarque se o local não é mais usado. Ele deixa de receber movimentos, e os antigos continuam.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Um local que ainda tem estoque não pode ser excluído. Transfira os produtos antes, ou só desmarque <guilabel>Ativo</guilabel>.</para>
+    </section>
+
+    <section xml:id="lotes">
+      <title><anchor xml:id="FrameCadastroProdutoLote"/>Lotes</title>
+      <para>Servem para controlar a validade e saber de qual lote saiu cada produto. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Produtos</guisubmenu><guimenuitem>Lotes</guimenuitem></menuchoice>. Você também pode incluir um lote
+        ao lançar uma entrada, com <keycap>F2</keycap> no campo <guilabel>Lote</guilabel>.</para>
+      <table>
+        <title>Campos dos lotes</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Produto</entry><entry>O produto do lote. Obrigatório. Kits, compostos e produtos sem controle de lote não têm lotes.</entry></row>
+            <row><entry>Lote</entry><entry>Número do lote, como está na embalagem, com até 20 letras ou números.</entry></row>
+            <row><entry>Fabricação</entry><entry>Pode ficar vazia, mas não pode ser depois de hoje.</entry></row>
+            <row><entry>Validade</entry><entry>Último dia em que o produto pode ser vendido. Precisa ser depois da fabricação.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>O que é obrigatório depende do <guilabel>Controle de lote</guilabel> do produto: em <literal>Lote e validade</literal>, a validade; em
+        <literal>Só lote</literal>, o número do lote.</para>
+      <para>Um lote que ainda tem estoque não pode ser excluído. Depois do primeiro movimento, o produto do lote não muda mais.</para>
+    </section>
+
+    <section xml:id="movimentos-estoque">
+      <title><anchor xml:id="FrameCadastroMovimentoEstoque"/>Movimentos de estoque</title>
+      <para>Cada entrada ou saída de um produto é um movimento. Abra em <menuchoice><guimenu>Operações</guimenu><guisubmenu>Estoque</guisubmenu><guimenuitem>Movimentos de estoque</guimenuitem></menuchoice>.</para>
+      <table>
+        <title>Tipos de movimento</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Tipo</entry><entry>Para que serve</entry></row></thead>
+          <tbody>
+            <row><entry>Entrada</entry><entry>O que chega, como uma compra.</entry></row>
+            <row><entry>Saída</entry><entry>O que vai embora, como uma quebra. O ERP põe o sinal de menos na quantidade.</entry></row>
+            <row><entry>Transferência</entry><entry>Passa de um local para outro. Você lança só a saída, e o ERP faz a entrada no outro local.</entry></row>
+            <row><entry>Ajuste</entry><entry>Acerta a diferença de uma contagem. Use o sinal de menos para tirar.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <figure>
+        <title>Uma transferência do depósito para a loja</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/movimento-estoque.png" format="PNG"/></imageobject>
+          <textobject><phrase>Movimento de estoque do tipo Transferência, com o produto, os dois locais, o lote e a quantidade</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <table>
+        <title>Campos do movimento</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Data</entry><entry>Dia em que o produto entrou ou saiu. Já vem com a de hoje, e não pode ser depois.</entry></row>
+            <row><entry>Produto</entry><entry>O que entrou ou saiu. Para um kit ou composto, lance nos produtos que fazem parte dele.</entry></row>
+            <row><entry>Local</entry><entry>De onde o produto sai ou em que ele entra. Se só há um local ativo, ele já vem preenchido.</entry></row>
+            <row><entry>Local de destino</entry><entry>Só na transferência: para onde o produto vai.</entry></row>
+            <row><entry>Lote</entry><entry>Obrigatório se o produto tem controle de lote. Na saída e na transferência, o ERP sugere o que vence antes, e você pode trocar.</entry></row>
+            <row><entry>Quantidade</entry><entry>Na unidade do produto, com até 3 casas depois da vírgula.</entry></row>
+            <row><entry>Custo unitário</entry><entry>Quanto custou cada unidade. Só na entrada e no ajuste que aumenta. Pode ficar vazio.</entry></row>
+            <row><entry>Histórico</entry><entry>O que aconteceu, como <literal>Compra da nota 123</literal>. Pode ficar vazio.</entry></row>
+            <row><entry>Aba ICMS ST</entry><entry>O imposto da substituição tributária já pago na compra, por unidade. Só na entrada. Seu contador encontra os valores na nota da compra.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>O saldo nunca fica negativo: se não houver o bastante, o ERP avisa e não grava. Isso vale também ao alterar ou excluir um movimento
+        antigo.</para>
+      <para>Para alterar ou excluir uma transferência, abra o movimento de saída. A entrada no outro local muda junto.</para>
+    </section>
+
+    <section xml:id="saldo-estoque">
+      <title><anchor xml:id="FramePesquisaSaldoEstoque"/>Saldo do estoque</title>
+      <para>Mostra quanto há de cada produto. Abra em <menuchoice><guimenu>Operações</guimenu><guisubmenu>Estoque</guisubmenu><guimenuitem>Saldo do estoque</guimenuitem></menuchoice>. Digite parte do
+        produto, do local ou do lote e clique em <guibutton>Pesquisar</guibutton>, ou deixe vazio para ver tudo.</para>
+      <figure>
+        <title>O saldo por produto, local e lote</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/saldo-estoque.png" format="PNG"/></imageobject>
+          <textobject><phrase>Tela Saldo do estoque, com camisetas, um kit e os lotes de um suco</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <itemizedlist>
+        <listitem><para><guilabel>Mostrar por</guilabel> junta os saldos: por produto, local e lote, por produto e local, ou só por
+          produto.</para></listitem>
+        <listitem><para><guilabel>Mostrar também o que está zerado</guilabel> inclui os produtos sem estoque.</para></listitem>
+        <listitem><para>A coluna <guilabel>Sem os vencidos</guilabel> não conta os lotes que já passaram da validade.</para></listitem>
+        <listitem><para><guibutton>Ver movimentos</guibutton> mostra as entradas e saídas do produto marcado.</para></listitem>
+      </itemizedlist>
+      <para>O kit e o composto não têm estoque próprio. O saldo deles é quantos dá para montar em cada local com os produtos que há lá, sem contar
+        os vencidos.</para>
+    </section>
+  </chapter>
+
+  <!-- ============================================================ -->
+  <chapter xml:id="acesso">
+    <title>Quando mais pessoas usam o ERP</title>
+    <para>Esta parte é opcional. Se só você usa o ERP, não precisa dela: continue abrindo e
+      usando. Ela serve para quando mais pessoas forem usar o sistema e você quiser que cada uma
+      entre com o seu nome ou veja só uma parte do menu.</para>
+    <para>Cada pessoa tem um usuário, e cada usuário pertence a um grupo, como Vendas ou Caixa. O grupo diz quais itens do
+      menu podem ser usados. Por isso, comece pelos grupos.</para>
+
+    <section xml:id="permissoes">
+      <title>Como funcionam as permissões</title>
+      <itemizedlist>
+        <listitem><para>O usuário herda as permissões do grupo. Se o grupo mudar, os usuários dele mudam
+          junto.</para></listitem>
+        <listitem><para>Dá para ajustar um item em um usuário só, se o grupo permitir. Esse item deixa de
+          acompanhar o grupo enquanto estiver ajustado.</para></listitem>
+        <listitem><para>Desabilitar um menu, ou um submenu, desabilita também todos os itens dele.</para></listitem>
+        <listitem><para>O administrador pode usar tudo, seja qual for o grupo.</para></listitem>
+      </itemizedlist>
+      <note><para>As mudanças valem a partir do próximo login de cada pessoa. Quem já está no ERP continua com as
+        permissões que tinha ao entrar.</para></note>
+    </section>
+
+    <section xml:id="grupos">
+      <title><anchor xml:id="FrameCadastroGrupoUsuario"/>Grupos de usuários</title>
+      <para>Abra em <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Usuários</guisubmenu><guimenuitem>Grupos de
+        usuários</guimenuitem></menuchoice>. Os botões estão explicados em <xref linkend="cadastros"/>.</para>
+      <para>A <guilabel>Descrição</guilabel> é o nome do grupo. Ela é obrigatória e não pode ser igual à de outro
+        grupo.</para>
+      <para>Estes grupos são só para os usuários. Para organizar as transportadoras e outros cadastros, veja <xref
+        linkend="grupos-cadastros"/>.</para>
+      <!-- IMAGEM: cadastro de grupos de usuários -->
+      <procedure>
+        <title>Para definir as permissões do grupo</title>
+        <step><para>Com o grupo em inclusão ou edição, selecione um item na árvore do menu. Em um grupo novo, tudo
+          vem habilitado.</para></step>
+        <step><para>Marque ou desmarque <guilabel>Habilitado</guilabel>, para dizer se o grupo pode usar o
+          item.</para></step>
+        <step><para>Marque ou desmarque <guilabel>Modificável no usuário</guilabel>. Desmarcado, o item segue
+          sempre o grupo e não pode ser trocado no cadastro de um usuário.</para></step>
+        <step><para>Repita para os outros itens e clique em <guibutton>Gravar</guibutton>.</para></step>
+      </procedure>
+      <para>A árvore mostra ao lado de cada item o que foi mudado, como <literal>(desabilitado)</literal> ou
+        <literal>(não modificável)</literal>.</para>
+      <note><para>Quando uma versão nova do ERP traz um item de menu novo, ele começa desabilitado nos grupos que já
+        existiam. Edite o grupo para liberar.</para></note>
+      <para>Um grupo que tem usuários não pode ser excluído. Antes, troque o grupo deles.</para>
+    </section>
+
+    <section xml:id="usuarios">
+      <title><anchor xml:id="FrameCadastroUsuario"/>Usuários</title>
+      <para>Abra em <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Usuários</guisubmenu><guimenuitem>Usuários</guimenuitem></menuchoice>. Os
+        botões estão explicados em <xref linkend="cadastros"/>.</para>
+      <figure>
+        <title>Inclusão de um usuário, com uma permissão ajustada só para ele</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/usuarios.png" format="PNG"/></imageobject>
+          <textobject><phrase>Cadastro de usuários com os campos em cima, a árvore do menu à esquerda e as opções do
+            item à direita</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <table>
+        <title>Campos do usuário</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Nome</entry><entry>Nome completo da pessoa. Obrigatório.</entry></row>
+            <row><entry>Login</entry><entry>O que a pessoa digita para entrar no ERP. Obrigatório, fica sempre em
+              minúsculas e não pode ser igual ao de outro usuário.</entry></row>
+            <row><entry>Senha</entry><entry>Obrigatória ao incluir. Ao editar, deixe em branco para manter a senha
+              atual.</entry></row>
+            <row><entry>Administrador</entry><entry>Marque para dar acesso a tudo. Só um administrador pode marcar ou
+              desmarcar.</entry></row>
+            <row><entry>Grupo</entry><entry>De onde vêm as permissões. Só um administrador pode ficar sem
+              grupo.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <procedure>
+        <title>Para ajustar as permissões de um usuário</title>
+        <step><para>Com o usuário em inclusão ou edição, selecione o item na árvore do menu.</para></step>
+        <step><para>Marque ou desmarque <guilabel>Habilitado</guilabel>. Se a opção estiver travada, é porque o grupo
+          não deixa mudar esse item no usuário.</para></step>
+        <step><para>Clique em <guibutton>Gravar</guibutton>.</para></step>
+      </procedure>
+      <para>Os itens ajustados aparecem com <literal>(ajustado no usuário)</literal>. Para um item voltar a seguir o
+        grupo, deixe <guilabel>Habilitado</guilabel> igual ao que está no grupo.</para>
+      <important><para>Trocar o grupo de um usuário descarta tudo o que foi ajustado nele. O ERP pergunta antes de
+        trocar.</para></important>
+      <para>Para proteger o acesso ao sistema, só um administrador pode criar, alterar, excluir ou restaurar outro
+        administrador, e sempre precisa sobrar pelo menos um. Você também não pode excluir o usuário com que
+        entrou.</para>
+      <para>Um usuário excluído não consegue mais entrar. Se for restaurado, volta com a senha, o grupo e os ajustes que
+        tinha.</para>
+
+      <section xml:id="trocar-senha">
+        <title>Trocar a senha de um usuário</title>
+        <procedure>
+          <step><para>Localize o usuário e clique em <guibutton>Editar</guibutton>.</para></step>
+          <step><para>Digite a senha nova em <guilabel>Senha</guilabel>. O campo começa vazio, com o aviso
+            <literal>(sem mudar)</literal>, porque o ERP nunca mostra a senha atual.</para></step>
+          <step><para>Clique em <guibutton>Gravar</guibutton>.</para></step>
+        </procedure>
+        <para>Se a senha antiga estava salva no login de algum computador, o próximo acesso nele vai dar
+          <quote>Usuário ou senha inválidos</quote>. Basta digitar a nova.</para>
+      </section>
+    </section>
+
+    <section xml:id="login">
+      <title><anchor xml:id="FrameLogin"/>Entrar com o seu usuário</title>
+      <para>Depois que você cadastra outro usuário, o ERP passa a mostrar a tela de login ao abrir, para saber quem está
+        entrando.</para>
+      <important><para>No começo, essa tela ainda vem preenchida com o <literal>admin</literal>, que tem acesso a tudo.
+        Quem clicar em <guibutton>Entrar</guibutton> entra como ele. Para isso não acontecer, desmarque <guilabel>Salvar
+        senha</guilabel> e entre uma vez: na próxima, os campos vêm vazios. Depois,
+        <link linkend="senha-inicial">troque a senha do admin</link>, porque a inicial é igual para todo
+        mundo.</para></important>
+      <procedure>
+        <title>Para entrar</title>
+        <step><para>Deixe a <guilabel>Conexão</guilabel> como está. Só mude se a sua empresa usa mais de
+          uma.</para></step>
+        <step><para>Se os campos vierem preenchidos com outra pessoa, desmarque <guilabel>Salvar
+          senha</guilabel>.</para></step>
+        <step><para>Digite o <guilabel>Usuário</guilabel> e a <guilabel>Senha</guilabel>. Maiúsculas e
+          minúsculas fazem diferença na senha, mas não no usuário.</para></step>
+        <step><para>Clique em <guibutton>Entrar</guibutton> ou tecle <keycap>Enter</keycap>.</para></step>
+      </procedure>
+      <!-- IMAGEM: tela de login -->
+      <para>Se você usa o ERP sozinho, essa tela só aparece se a senha do <literal>admin</literal> mudar ou não estiver
+        salva, ou se houver mais de uma conexão cadastrada e nenhuma for a padrão.</para>
+
+      <section xml:id="salvar-senha">
+        <title>Salvar senha</title>
+        <para>Com <guilabel>Salvar senha</guilabel> marcado, o ERP lembra do usuário e da senha neste computador, e nas
+          próximas vezes basta clicar em <guibutton>Entrar</guibutton>. A senha é guardada de forma protegida.</para>
+        <para>Os campos preenchidos ficam travados. Para entrar com outro usuário, ou para o ERP esquecer a senha,
+          desmarque a opção e digite normalmente.</para>
+        <important><para>Não salve a senha em um computador que outras pessoas usam: quem abrir o ERP entra
+          com o seu usuário.</para></important>
+      </section>
+
+    </section>
+
+    <section xml:id="trocar-usuario">
+      <title>Trocar de usuário ou de banco</title>
+      <para>Em <menuchoice><guimenu>Arquivo</guimenu><guimenuitem>Trocar usuário ou
+        conexão...</guimenuitem></menuchoice>, a tela de login sempre aparece. Os cadastros abertos são fechados, assim como
+        as janelas que o novo usuário não pode usar. Se alguma tiver algo que não foi gravado, o ERP pergunta
+        antes de fechar; respondendo <guibutton>Não</guibutton>, a troca é cancelada.</para>
+    </section>
+
+    <section xml:id="senha-inicial">
+      <title>Trocar a senha do admin</title>
+      <para>O ERP vem com o usuário <literal>admin</literal>, senha <literal>admin</literal>, que tem acesso a tudo. É com
+        ele que o ERP abre desde o começo. Se quiser que as outras pessoas não entrem com ele, troque a senha:</para>
+      <procedure>
+        <step><para>No menu, clique em <menuchoice><guimenu>Cadastros</guimenu>
+          <guisubmenu>Usuários</guisubmenu><guimenuitem>Usuários</guimenuitem></menuchoice>.</para></step>
+        <step><para>Clique em <guibutton>Localizar</guibutton>, digite <literal>admin</literal> e tecle
+          <keycap>Enter</keycap> duas vezes: uma para procurar e outra para escolher.</para></step>
+        <step><para>Clique em <guibutton>Editar</guibutton>.</para></step>
+        <step><para>Digite a senha nova em <guilabel>Senha</guilabel> e clique em
+          <guibutton>Gravar</guibutton>.</para></step>
+      </procedure>
+      <para>Na próxima vez que abrir o ERP, aparece a tela de login: digite a senha nova e clique em
+        <guibutton>Entrar</guibutton>. Com <guilabel>Salvar senha</guilabel> marcado, o ERP passa a lembrar da nova.</para>
+      <important><para>Anote a senha em um lugar seguro. O ERP não consegue mostrar uma senha
+        esquecida.</para></important>
+    </section>
+  </chapter>
+
+  <!-- ============================================================ -->
+  <chapter xml:id="ferramentas">
+    <title>Ferramentas técnicas</title>
+    <para>Estas telas são para quem configura o sistema e usam termos técnicos. No dia a dia, você não precisa
+      delas.</para>
+
+    <section xml:id="abrir-json">
+      <title><anchor xml:id="FrameJson"/>Abrir Arquivo Json</title>
+      <para>Em <menuchoice><guimenu>Ferramentas</guimenu><guisubmenu>Experimentais</guisubmenu><guimenuitem>Abrir Arquivo Json</guimenuitem></menuchoice>,
+        escolha um arquivo <filename>.json</filename>. O ERP monta um formulário com os campos dele: grupos de campos
+        viram abas, e listas viram tabelas.</para>
+      <itemizedlist>
+        <listitem><para>Para editar um item de uma tabela, dê dois cliques na linha. Ele abre em outra
+          janela.</para></listitem>
+        <listitem><para>Os botões embaixo de cada tabela estão explicados em <xref linkend="tabelas"/>. Se a lista tem os
+          campos descritos na estrutura, há também, em cima da tabela, <guibutton>Novo</guibutton>,
+          <guibutton>Editar</guibutton> e <guibutton>Excluir</guibutton>. Se a estrutura tiver o atributo
+          <literal>campo_padrao</literal> na lista, só um item fica como padrão.</para></listitem>
+        <listitem><para>Salvar a janela de um item só leva as alterações para a janela de onde ele foi aberto. O
+          arquivo só é gravado ao clicar em <guibutton>Salvar</guibutton> na primeira janela e
+          confirmar.</para></listitem>
+        <listitem><para><guibutton>Cancelar</guibutton> fecha a janela e descarta as alterações sem perguntar,
+          inclusive as dos itens salvos a partir dela. A tecla <keycap>Esc</keycap> faz o mesmo na janela de um item, mas não
+          fecha a primeira janela, a do arquivo.</para></listitem>
+      </itemizedlist>
+    </section>
+
+    <section xml:id="estrutura-json">
+      <title><anchor xml:id="FrameEstrutura"/>Estrutura Json</title>
+      <para>A estrutura diz como cada campo de um arquivo JSON aparece no formulário: o nome, o tipo, as opções e as
+        regras. Em <menuchoice><guimenu>Ferramentas</guimenu><guisubmenu>Experimentais</guisubmenu><guimenuitem>Estrutura Json</guimenuitem></menuchoice>,
+        escolha o arquivo de dados, por exemplo <filename>pessoa.json</filename>. A estrutura é gravada ao lado dele,
+        em <filename>pessoa.struct.json</filename>, e o arquivo de dados não é alterado.</para>
+      <para>Cada linha é um campo. As duas primeiras colunas, <guilabel>Campo</guilabel> e
+        <guilabel>Exemplo</guilabel>, vêm dos dados, e as células em cinza não se aplicam àquele campo.</para>
+      <figure>
+        <title>Estrutura do cadastro de pessoas, com o lookup do município</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/estrutura-lookup.png" format="PNG"/></imageobject>
+          <textobject><phrase>Tela Estrutura Json, com um campo por linha, os detalhes embaixo e as colunas Lookup, Largura e Na
+            tabela à direita</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <table>
+        <title>Colunas da estrutura</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Coluna</entry><entry>O que define</entry></row></thead>
+          <tbody>
+            <row><entry>Caption</entry><entry>Nome que aparece no formulário</entry></row>
+            <row><entry>Tipo</entry><entry>Texto, CPF/CNPJ, Senha, Arquivo, Inteiro, Decimal, Data, Sim/Não, Flag, Lista aberta ou Lista
+              fechada (<xref linkend="tipos"/>)</entry></row>
+            <row><entry>Editável</entry><entry>Se o campo pode ser alterado</entry></row>
+            <row><entry>Requerido</entry><entry>Se o preenchimento é obrigatório</entry></row>
+            <row><entry>Único</entry><entry>Nos cadastros, se o valor não pode se repetir em outro registro</entry></row>
+            <row><entry>Chave</entry><entry>O campo que identifica o registro. Só pode haver um</entry></row>
+            <row><entry>Auto inc.</entry><entry>Se o banco gera o número da chave, e ninguém digita</entry></row>
+            <row><entry>Caixa</entry><entry>AnyCase deixa como foi digitado, Upper troca para maiúsculas e Lower, para
+              minúsculas</entry></row>
+            <row><entry>Máscara</entry><entry>Formato do texto: 9 é um dígito, A é uma letra e * é qualquer caractere.
+              Exemplo: <literal>99999-999</literal>. Para aceitar mais de um formato, separe com |, como em
+              <literal>(99) 9999-9999 | (99) 99999-9999</literal></entry></row>
+            <row><entry>Precisão</entry><entry>Quantas casas decimais aparecem. Vazia, aparecem todas. O valor gravado não
+              é arredondado</entry></row>
+            <row><entry>Mín. e Máx.</entry><entry>Quantidade de caracteres aceita</entry></row>
+            <row><entry>Banco</entry><entry>Coluna do banco em que o campo é gravado</entry></row>
+            <row><entry>Lookup, Largura e Na tabela</entry><entry>Só para os campos de um lookup, explicado mais
+              abaixo</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Embaixo da tabela ficam os detalhes do campo selecionado:</para>
+      <variablelist>
+        <varlistentry>
+          <term>Hint</term>
+          <listitem><para>O texto de ajuda que aparece quando o operador tecla <keycap>F1</keycap> no
+            campo.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Seção do manual (Mais ajuda)</term>
+          <listitem><para>A parte deste manual que o botão <guibutton>Mais ajuda (F1)</guibutton> abre para o campo, pelo id
+            dela no arquivo do manual, como <literal>usuarios</literal>. Vazio, vale o do grupo de campos em que ele está, o
+            da linha <literal>(raiz)</literal> ou, por último, o da tela.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Opções</term>
+          <listitem><para>Para listas, digite uma opção por linha, como <literal>SP</literal> ou <literal>SP=São
+            Paulo</literal>, em que a primeira parte é gravada e a segunda aparece na tela. <guibutton>Usar valores dos
+            dados</guibutton> preenche com o que já existe no arquivo. Ou informe <guilabel>Tabela</guilabel>,
+            <guilabel>Valor</guilabel> e <guilabel>Exibir</guilabel>, para as opções virem do banco. Para o tipo Flag,
+            digite até 32 nomes, um por linha.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Banco de dados</term>
+          <listitem><para>Onde o campo é gravado. Comece pela linha <literal>(raiz)</literal>, informando a
+            <guilabel>Tabela</guilabel>. Depois, <guibutton>Preencher colunas</guibutton> liga cada campo à coluna de
+            mesmo nome, e <guibutton>Reler tabelas</guibutton> atualiza a lista se o banco mudou.</para></listitem>
+        </varlistentry>
+      </variablelist>
+      <para>Um lookup é um campo que busca em outro cadastro, como o município (<xref linkend="campo-pesquisa"/>). É um objeto
+        em que <guilabel>Gravar em</guilabel> é <guilabel>Outra tabela (lookup)</guilabel>. Cada campo dentro dele pode virar
+        uma parte na tela, conforme estas colunas:</para>
+      <table>
+        <title>Colunas dos campos de um lookup</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Coluna</entry><entry>O que define</entry></row></thead>
+          <tbody>
+            <row><entry>Lookup</entry><entry><guilabel>Chave</guilabel> busca exatamente o que foi digitado. Use só em campos que
+              não se repetem na outra tabela, como o código do IBGE. <guilabel>Pesquisa</guilabel> procura parte do texto, como
+              no nome. <guilabel>Leitura</guilabel> só mostra. <guilabel>(não aparece)</guilabel> deixa o campo fora da
+              tela</entry></row>
+            <row><entry>Largura</entry><entry>Tamanho na tela, em caracteres. Vazia, o tamanho é automático</entry></row>
+            <row><entry>Na tabela</entry><entry>Se o campo entra no texto mostrado na tabela de itens, como
+              <literal>Campinas - SP</literal>. A chave da outra tabela nunca entra</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Para mudar a ordem das partes, selecione o campo e use <guibutton>Subir</guibutton> ou
+        <guibutton>Descer</guibutton>. Se nenhum campo do lookup estiver definido, a tela mostra o padrão: a chave da outra tabela
+        é Chave, o primeiro dos outros é Pesquisa e o resto é Leitura. Quando você muda a coluna <guilabel>Lookup</guilabel> de
+        um campo, os outros também são gravados como estão na tela. Para acrescentar um campo novo ao lookup, inclua-o antes no
+        arquivo de dados.</para>
+      <para>Cinco atributos ainda não aparecem nesta tela e só podem ser mudados no arquivo
+        <filename>.struct.json</filename>:</para>
+      <variablelist>
+        <varlistentry>
+          <term><literal>soma</literal></term>
+          <listitem><para>Em um campo Inteiro ou Decimal de uma lista. Com <literal>true</literal>, a soma da coluna aparece embaixo da
+            tabela.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term><literal>ordem</literal></term>
+          <listitem><para>Em uma lista, a tabela aparece sempre nessa ordem. Na raiz, é a ordem da pesquisa do cadastro, e o botão
+            <guibutton>Ordenar</guibutton> deixa de aparecer nela. Exemplo:
+            <literal>[{ "campo": "data", "decrescente": true }]</literal>.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term><literal>acumular</literal></term>
+          <listitem><para>Em uma lista, acrescenta à tabela uma coluna calculada, à direita do campo escolhido, com o total acumulado
+            até cada linha. Exemplo:
+            <literal>[{ "campo": "valor", "caption": "Saldo", "decrescente": true }]</literal>.</para>
+            <para>O <literal>campo</literal> precisa ser Inteiro ou Decimal e aparecer na tabela. O <literal>caption</literal> é
+            o título da coluna; sem ele, fica Acumulado. Com <literal>decrescente</literal>, a conta vai de baixo para
+            cima, para a tabela em que o mais novo fica em cima; sem ele, vai de cima para baixo. Pode haver mais de uma coluna
+            assim na mesma lista.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term><literal>rotulo</literal></term>
+          <listitem><para>O texto em cima do campo, quando ele precisa dizer mais que o <literal>caption</literal>, como
+            <literal>"Valor (negativo é débito)"</literal>. Nas tabelas e nas mensagens continua o
+            <literal>caption</literal>.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term><literal>valor_inicial</literal></term>
+          <listitem><para>O valor do campo em um registro ou item novo. Em uma data, <literal>"hoje"</literal> é a data do
+            dia.</para></listitem>
+        </varlistentry>
+      </variablelist>
+      <para>Clique em <guibutton>Salvar</guibutton> para gravar. Se faltar algo na ligação com o banco, o ERP salva
+        assim mesmo e mostra o que falta.</para>
+      <note><para>Os cadastros ainda não gravam uma lista dentro de outra lista, nem aceitam um campo
+        <guilabel>Único</guilabel> dentro de uma lista. Essas opções já podem ser definidas na estrutura, mas um cadastro
+        que as use não abre.</para></note>
+      <table xml:id="tipos">
+        <title>Tipos de campo</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Tipo</entry><entry>Como aparece no formulário</entry></row></thead>
+          <tbody>
+            <row><entry>Texto</entry><entry>Campo para digitar</entry></row>
+            <row><entry>CPF/CNPJ</entry><entry>Campo para digitar, que confere o número e põe os pontos</entry></row>
+            <row><entry>Senha</entry><entry>Campo que esconde o que é digitado</entry></row>
+            <row><entry>Arquivo</entry><entry>Nome e tamanho de um arquivo, com botões para escolher e remover</entry></row>
+            <row><entry>Inteiro, Decimal</entry><entry>Número sem ou com casas decimais</entry></row>
+            <row><entry>Data</entry><entry>Campo para digitar a data, com calendário (<xref linkend="datas"/>)</entry></row>
+            <row><entry>Sim/Não</entry><entry>Caixa de marcar</entry></row>
+            <row><entry>Flag</entry><entry>Lista em que se marca mais de uma opção</entry></row>
+            <row><entry>Lista aberta</entry><entry>Lista que também aceita outro valor</entry></row>
+            <row><entry>Lista fechada</entry><entry>Lista que só aceita as opções</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+    </section>
+
+    <section xml:id="povoar-aleatorio">
+      <title>Povoar Aleatório</title>
+      <para>Em <menuchoice><guimenu>Ferramentas</guimenu><guisubmenu>Experimentais</guisubmenu><guimenuitem>Povoar Aleatório</guimenuitem></menuchoice>, o ERP inclui registros inventados para testar: ao menos cinco em cada
+        tabela, de clientes a produtos, com fotos, kits, lotes e movimentos de estoque. Ficam de fora as tabelas que já vêm preenchidas, como NCM, municípios e unidades. Cada vez que
+        você usa, entram outros.</para>
+      <important><para>Use só em um banco de testes. O ERP não separa depois os inventados dos de verdade, e excluir é um por
+        um.</para></important>
+      <para>Os usuários inventados têm uma senha sorteada, que ninguém conhece. Para entrar com um deles, um administrador muda a senha
+        (<xref linkend="trocar-senha"/>). Com mais de um usuário, o ERP passa a mostrar a tela de login ao abrir.</para>
+    </section>
+
+    <section xml:id="terminal-sql">
+      <title><anchor xml:id="FrameTerminalSQL"/>Terminal SQL</title>
+      <warning><para>Os comandos são executados direto no banco em uso, sem confirmação e sem as conferências das
+        telas. Um comando errado pode apagar dados. Libere este item só para quem conhece SQL.</para></warning>
+      <para>Abra em <menuchoice><shortcut><keycombo><keycap>Ctrl</keycap><keycap>T</keycap></keycombo></shortcut>
+        <guimenu>Ferramentas</guimenu><guimenuitem>Terminal SQL</guimenuitem></menuchoice>. À esquerda ficam as tabelas
+        do banco, com os campos e os tipos; à direita, o espaço para digitar.</para>
+      <!-- IMAGEM: Terminal SQL -->
+      <itemizedlist>
+        <listitem><para><guibutton>Executar (F5)</guibutton> executa o que foi digitado e mostra o resultado
+          embaixo.</para></listitem>
+        <listitem><para><guibutton>Salvar Tabela TXT</guibutton>, <guibutton>Copiar Clipboard</guibutton> e
+          <guibutton>Configurar Colunas</guibutton>, embaixo do resultado, estão explicados em <xref linkend="tabelas"/>. Os ajustes
+          das colunas continuam valendo enquanto as consultas trouxerem as mesmas colunas.</para></listitem>
+      </itemizedlist>
+    </section>
+  </chapter>
+
+  <!-- ============================================================ -->
+  <chapter xml:id="conexoes">
+      <title><anchor xml:id="FrameConfigBanco"/>Usar um servidor ou outro banco de dados</title>
+      <important><para>Quem usa o ERP em um computador só não precisa desta parte. Ela é para quem cuida da
+        informática.</para></important>
+      <para>A conexão diz ao ERP onde os dados estão guardados. Ele já vem com uma, chamada <literal>Este
+        computador</literal>, que guarda os dados aqui mesmo, no arquivo <filename>erp.db</filename>, na pasta do
+        programa. Cadastre outra para usar um servidor MySQL, em que vários computadores compartilham os mesmos
+        dados, ou para ter um banco separado, para testes por exemplo.</para>
+      <para>As conexões ficam na tela <guilabel>Configuração do banco de dados</guilabel>. Abra pelo botão
+        <guibutton>Conexões...</guibutton> do login ou pelo menu
+        <menuchoice><guimenu>Configurações</guimenu><guimenuitem>Banco de dados...</guimenuitem></menuchoice>.</para>
+      <!-- IMAGEM: tela Configuração do banco de dados -->
+      <para>Na lista de conexões, você pode:</para>
+      <itemizedlist>
+        <listitem><para><guibutton>Alterar</guibutton> a conexão selecionada. Dois cliques na linha fazem o
+          mesmo.</para></listitem>
+        <listitem><para><guibutton>Excluir</guibutton> a conexão. Só ela sai da lista: o banco de dados não
+          é apagado.</para></listitem>
+        <listitem><para><guibutton>Definir como padrão</guibutton>, para ela já vir escolhida no login. Na
+          conexão que já é a padrão, o botão passa a ser <guibutton>Remover padrão</guibutton>.</para></listitem>
+      </itemizedlist>
+      <note><para>O que você muda nas conexões vale a partir do próximo login. Com mais de uma conexão, defina uma como
+        padrão, para o ERP abrir nela.</para></note>
+
+    <section xml:id="conexao">
+      <title><anchor xml:id="FrameConexao"/>Cadastrar uma conexão</title>
+      <procedure>
+        <step><para>Na lista de conexões, clique em <guibutton>Nova</guibutton>.</para></step>
+        <step><para>Preencha o <guilabel>Nome da conexão</guilabel>. É o nome que vai aparecer no login,
+          como <literal>Loja</literal> ou <literal>Teste</literal>, e não pode se repetir.</para></step>
+        <step><para>Escolha o <guilabel>Banco de dados</guilabel> e preencha os campos dele, explicados
+          abaixo.</para></step>
+        <step><para>Clique em <guibutton>Testar conexão</guibutton> para conferir os dados.</para></step>
+        <step><para>Clique em <guibutton>Salvar</guibutton>. O ERP testa a conexão de novo e, se ela
+          falhar, pergunta se você quer salvar mesmo assim.</para></step>
+      </procedure>
+      <variablelist>
+        <title>Qual banco escolher</title>
+        <varlistentry>
+          <term>SQLite</term>
+          <listitem><para>Os dados ficam em um arquivo. Informe só o <guilabel>Arquivo</guilabel>: se ele
+            não existir, será criado. Sem o nome da pasta, ele fica junto do programa.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>MySQL</term>
+          <listitem><para>Os dados ficam em um servidor. Informe <guilabel>Servidor</guilabel>,
+            <guilabel>Porta</guilabel>, <guilabel>Usuário</guilabel>, <guilabel>Senha</guilabel> e
+            <guilabel>Nome do banco</guilabel>, que você recebe de quem cuida do servidor. O banco já
+            precisa existir nele. Marque <guilabel>Exigir conexão segura (SSL) com certificado
+            válido</guilabel> se o servidor oferecer.</para></listitem>
+        </varlistentry>
+      </variablelist>
+      <para>Um banco novo começa vazio, com o usuário <literal>admin</literal> e a senha <literal>admin</literal>. Em
+        um servidor usado por mais pessoas, troque essa senha, como em <xref linkend="senha-inicial"/>.</para>
+    </section>
+
+      <section xml:id="atualizacao">
+        <title>Depois de instalar uma versão nova</title>
+        <para>Às vezes, uma versão nova do ERP precisa atualizar o banco de dados, que é onde fica guardado tudo o que
+          você grava. Isso acontece quando você abre o ERP:</para>
+        <itemizedlist>
+          <listitem><para>Se os dados ficam neste computador, a atualização é automática. Antes, o ERP faz uma cópia de
+            segurança na mesma pasta dos dados. Você não precisa fazer nada.</para></listitem>
+          <listitem><para>Se os dados ficam em um servidor MySQL, o ERP pergunta se pode atualizar. Antes de
+            responder <guibutton>Sim</guibutton>, faça um backup e feche o ERP nos outros computadores.</para></listitem>
+        </itemizedlist>
+      </section>
+  </chapter>
+
+  <!-- ============================================================ -->
+  <appendix xml:id="atalhos">
+    <title>Teclas de atalho</title>
+    <para>Todo botão tem uma letra sublinhada. Tecle <keycap>Alt</keycap> com ela para usá-lo sem o mouse.</para>
+    <table>
+      <title>Atalhos por tela</title>
+      <tgroup cols="3">
+        <colspec colwidth="3*"/><colspec colwidth="3*"/><colspec colwidth="5*"/>
+        <thead><row><entry>Tela</entry><entry>Tecla</entry><entry>O que faz</entry></row></thead>
+        <tbody>
+          <row><entry morerows="2">Todas</entry><entry>F1</entry><entry>Ajuda do campo ou da tela</entry></row>
+          <row><entry>F1 de novo</entry><entry>Abrir este manual na parte certa</entry></row>
+          <row><entry>Esc</entry><entry>Fechar a explicação do F1</entry></row>
+          <row><entry morerows="1">Tela principal</entry><entry>Ctrl+T</entry><entry>Abrir o Terminal SQL</entry></row>
+          <row><entry>Alt+F4</entry><entry>Sair</entry></row>
+          <row><entry morerows="9">Cadastros</entry><entry>Alt+N</entry><entry>Novo</entry></row>
+          <row><entry>Alt+E</entry><entry>Editar</entry></row>
+          <row><entry>Alt+L</entry><entry>Localizar</entry></row>
+          <row><entry>Alt+X</entry><entry>Excluir</entry></row>
+          <row><entry>Alt+F</entry><entry>Fechar</entry></row>
+          <row><entry>Alt+G</entry><entry>Gravar</entry></row>
+          <row><entry>Alt+C</entry><entry>Cancelar</entry></row>
+          <row><entry>Tab</entry><entry>Ir para o próximo campo ou botão</entry></row>
+          <row><entry>Esc, em Novo ou Editar</entry><entry>Cancelar, sem perguntar</entry></row>
+          <row><entry>Esc, na consulta</entry><entry>Fechar</entry></row>
+          <row><entry morerows="10">Localizar</entry><entry>Enter</entry><entry>Pesquisar o que foi digitado ou, com o campo vazio, ver
+            todos</entry></row>
+          <row><entry>Enter de novo</entry><entry>Selecionar o registro marcado</entry></row>
+          <row><entry>↑ e ↓</entry><entry>Marcar outro registro do resultado</entry></row>
+          <row><entry>↑ e ↓, antes de pesquisar</entry><entry>Ver as últimas pesquisas</entry></row>
+          <row><entry>Page Down ou Alt+X</entry><entry>Próxima página</entry></row>
+          <row><entry>Page Up ou Alt+A</entry><entry>Página anterior</entry></row>
+          <row><entry>Alt+P</entry><entry>Pesquisar</entry></row>
+          <row><entry>Alt+S</entry><entry>Selecionar</entry></row>
+          <row><entry>Alt+D</entry><entry>Ordenar</entry></row>
+          <row><entry>Esc</entry><entry>Cancelar</entry></row>
+          <row><entry>Alt+R</entry><entry>Restaurar o registro excluído, quando o botão aparece</entry></row>
+          <row><entry morerows="4">Tabelas</entry><entry>Alt+T</entry><entry>Salvar Tabela TXT</entry></row>
+          <row><entry>Alt+O</entry><entry>Copiar Clipboard</entry></row>
+          <row><entry>Alt+U</entry><entry>Configurar Colunas</entry></row>
+          <row><entry>Setas</entry><entry>Andar pela tabela</entry></row>
+          <row><entry>Tab</entry><entry>Sair da tabela</entry></row>
+          <row><entry>Clientes, Empresas, Fornecedores, Transportadoras e Vendedores</entry><entry>Alt+B</entry><entry>Buscar em Pessoas, em um
+            registro novo</entry></row>
+          <row><entry morerows="2">Listas dos cadastros</entry><entry>Alt+V</entry><entry>Novo</entry></row>
+          <row><entry>Alt+D ou dois cliques</entry><entry>Editar</entry></row>
+          <row><entry>Alt+R</entry><entry>Excluir</entry></row>
+          <row><entry morerows="2">Fotos do produto</entry><entry>Alt+A</entry><entry>Incluir Arquivos</entry></row>
+          <row><entry>Alt+I</entry><entry>Subir</entry></row>
+          <row><entry>Alt+S</entry><entry>Descer</entry></row>
+          <row><entry>Famílias de produtos</entry><entry>Alt+D</entry><entry>Gerar grade</entry></row>
+          <row><entry morerows="2">Gerar grade</entry><entry>Alt+K</entry><entry>Alterar SKU</entry></row>
+          <row><entry>Alt+V</entry><entry>Tirar ou devolver</entry></row>
+          <row><entry>Alt+P</entry><entry>Criar produtos</entry></row>
+          <row><entry morerows="1">Saldo do estoque</entry><entry>Alt+V</entry><entry>Ver movimentos</entry></row>
+          <row><entry>Alt+Z</entry><entry>Mostrar também o que está zerado</entry></row>
+          <row><entry morerows="2">Janela de um item</entry><entry>Alt+S</entry><entry>Salvar</entry></row>
+          <row><entry>Alt+C ou Esc</entry><entry>Cancelar</entry></row>
+          <row><entry>Enter, no CEP</entry><entry>Preencher o endereço, se o CEP estiver cadastrado</entry></row>
+          <row><entry morerows="1">Campos de data</entry><entry>A</entry><entry>Preencher com a data de hoje</entry></row>
+          <row><entry>C</entry><entry>Abrir o calendário</entry></row>
+          <row><entry morerows="2">Campos que buscam em outro cadastro, como Município e CNAE</entry><entry>F3</entry><entry>Pesquisar</entry></row>
+          <row><entry>F2</entry><entry>Abrir o cadastro</entry></row>
+          <row><entry>Enter</entry><entry>Buscar o que foi digitado</entry></row>
+          <row><entry morerows="1">Certificado da empresa</entry><entry>Alt+H</entry><entry>Escolher o arquivo</entry></row>
+          <row><entry>Alt+M</entry><entry>Remover</entry></row>
+          <row><entry morerows="1">Estrutura Json</entry><entry>Alt+B</entry><entry>Subir o campo do lookup</entry></row>
+          <row><entry>Alt+D</entry><entry>Descer o campo do lookup</entry></row>
+          <row><entry>Terminal SQL</entry><entry>F5</entry><entry>Executar</entry></row>
+          <row><entry morerows="1">Suporte</entry><entry>Shift+F1</entry><entry>Copiar o nome interno da tela</entry></row>
+          <row><entry>Ctrl+Shift+F1</entry><entry>Copiar o nome interno do campo em que está o cursor</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+    <para>As teclas de suporte servem para informar exatamente de que tela ou campo você está falando ao pedir ajuda:
+      tecle e cole o texto na mensagem.</para>
+  </appendix>
+
+  <!-- ============================================================ -->
+  <appendix xml:id="mensagens">
+    <title>Mensagens e o que fazer</title>
+    <variablelist>
+      <varlistentry>
+        <term>Usuário ou senha inválidos.</term>
+        <listitem><para>Confira a conexão escolhida, porque cada banco tem os seus usuários, e se a tecla
+          <keycap>Caps Lock</keycap> está ligada. Se esqueceu a senha, peça a quem tem acesso ao cadastro de usuários
+          para gravar uma nova.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>A senha desta conexão foi gravada por outro usuário do Windows.</term>
+        <listitem><para>Só quem gravou a senha neste computador consegue usá-la. O mesmo acontece se os arquivos do ERP vieram de outro
+          computador, ou do Windows para o Linux. No login, abra <guibutton>Conexões...</guibutton>, clique em <guibutton>Alterar</guibutton> e
+          digite de novo a senha do MySQL. Se não souber, chame quem cuida da informática.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Este banco está na versão X, mais nova que a deste programa.</term>
+        <listitem><para>O ERP deste computador está desatualizado. Instale a mesma versão usada nos
+          outros.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Este banco foi criado por uma versão de teste do ERP e não serve para esta.</term>
+        <listitem><para>Os dados são de antes da primeira versão. O aviso mostra qual é o banco. Se for um arquivo, como
+          <filename>erp.db</filename> ou <filename>config.db</filename>, feche o ERP, mude o nome desse arquivo e abra o ERP
+          de novo: ele cria um novo, vazio. O <filename>erp.db</filename> guarda os cadastros, e o
+          <filename>config.db</filename>, as conexões e os ajustes das telas. Não apague o antigo se houver nele algo
+          importante.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>O manual não foi encontrado.</term>
+        <listitem><para>Falta a pasta <filename>manual</filename> junto do programa. Instale o ERP de
+          novo.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Outro computador está atualizando este banco.</term>
+        <listitem><para>Espere um pouco e entre de novo.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Já existe outro registro com esse valor no campo.</term>
+        <listitem><para>O campo não aceita repetição. Use <guibutton>Localizar</guibutton> para ver o registro que já
+          existe.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Data inválida</term>
+        <listitem><para>Esse dia não existe, ou falta algum número. Corrija ou apague a data. Veja
+          <xref linkend="datas"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>CPF/CNPJ inválido</term>
+        <listitem><para>Falta ou sobra algum número, ou algum está errado. Confira com o documento. Se não tiver o número certo agora, deixe o campo vazio e
+          preencha depois.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Este registro ainda é usado em: ...</term>
+        <listitem><para>A mensagem diz em quais cadastros, como Clientes ou Fornecedores. Exclua primeiro de lá e depois em
+          Pessoas. Veja <xref linkend="aproveitar-pessoa"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>O registro já está em Pessoas, mas ainda não em ...</term>
+        <listitem><para>Esse CPF ou CNPJ já está cadastrado. Responda <guibutton>Sim</guibutton> para usar os dados que já
+          existem. Veja <xref linkend="aproveitar-pessoa"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>O cliente não pode ser dependente dele mesmo.</term>
+        <listitem><para>Na aba <guilabel>Dependentes</guilabel>, exclua esse item ou escolha outra pessoa.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>A pessoa está mais de uma vez nos dependentes.</term>
+        <listitem><para>Na aba <guilabel>Dependentes</guilabel>, deixe só um item com essa pessoa.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>A comissão precisa ser de 0 a 100.</term>
+        <listitem><para>Corrija a <guilabel>Comissão %</guilabel> do vendedor, ou deixe vazia.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Não há estoque suficiente.</term>
+        <listitem><para>O movimento deixaria o saldo negativo. A mensagem mostra o local, o produto e o saldo atual. Confira a quantidade, o local e o lote, ou lance antes a entrada que falta.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Escolha o lote. Este produto tem controle de lote.</term>
+        <listitem><para>Escolha um lote com <keycap>F3</keycap> ou inclua um novo com <keycap>F2</keycap>. Veja <xref linkend="lotes"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>O kit e o composto não têm estoque próprio.</term>
+        <listitem><para>Lance o movimento nos produtos que fazem parte dele. Veja <xref linkend="saldo-estoque"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Esta é a entrada de uma transferência.</term>
+        <listitem><para>Abra o movimento de saída, com o número que a mensagem mostra. A entrada muda junto.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Este produto, local ou lote não pode ser excluído, porque ainda tem estoque.</term>
+        <listitem><para>Lance a saída, a transferência ou o ajuste do que resta. O produto e o local também podem só ficar sem <guilabel>Ativo</guilabel>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Nenhum registro com esse código. / O registro com esse código foi excluído.</term>
+        <listitem><para>Confira o código ou procure pela descrição. Veja <xref linkend="campo-pesquisa"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Escolha um registro para o campo, ou deixe-o vazio.</term>
+        <listitem><para>Você digitou algo, mas não escolheu um registro na pesquisa. Escolha um ou apague o que digitou.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Seu usuário não tem acesso ao cadastro do campo.</term>
+        <listitem><para>Você pode escolher um registro na pesquisa, mas não abrir esse cadastro. Se precisar, fale com o administrador
+          do ERP.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Escolha o arquivo do certificado, ou apague a senha dele.</term>
+        <listitem><para>Você digitou a senha, mas falta o arquivo. Veja <xref linkend="empresa-fiscal"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>O arquivo é grande demais. O máximo é de 1024 KB.</term>
+        <listitem><para>Um certificado é bem menor que isso. Confira se escolheu o arquivo certo.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>O número e a série não podem ser negativos.</term>
+        <listitem><para>Na aba <guilabel>Fiscal</guilabel> da empresa, tire o sinal de menos.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Preencha o campo em todos os itens da lista.</term>
+        <listitem><para>Há um telefone sem número ou um e-mail sem endereço. Abra o item e preencha, ou
+          exclua.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Este estado não pode ser excluído. / A sigla não pode mudar.</term>
+        <listitem><para>Há municípios cadastrados nesse estado. Veja <xref linkend="estados"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>O registro foi excluído por alguém. Deseja restaurar esse registro?</term>
+        <listitem><para>O valor digitado é de um registro excluído. Veja <xref linkend="excluir"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Este registro não existe mais.</term>
+        <listitem><para>Outra pessoa excluiu o registro depois que você o abriu. Clique em
+          <guibutton>Localizar</guibutton> para procurar de novo.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>A conexão com o MySQL caiu e foi refeita. Execute o comando novamente.</term>
+        <listitem><para>Repita o que estava fazendo. O que você digitou continua na tela.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>A janela tem alterações. Salve ou cancele essa janela antes.</term>
+        <listitem><para>Um item aberto a partir de uma tabela ainda não foi salvo. O ERP traz a janela dele para a
+          frente: salve ou cancele e tente de novo.</para></listitem>
+      </varlistentry>
+    </variablelist>
+  </appendix>
+</book>

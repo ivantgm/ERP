@@ -1,0 +1,127 @@
+{
+    "versao": 1,
+    "caption": "Alíquotas do IPI",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "ipi"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código interno",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "ncm": {
+            "caption": "NCM",
+            "hint": "NCM da alíquota. Digite o código ou parte da descrição. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "requerido": true,
+            "campos": {
+                "id": {
+                    "caption": "Código interno",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "codigo": {
+                    "caption": "NCM",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "mascara": "9999.99.99",
+                    "lookup": "chave",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "codigo"
+                    }
+                },
+                "descricao": {
+                    "caption": "Descrição",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "descricao"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_ncm",
+                "tabela": "ncm",
+                "chave": "id",
+                "exibir": "descricao"
+            }
+        },
+        "ex": {
+            "caption": "Ex",
+            "hint": "Número da exceção da TIPI, com 2 ou 3 números. Vazio na alíquota geral do NCM.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 3,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "ex"
+            }
+        },
+        "nao_tributado": {
+            "caption": "Não tributado (NT)",
+            "hint": "Marque se a TIPI traz NT no lugar da alíquota. É diferente de alíquota zero.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "banco": {
+                "coluna": "nao_tributado"
+            }
+        },
+        "aliquota": {
+            "caption": "Alíquota %",
+            "hint": "Alíquota do IPI, em %. Fica vazia só no que não é tributado.",
+            "tipo": "decimal",
+            "editavel": true,
+            "precisao": 2,
+            "banco": {
+                "coluna": "aliquota"
+            }
+        },
+        "descricao": {
+            "caption": "Descrição da exceção",
+            "hint": "Produtos da exceção, como na tabela oficial.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 4000,
+            "linhas": 3,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "descricao"
+            }
+        },
+        "vigencia_inicio": {
+            "caption": "Início",
+            "hint": "Primeiro dia em que vale.",
+            "tipo": "data",
+            "editavel": true,
+            "requerido": true,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "vigencia_inicio"
+            }
+        },
+        "vigencia_fim": {
+            "caption": "Fim",
+            "hint": "Último dia em que vale. Vazio quer dizer sem prazo.",
+            "tipo": "data",
+            "editavel": true,
+            "banco": {
+                "coluna": "vigencia_fim"
+            }
+        }
+    }
+}

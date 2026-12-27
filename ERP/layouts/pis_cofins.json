@@ -1,0 +1,16 @@
+{
+    "id": 1,
+    "tabela": "4.3.10",
+    "codigo": "101",
+    "cst": "02",
+    "descricao": "Gasolinas",
+    "ncm": "27101259",
+    "aplicacao": "2710.12.59",
+    "aliq_pis": 5.08,
+    "aliq_cofins": 23.44,
+    "unidade": "Litro",
+    "valor_pis": 1.5,
+    "valor_cofins": 1.5,
+    "vigencia_inicio": "2026-01-01",
+    "vigencia_fim": ""
+}

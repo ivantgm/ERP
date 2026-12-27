@@ -1,0 +1,12 @@
+{
+    "id": 1,
+    "codigo": "000001",
+    "red_ibs": 0.5,
+    "red_cbs": 0.5,
+    "descricao": "Situações tributadas integralmente pelo IBS e CBS.",
+    "exige_regular": false,
+    "vale_nfe": true,
+    "vale_nfce": true,
+    "vigencia_inicio": "2026-01-01",
+    "vigencia_fim": ""
+}

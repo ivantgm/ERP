@@ -1,0 +1,244 @@
+﻿#include "ClassMenu.h"
+#include "ClassException.h"
+#include <algorithm>
+#include <map>
+
+using Json = ClassMenu::Json;
+
+namespace {
+    struct Permissao
+    {
+        bool habilitado;
+        bool modificavel;
+        std::string pai_desabilitado; // menu desabilitado em que o item estava
+    };
+}
+
+const std::vector<ItemMenu>& MenuDoSistema(void)
+{
+    static const ItemMenu SEPARADOR;
+    static const std::vector<ItemMenu> menu = {
+        { "arquivo", "&Arquivo", wxEmptyString, wxID_NONE, {
+            { "trocar_usuario", L"&Trocar usuário ou conexão...", L"Entrar com outro usuário ou em outro banco", ID_TrocarSessao },
+            SEPARADOR,
+            { "sair", "&Sair\tAlt-F4", "Fechar o programa", wxID_EXIT } } },
+        // Em ordem alfabetica, os submenus e os itens de cada um.
+        { "cadastros", "&Cadastros", wxEmptyString, wxID_NONE, {
+            { "cadastros_enderecos", L"&Endereços", wxEmptyString, wxID_NONE, {
+                { "cep", "&CEP", L"Cadastrar os CEPs, que preenchem os endereços", ID_CEP },
+                { "uf", "&Estados (UF)", L"Cadastrar os estados do Brasil", ID_UF },
+                { "municipios", L"&Municípios", L"Cadastrar os municípios, com o código do IBGE", ID_Municipios } } },
+            { "cadastros_fiscal", "&Fiscal", wxEmptyString, wxID_NONE, {
+                { "aliquotas_icms", L"&Alíquotas de ICMS por estado", L"Cadastrar a alíquota interna do ICMS de cada estado, por período", ID_AliquotasICMS },
+                { "aliquotas_ibs_cbs", L"Alíquotas do &IBS e da CBS", L"Cadastrar as alíquotas do IBS e da CBS, por período", ID_AliquotasIBSCBS },
+                { "cest", "C&EST", L"Cadastrar os códigos da substituição tributária do ICMS", ID_CEST },
+                { "cfop", "&CFOP", L"Cadastrar os códigos fiscais das operações", ID_CFOP },
+                { "classificacao_ibs_cbs", L"Classificação do I&BS e da CBS", L"Cadastrar as classificações tributárias do IBS e da CBS (cClassTrib)", ID_ClassTrib },
+                { "classificacao_is", L"Classificação do Imposto &Seletivo", L"Cadastrar as classificações do Imposto Seletivo (cClassTribIS)", ID_ClassTribIS },
+                { "cnae", "C&NAE", L"Cadastrar as atividades econômicas", ID_CNAE },
+                { "familias_tributarias", L"&Famílias tributárias", L"Cadastrar o NCM, a origem e as regras de impostos de cada tipo de produto", ID_FamiliasTributarias },
+                { "ipi", "I&PI", L"Cadastrar as alíquotas do IPI de cada NCM", ID_IPI },
+                { "naturezas_operacao", L"Naturezas de &operação", L"Cadastrar as naturezas de operação das notas", ID_NaturezasOperacao },
+                { "ncm", "NC&M", L"Cadastrar os códigos NCM dos produtos", ID_NCM },
+                { "pis_cofins", "PIS e Cofins &diferenciados", L"Cadastrar os produtos monofásicos, de alíquota zero e outros que não pagam a alíquota básica", ID_PisCofins } } },
+            { "grupos", "&Grupos", L"Cadastrar os grupos de clientes, produtos e outros cadastros", ID_Grupos },
+            { "cadastros_pessoas", "&Pessoas", wxEmptyString, wxID_NONE, {
+                { "clientes", "&Clientes", L"Cadastrar os clientes, com os dados da pessoa, o crédito e os dependentes", ID_Clientes },
+                { "empresas", "&Empresas", L"Cadastrar as suas empresas, com os dados da pessoa, o CNAE e a parte fiscal", ID_Empresas },
+                { "fornecedores", "&Fornecedores", L"Cadastrar os fornecedores, com os dados da pessoa, o grupo e o site", ID_Fornecedores },
+                { "pessoas", "&Pessoas", L"Cadastrar as pessoas e empresas, com endereços, telefones, e-mails e conta corrente", ID_Pessoas },
+                { "transportadoras", "&Transportadoras", L"Cadastrar as transportadoras, com os dados da pessoa, o RNTRC e o site", ID_Transportadoras },
+                { "vendedores", "&Vendedores", L"Cadastrar os vendedores, com os dados da pessoa, o grupo e a comissão", ID_Vendedores } } },
+            { "cadastros_produtos", "P&rodutos", wxEmptyString, wxID_NONE, {
+                { "categorias", "&Categorias", L"Cadastrar as categorias dos produtos, uma dentro da outra", ID_Categorias },
+                { "familias_produtos", L"&Famílias", L"Cadastrar as famílias, que juntam produtos que só mudam na cor, no tamanho ou em outra opção", ID_FamiliasProdutos },
+                { "locais_estoque", "&Locais de estoque", L"Cadastrar as lojas, os depósitos e os outros lugares em que o estoque fica", ID_LocaisEstoque },
+                { "lotes", "L&otes", L"Cadastrar os lotes dos produtos, com a fabricação e a validade", ID_Lotes },
+                { "marcas", "&Marcas", L"Cadastrar as marcas dos produtos", ID_Marcas },
+                { "produtos", "&Produtos", L"Cadastrar os produtos, com o preço, as fotos, os atributos, os kits e as outras embalagens", ID_Produtos },
+                { "unidades", "&Unidades", L"Cadastrar as unidades, como UN, CX e KG", ID_Unidades } } },
+            { "cadastros_usuarios", L"&Usuários", wxEmptyString, wxID_NONE, {
+                { "grupos_usuarios", L"&Grupos de usuários", L"Cadastrar os grupos e as permissões que os usuários herdam", ID_GruposUsuarios },
+                { "usuarios", L"&Usuários", L"Cadastrar os usuários, o grupo e as permissões de cada um", ID_Usuarios } } } } },
+        // O que se faz no dia a dia, e nao os cadastros.
+        { "operacoes", L"O&perações", wxEmptyString, wxID_NONE, {
+            { "operacoes_estoque", "&Estoque", wxEmptyString, wxID_NONE, {
+                { "movimentos_estoque", "&Movimentos de estoque", L"Lançar as entradas, as saídas, as transferências entre locais e os ajustes do estoque", ID_MovimentosEstoque },
+                { "saldo_estoque", "&Saldo do estoque", L"Ver quanto há de cada produto, por local, lote e validade", ID_SaldoEstoque } } } } },
+        { "ferramentas", "&Ferramentas", wxEmptyString, wxID_NONE, {
+            { "experimentais", "&Experimentais", wxEmptyString, wxID_NONE, {
+                { "abrir_arquivo_json", "Abrir Arquivo &Json", L"Montar um formulário a partir de um arquivo JSON", ID_AbrirJson },
+                { "abrir_cadastro_json", "Abrir &Cadastro Json", L"Testar a tela de cadastro com um arquivo JSON", ID_AbrirCadastro },
+                { "estrutura_json", "&Estrutura Json", L"Criar ou alterar a estrutura (.struct.json) de um arquivo JSON", ID_EstruturaJson },
+                { "povoar_aleatorio", L"&Povoar Aleatório", L"Incluir registros inventados em todas as tabelas, para testar", ID_PovoarAleatorio } } },
+            { "terminal_sql", "&Terminal SQL\tCtrl-T", "Execute comandos diretamente no banco de dados", ID_TerminalSQL } } },
+        { "configuracoes", L"C&onfigurações", wxEmptyString, wxID_NONE, {
+            { "banco_dados", "&Banco de dados...", L"Cadastrar conexões e escolher a padrão", ID_ConfigBanco } } },
+        { "sobre", "&Sobre", wxEmptyString, wxID_NONE, {
+            { "ajuda", "&Ajuda", "Abrir o manual no navegador", ID_Ajuda, {}, true },
+            { "sobre_erp", "&Sobre o MILIOGO:ERP", "Nome do programa, site e e-mail", wxID_ABOUT } } },
+    };
+    return menu;
+}
+
+static wxString TextoSemAtalho(const ItemMenu& item)
+{
+    wxString texto = item.texto.BeforeFirst('\t');
+    texto.Replace("&", "");
+    return texto;
+}
+
+// Algum item de dentro ja estava nas permissoes gravadas.
+static bool Reune(const ItemMenu& menu, const std::map<std::string, Permissao>& gravadas)
+{
+    return std::any_of(menu.itens.begin(), menu.itens.end(), [&](const ItemMenu& item) {
+        return gravadas.count(item.chave) > 0 || Reune(item, gravadas);
+    });
+}
+
+static Json MontarItens(const std::vector<ItemMenu>& itens, const std::map<std::string, Permissao>& gravadas,
+    const Permissao& padrao, const std::set<std::string>& pais = {})
+{
+    Json lista = Json::array();
+    for (const ItemMenu& item : itens) {
+        if (item.chave.empty()) {
+            continue;
+        }
+        const auto gravada = gravadas.find(item.chave);
+        Permissao permissao = gravada != gravadas.end() ? gravada->second : padrao;
+        if (gravada == gravadas.end()) {
+            permissao.habilitado = padrao.habilitado || Reune(item, gravadas) || (item.liberado && !gravadas.empty());
+        }
+        else if (!permissao.pai_desabilitado.empty() && pais.count(permissao.pai_desabilitado) == 0) {
+            permissao.habilitado = false; // saiu de um menu desabilitado: continua sem poder ser usado
+        }
+        Json no = {
+            { "chave", item.chave },
+            { "texto", TextoSemAtalho(item).utf8_string() },
+            { "habilitado", permissao.habilitado },
+            { "modificavel", permissao.modificavel }
+        };
+        if (!item.itens.empty()) {
+            std::set<std::string> ate_aqui = pais;
+            ate_aqui.insert(item.chave);
+            no["itens"] = MontarItens(item.itens, gravadas, padrao, ate_aqui);
+        }
+        lista.push_back(std::move(no));
+    }
+    return lista;
+}
+
+static Json Montar(const std::map<std::string, Permissao>& gravadas, const Permissao& padrao)
+{
+    return { { "versao", 1 }, { "itens", MontarItens(MenuDoSistema(), gravadas, padrao) } };
+}
+
+// Pela chave, um item mantem a permissao mesmo se mudar de menu.
+static void LerPermissoes(const Json& itens, std::map<std::string, Permissao>& permissoes,
+    const std::string& pai_desabilitado = std::string())
+{
+    for (const Json& item : itens) {
+        const std::string chave = item.at("chave").get<std::string>();
+        const bool habilitado = item.at("habilitado").get<bool>();
+        permissoes[chave] = { habilitado, item.at("modificavel").get<bool>(), pai_desabilitado };
+        if (item.contains("itens")) {
+            LerPermissoes(item["itens"], permissoes, habilitado ? pai_desabilitado : chave);
+        }
+    }
+}
+
+static void HerdarItens(Json& itens, const std::map<std::string, bool>& ajustes)
+{
+    for (Json& item : itens) {
+        const bool do_grupo = item.at("habilitado").get<bool>();
+        const auto ajuste = ajustes.find(item.at("chave").get<std::string>());
+        const bool ajustado = ajuste != ajustes.end() && item.at("modificavel").get<bool>();
+        item["habilitado"] = ajustado ? ajuste->second : do_grupo;
+        item["do_grupo"] = do_grupo;
+        item["ajustado"] = ajustado;
+        if (item.contains("itens")) {
+            HerdarItens(item["itens"], ajustes);
+        }
+    }
+}
+
+static void ListarAjustes(const Json& itens, Json& ajustes)
+{
+    for (const Json& item : itens) {
+        if (item.at("ajustado").get<bool>()) {
+            ajustes.push_back({ { "chave", item["chave"] }, { "texto", item["texto"] }, { "habilitado", item["habilitado"] } });
+        }
+        if (item.contains("itens")) {
+            ListarAjustes(item["itens"], ajustes);
+        }
+    }
+}
+
+static void ListarHabilitados(const Json& itens, std::set<std::string>& chaves)
+{
+    for (const Json& item : itens) {
+        if (item.at("habilitado").get<bool>()) {
+            chaves.insert(item.at("chave").get<std::string>());
+            if (item.contains("itens")) {
+                ListarHabilitados(item["itens"], chaves);
+            }
+        }
+    }
+}
+
+Json ClassMenu::Herdar(const Json& grupo, const Json& ajustes)
+{
+    std::map<std::string, bool> ajustados;
+    try {
+        if (!ajustes.empty()) {
+            if (ajustes.at("versao").get<int>() != 1) {
+                throw ERPException(L"As permissões do usuário foram gravadas por uma versão mais nova do ERP.");
+            }
+            for (const Json& ajuste : ajustes.at("ajustes")) {
+                ajustados[ajuste.at("chave").get<std::string>()] = ajuste.at("habilitado").get<bool>();
+            }
+        }
+    }
+    catch (const Json::exception& e) {
+        throw ERPException(wxString::Format(L"As permissões do usuário não estão no formato esperado.\n\n%s",
+            wxString::FromUTF8(e.what())));
+    }
+    Json menu = grupo.is_null() ? Montar({}, { false, false }) : grupo;
+    HerdarItens(menu["itens"], ajustados);
+    return menu;
+}
+
+Json ClassMenu::Ajustes(const Json& menu)
+{
+    Json ajustes = Json::array();
+    ListarAjustes(menu.at("itens"), ajustes);
+    return { { "versao", 1 }, { "ajustes", ajustes } };
+}
+
+std::set<std::string> ClassMenu::Habilitados(const Json& menu)
+{
+    std::set<std::string> chaves;
+    ListarHabilitados(menu.at("itens"), chaves);
+    return chaves;
+}
+
+Json ClassMenu::Novo(void)
+{
+    return Montar({}, { true, true });
+}
+
+Json ClassMenu::Ler(const Json& gravado)
+{
+    std::map<std::string, Permissao> permissoes;
+    try {
+        if (gravado.at("versao").get<int>() != 1) {
+            throw ERPException(L"As permissões do menu foram gravadas por uma versão mais nova do ERP.");
+        }
+        LerPermissoes(gravado.at("itens"), permissoes);
+    }
+    catch (const Json::exception& e) {
+        throw ERPException(wxString::Format(L"As permissões do menu não estão no formato esperado.\n\n%s",
+            wxString::FromUTF8(e.what())));
+    }
+    return Montar(permissoes, { false, true });
+}

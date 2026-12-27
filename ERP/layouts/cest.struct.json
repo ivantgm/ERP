@@ -1,0 +1,67 @@
+{
+    "versao": 1,
+    "caption": "CEST",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "cest"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código interno",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "codigo": {
+            "caption": "CEST",
+            "hint": "Código da substituição tributária, com 7 números. Não pode ser igual ao de outro.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "mascara": "99.999.99",
+            "banco": {
+                "coluna": "codigo"
+            }
+        },
+        "segmento": {
+            "caption": "Segmento",
+            "hint": "Ramo do produto, que são os dois primeiros números do CEST.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 100,
+            "banco": {
+                "coluna": "segmento"
+            }
+        },
+        "descricao": {
+            "caption": "Descrição",
+            "hint": "Descrição da tabela oficial.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "tamanho_maximo": 4000,
+            "linhas": 4,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "descricao"
+            }
+        },
+        "ncm": {
+            "caption": "NCM",
+            "hint": "NCM a que se aplica, inteiros ou só o começo, com 2 a 8 números, separados por espaço. 8703 vale para todos os que começam com ele. Vazio quando a tabela oficial não diz.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 1000,
+            "linhas": 2,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "ncm"
+            }
+        }
+    }
+}

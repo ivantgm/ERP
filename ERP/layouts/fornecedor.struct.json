@@ -1,0 +1,40 @@
+{
+    "versao": 1,
+    "caption": "Fornecedores",
+    "tipo": "objeto",
+    "herda": {
+        "layout": "pessoa",
+        "coluna": "id_pessoa"
+    },
+    "banco": {
+        "tabela": "fornecedor"
+    },
+    "campos": {
+        "id_grupo": {
+            "caption": "Grupo",
+            "hint": "Grupo do fornecedor. A lista tem só os grupos marcados para Fornecedor, no cadastro de grupos. Pode ficar vazio.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "opcoes_tabela": {
+                "tabela": "grupo",
+                "valor": "id",
+                "exibir": "descricao",
+                "flags": "cadastro",
+                "bit": "2"
+            },
+            "banco": {
+                "coluna": "id_grupo"
+            }
+        },
+        "site": {
+            "caption": "Site",
+            "hint": "Endereço do site do fornecedor na internet, como www.exemplo.com.br. Pode ficar vazio.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 200,
+            "banco": {
+                "coluna": "site"
+            }
+        }
+    }
+}

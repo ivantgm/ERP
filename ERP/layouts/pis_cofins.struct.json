@@ -1,0 +1,233 @@
+{
+    "versao": 1,
+    "caption": "PIS e Cofins diferenciados",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "pis_cofins"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código interno",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "tabela": {
+            "caption": "Tabela",
+            "hint": "Tabela do Sped Contribuições de onde vem o código.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes": [
+                {
+                    "valor": "4.3.10",
+                    "caption": "4.3.10 Monofásicos, em %"
+                },
+                {
+                    "valor": "4.3.11",
+                    "caption": "4.3.11 Monofásicos, em reais por unidade"
+                },
+                {
+                    "valor": "4.3.12",
+                    "caption": "4.3.12 Substituição tributária"
+                },
+                {
+                    "valor": "4.3.13",
+                    "caption": "4.3.13 Alíquota zero"
+                },
+                {
+                    "valor": "4.3.14",
+                    "caption": "4.3.14 Isenção"
+                },
+                {
+                    "valor": "4.3.15",
+                    "caption": "4.3.15 Sem incidência"
+                },
+                {
+                    "valor": "4.3.16",
+                    "caption": "4.3.16 Suspensão"
+                },
+                {
+                    "valor": "4.3.17",
+                    "caption": "4.3.17 Outras alíquotas diferenciadas"
+                }
+            ],
+            "banco": {
+                "coluna": "tabela"
+            }
+        },
+        "codigo": {
+            "caption": "Código",
+            "hint": "Código do produto na tabela do Sped, com 3 números.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "mascara": "999",
+            "banco": {
+                "coluna": "codigo"
+            }
+        },
+        "cst": {
+            "caption": "CST",
+            "hint": "Situação do PIS e da Cofins na venda.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes": [
+                {
+                    "valor": "01",
+                    "caption": "01 Tributável, alíquota básica"
+                },
+                {
+                    "valor": "02",
+                    "caption": "02 Tributável, alíquota diferenciada"
+                },
+                {
+                    "valor": "03",
+                    "caption": "03 Tributável por quantidade"
+                },
+                {
+                    "valor": "04",
+                    "caption": "04 Monofásica, revenda a alíquota zero"
+                },
+                {
+                    "valor": "05",
+                    "caption": "05 Substituição tributária"
+                },
+                {
+                    "valor": "06",
+                    "caption": "06 Tributável a alíquota zero"
+                },
+                {
+                    "valor": "07",
+                    "caption": "07 Isenta"
+                },
+                {
+                    "valor": "08",
+                    "caption": "08 Sem incidência"
+                },
+                {
+                    "valor": "09",
+                    "caption": "09 Com suspensão"
+                }
+            ],
+            "banco": {
+                "coluna": "cst"
+            }
+        },
+        "descricao": {
+            "caption": "Descrição",
+            "hint": "Produto ou receita, como na tabela oficial.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "tamanho_maximo": 4000,
+            "linhas": 3,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "descricao"
+            }
+        },
+        "ncm": {
+            "caption": "NCM",
+            "hint": "NCM a que se aplica, inteiros ou só o começo, com 2 a 8 números, separados por espaço. 8703 vale para todos os que começam com ele. As exceções estão no campo de baixo.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 1000,
+            "linhas": 2,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "ncm"
+            }
+        },
+        "aplicacao": {
+            "caption": "NCM no texto oficial",
+            "hint": "O que a tabela oficial diz sobre os NCM, com as exceções. Confira aqui antes de usar.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 4000,
+            "linhas": 2,
+            "nova_linha": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "aplicacao"
+            }
+        },
+        "aliq_pis": {
+            "caption": "PIS %",
+            "hint": "Alíquota do PIS, em %.",
+            "tipo": "decimal",
+            "editavel": true,
+            "precisao": 4,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "aliq_pis"
+            }
+        },
+        "aliq_cofins": {
+            "caption": "Cofins %",
+            "hint": "Alíquota da Cofins, em %.",
+            "tipo": "decimal",
+            "editavel": true,
+            "precisao": 4,
+            "banco": {
+                "coluna": "aliq_cofins"
+            }
+        },
+        "unidade": {
+            "caption": "Unidade",
+            "hint": "Unidade dos valores em reais, como Litro ou Metro Cúbico.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 60,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "unidade"
+            }
+        },
+        "valor_pis": {
+            "caption": "PIS em reais",
+            "hint": "Valor do PIS por unidade, quando ele não é em %.",
+            "tipo": "decimal",
+            "editavel": true,
+            "precisao": 4,
+            "banco": {
+                "coluna": "valor_pis"
+            }
+        },
+        "valor_cofins": {
+            "caption": "Cofins em reais",
+            "hint": "Valor da Cofins por unidade, quando ela não é em %.",
+            "tipo": "decimal",
+            "editavel": true,
+            "precisao": 4,
+            "banco": {
+                "coluna": "valor_cofins"
+            }
+        },
+        "vigencia_inicio": {
+            "caption": "Início",
+            "hint": "Primeiro dia em que vale.",
+            "tipo": "data",
+            "editavel": true,
+            "requerido": true,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "vigencia_inicio"
+            }
+        },
+        "vigencia_fim": {
+            "caption": "Fim",
+            "hint": "Último dia em que vale. Vazio quer dizer sem prazo.",
+            "tipo": "data",
+            "editavel": true,
+            "banco": {
+                "coluna": "vigencia_fim"
+            }
+        }
+    }
+}

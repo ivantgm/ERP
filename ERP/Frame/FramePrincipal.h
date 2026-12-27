@@ -1,0 +1,79 @@
+﻿#pragma once
+
+#include "ClassConfig.h"
+#include "ClassUsuario.h"
+#include "FrameBasico.h"
+#include "PanelJson.h"
+#include <wx/wx.h>
+#include <functional>
+#include <memory>
+
+class FramePrincipal : public FrameBasico<wxFrame>
+{
+public:
+    FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao& sessao);
+
+private:
+    std::shared_ptr<ClassConfig> config;
+    Sessao sessao;
+
+    // Passa a usar a sessao, inclusive nos terminais abertos, e libera no menu so o
+    // que o usuario pode.
+    void SetSessao(const Sessao& sessao);
+
+    // Pede um arquivo JSON e mostra a janela que "criar" montar com ele.
+    using FuncaoCriar = std::function<wxFrame*(const wxString& arquivo, const PanelJson::Json& dados)>;
+    using FuncaoCriarForm = std::function<wxFrame*(const wxString& arquivo, const wxString& titulo,
+        const PanelJson::Json& dados, const PanelJson::Json& estrutura)>;
+    void AbrirJson(const wxString& titulo, const FuncaoCriar& criar);
+    // Igual, e entrega tambem a estrutura do arquivo, ou null se ele nao tiver.
+    void AbrirFormulario(const wxString& titulo, const FuncaoCriarForm& criar);
+
+    void OnAbrirJson(wxCommandEvent& event);
+    void OnAbrirCadastro(wxCommandEvent& event);
+    void OnEstruturaJson(wxCommandEvent& event);
+    void OnFecharJanela(wxCloseEvent& event);
+    void OnGruposUsuarios(wxCommandEvent& event);
+    void OnUsuarios(wxCommandEvent& event);
+    void OnUF(wxCommandEvent& event);
+    void OnMunicipios(wxCommandEvent& event);
+    void OnPessoas(wxCommandEvent& event);
+    void OnGrupos(wxCommandEvent& event);
+    void OnFornecedores(wxCommandEvent& event);
+    void OnTransportadoras(wxCommandEvent& event);
+    void OnVendedores(wxCommandEvent& event);
+    void OnClientes(wxCommandEvent& event);
+    void OnEmpresas(wxCommandEvent& event);
+    void OnCFOP(wxCommandEvent& event);
+    void OnCNAE(wxCommandEvent& event);
+    void OnCEP(wxCommandEvent& event);
+    void OnAliquotasICMS(wxCommandEvent& event);
+    void OnAliquotasIBSCBS(wxCommandEvent& event);
+    void OnClassTrib(wxCommandEvent& event);
+    void OnClassTribIS(wxCommandEvent& event);
+    void OnFamiliasTributarias(wxCommandEvent& event);
+    void OnNaturezasOperacao(wxCommandEvent& event);
+    void OnNCM(wxCommandEvent& event);
+    void OnCategorias(wxCommandEvent& event);
+    void OnFamiliasProdutos(wxCommandEvent& event);
+    void OnLocaisEstoque(wxCommandEvent& event);
+    void OnLotes(wxCommandEvent& event);
+    void OnMovimentosEstoque(wxCommandEvent& event);
+    void OnSaldoEstoque(wxCommandEvent& event);
+    void OnMarcas(wxCommandEvent& event);
+    void OnUnidades(wxCommandEvent& event);
+    void OnProdutos(wxCommandEvent& event);
+    void OnCEST(wxCommandEvent& event);
+    void OnIPI(wxCommandEvent& event);
+    void OnPisCofins(wxCommandEvent& event);
+    void OnPovoarAleatorio(wxCommandEvent& event);
+    // Traz para frente o cadastro T, ou abre com "criar" se ele nao estiver aberto.
+    template <class T>
+    void AbrirCadastro(const std::function<T*(void)>& criar);
+    void OnTrocarSessao(wxCommandEvent& event);
+    void OnExit(wxCommandEvent& event);
+    void OnTerminalSQL(wxCommandEvent& event);
+    void OnConfigBanco(wxCommandEvent& event);
+    void OnAjuda(wxCommandEvent& event);
+    void OnAbout(wxCommandEvent& event);
+};

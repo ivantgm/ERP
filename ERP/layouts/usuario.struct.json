@@ -1,0 +1,89 @@
+{
+    "versao": 1,
+    "caption": "Usuários",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "usuario"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Nome completo da pessoa.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "tamanho_maximo": 100,
+            "banco": {
+                "coluna": "nome"
+            }
+        },
+        "login": {
+            "caption": "Login",
+            "hint": "O que a pessoa digita para entrar no ERP. Não diferencia maiúsculas e não pode ser igual ao de outro usuário.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "caixa": "lower",
+            "tamanho_maximo": 50,
+            "banco": {
+                "coluna": "login"
+            }
+        },
+        "senha": {
+            "caption": "Senha",
+            "ajuda": "trocar-senha",
+            "hint": "Diferencia maiúsculas de minúsculas. Ao editar um usuário, deixe em branco para manter a senha atual.",
+            "tipo": "senha",
+            "editavel": true,
+            "requerido": true,
+            "banco": {
+                "coluna": "senha"
+            }
+        },
+        "administrador": {
+            "caption": "Administrador",
+            "hint": "O administrador tem acesso a todo o menu, sem depender do grupo.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "banco": {
+                "coluna": "administrador"
+            }
+        },
+        "id_grupo_usuario": {
+            "caption": "Grupo",
+            "hint": "O usuário herda as permissões do grupo. Ao trocar o grupo, as permissões ajustadas no usuário são perdidas.\nSó um administrador pode ficar sem grupo.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "opcoes_tabela": {
+                "tabela": "grupo_usuario",
+                "valor": "id",
+                "exibir": "descricao"
+            },
+            "banco": {
+                "coluna": "id_grupo_usuario"
+            }
+        },
+        "menu": {
+            "caption": "Menu",
+            "ajuda": "permissoes",
+            "hint": "Permissões herdadas do grupo. Só dá para mudar as que o grupo permite.\nQuando o grupo muda, o usuário acompanha, menos nos itens ajustados nele.",
+            "tipo": "objeto",
+            "campos": {},
+            "banco": {
+                "gravar": "blob",
+                "coluna": "menu"
+            }
+        }
+    }
+}

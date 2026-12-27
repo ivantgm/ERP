@@ -1,0 +1,12 @@
+{
+    "id": 1,
+    "produto": {
+        "id": 2,
+        "sku": "CAM-AZ-M",
+        "nome": "Camiseta azul M",
+        "un": "UN"
+    },
+    "lote": "A123",
+    "fabricacao": "2026-10-01",
+    "validade": "2027-10-01"
+}

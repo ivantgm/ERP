@@ -1,0 +1,9 @@
+{
+    "id": 1,
+    "nome": "Camisetas",
+    "pai": {
+        "id": 1,
+        "caminho": "Roupas"
+    },
+    "caminho": "Roupas > Camisetas"
+}

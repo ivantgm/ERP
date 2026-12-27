@@ -1,0 +1,393 @@
+{
+    "versao": 1,
+    "caption": "Movimentos de estoque",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "produto_estoque"
+    },
+    "ordem": [
+        {
+            "campo": "data",
+            "decrescente": true
+        },
+        {
+            "campo": "id",
+            "decrescente": true
+        }
+    ],
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "data": {
+            "caption": "Data",
+            "hint": "Dia em que o produto entrou ou saiu. Não pode ser depois de hoje.",
+            "tipo": "data",
+            "editavel": true,
+            "requerido": true,
+            "valor_inicial": "hoje",
+            "banco": {
+                "coluna": "data"
+            }
+        },
+        "tipo": {
+            "caption": "Tipo",
+            "hint": "Entrada é o que chega, como uma compra. Saída é o que vai embora. Transferência passa de um local para outro. Ajuste acerta a diferença de uma contagem.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes": [
+                {
+                    "valor": "E",
+                    "caption": "Entrada"
+                },
+                {
+                    "valor": "S",
+                    "caption": "Saída"
+                },
+                {
+                    "valor": "T",
+                    "caption": "Transferência"
+                },
+                {
+                    "valor": "A",
+                    "caption": "Ajuste"
+                }
+            ],
+            "valor_inicial": "E",
+            "banco": {
+                "coluna": "tipo"
+            }
+        },
+        "produto": {
+            "caption": "Produto",
+            "hint": "Produto ou insumo. O kit e o composto não têm estoque próprio: lance nos produtos que fazem parte deles. Digite o SKU ou parte da descrição. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "requerido": true,
+            "nova_linha": true,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "sku": {
+                    "caption": "SKU",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 16,
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "sku"
+                    }
+                },
+                "nome": {
+                    "caption": "Descrição",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                },
+                "un": {
+                    "caption": "Unidade",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "leitura",
+                    "largura": 7,
+                    "banco": {
+                        "coluna": "id_unidade",
+                        "tabela": "unidade",
+                        "chave": "id",
+                        "exibir": "sigla"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_produto",
+                "tabela": "produto",
+                "chave": "id",
+                "exibir": "nome"
+            }
+        },
+        "local": {
+            "caption": "Local",
+            "hint": "Local de onde o produto sai ou em que ele entra. Na transferência, é o de onde sai. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "requerido": true,
+            "nova_linha": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "nome": {
+                    "caption": "Local",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_local",
+                "tabela": "local_estoque",
+                "chave": "id",
+                "exibir": "nome"
+            }
+        },
+        "destino": {
+            "caption": "Local de destino",
+            "hint": "Só na transferência: o local para onde o produto vai. O ERP faz sozinho a entrada nele. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "nome": {
+                    "caption": "Local de destino",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_local_destino",
+                "tabela": "local_estoque",
+                "chave": "id",
+                "exibir": "nome"
+            }
+        },
+        "lote": {
+            "caption": "Lote",
+            "hint": "Lote do produto. Na saída e na transferência, o ERP sugere o que vence antes, e você pode trocar. Na entrada de um lote novo, F2 abre o cadastro de lotes. Fica vazio se o produto não controla lote. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "filtro": {
+                "campo": "produto",
+                "coluna": "id_produto"
+            },
+            "nova_linha": true,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "lote": {
+                    "caption": "Lote",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "lote"
+                    }
+                },
+                "validade": {
+                    "caption": "Validade",
+                    "tipo": "data",
+                    "editavel": false,
+                    "lookup": "leitura",
+                    "largura": 12,
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "validade"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_lote",
+                "tabela": "produto_lote",
+                "chave": "id",
+                "exibir": "lote"
+            }
+        },
+        "quantidade": {
+            "caption": "Quantidade",
+            "hint": "Quanto entrou ou saiu, na unidade do produto, com até 3 casas. Na saída e na transferência, o ERP põe o sinal de menos. No ajuste, use o sinal de menos para tirar.",
+            "tipo": "decimal",
+            "editavel": true,
+            "requerido": true,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "quantidade"
+            }
+        },
+        "custo_unitario": {
+            "caption": "Custo unitário",
+            "hint": "Quanto custou cada unidade. Só na entrada e no ajuste que aumenta. Pode ficar vazio.",
+            "tipo": "decimal",
+            "editavel": true,
+            "precisao": 2,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "custo_unitario"
+            }
+        },
+        "historico": {
+            "caption": "Histórico",
+            "hint": "O que aconteceu, como Compra da nota 123 ou Quebra. Pode ficar vazio.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 100,
+            "banco": {
+                "coluna": "historico"
+            },
+            "largura": 56
+        },
+        "transferencia": {
+            "caption": "Transferência",
+            "tipo": "inteiro",
+            "editavel": false,
+            "oculto": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "id_transferencia"
+            }
+        },
+        "st": {
+            "caption": "ICMS ST",
+            "hint": "ICMS da substituição tributária já pago na compra, por unidade. Só na entrada. A nota pede estes valores na revenda. Seu contador encontra os valores na nota da compra.",
+            "tipo": "objeto",
+            "campos": {
+                "st_uf": {
+                    "caption": "Estado",
+                    "hint": "Estado para o qual o ICMS ST foi pago.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "opcoes_tabela": {
+                        "tabela": "uf",
+                        "valor": "uf",
+                        "exibir": "nome"
+                    },
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "st_uf"
+                    },
+                    "largura": 24
+                },
+                "st_base": {
+                    "caption": "Base do ICMS ST",
+                    "hint": "Base de cálculo do ICMS ST retido, por unidade.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "st_base"
+                    }
+                },
+                "st_aliquota": {
+                    "caption": "Alíquota",
+                    "rotulo": "Alíquota (%)",
+                    "hint": "Alíquota suportada pelo consumidor final, já com o FCP, de 0 a 100.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "st_aliquota"
+                    }
+                },
+                "st_valor": {
+                    "caption": "Valor do ICMS ST",
+                    "hint": "ICMS ST retido, por unidade.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "st_valor"
+                    }
+                },
+                "icms_substituto": {
+                    "caption": "ICMS do substituto",
+                    "hint": "ICMS próprio de quem recolheu a ST, por unidade.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "icms_substituto"
+                    }
+                },
+                "fcp_st_base": {
+                    "caption": "Base do FCP ST",
+                    "hint": "Base de cálculo do FCP retido por ST, por unidade.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "fcp_st_base"
+                    }
+                },
+                "fcp_st_valor": {
+                    "caption": "Valor do FCP ST",
+                    "hint": "FCP retido por ST, por unidade.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "fcp_st_valor"
+                    }
+                }
+            }
+        }
+    }
+}
