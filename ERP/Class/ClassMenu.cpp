@@ -64,11 +64,16 @@ const std::vector<ItemMenu>& MenuDoSistema(void)
         { "operacoes", L"O&perações", wxEmptyString, wxID_NONE, {
             { "operacoes_estoque", "&Estoque", wxEmptyString, wxID_NONE, {
                 { "movimentos_estoque", "&Movimentos de estoque", L"Lançar as entradas, as saídas, as transferências entre locais e os ajustes do estoque", ID_MovimentosEstoque },
-                { "saldo_estoque", "&Saldo do estoque", L"Ver quanto há de cada produto, por local, lote e validade", ID_SaldoEstoque } } } } },
+                { "saldo_estoque", "&Saldo do estoque", L"Ver quanto há de cada produto, por local, lote e validade", ID_SaldoEstoque } } },
+            { "notas_fiscais", "&Notas fiscais", L"Preencher as notas fiscais, NF-e e NFC-e, com os itens, o frete e o pagamento", ID_NotasFiscais },
+            { "impostos_nota", L"Mudar os impostos da nota à mão", L"Trocar, nos itens da nota, o CST ou um valor de imposto que o ERP calculou", wxID_NONE, {}, false, true },
+            { "emitir_nota", "Emitir as notas fiscais", L"Enviar as notas para a Sefaz autorizar", wxID_NONE, {}, false, true },
+            { "cancelar_nota", L"Cancelar as notas e fazer carta de correção", L"Registrar na Sefaz o cancelamento e a carta de correção das notas autorizadas", wxID_NONE, {}, false, true } } },
         { "ferramentas", "&Ferramentas", wxEmptyString, wxID_NONE, {
             { "experimentais", "&Experimentais", wxEmptyString, wxID_NONE, {
                 { "abrir_arquivo_json", "Abrir Arquivo &Json", L"Montar um formulário a partir de um arquivo JSON", ID_AbrirJson },
                 { "abrir_cadastro_json", "Abrir &Cadastro Json", L"Testar a tela de cadastro com um arquivo JSON", ID_AbrirCadastro },
+                { "conversor_nfe", "Conversor de Schemas &NF-e", L"Gerar o catálogo de campos da nota a partir dos schemas (XSD) e comparar versões", ID_ConversorNFe },
                 { "estrutura_json", "&Estrutura Json", L"Criar ou alterar a estrutura (.struct.json) de um arquivo JSON", ID_EstruturaJson },
                 { "povoar_aleatorio", L"&Povoar Aleatório", L"Incluir registros inventados em todas as tabelas, para testar", ID_PovoarAleatorio } } },
             { "terminal_sql", "&Terminal SQL\tCtrl-T", "Execute comandos diretamente no banco de dados", ID_TerminalSQL } } },

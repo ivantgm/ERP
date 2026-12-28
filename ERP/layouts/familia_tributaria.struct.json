@@ -756,7 +756,7 @@
                         },
                         "mva": {
                             "caption": "MVA %",
-                            "hint": "Margem de valor agregado, em %.",
+                            "hint": "Margem de valor agregado, em %. Na venda para outro estado, informe a MVA já ajustada.",
                             "tipo": "decimal",
                             "editavel": true,
                             "precisao": 4,
@@ -1361,6 +1361,27 @@
                                 "tabela": "cclasstrib_is",
                                 "chave": "id",
                                 "exibir": "descricao"
+                            }
+                        },
+                        "aliq_is": {
+                            "caption": "Seletivo %",
+                            "hint": "Alíquota do Imposto Seletivo sobre o valor, em %.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 4,
+                            "nova_linha": true,
+                            "banco": {
+                                "coluna": "aliq_is"
+                            }
+                        },
+                        "valor_is": {
+                            "caption": "Seletivo por unidade",
+                            "hint": "Valor do Imposto Seletivo em cada unidade vendida, se ele tiver essa parte.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 4,
+                            "banco": {
+                                "coluna": "valor_is"
                             }
                         },
                         "ativ_sn": {

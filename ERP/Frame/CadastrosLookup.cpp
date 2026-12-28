@@ -15,6 +15,7 @@
 #include "FrameCadastroProdutoFamilia.h"
 #include "FrameCadastroProdutoLote.h"
 #include "FrameCadastroMarca.h"
+#include "FrameCadastroTransportadora.h"
 #include "FrameCadastroUnidade.h"
 #include "FramePesquisaCFOP.h"
 #include "FramePesquisaCNAE.h"
@@ -32,6 +33,7 @@
 #include "FramePesquisaProdutoFamilia.h"
 #include "FramePesquisaProdutoLote.h"
 #include "FramePesquisaMarca.h"
+#include "FramePesquisaTransportadora.h"
 #include "FramePesquisaUnidade.h"
 
 template <class TPesquisa, class TCadastro>
@@ -63,6 +65,7 @@ const CadastroLookup& ProcurarCadastroLookup(const wxString& tabela)
         Telas<FramePesquisaLocalEstoque, FrameCadastroLocalEstoque>("local_estoque", "locais_estoque"),
         Telas<FramePesquisaProdutoLote, FrameCadastroProdutoLote>("produto_lote", "lotes"),
         Telas<FramePesquisaFamiliaTributaria, FrameCadastroFamiliaTributaria>("familia_tributaria", "familias_tributarias"),
+        Telas<FramePesquisaTransportadora, FrameCadastroTransportadora>("transportadora", "transportadoras"),
     };
     for (const CadastroLookup& item : lista) {
         if (item.tabela == tabela) {

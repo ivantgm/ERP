@@ -23,3 +23,11 @@ CMakeUserPresets.json
 # Certificados digitais, que nunca devem ser publicados
 *.pfx
 *.p12
+
+# Chaves, certificados, e-mails e notas salvos em arquivo
+*.pem
+*.key
+*.crt
+*.cer
+*.eml
+*-procNFe.xml

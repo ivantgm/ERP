@@ -20,8 +20,9 @@ FrameOrdenacao::FrameOrdenacao(wxWindow* parent, const std::vector<Campo>& campo
         }
     }
 
-    m_lista = new wxCheckListBox(this, wxID_ANY, wxDefaultPosition, FromDIP(wxSize(300, 200)),
-        std::vector<wxString>(itens.size()));
+    wxArrayString linhas; // os textos entram depois; o wxWidgets 3.2 nao aceita um vector aqui
+    linhas.Add(wxEmptyString, itens.size());
+    m_lista = new wxCheckListBox(this, wxID_ANY, wxDefaultPosition, FromDIP(wxSize(300, 200)), linhas);
     m_btnSubir = new wxButton(this, wxID_ANY, "&Subir");
     m_btnDescer = new wxButton(this, wxID_ANY, "&Descer");
     wxButton* restaurar = new wxButton(this, wxID_ANY, L"&Restaurar padrão");

@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ERP", "ERP\ERP.vcxproj", "{6D0C7A5E-3B1F-4F0A-9C52-8E4B7D21F6A3}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "wxpdfdoc", "Terceiros\wxpdfdoc\wxpdfdoc.vcxproj", "{B1F7C2D4-52A9-4E37-8D16-3A90C5E1F748}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -15,6 +17,10 @@ Global
 		{6D0C7A5E-3B1F-4F0A-9C52-8E4B7D21F6A3}.Debug|x64.Build.0 = Debug|x64
 		{6D0C7A5E-3B1F-4F0A-9C52-8E4B7D21F6A3}.Release|x64.ActiveCfg = Release|x64
 		{6D0C7A5E-3B1F-4F0A-9C52-8E4B7D21F6A3}.Release|x64.Build.0 = Release|x64
+		{B1F7C2D4-52A9-4E37-8D16-3A90C5E1F748}.Debug|x64.ActiveCfg = Debug|x64
+		{B1F7C2D4-52A9-4E37-8D16-3A90C5E1F748}.Debug|x64.Build.0 = Debug|x64
+		{B1F7C2D4-52A9-4E37-8D16-3A90C5E1F748}.Release|x64.ActiveCfg = Release|x64
+		{B1F7C2D4-52A9-4E37-8D16-3A90C5E1F748}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -38,6 +38,19 @@ static Json Esvaziar(const Json& valor)
     return valor.is_string() ? Json("") : valor.is_boolean() ? Json(false) : Json();
 }
 
+// O objeto de um blob com todos os campos do modelo: os que entraram no layout depois de ele ser
+// gravado ficam vazios, e os que sairam continuam la.
+static Json Completar(const Json& modelo, const Json& gravado)
+{
+    Json completo = Esvaziar(modelo);
+    for (const auto& campo : gravado.items()) {
+        const auto no_modelo = modelo.find(campo.key());
+        completo[campo.key()] = no_modelo != modelo.end() && no_modelo->is_object() && campo.value().is_object() ?
+            Completar(*no_modelo, campo.value()) : campo.value();
+    }
+    return completo;
+}
+
 ClassCadastro::ClassCadastro(const wxString& layout, ClassDatabase& database)
     : database(database), layout(layout)
 {
@@ -1236,13 +1249,13 @@ Json ClassCadastro::DoBanco(const Coluna& coluna, const wxString& texto) const
     }
     if (Blob(coluna.tipo)) {
         if (texto.empty()) {
-            return vazio.at(coluna.campo);
+            return Esvaziar(modelo);
         }
         const Json blob = Json::parse(texto.utf8_string(), nullptr, false);
         if (blob.is_discarded()) {
             throw ERPException(wxString::Format(L"O campo \"%s\" não tem um JSON válido no banco.", coluna.caption));
         }
-        return blob;
+        return coluna.tipo == "objeto" && modelo.is_object() ? Completar(modelo, blob) : blob;
     }
     if (modelo.is_boolean() || (modelo.is_null() && coluna.tipo == "sim_nao")) {
         return texto == "1";

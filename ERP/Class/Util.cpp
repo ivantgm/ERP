@@ -104,7 +104,7 @@ namespace {
         for (size_t i = 0; i < hex.length(); i += 2) {
             unsigned long valor;
             if (!hex.Mid(i, 2).ToULong(&valor, 16)) {
-                throw ERPException(L"Senha gravada em formato inválido.");
+                throw ERPException(L"O conteúdo gravado no banco está em um formato inválido.");
             }
             dados.push_back(static_cast<BYTE>(valor));
         }
@@ -355,6 +355,17 @@ wxString LerArquivoHex(const wxString& arquivo, size_t maximo)
 }
 
 // Formato: pbkdf2$iteracoes$salt$hash
+wxString ParaHexadecimal(const std::string& conteudo)
+{
+    return ParaHex(reinterpret_cast<const BYTE*>(conteudo.data()), conteudo.size());
+}
+
+std::string DeHexadecimal(const wxString& texto)
+{
+    const std::vector<BYTE> dados = DeHex(texto);
+    return std::string(dados.begin(), dados.end());
+}
+
 wxString GerarHashSenha(const wxString& senha)
 {
     const unsigned long iteracoes = 600000;
@@ -425,6 +436,15 @@ void SalvarTexto(const wxString& arquivo, const wxString& texto)
     wxLogNull sem_log; // a falha e mostrada por quem chamou
     wxFFile saida(arquivo, "w"); // modo texto: grava as quebras como CRLF
     if (!saida.IsOpened() || !saida.Write(texto, wxConvUTF8) || !saida.Close()) {
+        throw ERPException(wxString::Format(L"Não foi possível gravar o arquivo \"%s\".", arquivo));
+    }
+}
+
+void SalvarArquivo(const wxString& arquivo, const std::string& conteudo)
+{
+    wxLogNull sem_log; // a falha e mostrada por quem chamou
+    wxFFile saida(arquivo, "wb");
+    if (!saida.IsOpened() || saida.Write(conteudo.data(), conteudo.size()) != conteudo.size() || !saida.Close()) {
         throw ERPException(wxString::Format(L"Não foi possível gravar o arquivo \"%s\".", arquivo));
     }
 }

@@ -116,11 +116,23 @@
 //   e a pesquisa, e o resto e leitura;
 // - largura, no mesmo campo: tamanho do edit, em caracteres. Sem ela, o da chave e o da
 //   mascara, ou 10, e os outros ocupam o espaco que sobrar;
-// - na_tabela false, no mesmo campo: fica fora do texto do lookup nas tabelas dos itens;
+// - na_tabela false, no mesmo campo: fica fora do texto do lookup nas tabelas dos itens. Em um campo
+//   do item de uma lista, a tabela dela nao tem a coluna dele;
 // - filtro, em um lookup: so oferece os registros da outra tabela em que esta coluna tem o mesmo
 //   valor de outro lookup do cadastro, que precisa ser preenchido antes, como os lotes do produto:
 //   "filtro": { "campo": "produto", "coluna": "id_produto" }. O registro novo, no F2, ja vem com
 //   ele. So vale para os campos da raiz do cadastro;
+// - visivel_se, em um campo simples ou lookup: so aparece conforme o valor de outros, que precisam vir
+//   antes dele no layout: { "cst": [ "00", "10" ], "calculo": [ "P" ] } pede os dois. Uma lista de
+//   objetos assim pede um deles: [ { "cst": [ "10" ] }, { "csosn": [ "201" ] } ]. O nome e o de um
+//   campo do mesmo objeto, o de dentro de um lookup ("classe.codigo") ou, com barra, o caminho a
+//   partir do comeco do formulario ("/regime"). O valor aceita * e ?: "?*" e qualquer um preenchido.
+//   O campo que nao aparece nao e conferido e e gravado vazio. So vale nas telas: o
+//   "requerido" dele, em um campo que nao vai em um blob, a ClassCadastro exigiria sempre;
+// - editavel false, em uma lista: sem os botoes que mudam os itens, que so podem ser vistos;
+// - nfe: o campo da NF-e que este preenche, pelo caminho no catalogo (ver ClassSchemaNFe), como
+//   "ide/natOp". Pode ser uma lista deles, e * vale por um nivel: "det/imposto/ICMS/*/vBC";
+// - requerido_nfe: a nota exige este campo. E conferido ao emitir, e nao ao gravar;
 // - herda, so na raiz: o cadastro tem todos os campos de outro layout e mais os dele, em
 //   uma tabela ligada a daquele: { "layout": "pessoa", "coluna": "id_pessoa" }. Os
 //   arquivos deste layout so tem os campos proprios. Quem junta e a ClassCadastro;

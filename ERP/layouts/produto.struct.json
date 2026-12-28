@@ -418,7 +418,7 @@
                 },
                 "preco_venda": {
                     "caption": "Preço de venda",
-                    "hint": "Preço de uma unidade. No produto por peso, o do quilo.",
+                    "hint": "Preço de uma unidade. No produto por peso, o do quilo. A aba Fiscal da empresa diz se ele já tem o IBS e a CBS.",
                     "tipo": "decimal",
                     "editavel": true,
                     "precisao": 2,

@@ -71,9 +71,9 @@ void FrameCadastroFamiliaTributaria::ConferirRegra(const Json& regra, const wxSt
     catch (const CampoException& e) { // o foco vai para a tabela das regras, que e o que ha na tela
         throw CampoException(qual + ": " + e.Mensagem(), REGRAS);
     }
-    for (const char* campo : { "/st/mva", "/st/pauta_st", "/federais/aliq_ipi" }) { // podem passar de 100
+    for (const char* campo : { "/st/mva", "/st/pauta_st", "/federais/aliq_ipi", "/reforma/aliq_is", "/reforma/valor_is" }) { // podem passar de 100
         if (TextoDoJson(regra.at(Json::json_pointer(campo))).StartsWith("-")) {
-            falha(L"a MVA, a pauta e o IPI não podem ser negativos.");
+            falha(L"a MVA, a pauta, o IPI e o Seletivo não podem ser negativos.");
         }
     }
 }

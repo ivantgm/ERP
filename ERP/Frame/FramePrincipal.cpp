@@ -30,12 +30,14 @@
 #include "FrameCadastroLocalEstoque.h"
 #include "FrameCadastroMarca.h"
 #include "FrameCadastroMovimentoEstoque.h"
+#include "FrameCadastroNotaFiscal.h"
 #include "FrameCadastroProdutoLote.h"
 #include "FramePesquisaSaldoEstoque.h"
 #include "FrameCadastroUnidade.h"
 #include "FrameCadastroUsuario.h"
 #include "FrameCadastroVendedor.h"
 #include "FrameConfigBanco.h"
+#include "FrameConversorNFe.h"
 #include "FrameEstrutura.h"
 #include "FrameJson.h"
 #include "FrameLogin.h"
@@ -47,6 +49,9 @@
 static void PreencherMenu(wxMenu* menu, const std::vector<ItemMenu>& itens)
 {
     for (const ItemMenu& item : itens) {
+        if (item.so_permissao) {
+            continue;
+        }
         if (item.chave.empty()) {
             menu->AppendSeparator();
         }
@@ -64,15 +69,19 @@ static void PreencherMenu(wxMenu* menu, const std::vector<ItemMenu>& itens)
 // Um item so fica liberado se o menu em que ele esta tambem estiver.
 static void AplicarPermissoes(wxMenu* menu, const std::vector<ItemMenu>& itens, const Usuario& usuario, bool pai)
 {
-    for (size_t i = 0; i < itens.size(); i++) { // na mesma ordem de PreencherMenu()
-        if (itens[i].chave.empty()) {
+    size_t posicao = 0; // na mesma ordem de PreencherMenu()
+    for (const ItemMenu& do_sistema : itens) {
+        if (do_sistema.so_permissao) {
             continue;
         }
-        wxMenuItem* item = menu->FindItemByPosition(i);
-        const bool pode = pai && usuario.Pode(itens[i].chave);
+        wxMenuItem* item = menu->FindItemByPosition(posicao++);
+        if (do_sistema.chave.empty()) {
+            continue;
+        }
+        const bool pode = pai && usuario.Pode(do_sistema.chave);
         item->Enable(pode);
         if (item->IsSubMenu()) {
-            AplicarPermissoes(item->GetSubMenu(), itens[i].itens, usuario, pode);
+            AplicarPermissoes(item->GetSubMenu(), do_sistema.itens, usuario, pode);
         }
     }
 }
@@ -182,6 +191,7 @@ FramePrincipal::FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao
     Bind(wxEVT_MENU, &FramePrincipal::OnLocaisEstoque, this, ID_LocaisEstoque);
     Bind(wxEVT_MENU, &FramePrincipal::OnLotes, this, ID_Lotes);
     Bind(wxEVT_MENU, &FramePrincipal::OnMovimentosEstoque, this, ID_MovimentosEstoque);
+    Bind(wxEVT_MENU, &FramePrincipal::OnNotasFiscais, this, ID_NotasFiscais);
     Bind(wxEVT_MENU, &FramePrincipal::OnSaldoEstoque, this, ID_SaldoEstoque);
     Bind(wxEVT_MENU, &FramePrincipal::OnMarcas, this, ID_Marcas);
     Bind(wxEVT_MENU, &FramePrincipal::OnUnidades, this, ID_Unidades);
@@ -190,6 +200,7 @@ FramePrincipal::FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao
     Bind(wxEVT_MENU, &FramePrincipal::OnIPI, this, ID_IPI);
     Bind(wxEVT_MENU, &FramePrincipal::OnPisCofins, this, ID_PisCofins);
     Bind(wxEVT_MENU, &FramePrincipal::OnPovoarAleatorio, this, ID_PovoarAleatorio);
+    Bind(wxEVT_MENU, &FramePrincipal::OnConversorNFe, this, ID_ConversorNFe);
     Bind(wxEVT_MENU, &FramePrincipal::OnCEP, this, ID_CEP);
     Bind(wxEVT_MENU, &FramePrincipal::OnTrocarSessao, this, ID_TrocarSessao);
     Bind(wxEVT_MENU, &FramePrincipal::OnExit, this, wxID_EXIT);
@@ -259,6 +270,7 @@ void FramePrincipal::OnTrocarSessao(wxCommandEvent& event)
         return dynamic_cast<FrameCadastro*>(janela) ||
             (dynamic_cast<FrameTerminalSQL*>(janela) && !usuario.Pode("terminal_sql")) ||
             (dynamic_cast<FrameEstrutura*>(janela) && !usuario.Pode("estrutura_json")) ||
+            (dynamic_cast<FrameConversorNFe*>(janela) && !usuario.Pode("conversor_nfe")) ||
             (dynamic_cast<FrameJson*>(janela) && !usuario.Pode("abrir_arquivo_json"));
     };
     const wxWindowList janelas = GetChildren();
@@ -425,6 +437,11 @@ void FramePrincipal::OnMovimentosEstoque(wxCommandEvent& event)
     AbrirCadastro<FrameCadastroMovimentoEstoque>([this] { return new FrameCadastroMovimentoEstoque(this, sessao.database); });
 }
 
+void FramePrincipal::OnNotasFiscais(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroNotaFiscal>([this] { return new FrameCadastroNotaFiscal(this, sessao.database); });
+}
+
 void FramePrincipal::OnSaldoEstoque(wxCommandEvent& event)
 {
     try {
@@ -499,6 +516,11 @@ void FramePrincipal::OnPovoarAleatorio(wxCommandEvent& event)
     catch (const ERPException& e) {
         wxMessageBox(e.Mensagem() + L"\n\nO que já tinha sido incluído continua no banco.", "Erro", wxOK | wxICON_ERROR, this);
     }
+}
+
+void FramePrincipal::OnConversorNFe(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameConversorNFe>([this] { return new FrameConversorNFe(this); });
 }
 
 void FramePrincipal::OnTerminalSQL(wxCommandEvent& event)

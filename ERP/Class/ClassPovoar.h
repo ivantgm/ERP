@@ -80,4 +80,5 @@ private:
     void Locais(void);
     void Lotes(void);
     void Movimentos(void);
+    void NotasFiscais(void); // rascunhos, com os impostos em parte dos itens
 };

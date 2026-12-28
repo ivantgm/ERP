@@ -22,8 +22,8 @@ TextCtrl::TextCtrl(wxWindow* parent, const Campo& campo, const Json& valor, cons
     caixa(TextoDoAtributo(*campo.no, "caixa"))
 {
     ChangeValue(mascara.Mostrar(texto)); // os dados podem estar sem os sinais
-    if (Maximo() > 0 && (!mascara.Existe() || mascara.Tamanho() > 0)) {
-        SetMaxLength(Maximo()); // com varias mascaras, os sinais nao contam no tamanho
+    if (Maximo() > 0 && IsSingleLine() && (!mascara.Existe() || mascara.Tamanho() > 0)) {
+        SetMaxLength(Maximo()); // com varias mascaras, os sinais nao contam no tamanho. Com varias linhas, so o Conferir()
     }
     if (mascara.Existe()) { // so ao sair, para o formato nao mudar enquanto a pessoa digita
         Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event) {

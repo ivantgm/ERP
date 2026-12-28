@@ -1,0 +1,68 @@
+﻿#pragma once
+
+#include "ClassCertificado.h"
+#include "ClassDatabase.h"
+#include <functional>
+#include <memory>
+#include <string>
+
+// Conversa com os webservices da Sefaz: SOAP 1.2 por HTTPS, com o certificado da empresa. Por enquanto, so os da
+// NF-e, em homologacao.
+//
+// Cada chamada fica na tabela webservice_log. O request e gravado antes do envio e o response depois, sempre fora
+// de uma transacao: se a conexao ou o programa cair no meio, o que foi enviado continua la. Nao chame dentro de
+// uma Transacao.
+//
+// A empresa pode apontar para o MockNFe, o simulador, com o endereco e o certificado dele na aba Emissao de notas. So vale
+// em homologacao.
+class ClassSefaz
+{
+public:
+    // Quem espera a resposta: recebe a parte demorada, que nao usa o banco nem a tela e pode rodar em outra
+    // thread, e so volta quando ela terminar. Sem ele, a tela fica parada.
+    using Executor = std::function<void(const std::function<void(void)>&)>;
+
+    // Le os dados da empresa e abre o certificado. Lanca ERPException se faltar algo para emitir.
+    ClassSefaz(ClassDatabase& database, const wxString& empresa, const Executor& executor = nullptr);
+
+    int Ambiente(void) const { return 2; } // homologacao
+    const wxString& UF(void) const { return uf; }
+    bool Simulador(void) const { return !simulador.empty(); }
+    int CodigoUF(void) const; // do IBGE
+    const ClassCertificado& Certificado(void) const { return *certificado; }
+
+    struct Resposta
+    {
+        int cstat = 0; // da nota ou do evento ou, se nem foram processados, do pedido; 0 se nao deu para entender
+        wxString xmotivo;
+        std::string xml;    // dentro do SOAP, como veio
+        wxString erro;      // o que falhou; vazio se respondeu
+        bool enviou = true; // false se nem conectou: com certeza, nada foi processado
+        wxString Texto(void) const; // para mostrar
+    };
+    // Uma falha da conexao nao lanca nada: vem em "erro".
+    Resposta Status(void);
+    Resposta Autorizar(const std::string& nfe, const wxString& nota); // "nfe" e o elemento NFe assinado
+    Resposta Consultar(const wxString& chave, const wxString& nota);
+    Resposta Evento(const std::string& evento, const wxString& lote, const wxString& nota); // o elemento evento assinado
+    static std::string Lote(const std::string& evento, const std::string& id); // como ele vai: o elemento envEvento
+
+    // O texto da primeira tag com este nome, ou o elemento inteiro, como esta no XML. Vazio se nao houver.
+    static wxString Tag(const std::string& xml, const std::string& nome);
+    static std::string Elemento(const std::string& xml, const std::string& nome);
+
+private:
+    ClassDatabase& database;
+    Executor executor;
+    wxString empresa;
+    wxString uf;
+    wxString simulador;             // endereco; vazio = a Sefaz do estado
+    std::string confiar;            // certificado do simulador
+    std::unique_ptr<ClassCertificado> certificado;
+
+    struct Conexao;
+    enum class Servico { Status, Autorizacao, Consulta, Evento };
+    wxString Endereco(Servico servico) const;
+    Resposta Chamar(Servico servico, const std::string& xml, const wxString& nota);
+    static void Conectar(Conexao& conexao);
+};

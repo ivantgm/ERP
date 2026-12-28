@@ -1,10 +1,11 @@
 {
     "id": 1,
     "vigencia_inicio": "2026-01-01",
-    "vigencia_fim": "2027-02-28",
+    "vigencia_fim": "2026-12-31",
     "aliq_ibs_uf": 0.1,
-    "aliq_ibs_mun": 0.1,
+    "aliq_ibs_mun": 0,
     "aliq_cbs": 0.9,
+    "cobrado": false,
     "uf": "",
     "municipio": {
         "id": 1,

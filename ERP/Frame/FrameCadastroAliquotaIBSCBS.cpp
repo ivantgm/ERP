@@ -6,7 +6,7 @@
 FrameCadastroAliquotaIBSCBS::FrameCadastroAliquotaIBSCBS(wxWindow* parent, std::shared_ptr<ClassDatabase> database)
     : FrameCadastro(parent, "aliquota_ibs_cbs", database)
 {
-    SetSize(FromDIP(wxSize(680, 320)));
+    SetSize(FromDIP(wxSize(680, 390)));
     CentreOnParent();
 }
 

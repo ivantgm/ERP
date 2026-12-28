@@ -81,6 +81,8 @@
                     "codigo": "410003",
                     "descricao": "Já tributado"
                 },
+                "aliq_is": 1.5,
+                "valor_is": 1.5,
                 "ativ_sn": "01"
             },
             "mensagem": ""

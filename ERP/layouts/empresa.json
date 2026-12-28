@@ -9,16 +9,8 @@
     "fiscal": {
         "crt": 1,
         "regime_ibs_cbs": 1,
-        "utiliza_nfe": true,
-        "numero_ult_nfe": 1,
-        "serie_nfe": 1,
-        "homologacao": true,
-        "forma_emissao": 1,
-        "utiliza_nfce": false,
-        "numero_ult_nfce": 1,
-        "serie_nfce": 1,
-        "senha_pfx": "",
-        "pfx": "",
+        "icms_sem_ibs_cbs": false,
+        "preco_com_ibs_cbs": false,
         "simples": [
             {
                 "id": 1,
@@ -36,5 +28,33 @@
                 "ie": "12345678"
             }
         ]
+    },
+    "emissao": {
+        "utiliza_nfe": true,
+        "numero_ult_nfe": 1,
+        "serie_nfe": 1,
+        "homologacao": true,
+        "forma_emissao": 1,
+        "utiliza_nfce": false,
+        "numero_ult_nfce": 1,
+        "serie_nfce": 1,
+        "senha_pfx": "",
+        "pfx": "",
+        "simulador": "",
+        "simulador_certificado": ""
+    },
+    "email": {
+        "servidor": "smtp.empresa.com.br",
+        "seguranca": "S",
+        "porta": 587,
+        "usuario": "notas@empresa.com.br",
+        "senha": "",
+        "remetente": "notas@empresa.com.br",
+        "nome": "Empresa Exemplo",
+        "copia": "",
+        "final": ""
+    },
+    "logo": {
+        "imagem": ""
     }
 }

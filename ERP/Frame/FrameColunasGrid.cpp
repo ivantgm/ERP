@@ -5,8 +5,9 @@ FrameColunasGrid::FrameColunasGrid(wxWindow* parent, const std::vector<ColunaGri
     : FrameBasico(parent, wxID_ANY, "Colunas da tabela", wxDefaultPosition, wxDefaultSize,
         wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER), colunas(colunas)
 {
-    m_lista = new wxCheckListBox(this, wxID_ANY, wxDefaultPosition, FromDIP(wxSize(300, 220)),
-        std::vector<wxString>(colunas.size()));
+    wxArrayString linhas; // os textos entram depois; o wxWidgets 3.2 nao aceita um vector aqui
+    linhas.Add(wxEmptyString, colunas.size());
+    m_lista = new wxCheckListBox(this, wxID_ANY, wxDefaultPosition, FromDIP(wxSize(300, 220)), linhas);
     m_btnSubir = new wxButton(this, wxID_ANY, "&Subir");
     m_btnDescer = new wxButton(this, wxID_ANY, "&Descer");
     wxButton* restaurar = new wxButton(this, wxID_ANY, L"&Restaurar padrão");

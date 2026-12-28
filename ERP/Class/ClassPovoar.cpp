@@ -2,6 +2,7 @@
 #include "ClassEstoque.h"
 #include "ClassImagem.h"
 #include "ClassMenu.h"
+#include "ClassNotaFiscal.h"
 #include "Util.h"
 #include <wx/datetime.h>
 #include <wx/dcmemory.h>
@@ -186,6 +187,7 @@ wxString ClassPovoar::Povoar(void)
     Locais();
     Lotes();
     Movimentos();
+    NotasFiscais();
 
     wxString resumo;
     for (const auto& total : totais) {
@@ -691,15 +693,16 @@ void ClassPovoar::Empresas(void)
         registro["cnae"]["id"] = Sortear("cnae");
         Json& fiscal = registro["fiscal"];
         fiscal["crt"] = 1; // Simples Nacional
-        fiscal["utiliza_nfe"] = false;
-        fiscal["serie_nfe"] = 1;
-        fiscal["homologacao"] = true; // nota sem valor fiscal
-        fiscal["forma_emissao"] = 1;
-        fiscal["utiliza_nfce"] = false;
-        fiscal["serie_nfce"] = 1;
+        Json& emissao = registro["emissao"];
+        emissao["utiliza_nfe"] = false;
+        emissao["serie_nfe"] = 1;
+        emissao["homologacao"] = true; // nota sem valor fiscal
+        emissao["forma_emissao"] = 1;
+        emissao["utiliza_nfce"] = false;
+        emissao["serie_nfce"] = 1;
 
         Json simples = cadastro.NovoItem(Json::json_pointer("/fiscal/simples"));
-        simples["competencia"] = wxString::Format("2027-%02d-01", Entre(1, 12)).utf8_string();
+        simples["competencia"] = wxDateTime::Today().SetDay(1).FormatISODate().utf8_string();
         simples["ativ_sn"] = "01";
         simples["aliq_cred_icms"] = Valor(1, 3);
         fiscal["simples"].push_back(simples);
@@ -780,5 +783,65 @@ void ClassPovoar::Movimentos(void)
     }
     for (size_t i = 0; i < com_lote.size(); i++) {
         movimentar(com_lote[i], lotes[i], i / 2 % locais.size());
+    }
+}
+
+// ---- Notas fiscais
+
+void ClassPovoar::NotasFiscais(void)
+{
+    ClassCadastro cadastro("nota_fiscal", database);
+    ClassNotaFiscal regras(database);
+    const auto por = [](Json& onde, const ClassNotaFiscal::Valores& valores) { // nos lookups, basta o id
+        for (const auto& valor : valores) {
+            Json& campo = onde[valor.first];
+            (campo.is_object() ? campo["id"] : campo) = valor.second;
+        }
+    };
+    const Json natureza = Procurar("natureza_operacao", "tipo = 'V'");
+    for (size_t i = 0; i < QUANTIDADE; i++) {
+        Json nota = cadastro.Novo();
+        nota["modelo"] = i % 2 ? 65 : 55;
+        nota["empresa"]["id"] = empresas[i];
+        nota["natureza"]["id"] = natureza;
+        nota["cliente"]["id"] = pessoas[i].at("id");
+        nota["data_emissao"] = DiasAtras(0, 10);
+        por(nota, regras.DaPessoa(TextoDoJson(pessoas[i].at("id"))));
+        if (i == 0) {
+            nota["entrega"]["outro"] = true;
+            for (const char* campo : { "cpf_cnpj", "nome", "cep", "bairro", "municipio" }) {
+                nota["entrega"][campo] = nota["destinatario"][campo];
+            }
+            nota["entrega"]["rua"] = "Beco do Vizinho Prestativo";
+            nota["entrega"]["numero"] = "13";
+        }
+        for (int j = 0; j < 2; j++) {
+            const Json& produto = sem_lote[(i + j) % sem_lote.size()];
+            Json item = cadastro.NovoItem(Json::json_pointer("/itens"));
+            item["posicao"] = j + 1;
+            item["produto"]["id"] = produto;
+            por(item, regras.DoProduto(TextoDoJson(produto)));
+            item["quantidade"] = Entre(1, 5);
+            item["compoe_total"] = true;
+            nota["itens"].push_back(item);
+        }
+        nota["transporte"]["mod_frete"] = 0;
+        nota["transporte"]["frete_nota"] = Valor(5, 30);
+        Json volume = cadastro.NovoItem(Json::json_pointer("/transporte/volumes"));
+        volume["quantidade"] = 1;
+        volume["especie"] = Um({ "Caixa amassada", "Sacola reciclada", "Pacote suspeito" }).utf8_string();
+        nota["transporte"]["volumes"].push_back(volume);
+        nota["observacoes"]["complementar"] = Um({ L"Conferir antes de reclamar.", L"Entregar ao vizinho, se ninguém atender." }).utf8_string();
+        regras.Calcular(nota);
+        Json pagamento = cadastro.NovoItem(Json::json_pointer("/pagamentos"));
+        pagamento["forma"] = "01";
+        pagamento["prazo"] = 0;
+        pagamento["valor"] = nota.at("totais").at("v_nota");
+        nota["pagamentos"].push_back(pagamento);
+        regras.Conferir(nota);
+        Incluir(cadastro, "nota_fiscal", nota);
+        Somar("nota_fiscal_item", 2);
+        Somar("nota_fiscal_volume");
+        Somar("nota_fiscal_pagamento");
     }
 }

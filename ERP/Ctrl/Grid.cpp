@@ -48,7 +48,9 @@ Grid::Grid(wxWindow* parent)
 
     // O destaque novo do wxGrid 3.3 e os redesenhos parciais contam com as colunas na
     // ordem original: com uma oculta ou movida, a linha marcada nao apareceria.
+#if wxCHECK_VERSION(3, 3, 0)
     DisableOverlaySelection();
+#endif
     Bind(wxEVT_GRID_RANGE_SELECTED, [this](wxGridRangeSelectEvent& event) {
         GetGridWindow()->Refresh();
         event.Skip();

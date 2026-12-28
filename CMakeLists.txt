@@ -21,11 +21,22 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # para o IntelliSense do VSCode
 
 find_package(PkgConfig REQUIRED)
-find_package(wxWidgets 3.2 REQUIRED COMPONENTS stc core base)
+find_package(wxWidgets 3.2 REQUIRED COMPONENTS stc xml core base)
 find_package(SQLite3 REQUIRED)
 find_package(OpenSSL REQUIRED COMPONENTS Crypto) # senhas; no Windows, o proprio sistema faz
+find_package(CURL REQUIRED) # envio das notas para a Sefaz
+find_package(LibXml2 REQUIRED) # conferencia do XML da nota com o schema oficial
 find_package(nlohmann_json REQUIRED)
 pkg_check_modules(MARIADB IMPORTED_TARGET libmariadb)
+pkg_check_modules(FONTCONFIG REQUIRED IMPORTED_TARGET fontconfig) # a wxPdfDocument pede
+
+# Grava os PDFs. Sem os avisos dela.
+file(GLOB PDF CONFIGURE_DEPENDS Terceiros/wxpdfdoc/src/*.cpp Terceiros/wxpdfdoc/src/crypto/*.cpp Terceiros/wxpdfdoc/src/woff/*.cpp)
+add_library(wxpdfdoc STATIC ${PDF})
+target_include_directories(wxpdfdoc SYSTEM PUBLIC Terceiros/wxpdfdoc/include PRIVATE ${wxWidgets_INCLUDE_DIRS})
+target_compile_definitions(wxpdfdoc PRIVATE ${wxWidgets_DEFINITIONS})
+target_compile_options(wxpdfdoc PRIVATE ${wxWidgets_CXX_FLAGS} -w)
+target_link_libraries(wxpdfdoc PUBLIC PkgConfig::FONTCONFIG)
 
 # Arquivo novo entra sozinho aqui, mas continua precisando ir no ERP.vcxproj.
 file(GLOB FONTES CONFIGURE_DEPENDS
@@ -41,8 +52,8 @@ target_include_directories(ERP SYSTEM PRIVATE ${wxWidgets_INCLUDE_DIRS})
 target_compile_definitions(ERP PRIVATE ${wxWidgets_DEFINITIONS})
 target_compile_options(ERP PRIVATE ${wxWidgets_CXX_FLAGS})
 target_link_directories(ERP PRIVATE ${wxWidgets_LIBRARY_DIRS})
-target_link_libraries(ERP PRIVATE ${wxWidgets_LIBRARIES}
-    SQLite::SQLite3 OpenSSL::Crypto nlohmann_json::nlohmann_json)
+target_link_libraries(ERP PRIVATE wxpdfdoc ${wxWidgets_LIBRARIES}
+    SQLite::SQLite3 OpenSSL::Crypto CURL::libcurl LibXml2::LibXml2 nlohmann_json::nlohmann_json)
 
 if(MARIADB_FOUND)
     target_compile_definitions(ERP PRIVATE ERP_COM_MYSQL)
@@ -51,14 +62,17 @@ else()
     message(STATUS "Sem a libmariadb: o MySQL so vai mostrar um aviso. Para incluir: sudo apt install libmariadb-dev")
 endif()
 
-# Layouts dos cadastros e manual, lidos das pastas ao lado do executavel.
+# Layouts dos cadastros, schemas da NF-e e manual, lidos das pastas ao lado do executavel.
 file(GLOB LAYOUTS CONFIGURE_DEPENDS ERP/layouts/*.json)
+file(GLOB ESQUEMAS CONFIGURE_DEPENDS ERP/esquemas/*.xsd)
 file(GLOB IMAGENS CONFIGURE_DEPENDS manual/imagens/*)
 set(COPIAS)
-foreach(arquivo IN LISTS LAYOUTS IMAGENS ITEMS ${CMAKE_SOURCE_DIR}/manual/manual.html)
+foreach(arquivo IN LISTS LAYOUTS ESQUEMAS IMAGENS ITEMS ${CMAKE_SOURCE_DIR}/manual/manual.html)
     get_filename_component(nome ${arquivo} NAME)
     if(arquivo IN_LIST LAYOUTS)
         set(destino layouts/${nome})
+    elseif(arquivo IN_LIST ESQUEMAS)
+        set(destino esquemas/${nome})
     elseif(arquivo IN_LIST IMAGENS)
         set(destino manual/imagens/${nome})
     else()

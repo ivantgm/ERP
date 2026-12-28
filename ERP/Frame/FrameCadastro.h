@@ -59,8 +59,8 @@ protected:
     void AdicionarPainel(wxWindow* painel, const std::string& campo);
 
     // Botao a mais no painel de cima, antes do Fechar. So fica ligado na consulta, com um registro na
-    // tela. A falha da funcao e mostrada.
-    void AdicionarBotao(const wxString& rotulo, const wxArtID& icone, std::function<void(void)> funcao);
+    // tela. A falha da funcao e mostrada. Para desligar em mais algum caso, use AoMudarModo().
+    wxButton* AdicionarBotao(const wxString& rotulo, const wxArtID& icone, std::function<void(void)> funcao);
     // Le de novo no banco o registro da tela.
     void Recarregar(void) { Abrir(cadastro->Chave(dados)); }
 

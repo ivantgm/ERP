@@ -70,6 +70,63 @@
     <ClCompile Include="Class\ClassSQLite.cpp">
       <Filter>Class</Filter>
     </ClCompile>
+    <ClCompile Include="Class\ClassSchemaNFe.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassCertificado.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassEmissorNFe.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassNFe.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassSefaz.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassXmlNFe.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassDanfe.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassDesenho.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassDocumentoNFe.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassEmail.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassEventoNFe.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameComunicacao.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameEspera.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameEmail.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameImpressao.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameTexto.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassNotaFiscal.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassImposto.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\Decimal.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
     <ClCompile Include="Class\ClassUsuario.cpp">
       <Filter>Class</Filter>
     </ClCompile>
@@ -199,6 +256,9 @@
     <ClCompile Include="Frame\FrameConfigBanco.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
+    <ClCompile Include="Frame\FrameConversorNFe.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
     <ClCompile Include="Frame\FrameEstrutura.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
@@ -239,6 +299,9 @@
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\FrameCadastroMovimentoEstoque.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCadastroNotaFiscal.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\FramePesquisaSaldoEstoque.cpp">
@@ -343,6 +406,66 @@
       <Filter>Class</Filter>
     </ClInclude>
     <ClInclude Include="Class\ClassSQLite.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassSchemaNFe.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassCertificado.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassEmissorNFe.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassNFe.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassSefaz.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassXmlNFe.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassDanfe.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassDesenho.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassDocumentoNFe.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassEmail.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassEventoNFe.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\IniciarCurl.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameComunicacao.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameEspera.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameEmail.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameImpressao.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameTexto.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassNotaFiscal.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassImposto.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\Decimal.h">
       <Filter>Class</Filter>
     </ClInclude>
     <ClInclude Include="Class\ClassUsuario.h">
@@ -492,6 +615,9 @@
     <ClInclude Include="Frame\FrameConfigBanco.h">
       <Filter>Frame</Filter>
     </ClInclude>
+    <ClInclude Include="Frame\FrameConversorNFe.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
     <ClInclude Include="Frame\FrameEstrutura.h">
       <Filter>Frame</Filter>
     </ClInclude>
@@ -576,6 +702,9 @@
     <ClInclude Include="Frame\FrameCadastroMovimentoEstoque.h">
       <Filter>Frame</Filter>
     </ClInclude>
+    <ClInclude Include="Frame\FrameCadastroNotaFiscal.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
     <ClInclude Include="Frame\FramePesquisaSaldoEstoque.h">
       <Filter>Frame</Filter>
     </ClInclude>
@@ -619,6 +748,9 @@
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FramePesquisaMovimentoEstoque.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePesquisaNotaFiscal.h">
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FramePesquisaMarca.h">

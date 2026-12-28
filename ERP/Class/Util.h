@@ -3,6 +3,7 @@
 #include "ClassDatabase.h"
 #include <nlohmann/json_fwd.hpp>
 #include <map>
+#include <string>
 #include <vector>
 
 class wxGrid;
@@ -41,6 +42,10 @@ wxString Decifrar(const wxString& cifrado); // lanca ERPException se nao for de 
 // estiver vazio ou passar do maximo de bytes.
 wxString LerArquivoHex(const wxString& arquivo, size_t maximo);
 
+// O conteudo de um blob, como ele entra em um comando SQL (X'...') e como a consulta o devolve (HEX()).
+wxString ParaHexadecimal(const std::string& conteudo);
+std::string DeHexadecimal(const wxString& texto);
+
 // Hash para guardar senha de usuario: nao da para obter a senha de volta.
 wxString GerarHashSenha(const wxString& senha);
 bool ConferirSenha(const wxString& senha, const wxString& hash);
@@ -53,6 +58,7 @@ wxString EscaparLike(wxString texto);
 
 void CopiarTexto(const wxString& texto);
 void SalvarTexto(const wxString& arquivo, const wxString& texto);
+void SalvarArquivo(const wxString& arquivo, const std::string& conteudo); // como esta, byte por byte
 
 // Le um arquivo JSON em UTF-8, mantendo os campos na ordem do arquivo.
 nlohmann::ordered_json LerJson(const wxString& arquivo);

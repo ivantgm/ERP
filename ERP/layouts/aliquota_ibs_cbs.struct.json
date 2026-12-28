@@ -69,6 +69,17 @@
                 "coluna": "aliq_cbs"
             }
         },
+        "cobrado": {
+            "caption": "Cobrado do cliente",
+            "hint": "Marcado, o IBS e a CBS deste período são somados ao que o cliente paga, e o PIS e a Cofins deixam de ser calculados. Desmarcado, eles só aparecem na nota, como em 2026 e em janeiro e fevereiro de 2027.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "valor_inicial": true,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "cobrado"
+            }
+        },
         "uf": {
             "caption": "UF",
             "hint": "Só para uma alíquota própria de um estado. Vazio, vale para todos.",

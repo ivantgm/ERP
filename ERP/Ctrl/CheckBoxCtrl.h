@@ -19,6 +19,7 @@ public:
     wxString Texto(void) const override { return GetValue() ? "1" : "0"; }
     bool Vazio(void) const override { return false; }
     void Limpar(void) override { SetValue(false); }
+    void Preencher(const Json& valor) override { SetValue(valor == true || valor == (*par)[1]); }
 
 protected:
     Json Ler(void) const override { return (*par)[GetValue() ? 1 : 0]; }

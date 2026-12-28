@@ -23,6 +23,8 @@ public:
     void SetRegistro(const wxString& caminho) { m_formulario->SetRegistro(caminho); }
     void SetBuscar(PanelJson::FuncaoBuscar funcao) { m_formulario->SetBuscar(std::move(funcao)); }
     void SetLerArquivo(JSONCtrl::FuncaoLerArquivo funcao) { m_formulario->SetLerArquivo(std::move(funcao)); }
+    void SetFuncoesItem(PanelJson::FuncoesItem funcoes) { m_formulario->SetFuncoesItem(std::move(funcoes)); }
+    PanelJson& Formulario(void) { return *m_formulario; }
     void PermitirEdicao(bool permitir) { m_formulario->PermitirEdicao(permitir); }
     // Secao do manual definida na estrutura ("ajuda" da raiz) ou, sem ela, a da classe.
     wxString SecaoAjuda(void) const override { return secao.empty() ? FrameBasico::SecaoAjuda() : secao; }

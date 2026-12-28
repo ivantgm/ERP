@@ -108,6 +108,20 @@ void NumberCtrl::FormatarDigitado(void)
     }
 }
 
+void NumberCtrl::Preencher(const Json& valor)
+{
+    TextoNumero numero;
+    if (!ComTipo() || !LerTextoNumero(TextoDoJson(valor), numero)) {
+        TextCtrl::Preencher(valor);
+        formatado.clear();
+        return;
+    }
+    ChangeValue(TextoDoNumero(valor, No()));
+    completo = numero.Texto(",");
+    formatado = GetValue();
+    MostrarCompleto(completo);
+}
+
 void NumberCtrl::MostrarCompleto(const wxString& numero)
 {
     TextoNumero visivel;

@@ -43,7 +43,7 @@
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)Class;$(ProjectDir)Ctrl;$(ProjectDir)Dados;$(ProjectDir)Frame;$(ProjectDir)Panel;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Class;$(ProjectDir)Ctrl;$(ProjectDir)Dados;$(ProjectDir)Frame;$(ProjectDir)Panel;$(ProjectDir)..\Terceiros\wxpdfdoc\include;$(_ZVcpkgCurrentInstalledDir)include\libxml2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
@@ -61,7 +61,7 @@
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)Class;$(ProjectDir)Ctrl;$(ProjectDir)Dados;$(ProjectDir)Frame;$(ProjectDir)Panel;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Class;$(ProjectDir)Ctrl;$(ProjectDir)Dados;$(ProjectDir)Frame;$(ProjectDir)Panel;$(ProjectDir)..\Terceiros\wxpdfdoc\include;$(_ZVcpkgCurrentInstalledDir)include\libxml2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
@@ -89,6 +89,22 @@
     <ClCompile Include="Class\ClassPovoar.cpp" />
     <ClCompile Include="Class\ClassRegistro.cpp" />
     <ClCompile Include="Class\ClassSQLite.cpp" />
+    <ClCompile Include="Class\ClassSchemaNFe.cpp" />
+    <ClCompile Include="Class\ClassCertificado.cpp" />
+    <ClCompile Include="Class\ClassEmissorNFe.cpp" />
+    <ClCompile Include="Class\ClassNFe.cpp" />
+    <ClCompile Include="Class\ClassSefaz.cpp" />
+    <ClCompile Include="Class\ClassXmlNFe.cpp" />
+    <ClCompile Include="Class\ClassDanfe.cpp" />
+    <ClCompile Include="Class\ClassDesenho.cpp" />
+    <ClCompile Include="Class\ClassDocumentoNFe.cpp" />
+    <ClCompile Include="Class\ClassEmail.cpp" />
+    <ClCompile Include="Class\ClassEventoNFe.cpp" />
+    <ClCompile Include="Frame\FrameComunicacao.cpp" />
+    <ClCompile Include="Frame\FrameEspera.cpp" />
+    <ClCompile Include="Frame\FrameEmail.cpp" />
+    <ClCompile Include="Frame\FrameImpressao.cpp" />
+    <ClCompile Include="Frame\FrameTexto.cpp" />
     <ClCompile Include="Class\ClassUsuario.cpp" />
     <ClCompile Include="Class\Util.cpp" />
     <ClCompile Include="Class\Vigencia.cpp" />
@@ -132,6 +148,7 @@
     <ClCompile Include="Frame\FrameColunasGrid.cpp" />
     <ClCompile Include="Frame\FrameConexao.cpp" />
     <ClCompile Include="Frame\FrameConfigBanco.cpp" />
+    <ClCompile Include="Frame\FrameConversorNFe.cpp" />
     <ClCompile Include="Frame\FrameEstrutura.cpp" />
     <ClCompile Include="Frame\FrameGrade.cpp" />
     <ClCompile Include="Frame\FrameJson.cpp" />
@@ -146,6 +163,10 @@
     <ClCompile Include="Frame\FrameCadastroLocalEstoque.cpp" />
     <ClCompile Include="Frame\FrameCadastroProdutoLote.cpp" />
     <ClCompile Include="Frame\FrameCadastroMovimentoEstoque.cpp" />
+    <ClCompile Include="Frame\FrameCadastroNotaFiscal.cpp" />
+    <ClCompile Include="Class\ClassNotaFiscal.cpp" />
+    <ClCompile Include="Class\ClassImposto.cpp" />
+    <ClCompile Include="Class\Decimal.cpp" />
     <ClCompile Include="Frame\FramePesquisaSaldoEstoque.cpp" />
     <ClCompile Include="Frame\FrameCadastroMarca.cpp" />
     <ClCompile Include="Frame\FrameCadastroUnidade.cpp" />
@@ -182,6 +203,23 @@
     <ClInclude Include="Class\ClassPovoar.h" />
     <ClInclude Include="Class\ClassRegistro.h" />
     <ClInclude Include="Class\ClassSQLite.h" />
+    <ClInclude Include="Class\ClassSchemaNFe.h" />
+    <ClInclude Include="Class\ClassCertificado.h" />
+    <ClInclude Include="Class\ClassEmissorNFe.h" />
+    <ClInclude Include="Class\ClassNFe.h" />
+    <ClInclude Include="Class\ClassSefaz.h" />
+    <ClInclude Include="Class\ClassXmlNFe.h" />
+    <ClInclude Include="Class\ClassDanfe.h" />
+    <ClInclude Include="Class\ClassDesenho.h" />
+    <ClInclude Include="Class\ClassDocumentoNFe.h" />
+    <ClInclude Include="Class\ClassEmail.h" />
+    <ClInclude Include="Class\ClassEventoNFe.h" />
+    <ClInclude Include="Class\IniciarCurl.h" />
+    <ClInclude Include="Frame\FrameComunicacao.h" />
+    <ClInclude Include="Frame\FrameEspera.h" />
+    <ClInclude Include="Frame\FrameEmail.h" />
+    <ClInclude Include="Frame\FrameImpressao.h" />
+    <ClInclude Include="Frame\FrameTexto.h" />
     <ClInclude Include="Class\ClassUsuario.h" />
     <ClInclude Include="Class\ConfigBanco.h" />
     <ClInclude Include="Class\Util.h" />
@@ -231,6 +269,7 @@
     <ClInclude Include="Frame\FrameColunasGrid.h" />
     <ClInclude Include="Frame\FrameConexao.h" />
     <ClInclude Include="Frame\FrameConfigBanco.h" />
+    <ClInclude Include="Frame\FrameConversorNFe.h" />
     <ClInclude Include="Frame\FrameEstrutura.h" />
     <ClInclude Include="Frame\FrameGrade.h" />
     <ClInclude Include="Frame\FrameJson.h" />
@@ -259,6 +298,11 @@
     <ClInclude Include="Frame\FrameCadastroLocalEstoque.h" />
     <ClInclude Include="Frame\FrameCadastroProdutoLote.h" />
     <ClInclude Include="Frame\FrameCadastroMovimentoEstoque.h" />
+    <ClInclude Include="Frame\FrameCadastroNotaFiscal.h" />
+    <ClInclude Include="Frame\FramePesquisaNotaFiscal.h" />
+    <ClInclude Include="Class\ClassNotaFiscal.h" />
+    <ClInclude Include="Class\ClassImposto.h" />
+    <ClInclude Include="Class\Decimal.h" />
     <ClInclude Include="Frame\FramePesquisaSaldoEstoque.h" />
     <ClInclude Include="Frame\FrameCadastroMarca.h" />
     <ClInclude Include="Frame\FrameCadastroUnidade.h" />
@@ -305,6 +349,9 @@
   </ItemGroup>
   <!-- Layouts dos cadastros, lidos da pasta "layouts" ao lado do executavel. -->
   <ItemGroup>
+    <CopyFileToFolders Include="esquemas\*.xsd">
+      <DestinationFolders>$(OutDir)esquemas</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\pessoa.json">
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
@@ -381,6 +428,12 @@
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\local_estoque.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\nota_fiscal.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\nota_fiscal.struct.json">
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\produto_estoque.json">
@@ -498,6 +551,11 @@
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Terceiros\wxpdfdoc\wxpdfdoc.vcxproj">
+      <Project>{b1f7c2d4-52a9-4e37-8d16-3a90c5e1f748}</Project>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <!-- Plugins de autenticacao da libmariadb (MySQL 8). Sem a biblioteca instalada, nao copia nada. -->
   <Target Name="CopiarPluginsMySQL" AfterTargets="Build">
@@ -506,5 +564,14 @@
     </ItemGroup>
     <Copy SourceFiles="@(PluginMySQL)" DestinationFolder="$(OutDir)plugins" SkipUnchangedFiles="true" />
     <Warning Condition="Exists('$(OutDir)libmariadb.dll') and !Exists('$(OutDir)plugins\caching_sha2_password.dll')" Text="Plugins da libmariadb nao encontrados: o login no MySQL 8 vai falhar." />
+  </Target>
+  <!-- Modulo da OpenSSL que abre os certificados digitais com a cifra antiga. -->
+  <Target Name="CopiarCifrasOpenSSL" AfterTargets="Build">
+    <ItemGroup Condition="'$(_ZVcpkgCurrentInstalledDir)'!=''">
+      <CifrasOpenSSL Include="$(_ZVcpkgCurrentInstalledDir)$(_ZVcpkgConfigSubdir)bin\legacy*.dll" />
+      <CifrasOpenSSL Condition="'@(CifrasOpenSSL)'==''" Include="$(_ZVcpkgCurrentInstalledDir)$(_ZVcpkgConfigSubdir)lib\ossl-modules\legacy*.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(CifrasOpenSSL)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Warning Condition="!Exists('$(OutDir)legacy.dll')" Text="legacy.dll da OpenSSL nao encontrada: certificados digitais com a cifra antiga nao vao abrir." />
   </Target>
 </Project>

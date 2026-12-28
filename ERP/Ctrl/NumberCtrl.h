@@ -21,6 +21,7 @@ public:
     bool Estica(void) const override { return false; }
     wxString Texto(void) const override; // com as casas que a precisao esconde
     bool Mudou(void) const override;
+    void Preencher(const Json& valor) override;
 
     // Como o numero aparece na tela, conforme o tipo e a precisao da estrutura.
     static wxString TextoDoNumero(const Json& valor, const Json& no);

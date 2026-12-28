@@ -45,7 +45,7 @@ PanelJson::PanelJson(wxWindow* parent, const wxString& titulo, const Json& dados
         CriarFormulario(m_rolagem, conteudo, this->dados, this->estrutura, wxEmptyString);
     }
     else {
-        CriarTabela(m_rolagem, conteudo, this->dados, this->estrutura, titulo);
+        CriarTabela(m_rolagem, conteudo, this->dados, this->estrutura, titulo, Json::json_pointer());
     }
     m_rolagem->SetSizer(conteudo);
 
@@ -198,8 +198,10 @@ const Json& PanelJson::LerDados(void)
     std::vector<Json> novos;
     for (const Campo& campo : campos) {
         try {
-            campo.controle->Resolver();
-            novos.push_back(campo.controle->LerValor());
+            if (campo.visivel) {
+                campo.controle->Resolver();
+            }
+            novos.push_back(ValorDaTela(campo));
         }
         catch (const ERPException&) {
             AbrirAbas(campo.controle->Janela());
@@ -209,7 +211,9 @@ const Json& PanelJson::LerDados(void)
     }
     for (size_t i = 0; i < campos.size(); i++) {
         *campos[i].valor = std::move(novos[i]);
-        campos[i].controle->Confirmar(*campos[i].valor);
+        if (campos[i].visivel) {
+            campos[i].controle->Confirmar(*campos[i].valor);
+        }
     }
     return dados;
 }
@@ -225,6 +229,14 @@ void PanelJson::MarcarAlterado(void)
     alterado = true;
     if (ao_alterar) {
         ao_alterar();
+    }
+}
+
+void PanelJson::MudouLista(size_t indice)
+{
+    MarcarAlterado();
+    if (ao_mudar) {
+        ao_mudar(tabelas[indice].caminho);
     }
 }
 
@@ -271,11 +283,12 @@ void PanelJson::Limpar(void)
         tabela.ids.clear();
         MostrarTabela(&tabela - tabelas.data(), -1);
     }
+    AtualizarVisiveis();
 }
 
 bool PanelJson::FocarPrimeiroCampo(void)
 {
-    const auto campo = std::find_if(campos.begin(), campos.end(), [](const Campo& item) { return item.controle->Editavel(); });
+    const auto campo = std::find_if(campos.begin(), campos.end(), [](const Campo& item) { return item.visivel && item.controle->Editavel(); });
     if (campo != campos.end()) {
         AbrirAbas(campo->controle->Janela());
         campo->controle->Focar();
@@ -305,11 +318,15 @@ void PanelJson::FocarCampo(const Json::json_pointer& caminho)
     }
 }
 
+Json PanelJson::ValorDaTela(const Campo& campo)
+{
+    return campo.visivel ? campo.controle->LerValor() : JSONCtrlFactory::ValorVazio(campo.controle->No(), *campo.valor);
+}
+
 Json PanelJson::LerCampo(const Json::json_pointer& caminho)
 {
-    const Campo* campo = Procurar(caminho);
-    if (campo) {
-        return campo->controle->LerValor();
+    if (const Campo* campo = Procurar(caminho)) {
+        return ValorDaTela(*campo);
     }
     for (const Tabela& tabela : tabelas) {
         if (dados.contains(caminho) && tabela.lista == &dados.at(caminho)) {
@@ -324,6 +341,68 @@ void PanelJson::Preencher(const Json::json_pointer& caminho, const Json& valor)
     if (const Campo* campo = Procurar(caminho)) {
         campo->controle->Preencher(valor);
         alterado = true;
+        AtualizarVisiveis();
+    }
+}
+
+Json PanelJson::LerTela(void) const
+{
+    Json tela = dados;
+    for (const Campo& campo : campos) {
+        Json& valor = tela[Json::json_pointer(campo.pasta + campo.chave)];
+        try {
+            valor = ValorDaTela(campo);
+        }
+        catch (const ERPException&) {
+            valor = JSONCtrlFactory::ValorVazio(campo.controle->No(), *campo.valor);
+        }
+    }
+    return tela;
+}
+
+// Os que nao tem controle, dentro dos objetos.
+static void CopiarOcultos(Json& dados, const Json& novos, const Json& estrutura)
+{
+    for (auto& campo : dados.items()) {
+        const Json& no = NoDoCampo(estrutura, campo.key());
+        const auto novo = novos.find(campo.key());
+        if (novo == novos.end()) {
+            continue;
+        }
+        if (Marcado(no, "oculto")) {
+            campo.value() = *novo;
+        }
+        else if (campo.value().is_object() && TextoDoAtributo(Atributo(no, "banco"), "gravar") != "lookup") {
+            CopiarOcultos(campo.value(), *novo, no);
+        }
+    }
+}
+
+void PanelJson::PreencherTela(const Json& novos)
+{
+    const wxWindowUpdateLocker bloqueio(this);
+    const Json tela = LerTela();
+    CopiarOcultos(dados, novos, estrutura);
+    for (const Campo& campo : campos) {
+        const Json::json_pointer caminho(campo.pasta + campo.chave);
+        if (novos.at(caminho) != tela.at(caminho)) {
+            campo.controle->Preencher(novos.at(caminho));
+            alterado = true;
+        }
+    }
+    AtualizarVisiveis();
+}
+
+void PanelJson::AtualizarItens(const Json::json_pointer& caminho, const Json& itens)
+{
+    for (size_t i = 0; i < tabelas.size(); i++) {
+        Tabela& tabela = tabelas[i];
+        if (tabela.caminho == caminho && tabela.lista->size() == itens.size() && *tabela.lista != itens) {
+            const int item = ItemDaLinha(tabela, tabela.grid->GetGridCursorRow());
+            *tabela.lista = itens;
+            alterado = true;
+            MostrarTabela(i, item);
+        }
     }
 }
 
@@ -332,6 +411,7 @@ void PanelJson::EscolherOpcao(const Json::json_pointer& caminho, const Json& val
     const Campo* campo = Procurar(caminho);
     if (ChoiceCtrl* lista = campo ? dynamic_cast<ChoiceCtrl*>(campo->controle) : nullptr) {
         lista->Escolher(valor);
+        AtualizarVisiveis();
     }
 }
 
@@ -347,7 +427,19 @@ void PanelJson::Bloquear(const Json::json_pointer& caminho)
 {
     if (Campo* campo = Procurar(caminho)) {
         campo->controle->Bloquear();
-        PermitirEdicao(edicao);
+        campo->controle->PermitirEdicao(false);
+    }
+}
+
+void PanelJson::Destacar(const std::function<bool(const Json::json_pointer&)>& destacado)
+{
+    static const wxColour LARANJA(208, 96, 0); // se le no fundo claro e no escuro
+    for (const Campo& campo : campos) {
+        const bool destacar = destacado(Json::json_pointer(campo.pasta + campo.chave));
+        if (destacar != (campo.rotulo->GetForegroundColour() == LARANJA)) {
+            campo.rotulo->SetForegroundColour(destacar ? LARANJA : wxNullColour);
+            campo.rotulo->Refresh();
+        }
     }
 }
 
@@ -356,16 +448,31 @@ wxSize PanelJson::TamanhoFormulario(void) const
     return m_rolagem->GetSizer()->GetMinSize();
 }
 
-void PanelJson::AjustarJanela(wxTopLevelWindow* janela, const wxSize& extra) const
+wxSize PanelJson::TamanhoDaJanela(const wxTopLevelWindow* janela) const
 {
     const wxWindow* pai = janela->GetParent();
     const wxSize tela = wxDisplay(pai ? pai : janela).GetClientArea().GetSize();
     wxSize tamanho = FromDIP(wxSize(760, 420));
     const bool tem_tabela = m_abas && !tabelas.empty();
-    tamanho.IncTo(TamanhoFormulario() + extra + FromDIP(wxSize(0, tem_tabela ? ALTURA_TABELA - ALTURA_TABELA_NA_ABA : 0)));
+    tamanho.IncTo(TamanhoFormulario() + extra_da_janela + FromDIP(wxSize(0, tem_tabela ? ALTURA_TABELA - ALTURA_TABELA_NA_ABA : 0)));
     tamanho.DecTo(wxSize(tela.x * 9 / 10, tela.y * 9 / 10));
-    janela->SetSize(tamanho);
+    return tamanho;
+}
+
+void PanelJson::AjustarJanela(wxTopLevelWindow* janela, const wxSize& extra)
+{
+    ajustada = janela;
+    extra_da_janela = extra;
+    janela->SetSize(TamanhoDaJanela(janela));
     janela->CentreOnParent();
+}
+
+// "endereco.", de um prefixo, vira "/endereco/".
+static std::string CaminhoJson(const wxString& prefixo)
+{
+    std::string caminho = "/" + prefixo.utf8_string();
+    std::replace(caminho.begin(), caminho.end(), '.', '/');
+    return caminho;
 }
 
 void PanelJson::CriarFormulario(wxWindow* painel, wxSizer* sizer, Json& objeto, const Json& no, const wxString& prefixo)
@@ -376,8 +483,8 @@ void PanelJson::CriarFormulario(wxWindow* painel, wxSizer* sizer, Json& objeto, 
 
 void PanelJson::CriarCampos(wxWindow* painel, wxSizer* sizer, Json& objeto, const Json& no, const wxString& prefixo)
 {
-    wxBoxSizer* linha = nullptr;
-    int tamanho_linha = 0;
+    Linhas area;
+    const std::string pasta = CaminhoJson(prefixo);
     for (auto& item : objeto.items()) {
         Json& valor = item.value();
         const Json& no_campo = NoDoCampo(no, item.key());
@@ -396,30 +503,30 @@ void PanelJson::CriarCampos(wxWindow* painel, wxSizer* sizer, Json& objeto, cons
             JSONCtrlFactory::Criar(painel, { &no_campo, nome }, valor);
         wxWindow* controle = campo->Janela();
         campo->Confirmar(valor);
-        campo->ao_alterar = [this] { MarcarAlterado(); };
+        const Json::json_pointer caminho(pasta + item.key());
+        campo->ao_alterar = [this, caminho] {
+            AtualizarVisiveis();
+            MarcarAlterado();
+            if (ao_mudar) {
+                ao_mudar(caminho);
+            }
+        };
         const int largura = TamanhoDoAtributo(no_campo, "largura");
         const int tamanho = std::clamp(largura > 0 ? largura : std::max(campo->Largura(), static_cast<int>(texto_rotulo.length())),
             TAMANHO_MINIMO_CAMPO, TAMANHO_MAXIMO_LINHA);
 
-        if (!linha || tamanho_linha + tamanho > TAMANHO_MAXIMO_LINHA || Marcado(no_campo, "nova_linha")) {
-            linha = new wxBoxSizer(wxHORIZONTAL);
-            sizer->Add(linha, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 6);
-            tamanho_linha = 0;
-        }
-        tamanho_linha += tamanho;
-
-        // Cada campo ocupa a linha em proporcao ao seu tamanho; a caixa de marcar e os numeros nao esticam.
+        wxBoxSizer* coluna = nullptr;
         if (!campo->ComRotulo()) {
             rotulo->Destroy(); // o controle ja tem o texto
-            linha->Add(controle, 0, wxALIGN_BOTTOM | wxRIGHT | wxBOTTOM, 4);
         }
         else {
-            wxBoxSizer* coluna = new wxBoxSizer(wxVERTICAL);
+            coluna = new wxBoxSizer(wxVERTICAL);
             coluna->Add(rotulo, 0, wxBOTTOM, 2);
             coluna->Add(controle, 0, campo->Estica() ? wxEXPAND : 0);
-            linha->Add(coluna, campo->Estica() ? tamanho : 0, wxRIGHT, 6);
         }
-        campos.push_back({ &valor, campo, campo->Texto() });
+        area.celulas.push_back({ campos.size(), coluna, tamanho });
+        campos.push_back({ &valor, campo, campo->Texto(), pasta, item.key(), coluna ? static_cast<wxWindow*>(rotulo) : controle });
+        campos.back().visivel = AtenderCondicao(campos.back());
         ajudas[controle] = { &no_campo, prefixo + wxString::FromUTF8(item.key()) };
         if (const Lookup* do_campo = dynamic_cast<const Lookup*>(campo)) {
             for (const Lookup::Edit& edit : do_campo->Edits()) {
@@ -427,9 +534,6 @@ void PanelJson::CriarCampos(wxWindow* painel, wxSizer* sizer, Json& objeto, cons
                     prefixo + wxString::FromUTF8(item.key() + "." + edit.campo) };
             }
         }
-        wxString chaves = "/" + prefixo + wxString::FromUTF8(item.key());
-        chaves.Replace(".", "/");
-        const Json::json_pointer caminho(chaves.utf8_string());
         const Json* objeto_no = &no;
         controle->Bind(wxEVT_KILL_FOCUS, [this, caminho, objeto_no](wxFocusEvent& event) {
             event.Skip();
@@ -439,6 +543,135 @@ void PanelJson::CriarCampos(wxWindow* painel, wxSizer* sizer, Json& objeto, cons
                 ao_sair(caminho);
             }
         });
+    }
+    if (!area.celulas.empty()) {
+        area.sizer = new wxBoxSizer(wxVERTICAL);
+        sizer->Add(area.sizer, 0, wxEXPAND);
+        Distribuir(area);
+        areas.push_back(area);
+    }
+}
+
+void PanelJson::Distribuir(const Linhas& area)
+{
+    for (const wxSizerItem* item : area.sizer->GetChildren()) {
+        while (!item->GetSizer()->IsEmpty()) {
+            item->GetSizer()->Detach(0);
+        }
+    }
+    area.sizer->Clear();
+
+    wxBoxSizer* linha = nullptr;
+    int tamanho_linha = 0;
+    bool nova_linha = false;
+    for (const Linhas::Celula& celula : area.celulas) {
+        const Campo& campo = campos[celula.campo];
+        nova_linha = nova_linha || Marcado(campo.controle->No(), "nova_linha"); // tambem de um que nao aparece
+        if (celula.coluna) {
+            celula.coluna->ShowItems(campo.visivel);
+        }
+        else {
+            campo.controle->Janela()->Show(campo.visivel);
+        }
+        if (!campo.visivel) {
+            continue;
+        }
+        if (!linha || tamanho_linha + celula.tamanho > TAMANHO_MAXIMO_LINHA || nova_linha) {
+            linha = new wxBoxSizer(wxHORIZONTAL);
+            area.sizer->Add(linha, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 6);
+            tamanho_linha = 0;
+            nova_linha = false;
+        }
+        tamanho_linha += celula.tamanho;
+        // Cada campo ocupa a linha em proporcao ao seu tamanho; a caixa de marcar e os numeros nao esticam.
+        if (celula.coluna) {
+            linha->Add(celula.coluna, campo.controle->Estica() ? celula.tamanho : 0, wxRIGHT, 6);
+        }
+        else {
+            linha->Add(campo.controle->Janela(), 0, wxALIGN_BOTTOM | wxRIGHT | wxBOTTOM, 4);
+        }
+    }
+}
+
+// Procura so nos campos ja criados: o que decide vem antes no layout, e por isso nao ha voltas.
+wxString PanelJson::ValorParaCondicao(const std::string& pasta, const std::string& nome) const
+{
+    std::string caminho = nome[0] == '/' ? nome : pasta + nome;
+    std::replace(caminho.begin(), caminho.end(), '.', '/');
+    const Json::json_pointer completo(caminho);
+    for (const Campo& campo : campos) {
+        const Json::json_pointer do_campo(campo.pasta + campo.chave);
+        const bool dentro = completo != do_campo && !completo.empty() && completo.parent_pointer() == do_campo; // de um lookup
+        if (completo != do_campo && !dentro) {
+            continue;
+        }
+        if (!campo.visivel) {
+            return wxString();
+        }
+        try {
+            const Json valor = campo.controle->LerValor();
+            return TextoDoJson(dentro ? Atributo(valor, completo.back().c_str()) : valor);
+        }
+        catch (const ERPException&) {
+            return wxString(); // ainda vazio ou incompleto
+        }
+    }
+    if (!dados.contains(completo) || dados.at(completo).is_structured()) {
+        throw ERPException(wxString::Format(L"O campo \"%s\", usado em \"visivel_se\", não existe ou não vem antes do que depende dele.",
+            wxString::FromUTF8(nome)));
+    }
+    return TextoDoJson(dados.at(completo)); // um campo oculto
+}
+
+bool PanelJson::AtenderCondicao(const Campo& campo) const
+{
+    const Json& condicao = Atributo(campo.controle->No(), "visivel_se");
+    if (condicao.is_null()) {
+        return true;
+    }
+    const auto atende = [&](const Json& alternativa) {
+        for (const auto& item : alternativa.items()) {
+            const wxString atual = ValorParaCondicao(campo.pasta, item.key());
+            if (std::none_of(item.value().begin(), item.value().end(), [&](const Json& valor) { return atual.Matches(TextoDoJson(valor)); })) {
+                return false;
+            }
+        }
+        return true;
+    };
+    return condicao.is_array() ? std::any_of(condicao.begin(), condicao.end(), atende) : atende(condicao);
+}
+
+void PanelJson::AtualizarVisiveis(void)
+{
+    std::vector<bool> mudou(campos.size(), false);
+    for (size_t i = 0; i < campos.size(); i++) { // na ordem: um pode depender de outro que tambem some
+        const bool visivel = AtenderCondicao(campos[i]);
+        mudou[i] = visivel != campos[i].visivel;
+        campos[i].visivel = visivel;
+    }
+    if (std::find(mudou.begin(), mudou.end(), true) == mudou.end()) {
+        return;
+    }
+    const wxWindowUpdateLocker bloqueio(this);
+    std::vector<wxWindow*> paineis;
+    for (const Linhas& area : areas) {
+        if (std::any_of(area.celulas.begin(), area.celulas.end(), [&](const Linhas::Celula& celula) { return mudou[celula.campo]; })) {
+            Distribuir(area);
+            paineis.push_back(campos[area.celulas[0].campo].controle->Janela()->GetParent());
+            paineis.back()->InvalidateBestSize(); // as abas guardam o tamanho das paginas
+        }
+    }
+    if (ajustada && !ajustada->IsMaximized()) {
+        wxSize tamanho = ajustada->GetSize();
+        tamanho.IncTo(TamanhoDaJanela(ajustada));
+        if (tamanho != ajustada->GetSize()) {
+            ajustada->SetSize(tamanho);
+        }
+    }
+    m_rolagem->FitInside();
+    m_rolagem->Layout();
+    for (wxWindow* painel : paineis) { // por ultimo, ja com o tamanho novo
+        painel->Layout();
     }
 }
 
@@ -542,7 +775,8 @@ void PanelJson::CriarAbas(wxWindow* painel, wxSizer* sizer, Json& objeto, const 
             CriarFormulario(pagina, conteudo, valor, no_campo, prefixo + wxString::FromUTF8(item.key()) + ".");
         }
         else {
-            CriarTabela(pagina, conteudo, valor, no_campo, nome);
+            CriarTabela(pagina, conteudo, valor, no_campo, nome,
+                Json::json_pointer(CaminhoJson(prefixo) + item.key()));
         }
         pagina->SetSizer(conteudo);
         abas->AddPage(pagina, wxControl::EscapeMnemonics(nome));
@@ -556,13 +790,20 @@ void PanelJson::CriarAbas(wxWindow* painel, wxSizer* sizer, Json& objeto, const 
     }
 }
 
-void PanelJson::CriarTabela(wxWindow* painel, wxSizer* sizer, Json& lista, const Json& no, const wxString& nome)
+// A lista com "editavel" false e so para ver: quem inclui os itens e o programa.
+static bool ListaEditavel(const Json& no)
+{
+    return Atributo(no, "editavel") != false;
+}
+
+void PanelJson::CriarTabela(wxWindow* painel, wxSizer* sizer, Json& lista, const Json& no, const wxString& nome,
+    const Json::json_pointer& caminho)
 {
     const Json& itens = lista; // so leitura: o [] de um JSON nao constante cria o campo que falta
     // Uma coluna para cada campo simples ou lookup, da estrutura e dos objetos da lista.
     std::vector<std::string> chaves;
     const auto adicionar = [&](const std::string& chave) {
-        if (!Marcado(NoDoCampo(no, chave), "oculto") && std::find(chaves.begin(), chaves.end(), chave) == chaves.end()) {
+        if (!Marcado(NoDoCampo(no, chave), "oculto") && Atributo(NoDoCampo(no, chave), "na_tabela") != false && std::find(chaves.begin(), chaves.end(), chave) == chaves.end()) {
             chaves.push_back(chave);
         }
     };
@@ -591,7 +832,7 @@ void PanelJson::CriarTabela(wxWindow* painel, wxSizer* sizer, Json& lista, const
     Grid* grid = new Grid(painel);
     grid->SetNomeArquivo(nome);
     const size_t indice = tabelas.size();
-    tabelas.push_back({ &lista, &no, nome, grid, chaves, coluna_item, {}, {}, wxString(TextoDoAtributo(no, "campo_padrao")).utf8_string() });
+    tabelas.push_back({ &lista, &no, nome, caminho, grid, chaves, coluna_item, {}, {}, wxString(TextoDoAtributo(no, "campo_padrao")).utf8_string() });
     for (size_t i = 0; i < itens.size(); i++) {
         tabelas[indice].ids.push_back(proximo_id++);
     }
@@ -602,7 +843,7 @@ void PanelJson::CriarTabela(wxWindow* painel, wxSizer* sizer, Json& lista, const
             tabelas[indice].miniatura = new Miniatura(painel, FromDIP(wxSize(180, ALTURA_TABELA_NA_ABA)));
         }
     }
-    if (!descritos.empty()) {
+    if (!descritos.empty() && ListaEditavel(no)) {
         CriarBotoesTabela(indice);
     }
     MostrarTabela(indice, -1);
@@ -700,7 +941,7 @@ void PanelJson::IncluirImagens(size_t indice, const wxArrayString& arquivos)
     if (novo >= 0) {
         AcertarPosicoes(tabela);
         MostrarTabela(indice, novo);
-        MarcarAlterado();
+        MudouLista(indice);
     }
     if (!falhas.empty()) {
         throw ERPException(falhas);
@@ -731,7 +972,7 @@ void PanelJson::MoverItem(size_t indice, int linhas)
     AcertarPosicoes(tabela); // duas iguais nao trocariam de lugar
     std::swap((*tabela.lista)[item][tabela.posicao], (*tabela.lista)[vizinho][tabela.posicao]);
     MostrarTabela(indice, item);
-    MarcarAlterado();
+    MudouLista(indice);
 }
 
 std::vector<int> PanelJson::OrdemDosItens(const Tabela& tabela) const
@@ -925,18 +1166,26 @@ void PanelJson::MostrarItem(size_t indice_tabela, int id, const wxString& titulo
         return;
     }
     try {
-        aberto = new FrameJson(wxGetTopLevelParent(this), titulo, item,
+        Json preparado = item;
+        if (funcoes_item.preparar && item.is_object()) {
+            funcoes_item.preparar(tabela.caminho, preparado);
+        }
+        aberto = new FrameJson(wxGetTopLevelParent(this), titulo, preparado,
             item.is_object() ? *tabela.no : Atributo(*tabela.no, "item"),
             [this, indice_tabela, id](const Json& dados) {
                 SalvarItem(indice_tabela, id, dados);
                 return true;
             }, lookups);
-        aberto->PermitirEdicao(edicao);
+        aberto->PermitirEdicao(edicao && ListaEditavel(*tabela.no));
         aberto->SetCaminho(CaminhoDaTabela(tabela) + "[]");
         aberto->SetRegistro(registro);
         aberto->SetBuscar(buscar);
         aberto->SetLerArquivo(ler_arquivo);
         aberto->SetEscCancela(true);
+        aberto->SetFuncoesItem(funcoes_item);
+        if (funcoes_item.aberto) {
+            funcoes_item.aberto(tabela.caminho, aberto->Formulario());
+        }
         aberto->Show();
         if (edicao) {
             aberto->FocarPrimeiroCampo();
@@ -970,7 +1219,7 @@ void PanelJson::ExcluirItem(size_t indice_tabela)
     ClassEstrutura::AcertarPadrao(*tabela.lista, tabela.padrao);
     AcertarPosicoes(tabela);
     MostrarTabela(indice_tabela, vizinho > indice ? vizinho - 1 : vizinho);
-    MarcarAlterado();
+    MudouLista(indice_tabela);
 }
 
 void PanelJson::SalvarItem(size_t indice_tabela, int id, const Json& item)
@@ -994,5 +1243,5 @@ void PanelJson::SalvarItem(size_t indice_tabela, int id, const Json& item)
         ClassEstrutura::AcertarPadrao(lista, tabela.padrao, ClassEstrutura::EhPadrao(item, tabela.padrao) ? linha : -1);
     }
     MostrarTabela(indice_tabela, linha);
-    MarcarAlterado();
+    MudouLista(indice_tabela);
 }

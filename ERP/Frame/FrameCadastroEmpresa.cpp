@@ -1,4 +1,8 @@
 ﻿#include "FrameCadastroEmpresa.h"
+#include "ClassEmail.h"
+#include "ClassSefaz.h"
+#include "FrameComunicacao.h"
+#include "FrameEspera.h"
 #include "FramePesquisaEmpresa.h"
 #include "Util.h"
 #include "Vigencia.h"
@@ -6,8 +10,10 @@
 
 using Json = FrameCadastroEmpresa::Json;
 
-static const Json::json_pointer CAMPO_PFX("/fiscal/pfx");
-static const Json::json_pointer CAMPO_SENHA("/fiscal/senha_pfx");
+static const Json::json_pointer CAMPO_PFX("/emissao/pfx");
+static const Json::json_pointer CAMPO_SENHA("/emissao/senha_pfx");
+static const Json::json_pointer CAMPO_SIMULADOR("/emissao/simulador");
+static const Json::json_pointer CAMPO_SENHA_EMAIL("/email/senha");
 static const Json::json_pointer CAMPO_CRT("/fiscal/crt");
 static const Json::json_pointer CAMPO_REGIME("/fiscal/regime_ibs_cbs");
 static const Json::json_pointer LISTA_SIMPLES("/fiscal/simples");
@@ -16,7 +22,12 @@ static const Json::json_pointer LISTA_IE_ST("/fiscal/ie_st");
 FrameCadastroEmpresa::FrameCadastroEmpresa(wxWindow* parent, std::shared_ptr<ClassDatabase> database)
     : FrameCadastroPessoa(parent, "empresa", database)
 {
-    SetSize(FromDIP(wxSize(860, 700))); // a aba Fiscal tem os campos e mais duas listas
+    AdicionarBotao("Testar Sefa&z", wxART_TIP, [this] { TestarSefaz(); });
+    AdicionarBotao("Testar e-&mail", wxART_TIP, [this] { TestarEmail(); });
+    AdicionarBotao(L"Com&unicação", wxART_REPORT_VIEW, [this] {
+        FrameComunicacao(this, Database(), Cadastro().Chave(Registro()), wxString()).ShowModal();
+    });
+    SetSize(FromDIP(wxSize(920, 740))); // com todas as abas e sem a barra de rolagem
     CentreOnParent();
 }
 
@@ -30,19 +41,26 @@ void FrameCadastroEmpresa::AoMudarModo(void)
     if (GetModo() == Modo::Edicao && !TextoDoJson(Registro().at(CAMPO_PFX)).empty()) {
         Formulario()->SetTextoVazio(CAMPO_SENHA, L"(sem mudar)");
     }
+    if (GetModo() == Modo::Edicao && !TextoDoJson(Registro().at("email").at("servidor")).empty()) {
+        Formulario()->SetTextoVazio(CAMPO_SENHA_EMAIL, L"(sem mudar)");
+    }
 }
 
 void FrameCadastroEmpresa::AntesDeGravar(Json& registro)
 {
     FrameCadastroPessoa::AntesDeGravar(registro);
     for (const char* campo : { "numero_ult_nfe", "serie_nfe", "numero_ult_nfce", "serie_nfce" }) {
-        const Json::json_pointer caminho = Json::json_pointer("/fiscal") / campo;
+        const Json::json_pointer caminho = Json::json_pointer("/emissao") / campo;
         if (TextoDoJson(registro.at(caminho)).StartsWith("-")) {
             throw CampoException(L"O número e a série não podem ser negativos.", caminho.to_string());
         }
     }
     ConferirRegime(registro);
     ConferirListas(registro);
+    const wxString simulador = TextoDoJson(registro.at(CAMPO_SIMULADOR));
+    if (!simulador.empty() && !simulador.StartsWith("https://")) {
+        throw CampoException(L"O endereço do simulador começa com https://, como https://127.0.0.1:8443.", CAMPO_SIMULADOR.to_string());
+    }
     // A senha e do certificado: sem ele, nao fica nenhuma.
     if (TextoDoJson(registro.at(CAMPO_PFX)).empty()) {
         if (!TextoDoJson(registro.at(CAMPO_SENHA)).empty()) {
@@ -50,6 +68,95 @@ void FrameCadastroEmpresa::AntesDeGravar(Json& registro)
         }
         registro.at(CAMPO_SENHA) = nullptr;
     }
+    ConferirCertificado(registro);
+    ConferirEmail(registro);
+}
+
+void FrameCadastroEmpresa::ConferirEmail(Json& registro) const
+{
+    const Json& email = registro.at("email");
+    const wxString porta = TextoDoJson(email.at("porta"));
+    long numero = 0;
+    if (!porta.empty() && (!porta.ToLong(&numero) || numero < 1 || numero > 65535)) {
+        throw CampoException(L"A porta vai de 1 a 65535. As mais comuns são a 587 e a 465.", "/email/porta");
+    }
+    if (TextoDoJson(email.at("servidor")).empty()) { // sem a conta, nao fica nenhuma senha
+        registro.at(CAMPO_SENHA_EMAIL) = nullptr;
+        return;
+    }
+    const wxString remetente = TextoDoJson(email.at(TextoDoJson(email.at("remetente")).empty() ? "usuario" : "remetente"));
+    const auto conferir = [](const char* campo, const wxString& enderecos, bool requerido) {
+        try {
+            if (ClassEmail::Enderecos(enderecos).empty() && requerido) {
+                throw ERPException(L"Preencha o e-mail do remetente ou o usuário.");
+            }
+        }
+        catch (const ERPException& e) {
+            throw CampoException(e.Mensagem(), campo);
+        }
+    };
+    conferir("/email/remetente", remetente, true);
+    conferir("/email/copia", TextoDoJson(email.at("copia")), false);
+}
+
+void FrameCadastroEmpresa::ConferirCertificado(const Json& registro)
+{
+    const bool novo = GetModo() == Modo::Novo;
+    const wxString pfx = TextoDoJson(registro.at(CAMPO_PFX));
+    wxString senha = TextoDoJson(registro.at(CAMPO_SENHA));
+    if (pfx.empty() || (!novo && senha.empty() && pfx == TextoDoJson(Registro().at(CAMPO_PFX)))) {
+        return;
+    }
+    if (!novo && senha.empty()) { // em branco, continua a do banco
+        const DataSet dados = Database()->Execute("SELECT senha_pfx FROM empresa WHERE id_pessoa = " + Database()->Escapar(Cadastro().Chave(registro)));
+        senha = dados.linhas.empty() || dados.linhas[0][0].empty() ? wxString() : Decifrar(dados.linhas[0][0]);
+    }
+    wxString aviso;
+    try {
+        const ClassCertificado certificado(pfx, senha);
+        const wxString documento = TextoDoJson(registro.at("cpf_cnpj"));
+        if (certificado.Fim() < wxDateTime::Now()) {
+            aviso = wxString::Format(L"O certificado venceu em %s. Com ele, a empresa não consegue emitir notas.", certificado.Fim().Format("%d/%m/%Y"));
+        }
+        else if (!certificado.CNPJ().empty() && certificado.CNPJ().Left(8) != documento.Left(8)) { // serve o da matriz
+            aviso = wxString::Format(L"O certificado é de %s, e a empresa tem outro CNPJ. A Sefaz não vai aceitar as notas.", certificado.Nome());
+        }
+    }
+    catch (const ERPException& e) {
+        throw CampoException(e.Mensagem(), CAMPO_SENHA.to_string());
+    }
+    if (!aviso.empty()) {
+        wxMessageBox(aviso + L"\n\nO cadastro vai ser gravado assim mesmo.", "Certificado", wxOK | wxICON_WARNING, this);
+    }
+}
+
+// O endereco, o certificado e a conexao, sem precisar de uma nota.
+void FrameCadastroEmpresa::TestarSefaz(void)
+{
+    ClassSefaz sefaz(*Database(), Cadastro().Chave(Registro()), [this](const std::function<void(void)>& tarefa) {
+        FrameEspera::Esperar(this, "Esperando a resposta da Sefaz...", tarefa);
+    });
+    const ClassSefaz::Resposta resposta = sefaz.Status();
+    const bool certo = resposta.cstat == 107;
+    wxMessageBox((certo ? wxString::Format(L"%s está funcionando, em homologação.", sefaz.Simulador() ? wxString("O simulador") : "A Sefaz de " + sefaz.UF()) :
+            wxString(L"O teste não deu certo.")) + "\n\n" + resposta.Texto() + "\n\n" + wxString::Format(L"Certificado: %s, válido até %s.",
+            sefaz.Certificado().Nome(), sefaz.Certificado().Fim().Format("%d/%m/%Y")), "Testar Sefaz",
+        wxOK | (certo ? wxICON_INFORMATION : wxICON_WARNING), this);
+}
+
+// Para o proprio remetente, para ninguem mais receber.
+void FrameCadastroEmpresa::TestarEmail(void)
+{
+    ClassEmail::Conta conta = ClassEmail::DaEmpresa(*Database(), Cadastro().Chave(Registro()));
+    conta.copia.clear();
+    if (wxMessageBox(wxString::Format(L"Enviar um e-mail de teste para %s?", conta.remetente), "Testar e-mail", wxYES_NO | wxICON_QUESTION, this) != wxYES) {
+        return;
+    }
+    ClassEmail::Enviar(conta, { conta.remetente, "Teste do ERP", wxString::Format(L"Este e-mail foi enviado pelo teste do cadastro da empresa %s.\n\n"
+        L"Se ele chegou, as notas também podem ser enviadas.", conta.nome), {} }, [this](const std::function<void(void)>& tarefa) {
+            FrameEspera::Esperar(this, "Enviando o e-mail...", tarefa);
+        });
+    wxMessageBox(wxString::Format(L"O servidor aceitou o e-mail. Veja se ele chegou em %s.", conta.remetente), "Testar e-mail", wxOK | wxICON_INFORMATION, this);
 }
 
 void FrameCadastroEmpresa::ConferirRegime(const Json& registro) const

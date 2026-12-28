@@ -31,6 +31,10 @@ class wxScrolledWindow;
 // editavel. Campo null, nesse caso, aparece vazio. O valor de um campo com mascara
 // sai sem os sinais dela, a nao ser que ja estivesse com eles nos dados.
 //
+// Um campo com "visivel_se" so aparece conforme o valor de outro (ver ClassEstrutura), e os que
+// ficam se juntam nas linhas. O que some mantem na tela o que tinha, para voltar igual, mas sai
+// vazio em LerDados().
+//
 // Um campo do tipo arquivo so mostra o tamanho dele, com os botoes Escolher e Remover. A lista
 // com um campo do tipo imagem mostra, ao lado da tabela, a do item do cursor, e tem o botao
 // Incluir Arquivos, que faz um item de cada um. Com "posicao", a lista tem Subir e Descer.
@@ -65,6 +69,17 @@ public:
     // Busca no banco o conteudo das imagens. Vale tambem para os itens que forem abertos.
     void SetLerArquivo(JSONCtrl::FuncaoLerArquivo funcao);
 
+    // Para uma tela preparar o formulario dos itens de uma lista. "lista" e o caminho dela, a partir
+    // do formulario que a mostra. Valem tambem para as listas dentro dos itens.
+    struct FuncoesItem
+    {
+        // Item novo ou ja existente, antes de aparecer: para por o que os campos dele usam.
+        std::function<void(const Json::json_pointer& lista, Json& item)> preparar;
+        // Formulario ja aberto: para usar AoMudar(), Preencher() e outros.
+        std::function<void(const Json::json_pointer& lista, PanelJson& formulario)> aberto;
+    };
+    void SetFuncoesItem(FuncoesItem funcoes) { funcoes_item = std::move(funcoes); }
+
     // titulo da nome a tabela quando os dados sao uma lista. Lanca ERPException
     // se eles nao forem um objeto nem uma lista.
     // estrutura descreve estes dados; null abre sem ela.
@@ -79,6 +94,10 @@ public:
 
     // Chama a funcao a cada alteracao nos campos ou em um item da tabela.
     void AoAlterar(std::function<void(void)> funcao) { ao_alterar = std::move(funcao); }
+
+    // Chama a funcao quando a pessoa muda um campo, com o caminho dele, ou os itens de uma lista, com o
+    // dela. Em um texto, a cada letra.
+    void AoMudar(std::function<void(const Json::json_pointer&)> funcao) { ao_mudar = std::move(funcao); }
 
     // Chama a funcao quando o foco sai de um campo, com o caminho dele. O foco ainda esta
     // mudando: use CallAfter() para mostrar uma mensagem.
@@ -106,6 +125,15 @@ public:
     Json LerCampo(const Json::json_pointer& caminho);
     // Troca o valor de um campo, como se a pessoa tivesse digitado, mas sem chamar AoAlterar.
     void Preencher(const Json::json_pointer& caminho, const Json& valor);
+    // Todos os dados como estao na tela, para um calculo: um campo invalido, ou requerido e ainda vazio, sai
+    // vazio. Nao confere nem muda nada.
+    Json LerTela(void) const;
+    // Preenche o que for diferente de LerTela(), inclusive os campos ocultos, que so mudam nos dados. As
+    // listas ficam como estao: ver AtualizarItens().
+    void PreencherTela(const Json& novos);
+    // Troca os valores dos itens de uma lista, sem incluir nem tirar nenhum, e sem chamar AoAlterar.
+    // Para o que o programa calcula neles.
+    void AtualizarItens(const Json::json_pointer& caminho, const Json& itens);
     // Escolhe a opcao com este valor em um campo do tipo lista fechada, sem chamar AoAlterar.
     void EscolherOpcao(const Json::json_pointer& caminho, const Json& valor);
     // Texto apagado que aparece no campo enquanto ele esta vazio.
@@ -117,6 +145,8 @@ public:
 
     // Impede a digitacao neste campo, mesmo com a edicao liberada.
     void Bloquear(const Json::json_pointer& caminho);
+    // Muda a cor do nome dos campos em que a funcao devolver true, e volta a dos outros.
+    void Destacar(const std::function<bool(const Json::json_pointer&)>& destacado);
 
     // Caminho do campo que esta com o foco: a tabela do banco, se a estrutura
     // tiver, e os niveis do JSON, como em "pessoa.endereco.rua" ou, em uma lista,
@@ -141,7 +171,7 @@ public:
 
     // Deixa a janela do tamanho do formulario, sem passar da tela; o que nao
     // couber rola. "extra" e o espaco dos outros controles da janela.
-    void AjustarJanela(wxTopLevelWindow* janela, const wxSize& extra) const;
+    void AjustarJanela(wxTopLevelWindow* janela, const wxSize& extra);
 
 private:
     struct Campo
@@ -149,12 +179,29 @@ private:
         Json* valor;        // nos dados
         JSONCtrl* controle;
         wxString buscado;   // ultimo texto que passou pela "busca"
+        std::string pasta;  // caminho do objeto em que ele esta, com a barra no fim
+        std::string chave;  // nome no JSON
+        wxWindow* rotulo;    // o controle, se ele ja mostra o nome
+        bool visivel = true; // conforme o "visivel_se"
+    };
+    // Os campos de um objeto, para distribuir de novo nas linhas quando um aparece ou some.
+    struct Linhas
+    {
+        struct Celula
+        {
+            size_t campo;    // em "campos"
+            wxSizer* coluna; // com o rotulo e o controle; nulo se o controle ja mostra o nome
+            int tamanho;     // em caracteres
+        };
+        wxBoxSizer* sizer; // uma linha em cada item
+        std::vector<Celula> celulas;
     };
     struct Tabela
     {
         Json* lista;
         const Json* no; // atributos na estrutura
         wxString nome;
+        Json::json_pointer caminho;
         Grid* grid;
         std::vector<std::string> chaves; // um campo por coluna
         bool coluna_item;                // a primeira coluna mostra o item inteiro
@@ -173,15 +220,20 @@ private:
     bool edicao = true;
     std::function<void(void)> ao_alterar;
     std::function<void(const Json::json_pointer&)> ao_sair;
+    std::function<void(const Json::json_pointer&)> ao_mudar;
     wxScrolledWindow* m_rolagem;
     std::vector<Campo> campos;
     std::vector<Tabela> tabelas;
+    std::vector<Linhas> areas;
     wxNotebook* m_abas = nullptr;
     std::map<int, wxWeakRef<FrameJson>> itens_abertos; // pelo id do item
     int proximo_id = 0;
     FuncoesLookup lookups;
     FuncaoBuscar buscar;
     JSONCtrl::FuncaoLerArquivo ler_arquivo;
+    FuncoesItem funcoes_item;
+    wxTopLevelWindow* ajustada = nullptr; // janela que cresce se aparecerem mais campos
+    wxSize extra_da_janela;
     struct Ajuda
     {
         const Json* no;   // atributos na estrutura
@@ -195,8 +247,15 @@ private:
     void CriarCampos(wxWindow* painel, wxSizer* sizer, Json& objeto, const Json& no, const wxString& prefixo);
     void CriarAbas(wxWindow* painel, wxSizer* sizer, Json& objeto, const Json& no, const wxString& prefixo);
     void CriarFormulario(wxWindow* painel, wxSizer* sizer, Json& objeto, const Json& no, const wxString& prefixo);
-    void CriarTabela(wxWindow* painel, wxSizer* sizer, Json& lista, const Json& no, const wxString& nome);
+    void CriarTabela(wxWindow* painel, wxSizer* sizer, Json& lista, const Json& no, const wxString& nome,
+        const Json::json_pointer& caminho);
     Campo* Procurar(const Json::json_pointer& caminho);
+    static Json ValorDaTela(const Campo& campo); // vazio se nao aparece. Lanca ERPException se for invalido
+    void Distribuir(const Linhas& area); // poe nas linhas os campos que aparecem
+    bool AtenderCondicao(const Campo& campo) const; // o "visivel_se" dele
+    wxString ValorParaCondicao(const std::string& pasta, const std::string& nome) const; // vazio se nao aparece
+    void AtualizarVisiveis(void);
+    wxSize TamanhoDaJanela(const wxTopLevelWindow* janela) const;
     JSONCtrl* CriarLookup(wxWindow* painel, const JSONCtrl::Campo& campo, const Json& valor);
     void Buscar(const Json& no, const Json::json_pointer& caminho); // "no" e o objeto do campo
     // Ao seguir de um cpf-cnpj ou de uma data invalida para outro campo, avisa e volta para ele.
@@ -224,5 +283,6 @@ private:
     void MostrarItem(size_t indice_tabela, int id, const wxString& titulo, const Json& item);
     void SalvarItem(size_t indice_tabela, int id, const Json& item);
     void MarcarAlterado(void);
+    void MudouLista(size_t indice_tabela);
     void OnTecla(wxKeyEvent& event);
 };

@@ -44,11 +44,13 @@ enum IdMenu
     ID_Lotes,
     ID_MovimentosEstoque,
     ID_SaldoEstoque,
+    ID_NotasFiscais,
     ID_Produtos,
     ID_CEST,
     ID_IPI,
     ID_PisCofins,
     ID_PovoarAleatorio,
+    ID_ConversorNFe,
     ID_Ajuda
 };
 
@@ -60,6 +62,7 @@ struct ItemMenu
     int id = wxID_NONE;          // comando; um item com "itens" nao tem
     std::vector<ItemMenu> itens;
     bool liberado = false;       // novo, entra habilitado nos grupos ja gravados: nao da acesso a dados
+    bool so_permissao = false;   // algo que se faz dentro de uma tela: aparece nas permissoes, e nao no menu
 };
 
 // Menu do sistema. A janela principal e as permissoes usam esta mesma lista:

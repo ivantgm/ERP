@@ -84,7 +84,7 @@
         },
         "fiscal": {
             "caption": "Fiscal",
-            "hint": "Dados para emitir a NF-e e a NFC-e, e o certificado digital da empresa.",
+            "hint": "Regime tributário da empresa e o que muda no cálculo dos impostos das notas.",
             "tipo": "objeto",
             "campos": {
                 "crt": {
@@ -143,129 +143,24 @@
                         "coluna": "regime_ibs_cbs"
                     }
                 },
-                "utiliza_nfe": {
-                    "nova_linha": true,
-                    "caption": "Utiliza NF-e",
-                    "hint": "Marque se a empresa emite NF-e, a nota fiscal eletrônica.",
+                "icms_sem_ibs_cbs": {
+                    "caption": "ICMS sem IBS e CBS na base",
+                    "hint": "Marque só com orientação do contador, como em uma decisão da Justiça. Os estados entendem que o IBS e a CBS cobrados entram na base do ICMS, e o ERP calcula assim.",
                     "tipo": "sim_nao",
                     "editavel": true,
                     "na_pesquisa": false,
                     "banco": {
-                        "coluna": "utiliza_nfe"
+                        "coluna": "icms_sem_ibs_cbs"
                     }
                 },
-                "numero_ult_nfe": {
-                    "caption": "Último número NF-e",
-                    "hint": "Número da última NF-e emitida nesta série. A próxima usa o número seguinte.",
-                    "tipo": "inteiro",
-                    "editavel": true,
-                    "tamanho_maximo": 9,
-                    "na_pesquisa": false,
-                    "banco": {
-                        "coluna": "numero_ult_nfe"
-                    }
-                },
-                "serie_nfe": {
-                    "caption": "Série NF-e",
-                    "hint": "Série da NF-e, de 0 a 999.",
-                    "tipo": "inteiro",
-                    "editavel": true,
-                    "tamanho_maximo": 3,
-                    "na_pesquisa": false,
-                    "banco": {
-                        "coluna": "serie_nfe"
-                    }
-                },
-                "homologacao": {
-                    "caption": "Homologação",
-                    "hint": "Marque para usar o ambiente de testes da Sefaz, em que as notas não têm valor fiscal. Desmarcado, usa o de produção.",
+                "preco_com_ibs_cbs": {
+                    "caption": "Preço de venda já tem IBS e CBS",
+                    "hint": "Marque se o preço de venda dos produtos é o que o cliente paga. O ERP tira o IBS e a CBS de dentro dele. Desmarcado, eles são somados ao preço. Só faz diferença nas notas a partir de 01/03/2027, quando os dois passam a ser cobrados.",
                     "tipo": "sim_nao",
                     "editavel": true,
                     "na_pesquisa": false,
                     "banco": {
-                        "coluna": "homologacao"
-                    }
-                },
-                "forma_emissao": {
-                    "caption": "Forma de emissão",
-                    "hint": "Normal é a do dia a dia. SVC-AN e SVC-RS são as contingências, para quando a Sefaz do estado está fora do ar.",
-                    "tipo": "lista_fechada",
-                    "editavel": true,
-                    "na_pesquisa": false,
-                    "opcoes": [
-                        {
-                            "valor": "1",
-                            "caption": "Normal"
-                        },
-                        {
-                            "valor": "6",
-                            "caption": "SVC-AN"
-                        },
-                        {
-                            "valor": "7",
-                            "caption": "SVC-RS"
-                        }
-                    ],
-                    "banco": {
-                        "coluna": "forma_emissao"
-                    }
-                },
-                "utiliza_nfce": {
-                    "nova_linha": true,
-                    "caption": "Utiliza NFC-e",
-                    "hint": "Marque se a empresa emite NFC-e, a nota fiscal do consumidor.",
-                    "tipo": "sim_nao",
-                    "editavel": true,
-                    "na_pesquisa": false,
-                    "banco": {
-                        "coluna": "utiliza_nfce"
-                    }
-                },
-                "numero_ult_nfce": {
-                    "caption": "Último número NFC-e",
-                    "hint": "Número da última NFC-e emitida nesta série. A próxima usa o número seguinte.",
-                    "tipo": "inteiro",
-                    "editavel": true,
-                    "tamanho_maximo": 9,
-                    "na_pesquisa": false,
-                    "banco": {
-                        "coluna": "numero_ult_nfce"
-                    }
-                },
-                "serie_nfce": {
-                    "caption": "Série NFC-e",
-                    "hint": "Série da NFC-e, de 0 a 999.",
-                    "tipo": "inteiro",
-                    "editavel": true,
-                    "tamanho_maximo": 3,
-                    "na_pesquisa": false,
-                    "banco": {
-                        "coluna": "serie_nfce"
-                    }
-                },
-                "senha_pfx": {
-                    "nova_linha": true,
-                    "caption": "Senha do certificado",
-                    "hint": "Senha do arquivo PFX. É gravada criptografada e não aparece depois. Ao editar, deixe em branco para manter a atual.",
-                    "tipo": "senha",
-                    "editavel": true,
-                    "recuperavel": true,
-                    "tamanho_maximo": 100,
-                    "banco": {
-                        "coluna": "senha_pfx"
-                    }
-                },
-                "pfx": {
-                    "caption": "Certificado (PFX)",
-                    "hint": "Arquivo do certificado digital A1, com extensão .pfx ou .p12. Ele fica guardado no banco de dados. Remover tira também a senha.",
-                    "tipo": "arquivo",
-                    "editavel": true,
-                    "extensoes": [
-                        "pfx",
-                        "p12"
-                    ],
-                    "banco": {
-                        "coluna": "pfx"
+                        "coluna": "preco_com_ibs_cbs"
                     }
                 },
                 "simples": {
@@ -424,6 +319,323 @@
                         "gravar": "tabela",
                         "tabela": "empresa_ie_st",
                         "ligacao": "id_empresa"
+                    }
+                }
+            }
+        },
+        "emissao": {
+            "caption": "Emissão de notas",
+            "hint": "Dados para emitir a NF-e e a NFC-e, e o certificado digital da empresa.",
+            "tipo": "objeto",
+            "campos": {
+                "utiliza_nfe": {
+                    "caption": "Utiliza NF-e",
+                    "hint": "Marque se a empresa emite NF-e, a nota fiscal eletrônica.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "utiliza_nfe"
+                    }
+                },
+                "numero_ult_nfe": {
+                    "caption": "Último número NF-e",
+                    "hint": "Número da última NF-e emitida nesta série. A próxima usa o número seguinte.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "tamanho_maximo": 9,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "numero_ult_nfe"
+                    }
+                },
+                "serie_nfe": {
+                    "caption": "Série NF-e",
+                    "hint": "Série da NF-e, de 0 a 999.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "tamanho_maximo": 3,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "serie_nfe"
+                    }
+                },
+                "homologacao": {
+                    "caption": "Homologação",
+                    "hint": "Marque para usar o ambiente de testes da Sefaz, em que as notas não têm valor fiscal. Desmarcado, usa o de produção.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "homologacao"
+                    }
+                },
+                "forma_emissao": {
+                    "caption": "Forma de emissão",
+                    "hint": "Normal é a do dia a dia. SVC-AN e SVC-RS são as contingências, para quando a Sefaz do estado está fora do ar.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "opcoes": [
+                        {
+                            "valor": "1",
+                            "caption": "Normal"
+                        },
+                        {
+                            "valor": "6",
+                            "caption": "SVC-AN"
+                        },
+                        {
+                            "valor": "7",
+                            "caption": "SVC-RS"
+                        }
+                    ],
+                    "banco": {
+                        "coluna": "forma_emissao"
+                    }
+                },
+                "utiliza_nfce": {
+                    "nova_linha": true,
+                    "caption": "Utiliza NFC-e",
+                    "hint": "Marque se a empresa emite NFC-e, a nota fiscal do consumidor.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "utiliza_nfce"
+                    }
+                },
+                "numero_ult_nfce": {
+                    "caption": "Último número NFC-e",
+                    "hint": "Número da última NFC-e emitida nesta série. A próxima usa o número seguinte.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "tamanho_maximo": 9,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "numero_ult_nfce"
+                    }
+                },
+                "serie_nfce": {
+                    "caption": "Série NFC-e",
+                    "hint": "Série da NFC-e, de 0 a 999.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "tamanho_maximo": 3,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "serie_nfce"
+                    }
+                },
+                "senha_pfx": {
+                    "nova_linha": true,
+                    "caption": "Senha do certificado",
+                    "hint": "Senha do arquivo PFX. É gravada criptografada e não aparece depois. Ao editar, deixe em branco para manter a atual.",
+                    "tipo": "senha",
+                    "editavel": true,
+                    "recuperavel": true,
+                    "tamanho_maximo": 100,
+                    "banco": {
+                        "coluna": "senha_pfx"
+                    }
+                },
+                "pfx": {
+                    "caption": "Certificado (PFX)",
+                    "hint": "Arquivo do certificado digital A1, com extensão .pfx ou .p12. Ele fica guardado no banco de dados. Remover tira também a senha.",
+                    "tipo": "arquivo",
+                    "editavel": true,
+                    "extensoes": [
+                        "pfx",
+                        "p12"
+                    ],
+                    "banco": {
+                        "coluna": "pfx"
+                    }
+                },
+                "simulador": {
+                    "nova_linha": true,
+                    "caption": "Simulador da Sefaz",
+                    "hint": "Endereço do MockNFe, para testar a emissão sem a Sefaz, como https://127.0.0.1:8443. Vazio, as notas vão para a Sefaz de homologação do estado.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "largura": 36,
+                    "tamanho_maximo": 100,
+                    "na_pesquisa": false,
+                    "visivel_se": {
+                        "homologacao": [
+                            true
+                        ]
+                    },
+                    "banco": {
+                        "coluna": "simulador"
+                    }
+                },
+                "simulador_certificado": {
+                    "caption": "Certificado do simulador",
+                    "hint": "O servidor.crt, que o MockNFe cria na pasta certificados, ao lado dos dados dele. É com ele que o ERP reconhece o simulador.",
+                    "tipo": "arquivo",
+                    "editavel": true,
+                    "extensoes": [
+                        "crt",
+                        "pem"
+                    ],
+                    "visivel_se": {
+                        "homologacao": [
+                            true
+                        ]
+                    },
+                    "banco": {
+                        "coluna": "simulador_certificado"
+                    }
+                }
+            }
+        },
+        "email": {
+            "caption": "Envio de e-mail",
+            "hint": "Conta de e-mail que envia as notas aos clientes. Os dados são os do provedor da conta. Depois de gravar, use o botão Testar e-mail.",
+            "tipo": "objeto",
+            "campos": {
+                "servidor": {
+                    "caption": "Servidor (SMTP)",
+                    "hint": "Endereço do servidor que envia os e-mails, como smtp.gmail.com.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "caixa": "lower",
+                    "largura": 36,
+                    "tamanho_maximo": 100,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "email_servidor"
+                    }
+                },
+                "seguranca": {
+                    "caption": "Segurança",
+                    "hint": "STARTTLS é a mais comum, na porta 587. SSL/TLS costuma ser a da porta 465. O ERP não envia sem criptografia.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "opcoes": [
+                        {
+                            "valor": "S",
+                            "caption": "STARTTLS"
+                        },
+                        {
+                            "valor": "T",
+                            "caption": "SSL/TLS"
+                        }
+                    ],
+                    "valor_inicial": "S",
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "email_seguranca"
+                    }
+                },
+                "porta": {
+                    "caption": "Porta",
+                    "hint": "Vazia, o ERP usa a 587 com STARTTLS e a 465 com SSL/TLS.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "tamanho_maximo": 5,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "email_porta"
+                    }
+                },
+                "usuario": {
+                    "caption": "Usuário",
+                    "hint": "O que o provedor pede para entrar na conta. Quase sempre é o próprio e-mail.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "largura": 36,
+                    "tamanho_maximo": 150,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "email_usuario"
+                    }
+                },
+                "senha": {
+                    "caption": "Senha do e-mail",
+                    "hint": "É gravada criptografada e não aparece depois. Ao editar, deixe em branco para manter a atual. No Gmail, a senha comum não serve: crie uma senha de app na conta do Google.",
+                    "tipo": "senha",
+                    "editavel": true,
+                    "recuperavel": true,
+                    "tamanho_maximo": 100,
+                    "banco": {
+                        "coluna": "email_senha"
+                    }
+                },
+                "remetente": {
+                    "caption": "E-mail do remetente",
+                    "hint": "Quem aparece como remetente e recebe as respostas. Vazio, é o usuário.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "caixa": "lower",
+                    "largura": 36,
+                    "tamanho_maximo": 150,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "email_remetente"
+                    }
+                },
+                "nome": {
+                    "caption": "Nome do remetente",
+                    "hint": "Vazio, é o nome da empresa.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 100,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "email_nome"
+                    }
+                },
+                "copia": {
+                    "caption": "Cópia oculta para",
+                    "hint": "E-mail que recebe uma cópia de tudo o que é enviado, como o do contador. O cliente não vê.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "caixa": "lower",
+                    "tamanho_maximo": 255,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "email_copia"
+                    }
+                },
+                "final": {
+                    "caption": "Texto no fim do e-mail",
+                    "hint": "Vai no fim de todos os e-mails, como o nome e o telefone de quem atende.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "linhas": 5,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "email_final"
+                    }
+                }
+            }
+        },
+        "logo": {
+            "caption": "Logotipo",
+            "hint": "Imagem da empresa que sai no DANFE.",
+            "tipo": "objeto",
+            "campos": {
+                "imagem": {
+                    "caption": "Logotipo",
+                    "hint": "Arquivo JPG ou PNG. No DANFE, o comprido fica em cima do nome da empresa, e o quase quadrado, ao lado.",
+                    "tipo": "imagem",
+                    "editavel": true,
+                    "extensoes": [
+                        "jpg",
+                        "jpeg",
+                        "png",
+                        "webp",
+                        "bmp",
+                        "gif"
+                    ],
+                    "banco": {
+                        "coluna": "logotipo"
                     }
                 }
             }

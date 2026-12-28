@@ -59,6 +59,7 @@ private:
     void OnLocaisEstoque(wxCommandEvent& event);
     void OnLotes(wxCommandEvent& event);
     void OnMovimentosEstoque(wxCommandEvent& event);
+    void OnNotasFiscais(wxCommandEvent& event);
     void OnSaldoEstoque(wxCommandEvent& event);
     void OnMarcas(wxCommandEvent& event);
     void OnUnidades(wxCommandEvent& event);
@@ -67,6 +68,7 @@ private:
     void OnIPI(wxCommandEvent& event);
     void OnPisCofins(wxCommandEvent& event);
     void OnPovoarAleatorio(wxCommandEvent& event);
+    void OnConversorNFe(wxCommandEvent& event);
     // Traz para frente o cadastro T, ou abre com "criar" se ele nao estiver aberto.
     template <class T>
     void AbrirCadastro(const std::function<T*(void)>& criar);

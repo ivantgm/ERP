@@ -96,7 +96,7 @@ void FrameCadastro::SetDados(const Json& dados, bool tem_registro)
     SetModo(Modo::Consulta);
 }
 
-void FrameCadastro::AdicionarBotao(const wxString& rotulo, const wxArtID& icone, std::function<void(void)> funcao)
+wxButton* FrameCadastro::AdicionarBotao(const wxString& rotulo, const wxArtID& icone, std::function<void(void)> funcao)
 {
     wxButton* botao = new wxButton(m_panelTop, wxID_ANY, rotulo);
     botao->SetBitmap(wxArtProvider::GetBitmap(icone, wxART_BUTTON, wxSize(16, 16)));
@@ -108,6 +108,7 @@ void FrameCadastro::AdicionarBotao(const wxString& rotulo, const wxArtID& icone,
     botao->Bind(wxEVT_BUTTON, [this, funcao](wxCommandEvent&) { Tentar(funcao); });
     botoes.push_back(botao);
     m_panelTop->Layout();
+    return botao;
 }
 
 void FrameCadastro::AdicionarPainel(wxWindow* painel, const std::string& campo)

@@ -1,0 +1,371 @@
+﻿#include "ClassSefaz.h"
+#include "IniciarCurl.h"
+#include "Util.h"
+#include <wx/log.h>
+#include <wx/mstream.h>
+#include <wx/xml/xml.h>
+#include <algorithm>
+#include <iterator>
+
+static const char* const NAMESPACE = "http://www.portalfiscal.inf.br/nfe";
+static const long SEGUNDOS_CONECTAR = 20, SEGUNDOS_RESPOSTA = 90;
+static const size_t MAXIMO_RESPOSTA = 20 * 1024 * 1024;
+
+// Nome no wsdl e a operacao, na ordem de Servico.
+static const struct { const char* nome; const char* operacao; } SERVICOS[] = {
+    { "NFeStatusServico4", "nfeStatusServicoNF" }, { "NFeAutorizacao4", "nfeAutorizacaoLote" }, { "NFeConsultaProtocolo4", "nfeConsultaNF" },
+    { "NFeRecepcaoEvento4", "nfeRecepcaoEvento" } };
+
+// Enderecos de homologacao da NF-e, conferidos em 28/12/2026 com as paginas das Secretarias de SP, PE e GO e com a
+// lista do projeto sped-nfe. Os caminhos seguem a ordem de Servico.
+struct Autorizador
+{
+    const char* ufs;
+    const char* endereco;
+    const char* caminhos[4];
+};
+static const char* const CAMINHOS_SVRS[] = { "/ws/NfeStatusServico/NfeStatusServico4.asmx", "/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
+    "/ws/NfeConsulta/NfeConsulta4.asmx", "/ws/recepcaoevento/recepcaoevento4.asmx" };
+static const Autorizador AUTORIZADORES[] = {
+    { "AM", "https://homnfe.sefaz.am.gov.br/services2/services", { "/NfeStatusServico4", "/NfeAutorizacao4", "/NfeConsulta4",
+        "/RecepcaoEvento4" } },
+    { "BA", "https://hnfe.sefaz.ba.gov.br/webservices", { "/NFeStatusServico4/NFeStatusServico4.asmx",
+        "/NFeAutorizacao4/NFeAutorizacao4.asmx", "/NFeConsultaProtocolo4/NFeConsultaProtocolo4.asmx",
+        "/NFeRecepcaoEvento4/NFeRecepcaoEvento4.asmx" } },
+    { "GO", "https://homolog.sefaz.go.gov.br/nfe/services", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
+        "/NFeRecepcaoEvento4" } },
+    { "MG", "https://hnfe.fazenda.mg.gov.br/nfe2/services", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
+        "/NFeRecepcaoEvento4" } },
+    { "MS", "https://hom.nfe.sefaz.ms.gov.br/ws", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
+        "/NFeRecepcaoEvento4" } },
+    { "MT", "https://homologacao.sefaz.mt.gov.br/nfews/v2/services", { "/NfeStatusServico4", "/NfeAutorizacao4", "/NfeConsulta4",
+        "/RecepcaoEvento4" } },
+    { "PE", "https://nfehomolog.sefaz.pe.gov.br/nfe-service/services", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
+        "/NFeRecepcaoEvento4" } },
+    { "PR", "https://homologacao.nfe.sefa.pr.gov.br/nfe", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
+        "/NFeRecepcaoEvento4" } },
+    { "RS", "https://nfe-homologacao.sefazrs.rs.gov.br", { CAMINHOS_SVRS[0], CAMINHOS_SVRS[1], CAMINHOS_SVRS[2], CAMINHOS_SVRS[3] } },
+    { "SP", "https://homologacao.nfe.fazenda.sp.gov.br/ws", { "/nfestatusservico4.asmx", "/nfeautorizacao4.asmx",
+        "/nfeconsultaprotocolo4.asmx", "/nferecepcaoevento4.asmx" } },
+    { "MA", "https://hom.sefazvirtual.fazenda.gov.br", { "/NFeStatusServico4/NFeStatusServico4.asmx",
+        "/NFeAutorizacao4/NFeAutorizacao4.asmx", "/NFeConsultaProtocolo4/NFeConsultaProtocolo4.asmx",
+        "/NFeRecepcaoEvento4/NFeRecepcaoEvento4.asmx" } },
+    { "AC AL AP CE DF ES PA PB PI RJ RN RO RR SC SE TO", "https://nfe-homologacao.svrs.rs.gov.br",
+        { CAMINHOS_SVRS[0], CAMINHOS_SVRS[1], CAMINHOS_SVRS[2], CAMINHOS_SVRS[3] } },
+};
+
+static const std::pair<const char*, int> CODIGOS_UF[] = { { "RO", 11 }, { "AC", 12 }, { "AM", 13 }, { "RR", 14 }, { "PA", 15 }, { "AP", 16 },
+    { "TO", 17 }, { "MA", 21 }, { "PI", 22 }, { "CE", 23 }, { "RN", 24 }, { "PB", 25 }, { "PE", 26 }, { "AL", 27 }, { "SE", 28 }, { "BA", 29 },
+    { "MG", 31 }, { "ES", 32 }, { "RJ", 33 }, { "SP", 35 }, { "PR", 41 }, { "SC", 42 }, { "RS", 43 }, { "MS", 50 }, { "MT", 51 }, { "GO", 52 },
+    { "DF", 53 } };
+
+ClassSefaz::ClassSefaz(ClassDatabase& database, const wxString& empresa, const Executor& executor)
+    : database(database), executor(executor), empresa(empresa)
+{
+    const DataSet dados = database.Execute("SELECT homologacao, forma_emissao, HEX(pfx), senha_pfx, simulador, HEX(simulador_certificado) "
+        "FROM empresa WHERE id_pessoa = " + database.Escapar(empresa));
+    if (dados.linhas.empty()) {
+        throw ERPException(L"A empresa da nota não foi encontrada.");
+    }
+    const std::vector<wxString>& linha = dados.linhas[0];
+    const auto faltando = [](const wxString& texto) { return ERPException(texto + L" Acerte na aba Emissão de notas do cadastro da empresa."); };
+    if (linha[0] != "1") {
+        throw faltando(L"O ERP ainda só emite notas de teste, em homologação, e a empresa está em produção.");
+    }
+    if (!linha[1].empty() && linha[1] != "1") {
+        throw faltando(L"O ERP ainda não emite em contingência. A forma de emissão precisa ser Normal.");
+    }
+    if (linha[2].empty()) {
+        throw faltando(L"A empresa está sem o certificado digital, que assina a nota.");
+    }
+    const DataSet endereco = database.Execute("SELECT m.uf FROM pessoa_endereco e JOIN municipio m ON m.id = e.id_municipio "
+        "WHERE e.u_delete IS NULL AND e.id_pessoa = " + database.Escapar(empresa) + " ORDER BY e.padrao DESC, e.id LIMIT 1");
+    if (endereco.linhas.empty()) {
+        throw ERPException(L"A empresa está sem o município no endereço, e é o estado que diz qual Sefaz recebe a nota.");
+    }
+    uf = endereco.linhas[0][0];
+    simulador = linha[4];
+    while (simulador.EndsWith("/")) {
+        simulador.RemoveLast();
+    }
+    confiar = DeHexadecimal(linha[5]);
+    certificado = std::make_unique<ClassCertificado>(linha[2], linha[3].empty() ? wxString() : Decifrar(linha[3]));
+    certificado->ConferirValidade();
+}
+
+int ClassSefaz::CodigoUF(void) const
+{
+    const auto codigo = std::find_if(std::begin(CODIGOS_UF), std::end(CODIGOS_UF), [&](const auto& par) { return uf == par.first; });
+    if (codigo == std::end(CODIGOS_UF)) {
+        throw ERPException(wxString::Format(L"O estado \"%s\", do endereço da empresa, não emite NF-e.", uf));
+    }
+    return codigo->second;
+}
+
+wxString ClassSefaz::Endereco(Servico servico) const
+{
+    const int qual = static_cast<int>(servico);
+    if (!simulador.empty()) {
+        return simulador + CAMINHOS_SVRS[qual];
+    }
+    for (const Autorizador& autorizador : AUTORIZADORES) {
+        if (wxString(autorizador.ufs).Contains(uf)) {
+            return wxString(autorizador.endereco) + autorizador.caminhos[qual];
+        }
+    }
+    throw ERPException(wxString::Format(L"O ERP não tem o endereço da Sefaz do estado \"%s\".", uf));
+}
+
+// ---- Servicos
+
+ClassSefaz::Resposta ClassSefaz::Status(void)
+{
+    return Chamar(Servico::Status, std::string("<consStatServ xmlns=\"") + NAMESPACE + "\" versao=\"4.00\"><tpAmb>" +
+        std::to_string(Ambiente()) + "</tpAmb><cUF>" + std::to_string(CodigoUF()) + "</cUF><xServ>STATUS</xServ></consStatServ>", wxString());
+}
+
+ClassSefaz::Resposta ClassSefaz::Autorizar(const std::string& nfe, const wxString& nota)
+{
+    // Uma nota por lote, com a resposta na mesma conexao (indSinc 1).
+    return Chamar(Servico::Autorizacao, std::string("<enviNFe xmlns=\"") + NAMESPACE + "\" versao=\"4.00\"><idLote>" +
+        nota.utf8_string() + "</idLote><indSinc>1</indSinc>" + nfe + "</enviNFe>", nota);
+}
+
+ClassSefaz::Resposta ClassSefaz::Consultar(const wxString& chave, const wxString& nota)
+{
+    return Chamar(Servico::Consulta, std::string("<consSitNFe xmlns=\"") + NAMESPACE + "\" versao=\"4.00\"><tpAmb>" +
+        std::to_string(Ambiente()) + "</tpAmb><xServ>CONSULTAR</xServ><chNFe>" + chave.utf8_string() + "</chNFe></consSitNFe>", nota);
+}
+
+ClassSefaz::Resposta ClassSefaz::Evento(const std::string& evento, const wxString& lote, const wxString& nota)
+{
+    return Chamar(Servico::Evento, Lote(evento, lote.utf8_string()), nota);
+}
+
+std::string ClassSefaz::Lote(const std::string& evento, const std::string& id)
+{
+    return std::string("<envEvento xmlns=\"") + NAMESPACE + "\" versao=\"1.00\"><idLote>" + id + "</idLote>" + evento + "</envEvento>";
+}
+
+wxString ClassSefaz::Resposta::Texto(void) const
+{
+    return !erro.empty() ? erro : wxString::Format("%d - %s", cstat, xmotivo);
+}
+
+// ---- XML da resposta. O texto original e preservado, porque o protocolo vai junto com a nota como veio.
+
+std::string ClassSefaz::Elemento(const std::string& xml, const std::string& nome)
+{
+    for (size_t inicio = xml.find('<'); inicio != std::string::npos; inicio = xml.find('<', inicio + 1)) {
+        const size_t fim = xml.find_first_of(" \t\r\n/>", inicio + 1);
+        if (fim == std::string::npos) {
+            break;
+        }
+        const std::string tag = xml.substr(inicio + 1, fim - inicio - 1); // com o prefixo, se tiver
+        const size_t dois_pontos = tag.find(':');
+        if (tag.substr(dois_pontos == std::string::npos ? 0 : dois_pontos + 1) != nome) {
+            continue;
+        }
+        const size_t abre = xml.find('>', fim);
+        if (abre != std::string::npos && xml[abre - 1] == '/') {
+            return xml.substr(inicio, abre + 1 - inicio);
+        }
+        const size_t fecha = xml.find("</" + tag + ">", fim);
+        return fecha == std::string::npos ? std::string() : xml.substr(inicio, fecha + tag.length() + 3 - inicio);
+    }
+    return std::string();
+}
+
+static wxString SemEscapes(const std::string& texto)
+{
+    wxString limpo = wxString::FromUTF8(texto);
+    if (limpo.empty() && !texto.empty()) {
+        limpo = wxString(texto.c_str(), wxConvISO8859_1);
+    }
+    for (const auto& par : { std::make_pair("&lt;", "<"), std::make_pair("&gt;", ">"), std::make_pair("&quot;", "\""),
+            std::make_pair("&apos;", "'"), std::make_pair("&amp;", "&") }) {
+        limpo.Replace(par.first, par.second);
+    }
+    return limpo.Strip(wxString::both);
+}
+
+wxString ClassSefaz::Tag(const std::string& xml, const std::string& nome)
+{
+    const std::string elemento = Elemento(xml, nome);
+    const size_t inicio = elemento.find('>'), fim = elemento.rfind("</");
+    return inicio == std::string::npos || fim == std::string::npos || fim < inicio ? wxString() :
+        SemEscapes(elemento.substr(inicio + 1, fim - inicio - 1));
+}
+
+static bool EhXml(const std::string& texto)
+{
+    const wxLogNull sem_log;
+    wxMemoryInputStream entrada(texto.data(), texto.size());
+    return wxXmlDocument().Load(entrada);
+}
+
+// ---- Conexao
+
+struct ClassSefaz::Conexao // tudo o que a outra thread usa
+{
+    std::string url, acao, pedido, pfx, senha, confiar;
+    bool local = false;
+    std::string resposta;
+    long http = 0;
+    int codigo = 0; // CURLcode
+    std::string detalhe;
+    bool enviou = false;
+};
+
+static size_t Receber(char* dados, size_t um, size_t quantos, void* destino)
+{
+    std::string& resposta = *static_cast<std::string*>(destino);
+    if (resposta.size() + um * quantos > MAXIMO_RESPOSTA) {
+        return 0; // interrompe
+    }
+    resposta.append(dados, um * quantos);
+    return um * quantos;
+}
+
+// Chamada depois de conectar e combinar a criptografia, logo antes de enviar.
+static int AoEnviar(void* enviou, char*, char*, int, int)
+{
+    *static_cast<bool*>(enviou) = true;
+    return CURL_PREREQFUNC_OK;
+}
+
+void ClassSefaz::Conectar(Conexao& conexao)
+{
+    const std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> curl(curl_easy_init(), &curl_easy_cleanup);
+    curl_slist* lista = curl_slist_append(nullptr, ("Content-Type: application/soap+xml; charset=utf-8; action=\"" + conexao.acao + "\"").c_str());
+    lista = curl_slist_append(lista, "Expect:"); // o corpo vai direto, sem esperar o servidor pedir
+    const std::unique_ptr<curl_slist, decltype(&curl_slist_free_all)> cabecalhos(lista, &curl_slist_free_all);
+    if (!curl || !cabecalhos) {
+        conexao.codigo = CURLE_FAILED_INIT;
+        return;
+    }
+    char detalhe[CURL_ERROR_SIZE] = {};
+    const auto bloco = [](const std::string& texto) {
+        return curl_blob{ const_cast<char*>(texto.data()), texto.size(), CURL_BLOB_NOCOPY };
+    };
+    const curl_blob certificado = bloco(conexao.pfx), confiar = bloco(conexao.confiar);
+    curl_easy_setopt(curl.get(), CURLOPT_ERRORBUFFER, detalhe);
+    curl_easy_setopt(curl.get(), CURLOPT_URL, conexao.url.c_str());
+    curl_easy_setopt(curl.get(), CURLOPT_PROTOCOLS_STR, "https"); // nunca sem criptografia
+    curl_easy_setopt(curl.get(), CURLOPT_SSLVERSION, static_cast<long>(CURL_SSLVERSION_TLSv1_2));
+    curl_easy_setopt(curl.get(), CURLOPT_SSLCERT_BLOB, &certificado);
+    curl_easy_setopt(curl.get(), CURLOPT_SSLCERTTYPE, "P12");
+    curl_easy_setopt(curl.get(), CURLOPT_KEYPASSWD, conexao.senha.c_str());
+    if (!conexao.confiar.empty()) {
+        curl_easy_setopt(curl.get(), CURLOPT_CAINFO_BLOB, &confiar);
+    }
+    if (conexao.local) {
+        curl_easy_setopt(curl.get(), CURLOPT_NOPROXY, "*");
+    }
+    curl_easy_setopt(curl.get(), CURLOPT_SSL_OPTIONS, static_cast<long>(CURLSSLOPT_NATIVE_CA)); // no Windows, as autoridades dele
+    curl_easy_setopt(curl.get(), CURLOPT_HTTPHEADER, cabecalhos.get());
+    curl_easy_setopt(curl.get(), CURLOPT_POSTFIELDSIZE_LARGE, static_cast<curl_off_t>(conexao.pedido.size()));
+    curl_easy_setopt(curl.get(), CURLOPT_POSTFIELDS, conexao.pedido.data());
+    curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, &Receber);
+    curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, &conexao.resposta);
+    curl_easy_setopt(curl.get(), CURLOPT_PREREQFUNCTION, &AoEnviar);
+    curl_easy_setopt(curl.get(), CURLOPT_PREREQDATA, &conexao.enviou);
+    curl_easy_setopt(curl.get(), CURLOPT_CONNECTTIMEOUT, SEGUNDOS_CONECTAR);
+    curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, SEGUNDOS_RESPOSTA);
+    curl_easy_setopt(curl.get(), CURLOPT_NOSIGNAL, 1L); // roda em outra thread
+    conexao.codigo = curl_easy_perform(curl.get());
+    conexao.detalhe = detalhe;
+    curl_easy_getinfo(curl.get(), CURLINFO_RESPONSE_CODE, &conexao.http);
+}
+
+static wxString Falha(int codigo, bool enviou, const std::string& detalhe)
+{
+    wxString texto;
+    switch (codigo) {
+    case CURLE_COULDNT_RESOLVE_HOST:
+    case CURLE_COULDNT_RESOLVE_PROXY:
+        texto = L"Não foi possível encontrar o servidor da Sefaz. Confira se este computador está com internet.";
+        break;
+    case CURLE_COULDNT_CONNECT:
+        texto = L"Não foi possível conectar com a Sefaz.";
+        break;
+    case CURLE_OPERATION_TIMEDOUT:
+        texto = L"A Sefaz demorou demais para responder.";
+        break;
+    case CURLE_PEER_FAILED_VERIFICATION:
+    case CURLE_SSL_CACERT_BADFILE:
+    case CURLE_SSL_ISSUER_ERROR:
+        texto = L"O certificado do servidor não é reconhecido por este computador, e nada foi enviado.";
+        break;
+    case CURLE_SSL_CERTPROBLEM:
+        texto = L"O certificado digital da empresa não pôde ser usado na conexão.";
+        break;
+    default:
+        texto = enviou ? L"A conexão com a Sefaz caiu antes da resposta." : L"Não foi possível abrir a conexão segura com a Sefaz.";
+    }
+    return detalhe.empty() ? texto : texto + " (" + wxString(detalhe.c_str(), wxConvWhateverWorks) + ")"; // o do Windows nao vem em UTF-8
+}
+
+ClassSefaz::Resposta ClassSefaz::Chamar(Servico servico, const std::string& xml, const wxString& nota)
+{
+    IniciarCurl();
+    const auto& dele = SERVICOS[static_cast<int>(servico)];
+    const std::string wsdl = std::string(NAMESPACE) + "/wsdl/" + dele.nome;
+    Conexao conexao;
+    conexao.url = Endereco(servico).utf8_string();
+    conexao.acao = wsdl + "/" + dele.operacao;
+    conexao.pedido = "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><soap:Body>"
+        "<nfeDadosMsg xmlns=\"" + wsdl + "\">" + xml + "</nfeDadosMsg></soap:Body></soap:Envelope>";
+    conexao.pfx = certificado->PFX();
+    conexao.senha = certificado->Senha();
+    conexao.confiar = simulador.empty() ? std::string() : confiar;
+    conexao.local = !simulador.empty();
+
+    const wxString usuario = database.Usuario() ? wxString::Format("%lld", database.Usuario()) : wxString("NULL");
+    database.Execute("INSERT INTO webservice_log(id_empresa, id_nota_fiscal, servico, ambiente, url, ts_request, xml_request, u_insert, ts_insert) "
+        "VALUES(" + database.Escapar(empresa) + ", " + (nota.empty() ? wxString("NULL") : database.Escapar(nota)) + ", " +
+        database.Escapar(dele.nome) + ", " + wxString::Format("%d", Ambiente()) + ", " + database.Escapar(wxString::FromUTF8(conexao.url)) + ", " +
+        database.SqlAgora() + ", X'" + ParaHexadecimal(conexao.pedido) + "', " + usuario + ", " + database.SqlAgora() + ")");
+    const wxString log = wxString::Format("%lld", database.UltimoId());
+
+    const auto trabalho = [&conexao] { Conectar(conexao); };
+    if (executor) {
+        executor(trabalho);
+    }
+    else {
+        trabalho();
+    }
+
+    Resposta resposta;
+    resposta.enviou = conexao.enviou;
+    if (conexao.codigo != CURLE_OK) {
+        resposta.erro = Falha(conexao.codigo, conexao.enviou, conexao.detalhe);
+    }
+    else {
+        const std::string mensagem = Elemento(conexao.resposta, "nfeResultMsg");
+        const size_t inicio = mensagem.find('>'), fim = mensagem.rfind("</");
+        if (EhXml(conexao.resposta) && inicio != std::string::npos && fim != std::string::npos && fim > inicio) {
+            resposta.xml = mensagem.substr(inicio + 1, fim - inicio - 1);
+            // O que interessa e a nota ou o evento, e nao o lote: ele so conta se eles nem foram processados.
+            const std::string dentro = servico == Servico::Autorizacao ? Elemento(resposta.xml, "infProt") :
+                servico == Servico::Evento ? Elemento(resposta.xml, "infEvento") : std::string();
+            const std::string& onde = dentro.empty() ? resposta.xml : dentro;
+            long codigo = 0;
+            Tag(onde, "cStat").ToLong(&codigo);
+            resposta.cstat = static_cast<int>(codigo);
+            resposta.xmotivo = Tag(onde, "xMotivo");
+        }
+        if (!resposta.cstat) {
+            const wxString motivo = Tag(Elemento(conexao.resposta, "Reason"), "Text"); // soap:Fault
+            resposta.erro = conexao.http != 200 || !motivo.empty() ? wxString::Format(L"O servidor da Sefaz respondeu com o erro HTTP %ld%s.",
+                conexao.http, motivo.empty() ? wxString() : ": " + motivo) : wxString(L"A resposta da Sefaz não pôde ser entendida.");
+        }
+    }
+    database.Execute("UPDATE webservice_log SET ts_response = " + (conexao.resposta.empty() ? wxString("NULL") : database.SqlAgora()) +
+        ", xml_response = " + (conexao.resposta.empty() ? wxString("NULL") : "X'" + ParaHexadecimal(conexao.resposta) + "'") +
+        ", http_status = " + (conexao.http ? wxString::Format("%ld", conexao.http) : wxString("NULL")) +
+        ", cstat = " + (resposta.cstat ? wxString::Format("%d", resposta.cstat) : wxString("NULL")) +
+        ", xmotivo = " + (resposta.xmotivo.empty() ? wxString("NULL") : database.Escapar(resposta.xmotivo.Left(255))) +
+        ", erro = " + (resposta.erro.empty() ? wxString("NULL") : database.Escapar(resposta.erro)) + " WHERE id = " + log);
+    return resposta;
+}

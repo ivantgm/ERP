@@ -16,6 +16,7 @@ public:
     int Largura(void) const override { return maior + 5; }
     wxString Texto(void) const override { return wxString::Format("%d", GetSelection()); }
     bool Vazio(void) const override;
+    void Preencher(const Json& valor) override { Escolher(valor); }
     void Limpar(void) override { SetSelection(wxNOT_FOUND); }
 
 protected:
