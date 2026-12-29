@@ -57,7 +57,7 @@ Para usar o MySQL, crie um banco vazio e cadastre a conexão em **Configuraçõe
 
 Para emitir notas em homologação, preencha as abas Fiscal e Emissão de notas em **Cadastros > Pessoas > Empresas**, com o certificado digital A1 (arquivo PFX), e use o botão Testar Sefaz. As notas ficam em **Operações > Notas fiscais**.
 
-F1 abre a ajuda da tela. O manual está em [`manual/manual.html`](manual/manual.html), e ainda não inclui as notas fiscais: o que falta nele está em [`manual/pendente.md`](manual/pendente.md).
+F1 abre a ajuda da tela. O manual está em [`manual/manual.html`](manual/manual.html).
 
 ## Organização do código
 

@@ -24,7 +24,7 @@
   <info>
     <title>MILIOGO:ERP</title>
     <subtitle>Manual do usuário</subtitle>
-    <date>27/12/2026</date>
+    <date>29/12/2026</date>
   </info>
 
   <!-- ============================================================ -->
@@ -91,8 +91,10 @@
           <row><entry>Usuários</entry><entry><xref linkend="usuarios"/></entry></row>
           <row><entry morerows="1">Operações → Estoque</entry><entry>Movimentos de estoque</entry><entry><xref linkend="movimentos-estoque"/></entry></row>
           <row><entry>Saldo do estoque</entry><entry><xref linkend="saldo-estoque"/></entry></row>
-          <row><entry morerows="3">Ferramentas → Experimentais</entry><entry>Abrir Arquivo Json</entry><entry>Uso técnico (<xref linkend="abrir-json"/>)</entry></row>
+          <row><entry>Operações</entry><entry>Notas fiscais</entry><entry><xref linkend="notas-fiscais"/></entry></row>
+          <row><entry morerows="4">Ferramentas → Experimentais</entry><entry>Abrir Arquivo Json</entry><entry>Uso técnico (<xref linkend="abrir-json"/>)</entry></row>
           <row><entry>Abrir Cadastro Json</entry><entry>Uso técnico: testa uma tela de cadastro e não grava nada</entry></row>
+          <row><entry>Conversor de Schemas NF-e</entry><entry>Uso técnico (<xref linkend="conversor-nfe"/>)</entry></row>
           <row><entry>Estrutura Json</entry><entry>Uso técnico (<xref linkend="estrutura-json"/>)</entry></row>
           <row><entry>Povoar Aleatório</entry><entry>Uso técnico (<xref linkend="povoar-aleatorio"/>)</entry></row>
           <row><entry>Ferramentas</entry><entry>Terminal SQL</entry><entry>Uso técnico (<xref linkend="terminal-sql"/>)</entry></row>
@@ -171,7 +173,7 @@
     </section>
 
     <section xml:id="localizar">
-      <title><anchor xml:id="FramePesquisa"/><anchor xml:id="FramePesquisaGrupoUsuario"/><anchor xml:id="FramePesquisaUsuario"/><anchor xml:id="FramePesquisaUF"/><anchor xml:id="FramePesquisaMunicipio"/><anchor xml:id="FramePesquisaCEP"/><anchor xml:id="FramePesquisaGrupo"/><anchor xml:id="FramePesquisaPessoa"/><anchor xml:id="FramePesquisaCliente"/><anchor xml:id="FramePesquisaEmpresa"/><anchor xml:id="FramePesquisaFornecedor"/><anchor xml:id="FramePesquisaTransportadora"/><anchor xml:id="FramePesquisaVendedor"/><anchor xml:id="FramePesquisaCFOP"/><anchor xml:id="FramePesquisaCNAE"/><anchor xml:id="FramePesquisaCategoria"/><anchor xml:id="FramePesquisaProdutoFamilia"/><anchor xml:id="FramePesquisaUnidade"/><anchor xml:id="FramePesquisaNCM"/><anchor xml:id="FramePesquisaNaturezaOperacao"/><anchor xml:id="FramePesquisaClassTrib"/><anchor xml:id="FramePesquisaClassTribIS"/><anchor xml:id="FramePesquisaAliquotaICMS"/><anchor xml:id="FramePesquisaAliquotaIBSCBS"/><anchor xml:id="FramePesquisaFamiliaTributaria"/><anchor xml:id="FramePesquisaCEST"/><anchor xml:id="FramePesquisaIPI"/><anchor xml:id="FramePesquisaLocalEstoque"/><anchor xml:id="FramePesquisaMarca"/><anchor xml:id="FramePesquisaMovimentoEstoque"/><anchor xml:id="FramePesquisaPisCofins"/><anchor xml:id="FramePesquisaProduto"/><anchor xml:id="FramePesquisaProdutoLote"/>Localizar um registro</title>
+      <title><anchor xml:id="FramePesquisa"/><anchor xml:id="FramePesquisaGrupoUsuario"/><anchor xml:id="FramePesquisaUsuario"/><anchor xml:id="FramePesquisaUF"/><anchor xml:id="FramePesquisaMunicipio"/><anchor xml:id="FramePesquisaCEP"/><anchor xml:id="FramePesquisaGrupo"/><anchor xml:id="FramePesquisaPessoa"/><anchor xml:id="FramePesquisaCliente"/><anchor xml:id="FramePesquisaEmpresa"/><anchor xml:id="FramePesquisaFornecedor"/><anchor xml:id="FramePesquisaTransportadora"/><anchor xml:id="FramePesquisaVendedor"/><anchor xml:id="FramePesquisaCFOP"/><anchor xml:id="FramePesquisaCNAE"/><anchor xml:id="FramePesquisaCategoria"/><anchor xml:id="FramePesquisaProdutoFamilia"/><anchor xml:id="FramePesquisaUnidade"/><anchor xml:id="FramePesquisaNCM"/><anchor xml:id="FramePesquisaNaturezaOperacao"/><anchor xml:id="FramePesquisaClassTrib"/><anchor xml:id="FramePesquisaClassTribIS"/><anchor xml:id="FramePesquisaAliquotaICMS"/><anchor xml:id="FramePesquisaAliquotaIBSCBS"/><anchor xml:id="FramePesquisaFamiliaTributaria"/><anchor xml:id="FramePesquisaCEST"/><anchor xml:id="FramePesquisaIPI"/><anchor xml:id="FramePesquisaLocalEstoque"/><anchor xml:id="FramePesquisaMarca"/><anchor xml:id="FramePesquisaMovimentoEstoque"/><anchor xml:id="FramePesquisaPisCofins"/><anchor xml:id="FramePesquisaProduto"/><anchor xml:id="FramePesquisaProdutoLote"/><anchor xml:id="FramePesquisaNotaFiscal"/>Localizar um registro</title>
       <para>Ao clicar em <guibutton>Localizar</guibutton>, abre a tela de pesquisa. Os registros só aparecem
         depois que você pesquisa.</para>
       <!-- IMAGEM: tela Pesquisa, com um resultado -->
@@ -713,7 +715,7 @@
         <title>Inclusão de uma empresa</title>
         <mediaobject>
           <imageobject><imagedata fileref="imagens/empresa-cadastro.png" format="PNG"/></imageobject>
-          <textobject><phrase>Cadastro de empresas, com os campos em cima, as abas Endereços, Telefones, E-mails, Conta corrente e Fiscal e o botão
+          <textobject><phrase>Cadastro de empresas, com os campos em cima, as abas Endereços, Telefones, E-mails, Conta corrente, Fiscal, Emissão de notas, Envio de e-mail e Logotipo e o botão
             Buscar em Pessoas embaixo, à esquerda</phrase></textobject>
         </mediaobject>
       </figure>
@@ -723,16 +725,8 @@
 
     <section xml:id="empresa-fiscal">
       <title>A aba Fiscal da empresa</title>
-      <para>Aqui ficam os dados das notas fiscais: a NF-e e a NFC-e, que é a nota do consumidor. Tudo pode ficar vazio. Em caso
-        de dúvida, peça os dados ao seu contador.</para>
-      <note><para>O ERP ainda não emite notas. Por enquanto, este cadastro só guarda os dados.</para></note>
-      <figure>
-        <title>Uma empresa em edição, na aba Fiscal</title>
-        <mediaobject>
-          <imageobject><imagedata fileref="imagens/empresa.png" format="PNG"/></imageobject>
-          <textobject><phrase>Cadastro de empresas na aba Fiscal, com os dados da NF-e, da NFC-e e do certificado</phrase></textobject>
-        </mediaobject>
-      </figure>
+      <para>Aqui fica o que muda no cálculo dos impostos das notas (<xref linkend="notas-fiscais"/>). Em caso de dúvida, peça os dados ao seu
+        contador.</para>
       <table>
         <title>Campos da aba Fiscal</title>
         <tgroup cols="2">
@@ -740,19 +734,12 @@
           <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
           <tbody>
             <row><entry>Regime tributário</entry><entry>Como a empresa paga os impostos: <literal>Simples Nacional</literal>, <literal>Regime Normal</literal> ou
-              <literal>MEI</literal>, por exemplo.</entry></row>
+              <literal>MEI</literal>, por exemplo. Sem ele, não dá para fazer uma nota.</entry></row>
             <row><entry>Regime do IBS e da CBS</entry><entry>Quase sempre fica vazio. Preencha se a empresa do Simples escolheu pagar o IBS e a CBS por
               fora, ou se a opção dela pelo Simples ainda está pendente. O ERP não aceita uma opção que não combina com o regime tributário.</entry></row>
-            <row><entry>Utiliza NF-e, Utiliza NFC-e</entry><entry>Marque as notas que a empresa emite.</entry></row>
-            <row><entry>Último número NF-e, Último número NFC-e</entry><entry>Número da última nota emitida nesta série. A próxima vai usar o número seguinte.</entry></row>
-            <row><entry>Série NF-e, Série NFC-e</entry><entry>Série das notas, de 0 a 999.</entry></row>
-            <row><entry>Homologação</entry><entry>Marque para usar o ambiente de testes da Sefaz, em que as notas não têm valor. Desmarcado, as notas valem de
-              verdade. Serve para a NF-e e para a NFC-e.</entry></row>
-            <row><entry>Forma de emissão</entry><entry><literal>Normal</literal> é a do dia a dia. <literal>SVC-AN</literal> e <literal>SVC-RS</literal> são para
-              quando o sistema da Sefaz do estado está fora do ar.</entry></row>
-            <row><entry>Senha do certificado</entry><entry>Senha que veio com o certificado digital. Ela não aparece depois de gravada.</entry></row>
-            <row><entry>Certificado (PFX)</entry><entry>Arquivo do certificado digital A1 da empresa, que termina em <filename>.pfx</filename> ou
-              <filename>.p12</filename>, com até 1 MB.</entry></row>
+            <row><entry>ICMS sem IBS e CBS na base</entry><entry>Marque só se o contador orientar, como em uma decisão da Justiça.</entry></row>
+            <row><entry>Preço de venda já tem IBS e CBS</entry><entry>Marque se o preço dos seus produtos é o que o cliente paga: o ERP tira os dois impostos de dentro dele.
+              Desmarcado, eles são somados ao preço. Só faz diferença quando os dois passam a ser cobrados, a partir de 01/03/2027.</entry></row>
           </tbody>
         </tgroup>
       </table>
@@ -763,14 +750,48 @@
         <listitem><para><guilabel>Inscrições de ST</guilabel>: a inscrição estadual que a empresa tem em outros estados, para a
           substituição tributária. Só uma por estado.</para></listitem>
       </itemizedlist>
+    </section>
+
+    <section xml:id="empresa-emissao">
+      <title>A aba Emissão de notas da empresa</title>
+      <para>Aqui ficam os dados para emitir a NF-e e a NFC-e, que é a nota do consumidor, e o certificado digital.</para>
+      <figure>
+        <title>Uma empresa em edição, na aba Emissão de notas</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/empresa.png" format="PNG"/></imageobject>
+          <textobject><phrase>Cadastro de empresas na aba Emissão de notas, com os dados da NF-e, da NFC-e e do certificado</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <table>
+        <title>Campos da aba Emissão de notas</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Utiliza NF-e, Utiliza NFC-e</entry><entry>Marque as notas que a empresa emite.</entry></row>
+            <row><entry>Último número NF-e, Último número NFC-e</entry><entry>Número da última nota emitida nesta série. A próxima vai usar o número seguinte.</entry></row>
+            <row><entry>Série NF-e, Série NFC-e</entry><entry>Série das notas, de 0 a 999.</entry></row>
+            <row><entry>Homologação</entry><entry>Marque para usar o ambiente de testes da Sefaz, em que as notas não têm valor. Por enquanto, o ERP só emite com este campo
+              marcado. Serve para a NF-e e para a NFC-e.</entry></row>
+            <row><entry>Forma de emissão</entry><entry>Deixe em <literal>Normal</literal>. <literal>SVC-AN</literal> e <literal>SVC-RS</literal> são para
+              quando o sistema da Sefaz do estado está fora do ar, e o ERP ainda não emite com elas.</entry></row>
+            <row><entry>Papel da NFC-e</entry><entry>Largura da bobina da impressora do caixa: 80 ou 58 mm.</entry></row>
+            <row><entry>Senha do certificado</entry><entry>Senha que veio com o certificado digital. Ela não aparece depois de gravada.</entry></row>
+            <row><entry>Certificado (PFX)</entry><entry>Arquivo do certificado digital A1 da empresa, que termina em <filename>.pfx</filename> ou
+              <filename>.p12</filename>, com até 1 MB.</entry></row>
+            <row><entry>Simulador da Sefaz, Certificado do simulador</entry><entry>Uso técnico, para testar sem a Sefaz. Deixe vazios.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
       <procedure>
         <title>Para guardar o certificado</title>
         <step><para>Com a empresa em inclusão ou edição, clique em <guibutton>Escolher</guibutton>, ao lado de
           <guilabel>Certificado (PFX)</guilabel>, e escolha o arquivo.</para></step>
-        <step><para>Digite a <guilabel>Senha do certificado</guilabel>. Confira bem: o ERP ainda não verifica se ela é a
-          certa.</para></step>
-        <step><para>Clique em <guibutton>Gravar</guibutton>. Depois disso, a tela mostra só <literal>Arquivo gravado</literal> e
-          o tamanho.</para></step>
+        <step><para>Digite a <guilabel>Senha do certificado</guilabel>.</para></step>
+        <step><para>Clique em <guibutton>Gravar</guibutton>. O ERP confere se a senha é a do certificado, e avisa se ele está vencido ou é de outro CNPJ. Depois
+          disso, a tela mostra só <literal>Arquivo gravado</literal> e o tamanho.</para></step>
+        <step><para>Clique em <guibutton>Testar Sefaz</guibutton>, para saber se está tudo pronto para emitir. O teste não envia nenhuma
+          nota.</para></step>
       </procedure>
       <para>Quando receber um certificado novo, escolha o arquivo novo e digite a senha dele. Se você deixar a senha em branco ao
         editar, continua valendo a que já estava gravada. <guibutton>Remover</guibutton> tira o arquivo e, ao gravar, também a
@@ -778,6 +799,31 @@
       <warning><para>O certificado é como a assinatura da empresa, e fica guardado junto com os dados do ERP. A senha é gravada
         embaralhada, mas quem tiver uma cópia dos dados e o programa pode conseguir chegar até ela. Guarde bem as cópias de
         segurança e não envie a outras pessoas.</para></warning>
+    </section>
+
+    <section xml:id="empresa-email">
+      <title>As abas Envio de e-mail e Logotipo da empresa</title>
+      <para>Na aba <guilabel>Envio de e-mail</guilabel> fica a conta que manda as notas aos clientes. Os dados são os do provedor do seu
+        e-mail.</para>
+      <table>
+        <title>Campos da aba Envio de e-mail</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="4*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Servidor (SMTP)</entry><entry>Endereço do servidor que envia os e-mails, como <literal>smtp.gmail.com</literal>.</entry></row>
+            <row><entry>Segurança, Porta</entry><entry><literal>STARTTLS</literal> é a mais comum. Deixe a porta vazia, a não ser que o provedor peça outra.</entry></row>
+            <row><entry>Usuário</entry><entry>Quase sempre é o próprio e-mail.</entry></row>
+            <row><entry>Senha do e-mail</entry><entry>Ela não aparece depois de gravada. No Gmail, a senha comum não serve: crie uma senha de app na conta do
+              Google.</entry></row>
+            <row><entry>E-mail do remetente, Nome do remetente</entry><entry>Quem aparece como remetente. Vazios, valem o usuário e o nome da empresa.</entry></row>
+            <row><entry>Cópia oculta para</entry><entry>E-mail que recebe uma cópia de tudo o que é enviado, como o do contador. O cliente não vê.</entry></row>
+            <row><entry>Texto no fim do e-mail</entry><entry>Vai no fim de todos os e-mails, como o nome e o telefone de quem atende.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Depois de gravar, clique em <guibutton>Testar e-mail</guibutton>. O ERP envia uma mensagem para a própria conta: veja se ela chegou.</para>
+      <para>Na aba <guilabel>Logotipo</guilabel>, escolha a imagem da empresa que sai no DANFE, em JPG ou PNG.</para>
     </section>
 
     <section xml:id="fornecedores">
@@ -1189,7 +1235,7 @@
 
     <section xml:id="aliquotas-ibs-cbs">
       <title><anchor xml:id="FrameCadastroAliquotaIBSCBS"/>Alíquotas do IBS e da CBS</title>
-      <para>O ERP já vem com as de 2026 e de 2027. Confira com o seu contador, porque as datas e os valores de 2027 ainda podem mudar. Abra em
+      <para>O ERP já vem com as de 2026 e de 2027, em três períodos: 2026, janeiro e fevereiro de 2027 e o resto de 2027. Confira com o seu contador, porque as datas e os valores de 2027 ainda podem mudar. Abra em
         <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Fiscal</guisubmenu><guimenuitem>Alíquotas do IBS e da CBS</guimenuitem></menuchoice>.</para>
       <table>
         <title>Campos das alíquotas do IBS e da CBS</title>
@@ -1199,6 +1245,8 @@
           <tbody>
             <row><entry>Início, Fim</entry><entry>Primeiro e último dia em que vale. Sem o fim, vale sem prazo. Veja <xref linkend="datas"/>.</entry></row>
             <row><entry>IBS do estado %, IBS do município %, CBS %</entry><entry>As alíquotas. Obrigatórias.</entry></row>
+            <row><entry>Cobrado do cliente</entry><entry>Marcado, o IBS e a CBS deste período são somados ao que o cliente paga, e o PIS e a Cofins deixam de ser calculados.
+              Desmarcado, eles só aparecem na nota. Já vem marcado a partir de 01/03/2027.</entry></row>
             <row><entry>UF, Município</entry><entry>Só para um lugar com alíquota própria. Vazios, a alíquota vale para todo o país. Com o município, o ERP preenche a UF.</entry></row>
           </tbody>
         </tgroup>
@@ -1315,7 +1363,11 @@
       </table>
       <para>Depois vêm o <guilabel>CFOP</guilabel> e a situação do ICMS: o <guilabel>CSOSN</guilabel>, no regime Simples, ou o
         <guilabel>CST do ICMS</guilabel>, no Normal. As abas têm os detalhes de cada imposto, e aperte <keycap>F1</keycap> em um campo
-        para saber o que ele é. Percentual vazio no ICMS usa a tabela de alíquotas por estado.</para>
+        para saber o que ele é. Percentual vazio no ICMS usa a tabela de alíquotas por estado. A alíquota do Imposto Seletivo fica na própria regra, na aba
+        <guilabel>IBS, CBS e Seletivo</guilabel>.</para>
+      <para>É por estas regras que o ERP calcula os impostos da nota (<xref linkend="nota-impostos"/>). Para vender a outros estados, inclua também uma
+        regra com o <guilabel>Destino</guilabel> fora do estado e um CFOP que começa com 6. Quando mais de uma regra serve, vale a mais específica, com mais
+        condições preenchidas.</para>
       <para>Quando um imposto mudar, preencha o <guilabel>Fim</guilabel> da regra antiga e inclua outra. O ERP não aceita duas regras
         iguais em tudo que diz quando elas valem, no mesmo dia. Regra com ST em uma família sem <guilabel>CEST</guilabel> é gravada, com um
         aviso.</para>
@@ -1619,6 +1671,312 @@
   </chapter>
 
   <!-- ============================================================ -->
+  <chapter xml:id="notas-fiscais">
+    <title>Notas fiscais</title>
+    <para>O ERP emite dois tipos de nota:</para>
+    <itemizedlist>
+      <listitem><para><emphasis role="bold">NF-e</emphasis>: a nota fiscal eletrônica, para vender a empresas e entregar a
+        mercadoria.</para></listitem>
+      <listitem><para><emphasis role="bold">NFC-e</emphasis>: a nota do consumidor, para a venda no balcão. Sai na impressora do
+        caixa, com um QR Code.</para></listitem>
+    </itemizedlist>
+    <important><para>Por enquanto, o ERP só emite notas em homologação, o ambiente de testes da Sefaz. Elas não têm valor fiscal: não use
+      em uma venda de verdade.</para></important>
+    <para>Emitir ou cancelar uma nota não mexe no estoque nem na conta corrente do cliente. Lance a saída da mercadoria em
+      <xref linkend="movimentos-estoque"/>.</para>
+
+    <section xml:id="nota-preparar">
+      <title>Antes da primeira nota</title>
+      <para>Isto é feito uma vez só. Peça ajuda ao seu contador para os impostos.</para>
+      <procedure>
+        <step><para>No cadastro da empresa, confira o CNPJ, a inscrição estadual e o endereço, com o município. Na aba
+          <guilabel>Fiscal</guilabel>, escolha o <guilabel>Regime tributário</guilabel>. Veja
+          <xref linkend="empresa-fiscal"/>.</para></step>
+        <step><para>Na aba <guilabel>Emissão de notas</guilabel>, marque as notas que a empresa emite, marque
+          <guilabel>Homologação</guilabel> e guarde o certificado digital. Veja <xref linkend="empresa-emissao"/>.</para></step>
+        <step><para>Grave e clique em <guibutton>Testar Sefaz</guibutton>. O ERP diz se a Sefaz do seu estado
+          respondeu.</para></step>
+        <step><para>Preencha a família tributária dos produtos, com as regras de impostos. Veja
+          <xref linkend="familias-tributarias"/>.</para></step>
+        <step><para>Para mandar as notas por e-mail, preencha também a aba <guilabel>Envio de e-mail</guilabel>. Veja
+          <xref linkend="empresa-email"/>.</para></step>
+      </procedure>
+    </section>
+
+    <section xml:id="nota-preencher">
+      <title><anchor xml:id="FrameCadastroNotaFiscal"/>Preencher uma nota</title>
+      <para>Abra em <menuchoice><guimenu>Operações</guimenu><guimenuitem>Notas fiscais</guimenuitem></menuchoice>. A tela funciona
+        como os cadastros (<xref linkend="cadastros"/>). Enquanto não é emitida, a nota é um rascunho: você pode gravar, sair e
+        continuar depois.</para>
+      <figure>
+        <title>Uma nota em edição, na aba Itens</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/nota.png" format="PNG"/></imageobject>
+          <textobject><phrase>Tela Notas fiscais, com a empresa, a natureza e o cliente em cima e os itens da nota embaixo</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <procedure>
+        <title>Para fazer uma nota</title>
+        <step><para>Clique em <guibutton>Novo</guibutton> e escolha o <guilabel>Modelo</guilabel>: NF-e ou NFC-e.</para></step>
+        <step><para>Escolha a <guilabel>Empresa</guilabel>, se tiver mais de uma, a <guilabel>Natureza da operação</guilabel>, como
+          Venda de mercadoria, e o <guilabel>Cliente</guilabel>. Os dados dele vêm do cadastro.</para></step>
+        <step><para>Em <guilabel>Atendimento</guilabel>, diga como o cliente comprou: na loja, pela internet ou por telefone, por
+          exemplo.</para></step>
+        <step><para>Na aba <guilabel>Itens</guilabel>, clique em <guibutton>Novo</guibutton> para cada produto. Escolha o produto e
+          digite a quantidade. O preço e os impostos aparecem sozinhos.</para></step>
+        <step><para>Na aba <guilabel>Frete</guilabel>, diga quem paga o transporte, ou escolha
+          <literal>Sem frete</literal>.</para></step>
+        <step><para>Na aba <guilabel>Pagamento</guilabel>, inclua uma linha para cada forma ou parcela.</para></step>
+        <step><para>Confira a aba <guilabel>Totais</guilabel> e clique em <guibutton>Gravar</guibutton>.</para></step>
+      </procedure>
+      <para>A nota guarda uma cópia dos dados do cliente e dos produtos. Mudar o cadastro depois não muda a nota, e mudar a nota não
+        muda o cadastro.</para>
+      <table>
+        <title>Campos de cima</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Situação</entry><entry>O ERP muda sozinho. Veja <xref linkend="nota-emitir"/>.</entry></row>
+            <row><entry>Série, Número</entry><entry>O ERP preenche ao emitir. O rascunho ainda não tem número.</entry></row>
+            <row><entry>Cliente</entry><entry>Pode ser um cliente, um fornecedor ou outra pessoa do cadastro. Veja <xref linkend="campo-pesquisa"/>.</entry></row>
+            <row><entry>Consumidor final</entry><entry>Marque se o cliente compra para usar, e não para revender.</entry></row>
+            <row><entry>Emissão</entry><entry>Data da nota. Obrigatória.</entry></row>
+            <row><entry>Saída ou entrada</entry><entry>Dia em que a mercadoria sai. Pode ficar vazio.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <table>
+        <title>As abas da nota</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Aba</entry><entry>Para que serve</entry></row></thead>
+          <tbody>
+            <row><entry>Cliente</entry><entry>Nome, documento, e-mail e endereço de quem recebe a nota.</entry></row>
+            <row><entry>Entrega</entry><entry>Só quando a mercadoria não vai para o endereço do cliente. Marque <guilabel>Entregar em outro endereço</guilabel>. Se o
+              cliente tiver outros endereços no cadastro, o ERP oferece.</entry></row>
+            <row><entry>Retirada</entry><entry>Só quando a mercadoria não sai do endereço da empresa, como de um depósito.</entry></row>
+            <row><entry>Itens</entry><entry>Os produtos. Veja <xref linkend="nota-itens"/>.</entry></row>
+            <row><entry>Frete</entry><entry>Quem paga o transporte, o valor cobrado do cliente, a transportadora e os volumes. O frete e o seguro são divididos entre
+              os itens, conforme o valor de cada um.</entry></row>
+            <row><entry>Pagamento</entry><entry>Como o cliente paga. A prazo, inclua uma linha para cada parcela, com o vencimento. Em uma nota sem cobrança, use a forma
+              90.</entry></row>
+            <row><entry>Observações</entry><entry>Textos que saem na nota. Na venda pelo site de outra empresa, o marketplace, informe também o CNPJ
+              dele.</entry></row>
+            <row><entry>Referências</entry><entry>A chave da nota de origem, como a da venda, em uma devolução.</entry></row>
+            <row><entry>Totais</entry><entry>As somas da nota e dos impostos. Aqui você também dá um desconto na nota toda, em <guilabel>Desconto da nota</guilabel>: ele é
+              dividido entre os itens.</entry></row>
+            <row><entry>Autorização</entry><entry>O que a Sefaz respondeu e o histórico da nota. O ERP preenche.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Para achar uma nota, use <guibutton>Localizar</guibutton>. Você pode procurar pelo cliente, pelo documento dele, pela empresa, pela
+        situação ou pelo número (<xref linkend="localizar"/>).</para>
+    </section>
+
+    <section xml:id="nota-itens">
+      <title>Os itens da nota</title>
+      <figure>
+        <title>Um item da nota, na aba ICMS</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/nota-item.png" format="PNG"/></imageobject>
+          <textobject><phrase>Janela de um item, com o produto, a quantidade e os valores em cima e as abas dos impostos embaixo</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <table>
+        <title>Campos do item</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Produto</entry><entry>Digite o SKU ou parte da descrição. A descrição, a unidade, o preço e os dados fiscais vêm do cadastro.</entry></row>
+            <row><entry>Quantidade, Valor unitário</entry><entry>Obrigatórios. O preço pode ter até 10 casas.</entry></row>
+            <row><entry>Preço com IBS e CBS</entry><entry>Só aparece se a empresa marcou <guilabel>Preço de venda já tem IBS e CBS</guilabel>. É o que o cliente paga por
+              unidade, e o ERP calcula o valor unitário.</entry></row>
+            <row><entry>Desconto, Frete, Seguro, Outras despesas</entry><entry>Os valores só deste item. Se você preencheu o da nota toda, vale o da nota, dividido entre os
+              itens.</entry></row>
+            <row><entry>Entra no total da nota</entry><entry>Desmarque só para um item que não é cobrado.</entry></row>
+            <row><entry>CFOP</entry><entry>Vem da regra da família tributária. Veja <xref linkend="nota-impostos"/>.</entry></row>
+            <row><entry>Pedido do cliente, Item do pedido</entry><entry>Só se o cliente pedir.</entry></row>
+            <row><entry>Chave da nota de origem, Item na nota de origem</entry><entry>Para a devolução: a chave da nota da venda, com 44 caracteres, e o número do item nela.
+              Preencha aqui ou na aba <guilabel>Referências</guilabel>, e não nas duas.</entry></row>
+            <row><entry>Aba Lotes</entry><entry>Os lotes de que o produto sai, com a quantidade de cada um.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+    </section>
+
+    <section xml:id="nota-impostos">
+      <title>Os impostos da nota</title>
+      <para>O ERP calcula os impostos enquanto você digita, pelas regras da família tributária do produto
+        (<xref linkend="regras-tributarias"/>). Cada imposto tem uma aba no item, e só aparecem os campos que servem para a situação
+        dele.</para>
+      <para>Se faltar uma regra ou uma alíquota, o ERP avisa o que falta, e os impostos ficam sem calcular. Acerte o cadastro e abra a
+        nota de novo para editar.</para>
+      <variablelist>
+        <varlistentry>
+          <term>Mudar um imposto à mão</term>
+          <listitem><para>Digite o valor no campo. O nome dele fica em laranja, e o ERP não calcula mais esse campo, mas usa o valor nas
+            outras contas. Para voltar ao cálculo, apague o campo. Quem não tem a permissão <guilabel>Mudar os impostos da nota à
+            mão</guilabel> só vê os valores (<xref linkend="permissoes"/>).</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Cliente de outro estado</term>
+          <listitem><para>O ERP usa a regra de fora do estado, com um CFOP que começa com 6. A exceção é o consumidor que compra na loja e leva
+            a mercadoria, sem frete por conta da empresa e sem outro local de entrega: para ele, vale a regra de dentro do estado, com um CFOP
+            que começa com 5. O ERP avisa se o CFOP da regra estiver trocado.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>IBS e CBS</term>
+          <listitem><para>Até fevereiro de 2027, eles só aparecem na nota, e o cliente não paga. A partir de 01/03/2027, pela tabela que vem com o
+            ERP, passam a ser cobrados, e o PIS e a Cofins deixam de ser calculados. Veja <xref linkend="aliquotas-ibs-cbs"/>. Na aba
+            <guilabel>Totais</guilabel>, o que o cliente paga está em <guilabel>Total com IBS, CBS e Seletivo</guilabel>.</para></listitem>
+        </varlistentry>
+      </variablelist>
+      <important><para>Confira os impostos das primeiras notas com o seu contador. O cálculo depende das regras que você
+        cadastrou.</para></important>
+    </section>
+
+    <section xml:id="nota-emitir">
+      <title>Emitir a nota</title>
+      <procedure>
+        <step><para>Com a nota gravada, clique em <guibutton>Emitir</guibutton> e confirme.</para></step>
+        <step><para>Espere a resposta da Sefaz. O ERP mostra se a nota foi autorizada ou o motivo da rejeição.</para></step>
+        <step><para>Autorizada, use <guibutton>DANFE</guibutton> para imprimir. Na NFC-e, ele abre sozinho.</para></step>
+      </procedure>
+      <table>
+        <title>Situações da nota</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Situação</entry><entry>O que quer dizer e o que fazer</entry></row></thead>
+          <tbody>
+            <row><entry>Rascunho</entry><entry>Ainda não foi emitida. Pode ser alterada ou excluída.</entry></row>
+            <row><entry>Autorizada</entry><entry>A Sefaz aceitou. Não pode mais ser alterada nem excluída.</entry></row>
+            <row><entry>Rejeitada</entry><entry>A Sefaz recusou, e a mensagem diz o motivo. Clique em <guibutton>Editar</guibutton>, acerte e emita de
+              novo.</entry></row>
+            <row><entry>Enviada</entry><entry>A resposta não chegou, e não se sabe se a nota foi autorizada. Clique em <guibutton>Emitir</guibutton> daqui a pouco: o ERP
+              pergunta à Sefaz antes de enviar de novo, e a nota não sai repetida.</entry></row>
+            <row><entry>Contingência</entry><entry>NFC-e entregue ao cliente sem a resposta da Sefaz. Falta transmitir. Veja <xref linkend="nfce-contingencia"/>.</entry></row>
+            <row><entry>Cancelada</entry><entry>Não vale mais.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Se você excluir uma nota rejeitada que já tem número, o ERP avisa quando esse número vai ficar sem uso.</para>
+      <para>Só emite notas quem tem a permissão <guilabel>Emitir as notas fiscais</guilabel> (<xref linkend="permissoes"/>).</para>
+    </section>
+
+    <section xml:id="nota-danfe">
+      <title><anchor xml:id="FrameImpressao"/>Imprimir o DANFE</title>
+      <para>O DANFE é a nota no papel. O documento que vale é o arquivo XML, que fica guardado no ERP. Clique em
+        <guibutton>DANFE</guibutton>, em uma nota autorizada, para ver na tela.</para>
+      <figure>
+        <title>O DANFE de uma NF-e de teste</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/danfe.png" format="PNG"/></imageobject>
+          <textobject><phrase>Janela do DANFE, com os botões Imprimir, Salvar PDF, Diminuir, Aumentar e Largura da janela em cima</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <itemizedlist>
+        <listitem><para><guibutton>Imprimir...</guibutton> abre a escolha da impressora. O ERP lembra da escolhida até você fechar o programa, e a do caixa,
+          da NFC-e, é lembrada à parte.</para></listitem>
+        <listitem><para><guibutton>Salvar PDF...</guibutton> grava um arquivo no computador.</para></listitem>
+        <listitem><para><guibutton>Diminuir</guibutton>, <guibutton>Aumentar</guibutton> e <guibutton>Largura da janela</guibutton> mudam só o tamanho na
+          tela. <keycap>Ctrl</keycap> com a roda do mouse faz o mesmo.</para></listitem>
+      </itemizedlist>
+      <para>Para a imagem da sua empresa sair no DANFE, escolha o arquivo na aba <guilabel>Logotipo</guilabel> do cadastro dela. A carta de correção e o cancelamento abrem nesta mesma janela.</para>
+    </section>
+
+    <section xml:id="nota-email">
+      <title><anchor xml:id="FrameEmail"/>Enviar a nota por e-mail</title>
+      <para>Em uma nota autorizada ou cancelada, clique em <guibutton>E-mail</guibutton>. A mensagem já vem pronta, com o XML e o DANFE em PDF e, se houver, a carta de
+        correção e o cancelamento.</para>
+      <figure>
+        <title>O e-mail de uma nota, antes de enviar</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/nota-email.png" format="PNG"/></imageobject>
+          <textobject><phrase>Janela Enviar e-mail, com o endereço, o assunto, a mensagem e a lista dos anexos</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <para>Você pode mudar o endereço, o assunto e o texto, e desmarcar um anexo. Para mais de um endereço, separe por vírgula. Depois clique em
+        <guibutton>Enviar</guibutton>. Cada envio fica no <guilabel>Histórico</guilabel>, na aba <guilabel>Autorização</guilabel>.</para>
+      <para>Antes, a empresa precisa ter a conta de e-mail preenchida. Veja <xref linkend="empresa-email"/>.</para>
+    </section>
+
+    <section xml:id="nota-corrigir">
+      <title><anchor xml:id="FrameTexto"/>Corrigir ou cancelar uma nota</title>
+      <para>Uma nota autorizada não pode ser alterada. Conforme o erro, faça uma carta de correção ou cancele a nota. As duas opções ficam no botão
+        <guibutton>Mais</guibutton>, para quem tem a permissão <guilabel>Cancelar as notas e fazer carta de correção</guilabel>
+        (<xref linkend="permissoes"/>).</para>
+      <variablelist>
+        <varlistentry>
+          <term>Fazer carta de correção</term>
+          <listitem><para>Só para a NF-e. Escreva o que está errado e como é o certo, com 15 letras ou mais. A carta não pode corrigir valores e quantidades, trocar quem
+            vende ou quem compra, nem mudar a data.</para>
+            <para>Uma carta nova substitui a anterior. O texto da última já vem na tela: deixe nele o que ainda vale. São no máximo 20 cartas por
+            nota.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Cancelar a nota</term>
+          <listitem><para>Escreva o motivo, com 15 letras ou mais, e confirme. Depois de cancelada, a nota não volta a valer. O prazo normal é de 24 horas para a NF-e e de 30
+            minutos para a NFC-e, e só se a mercadoria não saiu. Passado o prazo, a Sefaz pode recusar.</para></listitem>
+        </varlistentry>
+      </variablelist>
+      <para>Depois, em <guibutton>Mais</guibutton>, use <guimenuitem>Ver a carta de correção</guimenuitem> ou <guimenuitem>Ver o
+        cancelamento</guimenuitem> para imprimir. Se o cliente já recebeu a nota, envie de novo por e-mail: o documento novo vai junto.</para>
+    </section>
+
+    <section xml:id="nfce">
+      <title>A NFC-e, nota do consumidor</title>
+      <para>Preencha e emita como a NF-e. As diferenças são estas:</para>
+      <itemizedlist>
+        <listitem><para>A emissão precisa ser de hoje, e a venda, na loja, fora da loja com o cliente presente ou com entrega em casa.</para></listitem>
+        <listitem><para>O campo <guilabel>Consumidor final</guilabel> precisa estar marcado. Quem é contribuinte do ICMS recebe NF-e.</para></listitem>
+        <listitem><para>Só há frete na entrega em casa. Nas outras vendas, escolha <literal>Sem frete</literal>.</para></listitem>
+        <listitem><para>O cliente pode ficar vazio. Se ele só pedir o CPF na nota, digite na aba <guilabel>Cliente</guilabel>, sem escolher um cadastro. O CPF ou o CNPJ é
+          obrigatório na entrega em casa e a partir de R$ 10.000,00. A partir de R$ 200.000,00, a venda precisa ser em NF-e.</para></listitem>
+        <listitem><para>Na aba <guilabel>Pagamento</guilabel>, digite o que o cliente entregou. Se passar do total, o ERP calcula o
+          <guilabel>Troco</guilabel>, na aba <guilabel>Totais</guilabel>.</para></listitem>
+        <listitem><para>O DANFE sai em bobina de 80 ou 58 mm, conforme o <guilabel>Papel da NFC-e</guilabel> da empresa.</para></listitem>
+      </itemizedlist>
+      <figure>
+        <title>O DANFE de uma NFC-e de teste</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/danfe-nfce.png" format="PNG"/></imageobject>
+          <textobject><phrase>Janela do DANFE da NFC-e, em bobina, com os itens, o pagamento e o QR Code</phrase></textobject>
+        </mediaobject>
+      </figure>
+    </section>
+
+    <section xml:id="nfce-contingencia">
+      <title>Quando a Sefaz não responde: a contingência</title>
+      <para>Se a internet cair ou a Sefaz parar, a venda no balcão não precisa esperar. Ao emitir uma NFC-e sem resposta, o ERP pergunta se você quer emitir
+        em contingência. Também dá para usar <guibutton>Mais</guibutton> e <guimenuitem>Emitir em contingência...</guimenuitem>, e escrever o
+        motivo.</para>
+      <para>A nota sai em duas vias. Entregue uma ao cliente e guarde a outra. A nota ainda precisa ir para a Sefaz:</para>
+      <procedure>
+        <step><para>Quando a conexão voltar, abra <menuchoice><guimenu>Operações</guimenu><guimenuitem>Notas fiscais</guimenuitem></menuchoice>. Uma faixa no alto da
+          tela diz quantas notas faltam.</para></step>
+        <step><para>Clique em <guibutton>Transmitir agora</guibutton>. O ERP envia todas e mostra o resultado.</para></step>
+        <step><para>Se a Sefaz recusar alguma, abra essa nota, acerte e emita de novo. Não mude os valores, os impostos nem quem comprou: o cliente já tem a nota
+          impressa.</para></step>
+      </procedure>
+      <warning><para>O prazo para transmitir é o primeiro dia útil depois da emissão. Enquanto espera, a nota não pode ser alterada nem
+        excluída.</para></warning>
+      <para>Se a primeira tentativa tiver ficado sem resposta, a contingência sai com outro número. Ao transmitir, o ERP consulta a primeira e, se ela também tiver sido
+        autorizada, cancela, para a venda não ficar em duas notas. Se não conseguir, ele avisa.</para>
+      <note><para>A NF-e ainda não tem contingência. Se a Sefaz não estiver recebendo, tente de novo mais tarde.</para></note>
+    </section>
+
+    <section xml:id="nota-comunicacao">
+      <title><anchor xml:id="FrameComunicacao"/>Salvar o XML e ver a comunicação com a Sefaz</title>
+      <para>Em <guibutton>Mais</guibutton>, <guimenuitem>Salvar XML...</guimenuitem> grava no computador o arquivo da nota, que o contador costuma pedir.</para>
+      <para><guimenuitem>Comunicação com a Sefaz</guimenuitem> mostra tudo o que foi enviado e recebido sobre a nota, com a data e a resposta. No dia a dia, você não
+        precisa dela: serve para quem for ajudar a resolver um problema. No cadastro da empresa, o botão <guibutton>Comunicação</guibutton> mostra o mesmo, de todas as
+        notas dela.</para>
+    </section>
+  </chapter>
+
+  <!-- ============================================================ -->
   <chapter xml:id="acesso">
     <title>Quando mais pessoas usam o ERP</title>
     <para>Esta parte é opcional. Se só você usa o ERP, não precisa dela: continue abrindo e
@@ -1637,6 +1995,9 @@
         <listitem><para>Desabilitar um menu, ou um submenu, desabilita também todos os itens dele.</para></listitem>
         <listitem><para>O administrador pode usar tudo, seja qual for o grupo.</para></listitem>
       </itemizedlist>
+      <para>Em <guilabel>Operações</guilabel>, há três permissões que não são itens do menu, e sim o que a pessoa pode fazer nas notas fiscais:
+        <guilabel>Mudar os impostos da nota à mão</guilabel>, <guilabel>Emitir as notas fiscais</guilabel> e <guilabel>Cancelar as notas e fazer carta de
+        correção</guilabel>. Nos grupos que já existiam, elas começam desabilitadas.</para>
       <note><para>As mudanças valem a partir do próximo login de cada pessoa. Quem já está no ERP continua com as
         permissões que tinha ao entrar.</para></note>
     </section>
@@ -1817,6 +2178,20 @@
       </itemizedlist>
     </section>
 
+    <section xml:id="conversor-nfe">
+      <title><anchor xml:id="FrameConversorNFe"/>Conversor de Schemas NF-e</title>
+      <para>Ferramenta de desenvolvimento, para quando a Sefaz muda o formato da nota. Abra em
+        <menuchoice><guimenu>Ferramentas</guimenu><guisubmenu>Experimentais</guisubmenu><guimenuitem>Conversor de Schemas NF-e</guimenuitem></menuchoice>.</para>
+      <itemizedlist>
+        <listitem><para><guibutton>Abrir schemas...</guibutton> lê o pacote baixado do Portal da NF-e, em <filename>.zip</filename>, ou o
+          <filename>nfe_v4.00.xsd</filename> dele. As abas mostram os campos da nota e o grupo de cada CST.</para></listitem>
+        <listitem><para><guibutton>Comparar com o anterior...</guibutton> mostra o que mudou em relação a outro pacote.</para></listitem>
+        <listitem><para><guibutton>Salvar catálogo...</guibutton> grava os campos em um arquivo JSON.</para></listitem>
+        <listitem><para><guibutton>Completar layout...</guibutton> leva os tamanhos e as opções do catálogo para um arquivo
+          <filename>.struct.json</filename>. Antes de gravar, mostra as mudanças e pergunta.</para></listitem>
+      </itemizedlist>
+    </section>
+
     <section xml:id="estrutura-json">
       <title><anchor xml:id="FrameEstrutura"/>Estrutura Json</title>
       <para>A estrutura diz como cada campo de um arquivo JSON aparece no formulário: o nome, o tipo, as opções e as
@@ -1978,7 +2353,7 @@
     <section xml:id="povoar-aleatorio">
       <title>Povoar Aleatório</title>
       <para>Em <menuchoice><guimenu>Ferramentas</guimenu><guisubmenu>Experimentais</guisubmenu><guimenuitem>Povoar Aleatório</guimenuitem></menuchoice>, o ERP inclui registros inventados para testar: ao menos cinco em cada
-        tabela, de clientes a produtos, com fotos, kits, lotes e movimentos de estoque. Ficam de fora as tabelas que já vêm preenchidas, como NCM, municípios e unidades. Cada vez que
+        tabela, de clientes a produtos, com fotos, kits, lotes, movimentos de estoque e rascunhos de notas fiscais. Ficam de fora as tabelas que já vêm preenchidas, como NCM, municípios e unidades. Cada vez que
         você usa, entram outros.</para>
       <important><para>Use só em um banco de testes. O ERP não separa depois os inventados dos de verdade, e excluir é um por
         um.</para></important>
@@ -2138,6 +2513,18 @@
           <row><entry morerows="2">Campos que buscam em outro cadastro, como Município e CNAE</entry><entry>F3</entry><entry>Pesquisar</entry></row>
           <row><entry>F2</entry><entry>Abrir o cadastro</entry></row>
           <row><entry>Enter</entry><entry>Buscar o que foi digitado</entry></row>
+          <row><entry morerows="2">Empresas</entry><entry>Alt+Z</entry><entry>Testar Sefaz</entry></row>
+          <row><entry>Alt+M</entry><entry>Testar e-mail</entry></row>
+          <row><entry>Alt+U</entry><entry>Comunicação</entry></row>
+          <row><entry morerows="3">Notas fiscais</entry><entry>Alt+M</entry><entry>Emitir ou transmitir</entry></row>
+          <row><entry>Alt+D</entry><entry>DANFE</entry></row>
+          <row><entry>Alt+I</entry><entry>E-mail</entry></row>
+          <row><entry>Alt+S</entry><entry>Mais</entry></row>
+          <row><entry morerows="4">DANFE na tela</entry><entry>Alt+I</entry><entry>Imprimir</entry></row>
+          <row><entry>Alt+S</entry><entry>Salvar PDF</entry></row>
+          <row><entry>Alt+A e Alt+D</entry><entry>Aumentar e diminuir</entry></row>
+          <row><entry>Alt+L</entry><entry>Largura da janela</entry></row>
+          <row><entry>Alt+F ou Esc</entry><entry>Fechar</entry></row>
           <row><entry morerows="1">Certificado da empresa</entry><entry>Alt+H</entry><entry>Escolher o arquivo</entry></row>
           <row><entry>Alt+M</entry><entry>Remover</entry></row>
           <row><entry morerows="1">Estrutura Json</entry><entry>Alt+B</entry><entry>Subir o campo do lookup</entry></row>
@@ -2262,7 +2649,7 @@
       </varlistentry>
       <varlistentry>
         <term>Escolha o arquivo do certificado, ou apague a senha dele.</term>
-        <listitem><para>Você digitou a senha, mas falta o arquivo. Veja <xref linkend="empresa-fiscal"/>.</para></listitem>
+        <listitem><para>Você digitou a senha, mas falta o arquivo. Veja <xref linkend="empresa-emissao"/>.</para></listitem>
       </varlistentry>
       <varlistentry>
         <term>O arquivo é grande demais. O máximo é de 1024 KB.</term>
@@ -2270,7 +2657,55 @@
       </varlistentry>
       <varlistentry>
         <term>O número e a série não podem ser negativos.</term>
-        <listitem><para>Na aba <guilabel>Fiscal</guilabel> da empresa, tire o sinal de menos.</para></listitem>
+        <listitem><para>Na aba <guilabel>Emissão de notas</guilabel> da empresa, tire o sinal de menos.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Não foi possível abrir o certificado digital.</term>
+        <listitem><para>A senha não é a do certificado, ou o arquivo não é do tipo A1. Confira os dois. Veja <xref linkend="empresa-emissao"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>O certificado digital venceu.</term>
+        <listitem><para>Compre um novo e guarde no cadastro da empresa. Veja <xref linkend="empresa-emissao"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>O ERP ainda só emite notas de teste, em homologação, e a empresa está em produção.</term>
+        <listitem><para>No cadastro da empresa, na aba <guilabel>Emissão de notas</guilabel>, marque <guilabel>Homologação</guilabel>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>A empresa está sem o regime tributário.</term>
+        <listitem><para>Preencha na aba <guilabel>Fiscal</guilabel> do cadastro dela. Veja <xref linkend="empresa-fiscal"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>A família tributária não tem regra para ...</term>
+        <listitem><para>A mensagem diz a situação que falta, com a natureza, o regime e os estados. Inclua a regra. Veja <xref linkend="regras-tributarias"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>A Sefaz rejeitou a nota.</term>
+        <listitem><para>Leia o motivo, clique em <guibutton>Editar</guibutton>, acerte e emita de novo. Se não entender o motivo, mostre ao seu contador.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Ainda não dá para saber se a Sefaz autorizou a nota.</term>
+        <listitem><para>A resposta não chegou. Clique em <guibutton>Emitir</guibutton> daqui a pouco. Veja <xref linkend="nota-emitir"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Não foi possível encontrar o servidor da Sefaz.</term>
+        <listitem><para>Confira se o computador está com internet. Na NFC-e, você pode emitir em contingência. Veja <xref linkend="nfce-contingencia"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>A NFC-e só pode sair com a data de hoje.</term>
+        <listitem><para>Clique em <guibutton>Editar</guibutton>, mude a <guilabel>Emissão</guilabel> para hoje e grave.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Os pagamentos somam menos que o total da nota.</term>
+        <listitem><para>Na aba <guilabel>Pagamento</guilabel>, acerte os valores, ou inclua outra forma de pagamento.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Esta nota já foi enviada e não pode mais ser alterada.</term>
+        <listitem><para>Se houver um erro, faça uma carta de correção ou cancele a nota. Veja <xref linkend="nota-corrigir"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>O servidor de e-mail não aceitou o usuário e a senha.</term>
+        <listitem><para>Confira os dados na aba <guilabel>Envio de e-mail</guilabel> da empresa. O Gmail e outros pedem uma senha de app. Veja <xref linkend="empresa-email"/>.</para></listitem>
       </varlistentry>
       <varlistentry>
         <term>Preencha o campo em todos os itens da lista.</term>
