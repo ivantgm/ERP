@@ -2,7 +2,7 @@
 
 ERP de código aberto para computador, feito em C++17 com [wxWidgets](https://www.wxwidgets.org/). Funciona com SQLite, sem instalar nenhum servidor, ou com MySQL.
 
-> **Em desenvolvimento.** Ainda não há versão lançada, e a estrutura do banco pode mudar sem aproveitar os dados antigos. O programa ainda não emite notas fiscais.
+> **Em desenvolvimento.** Ainda não há versão lançada, e a estrutura do banco pode mudar sem aproveitar os dados antigos. A emissão de NF-e e NFC-e ainda só funciona em homologação, o ambiente de testes da Sefaz, sem valor fiscal.
 
 ![Cadastro de pessoas](manual/imagens/pessoas.png)
 
@@ -12,8 +12,11 @@ ERP de código aberto para computador, feito em C++17 com [wxWidgets](https://ww
 - **Produtos:** categorias, marcas, famílias com variações (cor, tamanho), fotos, kits, composições e embalagens. Um gerador de grade cria todas as variações de uma vez.
 - **Estoque:** entradas, saídas, transferências e ajustes, por local, lote e validade.
 - **Fiscal:** famílias tributárias e alíquotas de ICMS, IBS e CBS, com as tabelas de NCM, CEST, CFOP, CNAE, IPI e PIS/Cofins já preenchidas.
+- **Notas fiscais:** NF-e e NFC-e, com cálculo dos impostos, inclusive IBS, CBS e Imposto Seletivo, emissão na Sefaz e cancelamento. A NF-e tem carta de correção, e a NFC-e, contingência offline. O DANFE sai em A4 ou em bobina de 80 ou 58 mm, na impressora ou em PDF, e pode ir por e-mail com o XML.
 - **Usuários:** permissões por grupo, com ajustes para cada usuário.
 - **Exclusão reversível:** os registros excluídos dos cadastros continuam no banco e podem ser restaurados.
+
+Ainda faltam na emissão de notas o ambiente de produção, a contingência da NF-e (SVC), as notas de devolução e complementar e a inutilização de números. Emitir uma nota não baixa o estoque nem lança no financeiro.
 
 ## Compilar
 
@@ -22,7 +25,7 @@ ERP de código aberto para computador, feito em C++17 com [wxWidgets](https://ww
 Precisa do Visual Studio 2022 e do [vcpkg](https://vcpkg.io/), em modo clássico e integrado ao Visual Studio (`vcpkg integrate install`):
 
 ```powershell
-vcpkg install wxwidgets sqlite3 libmariadb nlohmann-json --triplet x64-windows
+vcpkg install wxwidgets sqlite3 libmariadb nlohmann-json openssl "curl[openssl]" libxml2 --triplet x64-windows
 ```
 
 Depois, abra a `ERP.sln` e compile em x64.
@@ -32,7 +35,7 @@ Depois, abra a `ERP.sln` e compile em x64.
 Precisa do CMake 3.21, de um compilador com C++17 e do wxWidgets 3.2 ou mais novo. No Ubuntu 24.04:
 
 ```bash
-sudo apt install build-essential cmake pkg-config libwxgtk3.2-dev libsqlite3-dev nlohmann-json3-dev libssl-dev libmariadb-dev
+sudo apt install build-essential cmake pkg-config libwxgtk3.2-dev libsqlite3-dev nlohmann-json3-dev libssl-dev libcurl4-openssl-dev libxml2-dev libfontconfig-dev libmariadb-dev
 cmake --preset release
 cmake --build --preset release
 ./build/release/ERP
@@ -52,25 +55,29 @@ O `config.db` (conexões e preferências) e o `erp.db` (dados) ficam ao lado do 
 
 Para usar o MySQL, crie um banco vazio e cadastre a conexão em **Configurações > Banco de dados**. O ERP cria as tabelas no primeiro acesso, depois de confirmar.
 
-F1 abre a ajuda da tela. O manual completo está em [`manual/manual.html`](manual/manual.html).
+Para emitir notas em homologação, preencha as abas Fiscal e Emissão de notas em **Cadastros > Pessoas > Empresas**, com o certificado digital A1 (arquivo PFX), e use o botão Testar Sefaz. As notas ficam em **Operações > Notas fiscais**.
+
+F1 abre a ajuda da tela. O manual está em [`manual/manual.html`](manual/manual.html), e ainda não inclui as notas fiscais: o que falta nele está em [`manual/pendente.md`](manual/pendente.md).
 
 ## Organização do código
 
 | Pasta | Conteúdo |
 | --- | --- |
-| `ERP/Class` | Classes de apoio: bancos, cadastros, estoque, usuários |
+| `ERP/Class` | Classes de apoio: bancos, cadastros, estoque, impostos, notas fiscais, usuários |
 | `ERP/Ctrl` | Campos dos formulários e a tabela usada em todas as telas |
 | `ERP/Dados` | Atualizações do banco e tabelas oficiais |
 | `ERP/Frame` | Telas |
 | `ERP/Panel` | Painéis, como o formulário montado a partir de um JSON |
+| `ERP/esquemas` | Schemas oficiais (XSD) da NF-e e da NFC-e |
 | `ERP/layouts` | Campos de cada cadastro e onde são gravados no banco |
 | `manual` | Manual do usuário |
+| `Terceiros/wxpdfdoc` | Biblioteca [wxPdfDocument](https://github.com/utelle/wxpdfdoc), que grava os PDFs |
 
 As regras e convenções do projeto estão no [`CLAUDE.md`](CLAUDE.md).
 
 ## Licença
 
-Distribuído sob a [GNU General Public License, versão 3](LICENSE). Você pode usar, estudar, modificar e redistribuir o programa. Quem distribuir uma versão modificada precisa oferecer também o código-fonte dela, sob a mesma licença. O programa é fornecido sem nenhuma garantia.
+Distribuído sob a [GNU General Public License, versão 3](LICENSE). Você pode usar, estudar, modificar e redistribuir o programa. Quem distribuir uma versão modificada precisa oferecer também o código-fonte dela, sob a mesma licença. O programa é fornecido sem nenhuma garantia. A wxPdfDocument tem [licença própria](Terceiros/wxpdfdoc/LICENCE.txt).
 
 ## Contato
 
