@@ -9,6 +9,7 @@ using Json = ClassNFe::Json;
 using Grupo = ClassXmlNFe::Grupo;
 
 static const wchar_t* const NOME_HOMOLOGACAO = L"NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL";
+static const wchar_t* const PRODUTO_HOMOLOGACAO = L"NOTA FISCAL EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL";
 static const char* const NOME_PROGRAMA = "MILIOGO:ERP";
 
 static wxString Texto(const Json& objeto, const char* campo)
@@ -46,7 +47,7 @@ static void PorDocumento(const Grupo& grupo, const std::string& caminho, const w
 }
 
 ClassNFe::ClassNFe(ClassDatabase& database, const Json& estrutura, const Json& nota, const Emissao& emissao)
-    : database(database), estrutura(estrutura), nota(nota), emissao(emissao), raiz(xml.Raiz())
+    : database(database), estrutura(estrutura), nota(nota), emissao(emissao), raiz(xml.Raiz()), nfce(Texto(nota, "modelo") == "65")
 {
     PorNomes(estrutura.at("campos"));
     for (const auto& nome : std::initializer_list<std::pair<const char*, const wchar_t*>>{ { "xNome", L"Nome" }, { "xFant", L"Fantasia" },
@@ -219,7 +220,9 @@ void ClassNFe::MontarIde(void)
     }
     wxString fuso;
     const wxDateTime agora = Agora(uf, fuso);
-    emitida = (data == hoje ? agora.FormatISOCombined() : data + "T12:00:00") + fuso;
+    wxString contingencia = emissao.contingencia.Left(19);
+    contingencia.Replace(" ", "T");
+    emitida = (!contingencia.empty() ? contingencia : nfce || data == hoje ? agora.FormatISOCombined() : data + "T12:00:00") + fuso;
     const wxString saida = Texto(nota, "data_saida").Left(10);
 
     const Grupo ide = raiz.Novo("ide");
@@ -230,11 +233,15 @@ void ClassNFe::MontarIde(void)
     ide.Por("serie", Json(emissao.serie));
     ide.Por("nNF", Json(emissao.numero));
     ide.Por("dhEmi", emitida);
-    ide.Por("dhSaiEnt", saida == data ? emitida : saida.empty() ? wxString() : saida + "T08:00:00" + fuso);
+    ide.Por("dhSaiEnt", nfce || saida.empty() ? wxString() : saida == data ? emitida : saida + "T08:00:00" + fuso);
     ide.Por("tpNF", wxString(linha[2] == "E" ? "0" : "1"));
     ide.Por("idDest", destino);
-    ide.Por("tpImp", Json(1));  // DANFE em retrato
-    ide.Por("tpEmis", Json(1)); // emissao normal
+    ide.Por("tpImp", Json(nfce ? 4 : 1)); // DANFE da NFC-e, ou em retrato
+    ide.Por("tpEmis", Json(contingencia.empty() ? 1 : 9)); // normal, ou em contingencia offline
+    if (!contingencia.empty()) {
+        ide.Por("dhCont", emitida);
+        ide.Por("xJust", emissao.motivo);
+    }
     ide.Por("tpAmb", Json(emissao.ambiente));
     ide.Por("finNFe", linha[3]);
     ide.Por("indFinal", Json(Marcado(nota, "consumidor_final")));
@@ -292,16 +299,42 @@ void ClassNFe::MontarEmitente(void)
 
     const wxString documento = linha[2].length() == 11 ? "000" + linha[2] : linha[2];
     chave = wxString::Format("%02d", emissao.codigo_uf) + emitida.Mid(2, 2) + emitida.Mid(5, 2) + documento + Texto(nota, "modelo") +
-        wxString::Format("%03d%09ld1", emissao.serie, emissao.numero) + emissao.codigo;
+        wxString::Format("%03d%09ld%d", emissao.serie, emissao.numero, emissao.contingencia.empty() ? 1 : 9) + emissao.codigo;
     chave += ClassNotaFiscal::DigitoDaChave(chave);
     raiz.Por("@versao", wxString("4.00"));
     raiz.Por("@Id", "NFe" + chave);
     raiz.Por("ide/cDV", chave.Right(1));
 }
 
+void ClassNFe::CompletarEndereco(void)
+{
+    if (Texto(nota.at("destinatario"), "numero").empty()) {
+        raiz.Por("dest/enderDest/nro", wxString("S/N"));
+    }
+    raiz.Por("dest/enderDest/cPais", Json(1058));
+    raiz.Por("dest/enderDest/xPais", wxString("BRASIL"));
+}
+
 void ClassNFe::MontarDestinatario(void)
 {
     const Json& destinatario = nota.at("destinatario");
+    if (nfce) { // quem compra pode nao se identificar, e o endereco so interessa na entrega em casa
+        if (Texto(destinatario, "cpf_cnpj").empty()) {
+            return;
+        }
+        const bool entrega = Texto(nota, "presenca") == "4";
+        PorCampos(estrutura.at("campos").at("destinatario").at("campos"), destinatario, raiz, "", [&](const std::string& caminho) {
+            return caminho == "dest/IE" || caminho == "dest/indIEDest" || (caminho.rfind("dest/enderDest/", 0) == 0 && !entrega) ? std::string() : caminho;
+        });
+        raiz.Por("dest/indIEDest", Json(9));
+        if (entrega) {
+            CompletarEndereco();
+        }
+        if (emissao.ambiente == 2 && raiz.Tem("dest/xNome")) {
+            raiz.Por("dest/xNome", wxString(NOME_HOMOLOGACAO));
+        }
+        return;
+    }
     if (Texto(destinatario, "cpf_cnpj").empty()) {
         throw ERPException(L"Preencha o CPF ou o CNPJ do cliente, na aba dos dados dele. A NF-e não pode sair sem ele.");
     }
@@ -316,11 +349,7 @@ void ClassNFe::MontarDestinatario(void)
     if (Texto(destinatario, "indicador_ie") == "1" && Texto(destinatario, "ie").empty()) {
         throw ERPException(L"O cliente está como contribuinte do ICMS, e falta a inscrição estadual dele.");
     }
-    if (Texto(destinatario, "numero").empty()) {
-        raiz.Por("dest/enderDest/nro", wxString("S/N"));
-    }
-    raiz.Por("dest/enderDest/cPais", Json(1058));
-    raiz.Por("dest/enderDest/xPais", wxString("BRASIL"));
+    CompletarEndereco();
     if (emissao.ambiente == 2) {
         raiz.Por("dest/xNome", wxString(NOME_HOMOLOGACAO));
     }
@@ -371,6 +400,9 @@ void ClassNFe::MontarItem(const Json& item, int numero)
         return ClassXmlNFe::Existe(caminho) ? caminho : std::string(); // o campo pode nao ser deste grupo
     });
 
+    if (nfce && numero == 1 && emissao.ambiente == 2) {
+        det.Por("prod/xProd", wxString(PRODUTO_HOMOLOGACAO));
+    }
     for (const char* campo : { "prod/cEAN", "prod/cEANTrib" }) {
         if (!det.Tem(campo)) {
             det.Por(campo, wxString("SEM GTIN"));
@@ -501,7 +533,7 @@ void ClassNFe::MontarTransporte(void)
     const Json& transporte = nota.at("transporte");
     const bool com_frete = Texto(transporte, "mod_frete") != "9";
     PorCampos(estrutura.at("campos").at("transporte").at("campos"), transporte, raiz, "", [&](const std::string& caminho) {
-        return com_frete || caminho == "transp/modFrete" ? caminho : std::string();
+        return (com_frete && !nfce) || caminho == "transp/modFrete" ? caminho : std::string();
     });
     const wxString id = Texto(transporte.at("transportadora"), "id");
     if (com_frete && !id.empty()) {
@@ -522,6 +554,9 @@ void ClassNFe::MontarTransporte(void)
             transportadora.Por("xMun", linha[8].Left(60));
             transportadora.Por("UF", linha[9]);
         }
+    }
+    if (nfce) {
+        return;
     }
     const Json& campos = estrutura.at("campos").at("transporte").at("campos").at("volumes").at("campos");
     for (const Json& volume : transporte.at("volumes")) {
@@ -545,6 +580,9 @@ void ClassNFe::MontarPagamento(void)
     for (const Json& pagamento : pagamentos) {
         const Grupo grupo = raiz.Novo("pag/detPag");
         PorCampos(estrutura.at("campos").at("pagamentos").at("campos"), pagamento, grupo, "pag/detPag/");
+        if (nfce && Um(Texto(pagamento, "forma"), { "03", "04", "17" }) && !grupo.Tem("card")) {
+            grupo.Por("card/tpIntegra", Json(2)); // na NFC-e, o grupo do cartao e exigido. O ERP nao fala com a maquina dele
+        }
         const wxString vencimento = Texto(pagamento, "vencimento").Left(10);
         if (Texto(pagamento, "prazo") == "1" && !vencimento.empty()) {
             if (vencimento < emitida.Left(10)) {
@@ -555,7 +593,7 @@ void ClassNFe::MontarPagamento(void)
         }
     }
     raiz.Por("pag/vTroco", nota.at("totais").at("troco"));
-    if (parcelas.empty()) {
+    if (parcelas.empty() || nfce) { // ela nao aceita a cobranca
         return;
     }
     // A data de cada parcela vai na cobranca, e nao no pagamento (dPag), que so aceita data que ja passou.
@@ -613,7 +651,9 @@ std::string ClassNFe::Montar(void)
         MontarItem(item, ++numero);
     }
     MontarTotais();
-    MontarInscricaoST();
+    if (!nfce) {
+        MontarInscricaoST();
+    }
     MontarTransporte();
     MontarPagamento();
     MontarObservacoes();

@@ -1,4 +1,6 @@
 ﻿#include "ClassEmissorNFe.h"
+#include "ClassEventoNFe.h"
+#include "ClassNFCe.h"
 #include "ClassNFe.h"
 #include "ClassNotaFiscal.h"
 #include "ClassXmlNFe.h"
@@ -19,34 +21,182 @@ wxString ClassEmissorNFe::Edicao(const ClassDatabase& database)
 
 ClassEmissorNFe::Dados ClassEmissorNFe::Ler(const wxString& nota) const
 {
-    const DataSet dados = database.Execute("SELECT id, situacao, id_empresa, modelo, chave, serie, numero, ambiente FROM nota_fiscal "
+    const DataSet dados = database.Execute("SELECT id, situacao, id_empresa, modelo, chave, serie, numero, ambiente, forma_emissao, "
+        "ts_contingencia, motivo_contingencia, id_substituta FROM nota_fiscal "
         "WHERE u_delete IS NULL AND id = " + database.Escapar(nota));
     if (dados.linhas.empty()) {
         throw ERPException(L"A nota não foi encontrada. Ela pode ter sido excluída.");
     }
     const std::vector<wxString>& linha = dados.linhas[0];
-    return { linha[0], linha[1], linha[2], linha[3], linha[4], linha[5], linha[6], linha[7] };
+    return { linha[0], linha[1], linha[2], linha[3], linha[4], linha[5], linha[6], linha[7], linha[8], linha[9], linha[10], linha[11] };
+}
+
+void ClassEmissorNFe::ConferirEmpresa(const Dados& dados) const
+{
+    const wxString nome = dados.EhNFCe() ? "NFC-e" : "NF-e";
+    if (database.Execute("SELECT 1 FROM empresa WHERE " + wxString(dados.EhNFCe() ? "utiliza_nfce" : "utiliza_nfe") + " = 1 AND id_pessoa = " +
+            database.Escapar(dados.empresa)).linhas.empty()) {
+        throw ERPException(wxString::Format(L"A empresa da nota não emite %s. Se ela emite, marque Utiliza %s na aba Emissão de notas do cadastro dela.",
+            nome, nome));
+    }
 }
 
 ClassEmissorNFe::Resultado ClassEmissorNFe::Emitir(const wxString& nota)
 {
     Dados dados = Ler(nota);
-    if (dados.modelo != "55") {
-        throw ERPException(L"O ERP ainda não emite a NFC-e, só a NF-e.");
-    }
     if (dados.situacao == "A" || dados.situacao == "C") {
         throw ERPException(dados.situacao == "A" ? L"Esta nota já foi autorizada." : L"Esta nota foi cancelada.");
     }
-    if (database.Execute("SELECT 1 FROM empresa WHERE utiliza_nfe = 1 AND id_pessoa = " + database.Escapar(dados.empresa)).linhas.empty()) {
-        throw ERPException(L"A empresa da nota não emite NF-e. Se ela emite, marque Utiliza NF-e na aba Emissão de notas do cadastro dela.");
+    if (!dados.substituta.empty()) { // a venda esta em outra nota
+        const Dados nova = Ler(dados.substituta);
+        if (nova.situacao != "A" && nova.situacao != "C") {
+            return Emitir(nova.id);
+        }
+        if (dados.situacao != "E") {
+            throw ERPException(L"A venda desta nota já está na " + nova.Nome() + L", emitida em contingência.");
+        }
+        return { false, Resolver(dados, nova) };
     }
-    ClassSefaz sefaz(database, dados.empresa, executor);
+    ConferirEmpresa(dados);
+    ClassSefaz sefaz(database, dados.empresa, dados.modelo, executor);
+    if (dados.situacao == "T") {
+        return Enviar(dados, sefaz, LerXML(database, dados.id).xml);
+    }
     if (dados.situacao == "E") {
-        const Arquivo arquivo = LerXML(database, dados.id);
-        return Consultar(dados, sefaz, arquivo.xml, true);
+        return Consultar(dados, sefaz, LerXML(database, dados.id).xml, true);
     }
     const std::string nfe = Preparar(dados, sefaz);
     return Enviar(dados, sefaz, nfe);
+}
+
+// ---- Sem a Sefaz
+
+wxString ClassEmissorNFe::EmitirSemSefaz(const wxString& nota, const wxString& motivo)
+{
+    Dados dados = Ler(nota);
+    if (!dados.EhNFCe()) {
+        throw ERPException(L"Só a NFC-e pode ser emitida em contingência por enquanto.");
+    }
+    if (dados.SemSefaz() || !dados.substituta.empty() || (dados.situacao != "R" && dados.situacao != "J" && dados.situacao != "E")) {
+        throw ERPException(L"Esta nota já foi emitida.");
+    }
+    dados.motivo = ClassXmlNFe::Limpar(motivo);
+    if (dados.motivo.length() < 15 || dados.motivo.length() > 255) {
+        throw ERPException(L"O motivo da contingência precisa ter de 15 a 255 letras.");
+    }
+    ConferirEmpresa(dados);
+    const ClassSefaz sefaz(database, dados.empresa, dados.modelo);
+    wxString fuso;
+    dados.contingencia = ClassNFe::Agora(sefaz.UF(), fuso).FormatISOCombined(' ');
+    dados.forma = "9";
+    if (dados.situacao != "E") {
+        Preparar(dados, sefaz);
+        return dados.id;
+    }
+    const wxString anterior = dados.id;
+    dados.id = Copiar(dados);
+    dados.chave = dados.numero = dados.serie = wxString();
+    try {
+        Preparar(dados, sefaz);
+    }
+    catch (const ERPException&) { // fica como estava
+        Transacao transacao(database);
+        database.Execute("UPDATE nota_fiscal SET id_substituta = NULL WHERE id = " + anterior);
+        database.Execute("UPDATE nota_fiscal SET u_delete = " + wxString::Format("%lld", database.Usuario()) + ", ts_delete = " + database.SqlAgora() +
+            " WHERE id = " + dados.id);
+        transacao.Confirmar();
+        throw;
+    }
+    return dados.id;
+}
+
+// A Sefaz pode ter recebido a primeira, e por isso a nova precisa de outro numero.
+wxString ClassEmissorNFe::Copiar(const Dados& dados)
+{
+    using Json = ClassCadastro::Json;
+    ClassCadastro cadastro("nota_fiscal", database);
+    Json copia = cadastro.Ler(dados.id);
+    if (TextoDoJson(copia.at("data_emissao")).Left(10) != dados.contingencia.Left(10)) {
+        throw ERPException(L"Esta nota é de outro dia. Clique em Emitir, para o ERP consultar a Sefaz.");
+    }
+    copia["id"] = nullptr;
+    copia["situacao"] = "R";
+    copia["serie"] = copia["numero"] = nullptr;
+    for (auto& campo : copia.at("autorizacao").items()) {
+        campo.value() = campo.value().is_array() ? Json::array() : Json();
+    }
+    for (Json* lista : { &copia.at("itens"), &copia.at("pagamentos"), &copia.at("referencias"), &copia.at("transporte").at("volumes") }) {
+        for (Json& linha : *lista) {
+            linha["id"] = nullptr;
+        }
+    }
+    wxString nova;
+    cadastro.Incluir(copia, [&](const Json& gravada) {
+        nova = cadastro.Chave(gravada);
+        if (database.Execute("UPDATE nota_fiscal SET id_substituta = " + nova + ", " + Edicao(database) + " WHERE situacao = 'E' AND id_substituta IS NULL "
+                "AND id = " + dados.id).linhas_afetadas != 1) {
+            throw ERPException(L"A nota mudou de situação enquanto estava na tela. Abra de novo.");
+        }
+    });
+    return nova;
+}
+
+std::vector<wxString> ClassEmissorNFe::Pendentes(ClassDatabase& database)
+{
+    std::vector<wxString> notas;
+    for (const std::vector<wxString>& linha : database.Execute("SELECT id FROM nota_fiscal WHERE u_delete IS NULL AND situacao = 'T' ORDER BY id").linhas) {
+        notas.push_back(linha[0]);
+    }
+    return notas;
+}
+
+ClassEmissorNFe::Resultado ClassEmissorNFe::Transmitir(void)
+{
+    const std::vector<wxString> notas = Pendentes(database);
+    int autorizadas = 0;
+    wxString problemas;
+    for (const wxString& nota : notas) {
+        const Dados dados = Ler(nota);
+        Resultado resultado;
+        try {
+            resultado = Emitir(nota);
+        }
+        catch (const ERPException& e) { // as outras podem ser de outra empresa
+            resultado.mensagem = e.Mensagem();
+        }
+        if (!resultado.autorizada) {
+            problemas += "\n\n" + dados.Nome() + ": " + resultado.mensagem;
+        }
+        autorizadas += resultado.autorizada ? 1 : 0;
+        if (resultado.sem_sefaz) {
+            break;
+        }
+    }
+    return { problemas.empty(), wxString::Format(L"Notas em contingência autorizadas pela Sefaz: %d de %zu.", autorizadas, notas.size()) + problemas };
+}
+
+wxString ClassEmissorNFe::Resolver(const Dados& anterior, const Dados& nova)
+{
+    ClassSefaz sefaz(database, anterior.empresa, anterior.modelo, executor);
+    ClassSefaz::Resposta resposta = sefaz.Consultar(anterior.chave, anterior.id);
+    if (Um(resposta.cstat, { 101, 151, 155 })) {
+        Mudar(anterior, "C", resposta);
+        return anterior.Nome() + L" já está cancelada na Sefaz.";
+    }
+    if (resposta.cstat == 217) {
+        resposta.xmotivo = L"Não chegou na Sefaz. A venda está na " + nova.Nome() + L", emitida em contingência.";
+        Mudar(anterior, "J", resposta);
+        return anterior.Nome() + L", que tinha ficado sem resposta, não chegou na Sefaz, e o número dela não foi usado.";
+    }
+    if (!Um(resposta.cstat, { 100, 150 })) {
+        return anterior.Nome() + L" ainda está sem resposta. Abra essa nota e clique em Emitir, para consultar de novo.\n\n" + resposta.Texto();
+    }
+    Autorizada(anterior, LerXML(database, anterior.id).xml, ClassSefaz::Elemento(resposta.xml, "protNFe"));
+    const ClassEventoNFe::Resultado cancelada = ClassEventoNFe(database, executor).Enviar(anterior.id, ClassEventoNFe::Tipo::Cancelamento,
+        L"Venda em duplicidade: esta nota ficou sem resposta, e a venda foi emitida em contingência");
+    return anterior.Nome() + (cancelada.registrado ? wxString(L", que tinha ficado sem resposta, estava autorizada, e o ERP cancelou.") :
+        L", que tinha ficado sem resposta, estava autorizada, e precisa ser cancelada, porque a venda ficou em duas notas. O ERP tentou, e não conseguiu. "
+        L"Abra essa nota e use Mais, Cancelar a nota.\n\n" + cancelada.mensagem);
 }
 
 // ---- Antes do envio
@@ -54,17 +204,22 @@ ClassEmissorNFe::Resultado ClassEmissorNFe::Emitir(const wxString& nota)
 // Um numero so e novo se a nota ainda nao tem, ou se a empresa mudou a serie ou o ambiente.
 void ClassEmissorNFe::Numerar(Dados& dados, const ClassSefaz& sefaz)
 {
+    if (dados.chave.length() == 44 && dados.chave[34] == '9') { // o cliente ja tem uma impressa com ele
+        return;
+    }
     const wxString empresa = database.Escapar(dados.empresa), ambiente = wxString::Format("%d", sefaz.Ambiente());
+    const wxString ultimo = dados.EhNFCe() ? "numero_ult_nfce" : "numero_ult_nfe", da_serie = dados.EhNFCe() ? "serie_nfce" : "serie_nfe";
     // O update vem antes, para travar a empresa ate o fim da transacao: duas notas nao pegam o mesmo numero.
-    database.Execute("UPDATE empresa SET numero_ult_nfe = COALESCE(numero_ult_nfe, 0) + 0, serie_nfe = COALESCE(serie_nfe, 1) WHERE id_pessoa = " + empresa);
-    const DataSet da_empresa = database.Execute("SELECT serie_nfe, numero_ult_nfe FROM empresa WHERE id_pessoa = " + empresa);
+    database.Execute("UPDATE empresa SET " + ultimo + " = COALESCE(" + ultimo + ", 0) + 0, " + da_serie + " = COALESCE(" + da_serie +
+        ", 1) WHERE id_pessoa = " + empresa);
+    const DataSet da_empresa = database.Execute("SELECT " + da_serie + ", " + ultimo + " FROM empresa WHERE id_pessoa = " + empresa);
     const wxString serie = da_empresa.linhas.at(0)[0];
     if (!dados.numero.empty() && dados.serie == serie && dados.ambiente == ambiente) {
         return;
     }
     long numero = 0;
     da_empresa.linhas[0][1].ToLong(&numero);
-    const wxString desta_serie = "SELECT 1 FROM nota_fiscal WHERE id_empresa = " + empresa + " AND modelo = 55 AND serie = " + serie +
+    const wxString desta_serie = "SELECT 1 FROM nota_fiscal WHERE id_empresa = " + empresa + " AND modelo = " + dados.modelo + " AND serie = " + serie +
         " AND ambiente = " + ambiente + " AND numero = ";
     do { // pula os que outras notas do ERP ja usaram, se alguem voltou o ultimo numero da empresa
         numero++;
@@ -72,7 +227,7 @@ void ClassEmissorNFe::Numerar(Dados& dados, const ClassSefaz& sefaz)
     if (numero > 999999999) {
         throw ERPException(L"Os números desta série acabaram. Mude a série na aba Emissão de notas do cadastro da empresa.");
     }
-    database.Execute("UPDATE empresa SET numero_ult_nfe = " + wxString::Format("%ld", numero) + " WHERE id_pessoa = " + empresa);
+    database.Execute("UPDATE empresa SET " + ultimo + " = " + wxString::Format("%ld", numero) + " WHERE id_pessoa = " + empresa);
     dados.numero = wxString::Format("%ld", numero);
     dados.serie = serie;
     dados.ambiente = ambiente;
@@ -84,14 +239,17 @@ std::string ClassEmissorNFe::Preparar(Dados& dados, const ClassSefaz& sefaz)
     ClassCadastro cadastro("nota_fiscal", database);
     const ClassCadastro::Json nota = cadastro.Ler(dados.id);
     ClassNotaFiscal(database).Conferir(nota);
+    const bool entregue = dados.SemSefaz() && dados.chave.length() == 44 && dados.chave[34] == '9';
+    if (dados.EhNFCe()) {
+        ClassNFCe::Conferir(database, nota, entregue ? dados.contingencia : wxString());
+    }
 
     Transacao transacao(database);
     // Outra pessoa pode ter emitido agora mesmo.
-    if (database.Execute("UPDATE nota_fiscal SET situacao = 'E', protocolo = NULL, cstat = NULL, motivo = NULL, ts_autorizacao = NULL, " + Edicao(database) +
+    if (database.Execute("UPDATE nota_fiscal SET situacao = '" + wxString(dados.SemSefaz() ? "T" : "E") + "', protocolo = NULL, cstat = NULL, motivo = NULL, ts_autorizacao = NULL, " + Edicao(database) +
             " WHERE id = " + dados.id + " AND situacao IN ('R', 'J')").linhas_afetadas != 1) {
         throw ERPException(L"A nota mudou de situação enquanto estava na tela. Abra de novo.");
     }
-    const wxString chave_anterior = dados.chave;
     Numerar(dados, sefaz);
 
     ClassNFe::Emissao emissao;
@@ -101,20 +259,28 @@ std::string ClassEmissorNFe::Preparar(Dados& dados, const ClassSefaz& sefaz)
     dados.numero.ToLong(&emissao.numero);
     // Com o mesmo numero, o mesmo codigo: a Sefaz reconhece a nota se um envio anterior tiver chegado.
     emissao.codigo = dados.chave.length() == 44 ? dados.chave.Mid(35, 8) : ClassNFe::NovoCodigo(emissao.numero);
+    if (dados.SemSefaz()) {
+        emissao.contingencia = dados.contingencia;
+        emissao.motivo = dados.motivo;
+    }
     ClassNFe montagem(database, cadastro.Estrutura(), nota, emissao);
-    const std::string nfe = Assinar("NFe", "", montagem.Montar(), sefaz.Certificado());
+    const std::string info = montagem.Montar();
+    const std::string nfe = Assinar("NFe", "", info, sefaz.Certificado(),
+        dados.EhNFCe() ? ClassNFCe::Suplemento(info, sefaz.UF(), sefaz.Certificado()) : std::string());
     ClassXmlNFe::ConferirNoEsquema(nfe);
     dados.chave = montagem.Chave();
 
     database.Execute("UPDATE nota_fiscal SET serie = " + dados.serie + ", numero = " + dados.numero + ", ambiente = " + dados.ambiente +
-        ", chave = " + database.Escapar(dados.chave) + " WHERE id = " + dados.id);
+        ", chave = " + database.Escapar(dados.chave) + ", forma_emissao = " + (dados.SemSefaz() ? "9, ts_contingencia = " + database.Escapar(dados.contingencia) +
+        ", motivo_contingencia = " + database.Escapar(dados.motivo) : wxString("1")) + " WHERE id = " + dados.id);
     GravarXML(database, dados.id, wxString(), nfe);
     transacao.Confirmar();
     return nfe;
 }
 
 // A parte assinada chega na forma canonica, com o xmlns. Dentro do elemento, que ja tem o mesmo, ele sai dali.
-std::string ClassEmissorNFe::Assinar(const std::string& nome, const std::string& atributos, const std::string& info, const ClassCertificado& certificado)
+std::string ClassEmissorNFe::Assinar(const std::string& nome, const std::string& atributos, const std::string& info, const ClassCertificado& certificado,
+    const std::string& suplemento)
 {
     const std::string xmlns = std::string(" xmlns=\"") + NAMESPACE + "\"";
     const size_t inicio = info.find(" Id=\"");
@@ -131,7 +297,7 @@ std::string ClassEmissorNFe::Assinar(const std::string& nome, const std::string&
     std::string dentro = assinado, sem_xmlns = info;
     dentro.erase(dentro.find(da_assinatura), da_assinatura.length());
     sem_xmlns.erase(sem_xmlns.find(xmlns), xmlns.length());
-    return "<" + nome + xmlns + atributos + ">" + sem_xmlns + "<Signature" + da_assinatura + ">" + dentro + "<SignatureValue>" + certificado.Assinar(assinado) +
+    return "<" + nome + xmlns + atributos + ">" + sem_xmlns + suplemento + "<Signature" + da_assinatura + ">" + dentro + "<SignatureValue>" + certificado.Assinar(assinado) +
         "</SignatureValue><KeyInfo><X509Data><X509Certificate>" + certificado.Base64() + "</X509Certificate></X509Data></KeyInfo></Signature></" + nome + ">";
 }
 
@@ -141,8 +307,8 @@ ClassEmissorNFe::Resultado ClassEmissorNFe::Enviar(const Dados& dados, ClassSefa
 {
     const ClassSefaz::Resposta resposta = sefaz.Autorizar(nfe, dados.id);
     if (!resposta.enviou) { // nem chegou la: a nota volta a poder ser mudada, e guarda o numero
-        Mudar(dados, dados.situacao == "J" ? "J" : "R", resposta);
-        return { false, L"A nota não foi enviada.\n\n" + resposta.erro };
+        Mudar(dados, dados.Volta(), resposta);
+        return { false, L"A nota não foi enviada.\n\n" + resposta.erro, true };
     }
     if (!resposta.erro.empty() || Um(resposta.cstat, { 103, 105, 204, 999 })) {
         // Sem resposta certa, ou ja estava la: a consulta diz como ficou.
@@ -152,14 +318,14 @@ ClassEmissorNFe::Resultado ClassEmissorNFe::Enviar(const Dados& dados, ClassSefa
         return Autorizada(dados, nfe, ClassSefaz::Elemento(resposta.xml, "protNFe"));
     }
     if (Um(resposta.cstat, { 108, 109, 656 })) { // parada, ou pedidos demais: nada foi processado
-        Mudar(dados, dados.situacao == "J" ? "J" : "R", resposta);
-        return { false, L"A Sefaz não está recebendo notas agora. A nota não foi enviada, e você pode tentar de novo mais tarde.\n\n" + resposta.Texto() };
+        Mudar(dados, dados.Volta(), resposta);
+        return { false, L"A Sefaz não está recebendo notas agora. A nota não foi enviada, e você pode tentar de novo mais tarde.\n\n" + resposta.Texto(), true };
     }
     // Numero de outra nota, inutilizado ou denegado: este nao serve mais.
     return Rejeitada(dados, resposta, Um(resposta.cstat, { 110, 205, 206, 301, 302, 303, 539 }));
 }
 
-ClassEmissorNFe::Resultado ClassEmissorNFe::Consultar(const Dados& dados, ClassSefaz& sefaz, const std::string& nfe, bool reenviar)
+ClassEmissorNFe::Resultado ClassEmissorNFe::Consultar(Dados dados, ClassSefaz& sefaz, const std::string& nfe, bool reenviar)
 {
     const ClassSefaz::Resposta resposta = sefaz.Consultar(dados.chave, dados.id);
     if (Um(resposta.cstat, { 100, 150 })) {
@@ -180,12 +346,23 @@ ClassEmissorNFe::Resultado ClassEmissorNFe::Consultar(const Dados& dados, ClassS
         return Rejeitada(dados, resposta, true);
     }
     if (resposta.cstat == 217 && reenviar) { // nao consta: o envio anterior nao chegou
-        return Enviar(dados, sefaz, nfe);
+        if (!dados.EhNFCe()) {
+            return Enviar(dados, sefaz, nfe);
+        }
+        Mudar(dados, "R", resposta); // a Sefaz so aceita a NFC-e com a hora do envio, e o XML e feito de novo
+        dados.situacao = "R";
+        const std::string outra = Preparar(dados, sefaz);
+        return Enviar(dados, sefaz, outra);
+    }
+    if (dados.SemSefaz()) { // nada se perde: a proxima transmissao confere
+        Mudar(dados, "T", resposta);
+        return { false, L"Ainda não dá para saber se a Sefaz recebeu a nota. Ela continua em contingência, e você pode transmitir de novo daqui a pouco.\n\n" +
+            resposta.Texto(), true };
     }
     Mudar(dados, "E", resposta);
     return { false, (resposta.cstat == 217 ? wxString(L"A nota ainda não consta na Sefaz. Clique em Emitir: o ERP consulta mais uma vez e, se for o caso, envia de novo.") :
         wxString(L"Ainda não dá para saber se a Sefaz autorizou a nota. Ela fica como Enviada, sem poder ser mudada. "
-            L"Clique em Emitir daqui a pouco: o ERP consulta a Sefaz antes de enviar de novo.")) + "\n\n" + resposta.Texto() };
+            L"Clique em Emitir daqui a pouco: o ERP consulta a Sefaz antes de enviar de novo.")) + "\n\n" + resposta.Texto(), true };
 }
 
 ClassEmissorNFe::Resultado ClassEmissorNFe::Autorizada(const Dados& dados, const std::string& nfe, const std::string& protocolo)
@@ -206,13 +383,26 @@ ClassEmissorNFe::Resultado ClassEmissorNFe::Autorizada(const Dados& dados, const
     GravarXML(database, dados.id, wxString(), std::string("<?xml version=\"1.0\" encoding=\"UTF-8\"?><nfeProc xmlns=\"") + NAMESPACE + "\" versao=\"4.00\">" + nfe +
         protocolo + "</nfeProc>");
     transacao.Confirmar();
-    return { true, dados.Nome() + wxString::Format(L" autorizada em homologação, sem valor fiscal.\n\nProtocolo %s.", numero) };
+    wxString mensagem = dados.Nome() + wxString::Format(L" autorizada em homologação, sem valor fiscal.\n\nProtocolo %s.", numero);
+    const DataSet anteriores = dados.SemSefaz() ? database.Execute("SELECT id FROM nota_fiscal WHERE u_delete IS NULL AND situacao = 'E' AND id_substituta = " +
+        dados.id) : DataSet();
+    for (const std::vector<wxString>& linha : anteriores.linhas) {
+        try {
+            mensagem += "\n\n" + Resolver(Ler(linha[0]), dados);
+        }
+        catch (const ERPException& e) { // esta ja esta autorizada
+            mensagem += "\n\n" + e.Mensagem();
+        }
+    }
+    return { true, mensagem };
 }
 
 ClassEmissorNFe::Resultado ClassEmissorNFe::Rejeitada(const Dados& dados, const ClassSefaz::Resposta& resposta, bool sem_numero)
 {
     Mudar(dados, "J", resposta, sem_numero ? ", numero = NULL, chave = NULL" : "");
-    return { false, L"A Sefaz rejeitou a nota:\n\n" + resposta.Texto() + "\n\n" + (sem_numero ?
+    return { false, L"A Sefaz rejeitou a nota:\n\n" + resposta.Texto() + "\n\n" + (dados.SemSefaz() && !sem_numero ?
+        L"Clique em Editar, acerte e emita de novo. O número e a data continuam os mesmos. O cliente já tem a nota impressa: não mude os valores, os impostos "
+        L"nem quem comprou." : sem_numero ?
         L"O número dela não pode mais ser usado, e ela vai receber outro quando você emitir de novo." :
         L"Clique em Editar, acerte e emita de novo. O número continua o mesmo.") };
 }

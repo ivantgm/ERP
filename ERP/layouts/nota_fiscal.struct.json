@@ -6119,6 +6119,57 @@
                         "coluna": "motivo"
                     }
                 },
+                "forma_emissao": {
+                    "caption": "Forma de emissão",
+                    "hint": "Normal, com a autorização da Sefaz na hora, ou em contingência, sem ela: a NFC-e é impressa e entregue, e o ERP envia para a Sefaz depois.",
+                    "tipo": "lista_fechada",
+                    "editavel": false,
+                    "nova_linha": true,
+                    "opcoes": [
+                        {
+                            "valor": "1",
+                            "caption": "Normal"
+                        },
+                        {
+                            "valor": "9",
+                            "caption": "Contingência offline"
+                        }
+                    ],
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "forma_emissao"
+                    }
+                },
+                "contingencia_data": {
+                    "caption": "Emitida em contingência em",
+                    "hint": "Quando a nota foi emitida sem a Sefaz.",
+                    "tipo": "data",
+                    "editavel": false,
+                    "visivel_se": {
+                        "forma_emissao": [
+                            "9"
+                        ]
+                    },
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "ts_contingencia"
+                    }
+                },
+                "contingencia_motivo": {
+                    "caption": "Motivo da contingência",
+                    "hint": "Vai para a Sefaz junto com a nota.",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "visivel_se": {
+                        "forma_emissao": [
+                            "9"
+                        ]
+                    },
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "motivo_contingencia"
+                    }
+                },
                 "eventos": {
                     "caption": "Histórico",
                     "hint": "Cancelamentos, cartas de correção e e-mails desta nota.",
@@ -6156,6 +6207,10 @@
                                 {
                                     "valor": "110111",
                                     "caption": "Cancelamento"
+                                },
+                                {
+                                    "valor": "110112",
+                                    "caption": "Cancelamento por substituição"
                                 },
                                 {
                                     "valor": "EMAIL",

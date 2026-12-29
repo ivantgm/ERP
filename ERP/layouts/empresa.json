@@ -38,6 +38,7 @@
         "utiliza_nfce": false,
         "numero_ult_nfce": 1,
         "serie_nfce": 1,
+        "bobina": 80,
         "senha_pfx": "",
         "pfx": "",
         "simulador": "",

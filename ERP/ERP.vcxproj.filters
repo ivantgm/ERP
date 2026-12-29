@@ -82,6 +82,12 @@
     <ClCompile Include="Class\ClassNFe.cpp">
       <Filter>Class</Filter>
     </ClCompile>
+    <ClCompile Include="Class\ClassNFCe.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassQRCode.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
     <ClCompile Include="Class\ClassSefaz.cpp">
       <Filter>Class</Filter>
     </ClCompile>
@@ -89,6 +95,12 @@
       <Filter>Class</Filter>
     </ClCompile>
     <ClCompile Include="Class\ClassDanfe.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassDanfeNFCe.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\LeitorNFe.cpp">
       <Filter>Class</Filter>
     </ClCompile>
     <ClCompile Include="Class\ClassDesenho.cpp">
@@ -420,6 +432,12 @@
     <ClInclude Include="Class\ClassNFe.h">
       <Filter>Class</Filter>
     </ClInclude>
+    <ClInclude Include="Class\ClassNFCe.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassQRCode.h">
+      <Filter>Class</Filter>
+    </ClInclude>
     <ClInclude Include="Class\ClassSefaz.h">
       <Filter>Class</Filter>
     </ClInclude>
@@ -427,6 +445,12 @@
       <Filter>Class</Filter>
     </ClInclude>
     <ClInclude Include="Class\ClassDanfe.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassDanfeNFCe.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\LeitorNFe.h">
       <Filter>Class</Filter>
     </ClInclude>
     <ClInclude Include="Class\ClassDesenho.h">

@@ -286,6 +286,14 @@ void ClassNotaFiscal::Calcular(Json& nota)
     for (const auto& soma : somas) {
         totais[soma.first] = soma.second.Arredondar(2).Json();
     }
+    if (Texto(nota, "modelo") == "65") { // na NFC-e, o troco e exigido, e precisa ser exato
+        Decimal pago;
+        for (const Json& pagamento : nota.at("pagamentos")) {
+            pago += Numero(pagamento, "valor");
+        }
+        const Decimal troco = pago - Numero(totais, "v_total");
+        totais["troco"] = troco > 0 ? troco.Json() : Json();
+    }
 }
 
 // ---- Conferencias
@@ -418,16 +426,28 @@ void ClassNotaFiscal::ConferirItem(const Json& item, const wxString& nome, const
 void ClassNotaFiscal::ConferirSituacao(const wxString& id, const wxString& acao) const
 {
     const DataSet dados = database.Execute("SELECT situacao FROM nota_fiscal WHERE id = " + database.Escapar(id));
+    if (!dados.linhas.empty() && dados.linhas[0][0] == "T") {
+        throw ERPException(wxString::Format(L"Esta nota foi emitida em contingência e não pode mais ser %s. O que falta é transmitir para a Sefaz.", acao));
+    }
     if (!dados.linhas.empty() && dados.linhas[0][0] != "R" && dados.linhas[0][0] != "J") {
         throw ERPException(wxString::Format(L"Esta nota já foi enviada e não pode mais ser %s. Só um rascunho ou uma nota rejeitada pode.", acao));
     }
 }
 
-// Numero e empresa das notas em que ele e o ultimo da empresa ("=") ou nao e ("<>").
+void ClassNotaFiscal::ConferirExclusao(const wxString& id) const
+{
+    ConferirSituacao(id, L"excluída");
+    if (!database.Execute("SELECT 1 FROM nota_fiscal WHERE forma_emissao = 9 AND id = " + database.Escapar(id)).linhas.empty()) {
+        throw ERPException(L"Esta nota foi entregue ao cliente em contingência, e a Sefaz precisa receber. Acerte o que ela recusou e emita de novo.");
+    }
+}
+
+// Numero, empresa e modelo das notas em que ele e o ultimo da empresa ("=") ou nao e ("<>").
 static wxString SqlUltimoNumero(const wxString& id, const wxString& comparacao)
 {
-    return "SELECT n.numero, e.id_pessoa FROM nota_fiscal n JOIN empresa e ON e.id_pessoa = n.id_empresa WHERE n.id = " + id +
-        " AND n.situacao IN ('R', 'J') AND n.numero IS NOT NULL AND (n.modelo = 55 AND e.serie_nfe = n.serie AND e.numero_ult_nfe = n.numero "
+    return "SELECT n.numero, e.id_pessoa, n.modelo FROM nota_fiscal n JOIN empresa e ON e.id_pessoa = n.id_empresa WHERE n.id = " + id +
+        " AND n.situacao IN ('R', 'J') AND n.numero IS NOT NULL AND (n.serie = CASE WHEN n.modelo = 65 THEN e.serie_nfce ELSE e.serie_nfe END "
+        "AND n.numero = CASE WHEN n.modelo = 65 THEN e.numero_ult_nfce ELSE e.numero_ult_nfe END "
         "AND n.ambiente = CASE WHEN e.homologacao = 1 THEN 2 ELSE 1 END) " + comparacao + " 1";
 }
 
@@ -443,7 +463,8 @@ void ClassNotaFiscal::DevolverNumero(const wxString& id) const
     if (dados.linhas.empty()) {
         return;
     }
+    const std::vector<wxString>& linha = dados.linhas[0];
+    const wxString numero = linha[2] == "65" ? "numero_ult_nfce" : "numero_ult_nfe";
     database.Execute("UPDATE nota_fiscal SET numero = NULL, chave = NULL WHERE id = " + database.Escapar(id));
-    database.Execute("UPDATE empresa SET numero_ult_nfe = numero_ult_nfe - 1 WHERE id_pessoa = " + dados.linhas[0][1] +
-        " AND numero_ult_nfe = " + dados.linhas[0][0]);
+    database.Execute("UPDATE empresa SET " + numero + " = " + numero + " - 1 WHERE id_pessoa = " + linha[1] + " AND " + numero + " = " + linha[0]);
 }

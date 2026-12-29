@@ -59,6 +59,8 @@ public:
     // Lanca ERPException se a nota, como esta no banco, nao for um rascunho nem uma rejeitada. "acao"
     // completa a mensagem, como "alterada".
     void ConferirSituacao(const wxString& id, const wxString& acao) const;
+    // E, para excluir, tambem a que o cliente ja recebeu em contingencia.
+    void ConferirExclusao(const wxString& id) const;
 
     // Ao excluir uma nota que ja pegou um numero, sem ser autorizada, ele volta para a empresa, se for o ultimo dela.
     // Senao, fica sem uso, e a Sefaz da maioria dos estados precisa ser avisada (inutilizacao, que ainda nao existe).

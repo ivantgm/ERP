@@ -16,7 +16,7 @@ static const struct { const char* nome; const char* operacao; } SERVICOS[] = {
     { "NFeStatusServico4", "nfeStatusServicoNF" }, { "NFeAutorizacao4", "nfeAutorizacaoLote" }, { "NFeConsultaProtocolo4", "nfeConsultaNF" },
     { "NFeRecepcaoEvento4", "nfeRecepcaoEvento" } };
 
-// Enderecos de homologacao da NF-e, conferidos em 28/12/2026 com as paginas das Secretarias de SP, PE e GO e com a
+// Enderecos de homologacao da NF-e e da NFC-e, conferidos em 28/12/2026 com as paginas das Secretarias de SP, PE e GO e com a
 // lista do projeto sped-nfe. Os caminhos seguem a ordem de Servico.
 struct Autorizador
 {
@@ -26,7 +26,7 @@ struct Autorizador
 };
 static const char* const CAMINHOS_SVRS[] = { "/ws/NfeStatusServico/NfeStatusServico4.asmx", "/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
     "/ws/NfeConsulta/NfeConsulta4.asmx", "/ws/recepcaoevento/recepcaoevento4.asmx" };
-static const Autorizador AUTORIZADORES[] = {
+static const Autorizador DA_NFE[] = {
     { "AM", "https://homnfe.sefaz.am.gov.br/services2/services", { "/NfeStatusServico4", "/NfeAutorizacao4", "/NfeConsulta4",
         "/RecepcaoEvento4" } },
     { "BA", "https://hnfe.sefaz.ba.gov.br/webservices", { "/NFeStatusServico4/NFeStatusServico4.asmx",
@@ -54,13 +54,33 @@ static const Autorizador AUTORIZADORES[] = {
         { CAMINHOS_SVRS[0], CAMINHOS_SVRS[1], CAMINHOS_SVRS[2], CAMINHOS_SVRS[3] } },
 };
 
+static const Autorizador DA_NFCE[] = {
+    { "AM", "https://homnfce.sefaz.am.gov.br/nfce-services/services", { "/NfeStatusServico4", "/NfeAutorizacao4", "/NfeConsulta4",
+        "/RecepcaoEvento4" } },
+    { "GO", "https://homolog.sefaz.go.gov.br/nfe/services", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
+        "/NFeRecepcaoEvento4" } },
+    { "MG", "https://hnfce.fazenda.mg.gov.br/nfce/services", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
+        "/NFeRecepcaoEvento4" } },
+    { "MS", "https://hom.nfce.sefaz.ms.gov.br/ws", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
+        "/NFeRecepcaoEvento4" } },
+    { "MT", "https://homologacao.sefaz.mt.gov.br/nfcews/services", { "/NfeStatusServico4", "/NfeAutorizacao4", "/NfeConsulta4",
+        "/RecepcaoEvento4" } },
+    { "PR", "https://homologacao.nfce.sefa.pr.gov.br/nfce", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
+        "/NFeRecepcaoEvento4" } },
+    { "RS", "https://nfce-homologacao.sefazrs.rs.gov.br", { CAMINHOS_SVRS[0], CAMINHOS_SVRS[1], CAMINHOS_SVRS[2], CAMINHOS_SVRS[3] } },
+    { "SP", "https://homologacao.nfce.fazenda.sp.gov.br/ws", { "/NFeStatusServico4.asmx", "/NFeAutorizacao4.asmx",
+        "/NFeConsultaProtocolo4.asmx", "/NFeRecepcaoEvento4.asmx" } },
+    { "AC AL AP BA CE DF ES MA PA PB PE PI RJ RN RO RR SC SE TO", "https://nfce-homologacao.svrs.rs.gov.br",
+        { CAMINHOS_SVRS[0], CAMINHOS_SVRS[1], CAMINHOS_SVRS[2], CAMINHOS_SVRS[3] } },
+};
+
 static const std::pair<const char*, int> CODIGOS_UF[] = { { "RO", 11 }, { "AC", 12 }, { "AM", 13 }, { "RR", 14 }, { "PA", 15 }, { "AP", 16 },
     { "TO", 17 }, { "MA", 21 }, { "PI", 22 }, { "CE", 23 }, { "RN", 24 }, { "PB", 25 }, { "PE", 26 }, { "AL", 27 }, { "SE", 28 }, { "BA", 29 },
     { "MG", 31 }, { "ES", 32 }, { "RJ", 33 }, { "SP", 35 }, { "PR", 41 }, { "SC", 42 }, { "RS", 43 }, { "MS", 50 }, { "MT", 51 }, { "GO", 52 },
     { "DF", 53 } };
 
-ClassSefaz::ClassSefaz(ClassDatabase& database, const wxString& empresa, const Executor& executor)
-    : database(database), executor(executor), empresa(empresa)
+ClassSefaz::ClassSefaz(ClassDatabase& database, const wxString& empresa, const wxString& modelo, const Executor& executor)
+    : database(database), executor(executor), empresa(empresa), nfce(modelo == "65")
 {
     const DataSet dados = database.Execute("SELECT homologacao, forma_emissao, HEX(pfx), senha_pfx, simulador, HEX(simulador_certificado) "
         "FROM empresa WHERE id_pessoa = " + database.Escapar(empresa));
@@ -72,7 +92,7 @@ ClassSefaz::ClassSefaz(ClassDatabase& database, const wxString& empresa, const E
     if (linha[0] != "1") {
         throw faltando(L"O ERP ainda só emite notas de teste, em homologação, e a empresa está em produção.");
     }
-    if (!linha[1].empty() && linha[1] != "1") {
+    if (!nfce && !linha[1].empty() && linha[1] != "1") { // as SVC nao atendem a NFC-e
         throw faltando(L"O ERP ainda não emite em contingência. A forma de emissão precisa ser Normal.");
     }
     if (linha[2].empty()) {
@@ -106,12 +126,13 @@ wxString ClassSefaz::Endereco(Servico servico) const
 {
     const int qual = static_cast<int>(servico);
     if (!simulador.empty()) {
-        return simulador + CAMINHOS_SVRS[qual];
+        return simulador + (nfce ? "/nfce" : "") + CAMINHOS_SVRS[qual];
     }
-    for (const Autorizador& autorizador : AUTORIZADORES) {
-        if (wxString(autorizador.ufs).Contains(uf)) {
-            return wxString(autorizador.endereco) + autorizador.caminhos[qual];
-        }
+    const Autorizador* const comeco = nfce ? std::begin(DA_NFCE) : std::begin(DA_NFE);
+    const Autorizador* const fim = nfce ? std::end(DA_NFCE) : std::end(DA_NFE);
+    const Autorizador* const autorizador = std::find_if(comeco, fim, [&](const Autorizador& um) { return wxString(um.ufs).Contains(uf); });
+    if (autorizador != fim) {
+        return wxString(autorizador->endereco) + autorizador->caminhos[qual];
     }
     throw ERPException(wxString::Format(L"O ERP não tem o endereço da Sefaz do estado \"%s\".", uf));
 }

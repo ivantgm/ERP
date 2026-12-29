@@ -427,6 +427,27 @@
                         "coluna": "serie_nfce"
                     }
                 },
+                "bobina": {
+                    "caption": "Papel da NFC-e",
+                    "hint": "Largura da bobina da impressora do caixa, em milímetros. O DANFE da NFC-e é feito para ela.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "opcoes": [
+                        {
+                            "valor": "80",
+                            "caption": "80 mm"
+                        },
+                        {
+                            "valor": "58",
+                            "caption": "58 mm"
+                        }
+                    ],
+                    "valor_inicial": 80,
+                    "banco": {
+                        "coluna": "bobina"
+                    }
+                },
                 "senha_pfx": {
                     "nova_linha": true,
                     "caption": "Senha do certificado",

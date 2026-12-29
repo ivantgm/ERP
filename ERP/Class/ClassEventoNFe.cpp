@@ -21,9 +21,15 @@ static bool Um(int codigo, std::initializer_list<int> opcoes)
     return std::find(opcoes.begin(), opcoes.end(), codigo) != opcoes.end();
 }
 
-static const char* Codigo(ClassEventoNFe::Tipo tipo) // tpEvento
+// tpEvento
+static const char* const CARTA = "110110";
+static const char* const CANCELAMENTO = "110111";
+static const char* const SUBSTITUICAO = "110112"; // tambem cancela
+static const char* const TODOS = "('110110', '110111', '110112')";
+
+static wxString Codigos(ClassEventoNFe::Tipo tipo)
 {
-    return tipo == ClassEventoNFe::Tipo::Cancelamento ? "110111" : "110110";
+    return tipo == ClassEventoNFe::Tipo::Cancelamento ? "('110111', '110112')" : "('110110')";
 }
 
 static long Horas(const wxString& fuso) // "-03:00"
@@ -35,13 +41,13 @@ static long Horas(const wxString& fuso) // "-03:00"
 
 ClassEventoNFe::Dados ClassEventoNFe::Ler(const wxString& nota) const
 {
-    const DataSet dados = database.Execute("SELECT id, situacao, id_empresa, chave, protocolo, numero FROM nota_fiscal "
-        "WHERE u_delete IS NULL AND id = " + database.Escapar(nota));
+    const DataSet dados = database.Execute("SELECT n.id, n.situacao, n.id_empresa, n.chave, n.protocolo, n.numero, n.modelo, s.chave FROM nota_fiscal n "
+        "LEFT JOIN nota_fiscal s ON s.id = n.id_substituta AND s.situacao = 'A' WHERE n.u_delete IS NULL AND n.id = " + database.Escapar(nota));
     if (dados.linhas.empty()) {
         throw ERPException(L"A nota não foi encontrada. Ela pode ter sido excluída.");
     }
     const std::vector<wxString>& linha = dados.linhas[0];
-    return { linha[0], linha[1], linha[2], linha[3], linha[4], linha[5] };
+    return { linha[0], linha[1], linha[2], linha[3], linha[4], linha[5], linha[6], linha[7] };
 }
 
 ClassEventoNFe::Resultado ClassEventoNFe::Enviar(const wxString& nota, Tipo tipo, const wxString& digitado)
@@ -55,10 +61,14 @@ ClassEventoNFe::Resultado ClassEventoNFe::Enviar(const wxString& nota, Tipo tipo
     if (dados.situacao != "A") {
         throw ERPException(dados.situacao == "C" ? L"Esta nota já está cancelada." : L"Só uma nota autorizada pode ser cancelada ou ter carta de correção.");
     }
-    ClassSefaz sefaz(database, dados.empresa, executor);
+    if (tipo == Tipo::Correcao && dados.modelo == "65") {
+        throw ERPException(L"A NFC-e não tem carta de correção. Se for preciso, cancele em até 30 minutos e emita outra.");
+    }
+    const wxString codigo = tipo == Tipo::Correcao ? CARTA : dados.substituta.empty() ? CANCELAMENTO : SUBSTITUICAO;
+    ClassSefaz sefaz(database, dados.empresa, dados.modelo, executor);
     const wxString sem_resposta = L"Ainda não dá para saber se a Sefaz registrou o pedido. Tente de novo daqui a pouco: o ERP consulta a Sefaz antes de "
         L"enviar outra vez.\n\n";
-    const wxString da_nota = " FROM nota_fiscal_evento WHERE u_delete IS NULL AND id_nota_fiscal = " + dados.id + " AND tipo IN ('110110', '110111')";
+    const wxString da_nota = " FROM nota_fiscal_evento WHERE u_delete IS NULL AND id_nota_fiscal = " + dados.id + " AND tipo IN " + TODOS;
     wxString motivo;
     if (!database.Execute("SELECT 1" + da_nota + " AND cstat IS NULL").linhas.empty()) { // um anterior ficou sem resposta
         if (!Conferir(dados, sefaz, motivo)) {
@@ -80,7 +90,7 @@ ClassEventoNFe::Resultado ClassEventoNFe::Enviar(const wxString& nota, Tipo tipo
     }
     const std::string evento = Montar(dados, sefaz, tipo, static_cast<int>(sequencia), texto);
     Transacao transacao(database);
-    const wxString id = Inserir(dados, Codigo(tipo), wxString::Format("%ld", sequencia), texto, evento);
+    const wxString id = Inserir(dados, codigo, wxString::Format("%ld", sequencia), texto, evento);
     transacao.Confirmar();
 
     const ClassSefaz::Resposta resposta = sefaz.Evento(evento, id, dados.id);
@@ -117,7 +127,7 @@ ClassEventoNFe::Resultado ClassEventoNFe::Enviar(const wxString& nota, Tipo tipo
 // Na forma canonica, para ser assinado como esta.
 std::string ClassEventoNFe::Montar(const Dados& dados, const ClassSefaz& sefaz, Tipo tipo, int sequencia, const wxString& texto) const
 {
-    const std::string codigo = Codigo(tipo), chave = dados.chave.utf8_string(), escapado = ClassXmlNFe::Escapar(texto.utf8_string());
+    const std::string codigo = tipo == Tipo::Correcao ? CARTA : dados.substituta.empty() ? CANCELAMENTO : SUBSTITUICAO, chave = dados.chave.utf8_string(), escapado = ClassXmlNFe::Escapar(texto.utf8_string());
     wxString fuso;
     wxDateTime quando = ClassNFe::Agora(sefaz.UF(), fuso);
     // O relogio daqui pode estar atrasado, e a Sefaz recusa um evento de antes da autorizacao. Ela pode usar outro fuso.
@@ -133,13 +143,17 @@ std::string ClassEventoNFe::Montar(const Dados& dados, const ClassSefaz& sefaz, 
         wxString::Format("%02d", sequencia).utf8_string() + "\"><cOrgao>" + std::to_string(sefaz.CodigoUF()) + "</cOrgao><tpAmb>" +
         std::to_string(sefaz.Ambiente()) + "</tpAmb>" + de_quem + "<chNFe>" + chave + "</chNFe><dhEvento>" +
         (quando.FormatISOCombined() + fuso).utf8_string() + "</dhEvento><tpEvento>" + codigo + "</tpEvento><nSeqEvento>" +
-        std::to_string(sequencia) + "</nSeqEvento><verEvento>1.00</verEvento><detEvento versao=\"1.00\">" + (tipo == Tipo::Cancelamento ?
+        std::to_string(sequencia) + "</nSeqEvento><verEvento>1.00</verEvento><detEvento versao=\"1.00\">" + (codigo == CANCELAMENTO ?
             "<descEvento>Cancelamento</descEvento><nProt>" + dados.protocolo.utf8_string() + "</nProt><xJust>" + escapado + "</xJust>" :
+            codigo == SUBSTITUICAO ? "<descEvento>Cancelamento por substituicao</descEvento><cOrgaoAutor>" + std::to_string(sefaz.CodigoUF()) +
+            "</cOrgaoAutor><tpAutor>1</tpAutor><verAplic>MILIOGO:ERP</verAplic><nProt>" + dados.protocolo.utf8_string() + "</nProt><xJust>" + escapado +
+            "</xJust><chNFeRef>" + dados.substituta.utf8_string() + "</chNFeRef>" :
             "<descEvento>Carta de Correcao</descEvento><xCorrecao>" + escapado + "</xCorrecao><xCondUso>" + CONDICOES + "</xCondUso>") +
         "</detEvento></infEvento>";
     const std::string evento = ClassEmissorNFe::Assinar("evento", " versao=\"1.00\"", info, sefaz.Certificado());
     if (dados.chave.IsNumber()) { // o schema dos eventos ainda nao aceita a chave com letras, do CNPJ alfanumerico
-        ClassXmlNFe::ConferirNoEsquema(ClassSefaz::Lote(evento, "1"), tipo == Tipo::Cancelamento ? "envEventoCancNFe_v1.00.xsd" : "envCCe_v1.00.xsd");
+        ClassXmlNFe::ConferirNoEsquema(ClassSefaz::Lote(evento, "1"), codigo == CANCELAMENTO ? "envEventoCancNFe_v1.00.xsd" :
+            codigo == SUBSTITUICAO ? "envEventoCancSubst_v1.00.xsd" : "envCCe_v1.00.xsd");
     }
     return evento;
 }
@@ -160,7 +174,7 @@ bool ClassEventoNFe::Conferir(const Dados& dados, ClassSefaz& sefaz, wxString& t
         resto.erase(0, resto.find(registrado) + registrado.length());
         const std::string pedido = ClassSefaz::Elemento(registrado, "evento"), retorno = ClassSefaz::Elemento(registrado, "retEvento");
         const wxString tipo = ClassSefaz::Tag(pedido, "tpEvento"), sequencia = ClassSefaz::Tag(pedido, "nSeqEvento");
-        if ((tipo != Codigo(Tipo::Cancelamento) && tipo != Codigo(Tipo::Correcao)) || !sequencia.IsNumber()) {
+        if ((tipo != CARTA && tipo != CANCELAMENTO && tipo != SUBSTITUICAO) || !sequencia.IsNumber()) {
             continue; // o destinatario e a propria Sefaz tambem registram eventos na nota
         }
         const wxString filtro = " FROM nota_fiscal_evento e JOIN nota_fiscal_xml x ON x.id_evento = e.id WHERE e.u_delete IS NULL AND e.id_nota_fiscal = " +
@@ -175,7 +189,7 @@ bool ClassEventoNFe::Conferir(const Dados& dados, ClassSefaz& sefaz, wxString& t
             }
         }
         if (id.empty()) { // de outro programa, ou de outro computador
-            const wxString do_texto = ClassSefaz::Tag(pedido, tipo == Codigo(Tipo::Cancelamento) ? "xJust" : "xCorrecao");
+            const wxString do_texto = ClassSefaz::Tag(pedido, tipo == CARTA ? "xCorrecao" : "xJust");
             id = Inserir(dados, tipo, sequencia, do_texto, pedido);
         }
         Registrar(dados, id, pedido, retorno);
@@ -184,7 +198,7 @@ bool ClassEventoNFe::Conferir(const Dados& dados, ClassSefaz& sefaz, wxString& t
         database.Execute("UPDATE nota_fiscal SET situacao = 'C', cstat = 101, motivo = " + database.Escapar(resposta.xmotivo.Left(255)) + ", " +
             ClassEmissorNFe::Edicao(database) + " WHERE id = " + dados.id);
     }
-    Excluir("cstat IS NULL AND id_nota_fiscal = " + dados.id + " AND tipo IN ('110110', '110111')");
+    Excluir("cstat IS NULL AND id_nota_fiscal = " + dados.id + " AND tipo IN " + TODOS);
     transacao.Confirmar();
     return true;
 }
@@ -202,17 +216,18 @@ void ClassEventoNFe::Registrar(const Dados& dados, const wxString& evento, const
         (quando.empty() ? wxString() : ", ts_evento = " + database.Escapar(quando)) + ", " + ClassEmissorNFe::Edicao(database) + " WHERE id = " + evento);
     ClassEmissorNFe::GravarXML(database, dados.id, evento, "<?xml version=\"1.0\" encoding=\"UTF-8\"?><procEventoNFe" + xmlns + " versao=\"1.00\">" + pedido +
         retorno + "</procEventoNFe>");
-    if (ClassSefaz::Tag(pedido, "tpEvento") == Codigo(Tipo::Cancelamento)) {
-        database.Execute("UPDATE nota_fiscal SET situacao = 'C', cstat = 101, motivo = 'Cancelamento de NF-e homologado', " +
+    if (ClassSefaz::Tag(pedido, "tpEvento") != CARTA) {
+        database.Execute("UPDATE nota_fiscal SET situacao = 'C', cstat = 101, motivo = 'Cancelamento de " + wxString(dados.modelo == "65" ? "NFC-e" : "NF-e") +
+            " homologado', " +
             ClassEmissorNFe::Edicao(database) + " WHERE id = " + dados.id);
     }
 }
 
 ClassEventoNFe::Resultado ClassEventoNFe::Concluido(const Dados& dados, Tipo tipo) const
 {
-    const DataSet ultimo = database.Execute("SELECT protocolo FROM nota_fiscal_evento WHERE u_delete IS NULL AND tipo = '" + wxString(Codigo(tipo)) +
-        "' AND cstat IN " + REGISTRADOS + " AND id_nota_fiscal = " + dados.id + " ORDER BY sequencia DESC LIMIT 1");
-    return { true, (tipo == Tipo::Cancelamento ? "NF-e " + dados.numero + " cancelada na Sefaz." : L"Carta de correção da NF-e " + dados.numero +
+    const DataSet ultimo = database.Execute("SELECT protocolo FROM nota_fiscal_evento WHERE u_delete IS NULL AND tipo IN " + Codigos(tipo) +
+        " AND cstat IN " + REGISTRADOS + " AND id_nota_fiscal = " + dados.id + " ORDER BY sequencia DESC LIMIT 1");
+    return { true, (tipo == Tipo::Cancelamento ? dados.Nome() + " cancelada na Sefaz." : L"Carta de correção da " + dados.Nome() +
         " registrada na Sefaz.") + (ultimo.linhas.empty() ? wxString() : "\n\nProtocolo " + ultimo.linhas[0][0] + ".") };
 }
 
@@ -245,16 +260,16 @@ void ClassEventoNFe::Excluir(const wxString& filtro)
 
 wxString ClassEventoNFe::UltimoTexto(ClassDatabase& database, const wxString& nota, Tipo tipo)
 { // ate o que nao chegou na Sefaz, para nao ter que digitar de novo
-    const DataSet dados = database.Execute("SELECT texto FROM nota_fiscal_evento WHERE tipo = '" + wxString(Codigo(tipo)) +
-        "' AND id_nota_fiscal = " + database.Escapar(nota) + " ORDER BY id DESC LIMIT 1");
+    const DataSet dados = database.Execute("SELECT texto FROM nota_fiscal_evento WHERE tipo IN " + Codigos(tipo) +
+        " AND id_nota_fiscal = " + database.Escapar(nota) + " ORDER BY id DESC LIMIT 1");
     return dados.linhas.empty() ? wxString() : dados.linhas[0][0];
 }
 
 Arquivo ClassEventoNFe::LerXML(ClassDatabase& database, const wxString& nota, Tipo tipo)
 {
     const DataSet dados = database.Execute("SELECT HEX(x.xml), n.chave, e.sequencia FROM nota_fiscal_evento e JOIN nota_fiscal_xml x ON x.id_evento = e.id "
-        "JOIN nota_fiscal n ON n.id = e.id_nota_fiscal WHERE e.u_delete IS NULL AND x.u_delete IS NULL AND e.tipo = '" + wxString(Codigo(tipo)) +
-        "' AND e.cstat IN " + REGISTRADOS + " AND e.id_nota_fiscal = " + database.Escapar(nota) + " ORDER BY e.sequencia DESC, e.id DESC LIMIT 1");
+        "JOIN nota_fiscal n ON n.id = e.id_nota_fiscal WHERE e.u_delete IS NULL AND x.u_delete IS NULL AND e.tipo IN " + Codigos(tipo) +
+        " AND e.cstat IN " + REGISTRADOS + " AND e.id_nota_fiscal = " + database.Escapar(nota) + " ORDER BY e.sequencia DESC, e.id DESC LIMIT 1");
     if (dados.linhas.empty()) {
         return Arquivo();
     }

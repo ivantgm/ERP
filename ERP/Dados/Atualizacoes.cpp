@@ -2174,6 +2174,19 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "ALTER TABLE nota_fiscal_item ADD COLUMN ref_chave VARCHAR(44);"
             "ALTER TABLE nota_fiscal_item ADD COLUMN ref_item INT",
             { "ALTER TABLE nota_fiscal_item ADD COLUMN ref_chave VARCHAR(44) NULL, ADD COLUMN ref_item INT NULL" } },
+        { 17, L"Emissão da NFC-e e contingência offline",
+            "ALTER TABLE empresa ADD COLUMN bobina INT;" // largura do papel, em mm
+            "UPDATE empresa SET bobina = 80;"
+            "ALTER TABLE nota_fiscal ADD COLUMN forma_emissao INT;" // tpEmis: 1 normal, 9 contingencia offline; nulo ate emitir
+            "ALTER TABLE nota_fiscal ADD COLUMN ts_contingencia DATETIME;" // a emissao dela, no fuso do estado
+            "ALTER TABLE nota_fiscal ADD COLUMN motivo_contingencia VARCHAR(255);"
+            "ALTER TABLE nota_fiscal ADD COLUMN id_substituta INT;" // nota_fiscal.id: a em contingencia, no lugar desta, que ficou sem resposta
+            "CREATE INDEX nota_fiscal_id_substituta ON nota_fiscal(id_substituta)",
+            { "ALTER TABLE empresa ADD COLUMN bobina INT NULL",
+                "UPDATE empresa SET bobina = 80",
+                "ALTER TABLE nota_fiscal ADD COLUMN forma_emissao INT NULL, ADD COLUMN ts_contingencia DATETIME NULL, "
+                "ADD COLUMN motivo_contingencia VARCHAR(255) NULL, ADD COLUMN id_substituta INT NULL, "
+                "ADD INDEX nota_fiscal_id_substituta(id_substituta)" } },
     };
     return lista;
 }

@@ -5,8 +5,8 @@
 #include "ClassEventoNFe.h"
 #include <memory>
 
-// O que sai de uma NF-e autorizada, a partir do que esta no banco: o DANFE, a carta de correcao, o cancelamento e o
-// e-mail com eles.
+// O que sai de uma NF-e ou NFC-e autorizada, a partir do que esta no banco: o DANFE, a carta de correcao, o cancelamento e o
+// e-mail com eles. Da que esta em contingencia, so o DANFE.
 class ClassDocumentoNFe
 {
 public:
@@ -23,5 +23,6 @@ public:
 
 private:
     ClassDatabase& database;
-    wxString id, situacao, empresa, cliente, email, serie, numero, chave, data, total, ambiente, nome_empresa, texto_final;
+    wxString id, modelo, situacao, empresa, cliente, email, serie, numero, chave, data, total, ambiente, nome_empresa, texto_final, bobina;
+    wxString Nome(void) const { return modelo == "65" ? "NFC-e" : "NF-e"; }
 };

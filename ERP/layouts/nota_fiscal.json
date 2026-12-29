@@ -387,6 +387,9 @@
         "protocolo": "",
         "cstat": 100,
         "motivo": "",
+        "forma_emissao": 1,
+        "contingencia_data": "2026-12-28 10:00:00",
+        "contingencia_motivo": "",
         "eventos": [
             {
                 "id": 1,

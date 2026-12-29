@@ -66,6 +66,7 @@ private:
     // Da nota:
     bool pronta = false;
     wxString empresa, emissao, natureza, nome_natureza, regime, uf_origem, uf_destino, municipio, destinatario;
+    bool nfce = false;
     bool interestadual = false;
     bool consumidor_final = false;
     bool difal = false; // venda para nao contribuinte de outro estado

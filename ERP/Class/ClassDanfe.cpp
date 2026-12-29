@@ -1,15 +1,13 @@
 ﻿#include "ClassDanfe.h"
+#include "ClassDanfeNFCe.h"
 #include "ClassException.h"
-#include "ClassMascara.h"
-#include "Decimal.h"
-#include <wx/log.h>
-#include <wx/mstream.h>
-#include <wx/xml/xml.h>
+#include "LeitorNFe.h"
 #include <algorithm>
 #include <vector>
 
 using Fonte = ClassDesenho::Fonte;
 using Lado = ClassDesenho::Lado;
+using namespace LeitorNFe;
 
 // Medidas, em mm. As letras sao as do modelo novo: menores que as do antigo, porque ha mais campos.
 static const double MARGEM = ClassDesenho::MARGEM, UTIL = 200, FIM_DA_FOLHA = 292;
@@ -18,91 +16,7 @@ static const double ADICIONAIS_MINIMO = 28, ADICIONAIS_MAXIMO = 70;
 static const Fonte ROTULO = { 5.5 }, VALOR = { 8 }, FORTE = { 8, true }, DO_TITULO = { 7, true };
 static const Fonte DESCRICAO = { 7 }, DETALHE = { 6 }, TRIBUTO = { 5.5 };
 
-// ---- Leitura do XML
-
-namespace {
-    // Um grupo do XML. O que nao existe tambem e um, vazio, para ler sem perguntar antes.
-    class Grupo
-    {
-    public:
-        explicit Grupo(const wxXmlNode* no = nullptr) : no(no) {}
-        bool Existe(void) const { return no != nullptr; }
-        wxString Nome(void) const { return no ? no->GetName() : wxString(); }
-        std::vector<Grupo> Filhos(const wxString& nome = wxString()) const
-        {
-            std::vector<Grupo> filhos;
-            for (const wxXmlNode* filho = no ? no->GetChildren() : nullptr; filho; filho = filho->GetNext()) {
-                if (filho->GetType() == wxXML_ELEMENT_NODE && (nome.empty() || filho->GetName() == nome)) {
-                    filhos.push_back(Grupo(filho));
-                }
-            }
-            return filhos;
-        }
-        Grupo Abrir(const wxString& caminho) const // o primeiro; "*" e qualquer nome
-        {
-            const wxString nome = caminho.BeforeFirst('/'), resto = caminho.AfterFirst('/');
-            for (const Grupo& filho : Filhos(nome == "*" ? wxString() : nome)) {
-                const Grupo achado = resto.empty() ? filho : filho.Abrir(resto);
-                if (achado.Existe()) {
-                    return achado;
-                }
-            }
-            return Grupo();
-        }
-        bool Tem(const wxString& caminho) const { return Abrir(caminho).Existe(); }
-        wxString Texto(const wxString& caminho) const
-        {
-            const Grupo campo = Abrir(caminho);
-            return campo.no ? campo.no->GetNodeContent().Strip(wxString::both) : wxString();
-        }
-        Decimal Numero(const wxString& caminho) const
-        {
-            Decimal numero;
-            return Decimal::Ler(Texto(caminho), numero) ? numero : Decimal();
-        }
-        wxString Atributo(const wxString& nome) const { return no ? no->GetAttribute(nome) : wxString(); }
-
-    private:
-        const wxXmlNode* no;
-    };
-
-    class Documento
-    {
-    public:
-        explicit Documento(const std::string& texto)
-        {
-            const wxLogNull sem_log;
-            wxMemoryInputStream entrada(texto.data(), texto.size());
-            if (texto.empty() || !xml.Load(entrada)) {
-                throw ERPException(L"O XML da nota não pôde ser lido.");
-            }
-        }
-        // O elemento com este nome, na raiz ou dentro dela.
-        Grupo Achar(const wxString& nome) const
-        {
-            const Grupo raiz(xml.GetRoot());
-            return raiz.Nome() == nome ? raiz : raiz.Abrir(nome);
-        }
-
-    private:
-        wxXmlDocument xml;
-    };
-}
-
 // ---- Como cada valor aparece
-
-// "1234.5" vira "1.234,50". As casas alem das minimas so aparecem se nao forem zero.
-static wxString Mostrar(const Decimal& valor, int casas = 2, int maximo = 0)
-{
-    wxString texto = valor.Arredondar(std::max(casas, maximo)).Texto(casas);
-    const bool negativo = texto.StartsWith("-", &texto);
-    wxString inteiro = texto.BeforeFirst('.');
-    const wxString fracao = texto.AfterFirst('.');
-    for (int i = static_cast<int>(inteiro.length()) - 3; i > 0; i -= 3) {
-        inteiro.insert(i, ".");
-    }
-    return (negativo ? "-" : "") + inteiro + (fracao.empty() ? wxString() : "," + fracao);
-}
 
 static wxString SeTiver(const Decimal& valor, int casas = 2)
 {
@@ -114,36 +28,6 @@ static wxString Percentual(const Decimal& valor)
     return Mostrar(valor, 2, 4) + "%";
 }
 
-static wxString Data(const wxString& iso) // so o dia, de uma data com ou sem a hora
-{
-    return iso.length() < 10 ? wxString() : iso.Mid(8, 2) + "/" + iso.Mid(5, 2) + "/" + iso.Left(4);
-}
-
-static wxString Hora(const wxString& iso)
-{
-    return iso.Mid(11, 8);
-}
-
-static wxString Mascarar(const wxString& texto, std::initializer_list<const char*> mascaras)
-{
-    ClassMascara::Json no = { { "tipo", "texto" }, { "mascaras", ClassMascara::Json::array() } };
-    for (const char* mascara : mascaras) {
-        no["mascaras"].push_back(mascara);
-    }
-    return ClassMascara(no).Mostrar(texto);
-}
-
-static wxString DocumentoDe(const Grupo& pessoa)
-{
-    static const ClassMascara mascara(ClassMascara::Json{ { "tipo", "cpf-cnpj" } });
-    for (const char* campo : { "CNPJ", "CPF" }) {
-        if (!pessoa.Texto(campo).empty()) {
-            return mascara.Mostrar(pessoa.Texto(campo));
-        }
-    }
-    return pessoa.Texto("idEstrangeiro");
-}
-
 static wxString Fone(const wxString& fone)
 {
     return Mascarar(fone, { "9999-9999", "99999-9999", "(99) 9999-9999", "(99) 99999-9999" });
@@ -152,32 +36,6 @@ static wxString Fone(const wxString& fone)
 static wxString CEP(const wxString& cep)
 {
     return Mascarar(cep, { "99999-999" });
-}
-
-static wxString NumeroDaNota(const Grupo& ide)
-{
-    const wxString numero = ide.Texto("nNF").Pad(9 - std::min<size_t>(9, ide.Texto("nNF").length()), '0', false);
-    return numero.Left(3) + "." + numero.Mid(3, 3) + "." + numero.Mid(6);
-}
-
-static wxString Serie(const Grupo& ide)
-{
-    return ide.Texto("serie").Pad(3 - std::min<size_t>(3, ide.Texto("serie").length()), '0', false);
-}
-
-static wxString ChaveEmGrupos(const wxString& chave)
-{
-    wxString texto;
-    for (size_t i = 0; i < chave.length(); i += 4) {
-        texto += (i ? " " : "") + chave.Mid(i, 4);
-    }
-    return texto;
-}
-
-static wxString Rua(const Grupo& endereco)
-{
-    const wxString complemento = endereco.Texto("xCpl");
-    return endereco.Texto("xLgr") + ", " + endereco.Texto("nro") + (complemento.empty() ? wxString() : " - " + complemento);
 }
 
 static wxString Opcao(const wxString& valor, const std::vector<std::pair<const char*, const wchar_t*>>& opcoes)
@@ -255,40 +113,18 @@ namespace {
         Tributo bases[4], aliquotas[6], valores[6]; // as duas ultimas, em pares: a linha e a posicao dividida por 2
         double altura = 0;
     };
-    // Os valores com o IBS, a CBS e o Seletivo dentro.
-    struct Comercial
-    {
-        Decimal produto, desconto, frete, seguro, outras;
-        Comercial& operator+=(const Comercial& outro)
-        {
-            produto += outro.produto;
-            desconto += outro.desconto;
-            frete += outro.frete;
-            seguro += outro.seguro;
-            outras += outro.outras;
-            return *this;
-        }
-    };
-
-    class Danfe
+    class Danfe : private Nota
     {
     public:
-        Danfe(const std::string& texto, const wxImage& logotipo, bool cancelada);
+        Danfe(const std::string& texto, const wxImage& logotipo, bool cancelada) : Nota(texto), logotipo(logotipo), cancelada(cancelada) {}
         std::unique_ptr<ClassDesenho> Montar(void);
 
     private:
-        const Documento xml;
-        const Grupo nota, ide, emit, dest, total, protocolo;
         const wxImage& logotipo;
         const bool cancelada;
-        const wxString chave;
-        std::vector<Grupo> dets;
         int folha = 1; // que esta sendo desenhada
-        bool por_fora = false; // o IBS, a CBS e o Seletivo foram somados ao preco do XML
         std::unique_ptr<ClassDesenho> desenho;
 
-        static Decimal TributosPorFora(const Grupo& det);
-        Comercial Valores(const Grupo& det) const;
         Item LerItem(const Grupo& det) const;
         static void LerReforma(const Grupo& imposto, Item& item);
 
@@ -320,55 +156,6 @@ static double Coluna(int qual) // onde ela comeca
         x += COLUNAS[i] * UTIL;
     }
     return x;
-}
-
-Danfe::Danfe(const std::string& texto, const wxImage& logotipo, bool cancelada)
-    : xml(texto), nota(xml.Achar("infNFe").Existe() ? xml.Achar("infNFe") : xml.Achar("NFe").Abrir("infNFe")), ide(nota.Abrir("ide")), emit(nota.Abrir("emit")),
-    dest(nota.Abrir("dest")), total(nota.Abrir("total")), protocolo(xml.Achar("protNFe").Abrir("infProt")), logotipo(logotipo), cancelada(cancelada),
-    chave(nota.Atributo("Id").Mid(3)), dets(nota.Filhos("det"))
-{
-    if (chave.length() != 44 || dets.empty()) {
-        throw ERPException(L"O XML não é o de uma NF-e.");
-    }
-    // O XML nao diz se eles foram somados. O total com eles (vNFTot) so existe quando sao cobrados, e a diferenca para
-    // o outro total precisa ser a soma deles.
-    const Decimal diferenca = total.Numero("vNFTot") - total.Numero("ICMSTot/vNF");
-    if (diferenca > 0) {
-        Decimal soma;
-        for (const Grupo& det : dets) {
-            soma += det.Texto("prod/indTot") == "0" ? Decimal() : TributosPorFora(det);
-        }
-        const double sobra = (diferenca - soma).Double();
-        por_fora = sobra < 0.1 && sobra > -0.1;
-    }
-}
-
-// O que a nota soma ao total: no regime comum, no monofasico e o Seletivo.
-Decimal Danfe::TributosPorFora(const Grupo& det)
-{
-    const Grupo reforma = det.Abrir("imposto/IBSCBS");
-    return reforma.Numero("gIBSCBS/vIBS") + reforma.Numero("gIBSCBS/gCBS/vCBS") + reforma.Numero("gIBSCBSMono/vTotIBSMonoItem") +
-        reforma.Numero("gIBSCBSMono/vTotCBSMonoItem") + det.Numero("imposto/IS/vIS");
-}
-
-// Os tributos incidem tambem sobre o frete e as outras despesas, e o desconto os diminui: cada um leva a sua parte. O
-// que sobrar dos arredondamentos fica no produto, para a soma dar o que foi cobrado.
-Comercial Danfe::Valores(const Grupo& det) const
-{
-    const Grupo prod = det.Abrir("prod");
-    Comercial valores = { prod.Numero("vProd"), prod.Numero("vDesc"), prod.Numero("vFrete"), prod.Numero("vSeg"), prod.Numero("vOutro") };
-    const Decimal liquido = valores.produto - valores.desconto + valores.frete + valores.seguro + valores.outras;
-    const Decimal tributos = por_fora ? TributosPorFora(det) : Decimal();
-    if (!tributos.Sinal()) {
-        return valores;
-    }
-    if (liquido > 0) {
-        for (Decimal* valor : { &valores.desconto, &valores.frete, &valores.seguro, &valores.outras }) {
-            *valor = (*valor + *valor * tributos / liquido).Arredondar(2);
-        }
-    }
-    valores.produto = liquido + tributos + valores.desconto - valores.frete - valores.seguro - valores.outras;
-    return valores;
 }
 
 // A aliquota efetiva, se ha reducao ou e uma compra do governo; senao, a normal.
@@ -687,15 +474,7 @@ double Danfe::Totais(double y)
 {
     const Lado direita = Lado::Direita;
     const Grupo icms = total.Abrir("ICMSTot"), reforma = total.Abrir("IBSCBSTot"), mono = reforma.Abrir("gMono");
-    Comercial soma = { icms.Numero("vProd"), icms.Numero("vDesc"), icms.Numero("vFrete"), icms.Numero("vSeg"), icms.Numero("vOutro") };
-    if (por_fora) {
-        soma = Comercial();
-        for (const Grupo& det : dets) {
-            if (det.Texto("prod/indTot") != "0") {
-                soma += Valores(det);
-            }
-        }
-    }
+    const Comercial soma = Soma();
     y = Titulo(*desenho, y, "TOTAL DOS PRODUTOS E TOTAL DA NOTA");
     y = LinhaDeCampos(*desenho, y, { { 0.18, L"VALOR TOTAL DOS PRODUTOS", Mostrar(soma.produto), direita }, { 0.15, L"VALOR DO FRETE", Mostrar(soma.frete), direita },
         { 0.15, L"VALOR DO SEGURO", Mostrar(soma.seguro), direita }, { 0.15, L"DESCONTO", Mostrar(soma.desconto), direita },
@@ -895,8 +674,11 @@ std::unique_ptr<ClassDesenho> Danfe::Montar(void)
     return std::move(desenho);
 }
 
-std::unique_ptr<ClassDesenho> ClassDanfe::Desenhar(const std::string& xml, const wxImage& logotipo, bool cancelada)
+std::unique_ptr<ClassDesenho> ClassDanfe::Desenhar(const std::string& xml, const wxImage& logotipo, bool cancelada, int bobina)
 {
+    if (Nota(xml).ide.Texto("mod") == "65") {
+        return ClassDanfeNFCe::Desenhar(xml, logotipo, cancelada, bobina);
+    }
     return Danfe(xml, logotipo, cancelada).Montar();
 }
 
@@ -910,16 +692,16 @@ wxString ClassDanfe::Valor(const wxString& numero)
 
 std::unique_ptr<ClassDesenho> ClassDanfe::DesenharEvento(const std::string& xml, const std::string& evento)
 {
-    const Documento da_nota(xml), do_evento(evento);
-    const Grupo nota = da_nota.Achar("infNFe").Existe() ? da_nota.Achar("infNFe") : da_nota.Achar("NFe").Abrir("infNFe");
-    const Grupo ide = nota.Abrir("ide"), emit = nota.Abrir("emit"), dest = nota.Abrir("dest"), endereco = emit.Abrir("enderEmit");
+    const Nota da_nota(xml);
+    const Documento do_evento(evento);
+    const Grupo &ide = da_nota.ide, &emit = da_nota.emit, &dest = da_nota.dest, endereco = emit.Abrir("enderEmit");
     const Grupo pedido = do_evento.Achar("infEvento").Existe() ? do_evento.Achar("infEvento") : do_evento.Achar("evento").Abrir("infEvento");
     const Grupo retorno = do_evento.Achar("retEvento").Abrir("infEvento");
-    if (!nota.Existe() || !pedido.Existe()) {
+    if (!pedido.Existe()) {
         throw ERPException(L"O XML não é o de um evento da NF-e.");
     }
     const bool carta = pedido.Texto("tpEvento") == "110110";
-    const wxString chave = pedido.Texto("chNFe"), nome = carta ? L"CARTA DE CORREÇÃO ELETRÔNICA" : L"CANCELAMENTO DA NF-E";
+    const wxString chave = pedido.Texto("chNFe"), nome = carta ? L"CARTA DE CORREÇÃO ELETRÔNICA" : ide.Texto("mod") == "65" ? L"CANCELAMENTO DA NFC-E" : L"CANCELAMENTO DA NF-E";
     auto desenho = std::make_unique<ClassDesenho>(nome + " " + chave);
     desenho->NovaPagina();
 
@@ -933,7 +715,7 @@ std::unique_ptr<ClassDesenho> ClassDanfe::DesenharEvento(const std::string& xml,
     desenho->Texto(MARGEM, y + 14.8, UTIL, ChaveEmGrupos(chave), { 10, true }, Lado::Centro);
     y = LinhaDeCampos(*desenho, y + 21, { { 0.1, L"MODELO", ide.Texto("mod"), Lado::Centro }, { 0.1, L"SÉRIE", Serie(ide), Lado::Centro },
         { 0.2, L"NÚMERO", NumeroDaNota(ide), Lado::Centro }, { 0.2, L"DATA DE EMISSÃO", Data(ide.Texto("dhEmi")), Lado::Centro },
-        { 0, L"VALOR TOTAL DA NOTA", Mostrar(nota.Tem("total/vNFTot") ? nota.Numero("total/vNFTot") : nota.Numero("total/ICMSTot/vNF")), Lado::Direita } });
+        { 0, L"VALOR TOTAL DA NOTA", Mostrar(da_nota.Total()), Lado::Direita } });
     y = Titulo(*desenho, y, "EMITENTE");
     y = LinhaDeCampos(*desenho, y, { { 0.5, L"NOME / RAZÃO SOCIAL", emit.Texto("xNome") }, { 0.25, L"CNPJ / CPF", DocumentoDe(emit) },
         { 0, L"INSCRIÇÃO ESTADUAL", emit.Texto("IE") } });

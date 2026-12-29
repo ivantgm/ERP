@@ -700,6 +700,7 @@ void ClassPovoar::Empresas(void)
         emissao["forma_emissao"] = 1;
         emissao["utiliza_nfce"] = false;
         emissao["serie_nfce"] = 1;
+        emissao["bobina"] = 80;
 
         Json simples = cadastro.NovoItem(Json::json_pointer("/fiscal/simples"));
         simples["competencia"] = wxDateTime::Today().SetDay(1).FormatISODate().utf8_string();

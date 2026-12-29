@@ -4,13 +4,18 @@
 #include "ClassSefaz.h"
 #include <string>
 
-// Emissao da NF-e: numera, monta, assina, confere com o schema, envia e trata a resposta.
+// Emissao da NF-e e da NFC-e: numera, monta, assina, confere com o schema, envia e trata a resposta.
 //
 // A situacao da nota passa por R ou J (pode ser mudada), E (enviada, sem resposta definitiva) e A (autorizada):
 // - tudo ate a assinatura fica em uma transacao: se algo falhar, a nota nao muda e nenhum numero e gasto;
 // - o XML assinado e gravado antes do envio, em nota_fiscal_xml. Se a conexao cair, a nota fica em E, e a proxima
 //   tentativa consulta a chave antes: a Sefaz pode ter autorizado e so a resposta ter se perdido;
 // - rejeitada, volta a poder ser mudada, e usa o mesmo numero na proxima vez.
+//
+// Sem a Sefaz, a NFC-e sai em contingencia offline: e assinada, impressa e entregue, fica em T, e e transmitida depois, ate o
+// primeiro dia util seguinte. Se a Sefaz recusar, ela vai para J, e e emitida de novo com o mesmo numero e a mesma data. A
+// que ja tinha sido enviada, e ficou em E, continua la, e uma copia dela sai em contingencia (id_substituta). Transmitida a
+// copia, o ERP consulta a primeira e, se ela tiver sido autorizada, a cancela.
 class ClassEmissorNFe
 {
 public:
@@ -20,10 +25,19 @@ public:
     {
         bool autorizada = false;
         wxString mensagem; // para mostrar
+        bool sem_sefaz = false; // ela nao respondeu, e a nota pode sair em contingencia
     };
-    // Emite um rascunho ou uma rejeitada. Em uma enviada sem resposta, consulta e, se a Sefaz nao tiver, envia de
-    // novo. Lanca ERPException se nao der nem para enviar.
+    // Emite um rascunho ou uma rejeitada, e transmite uma em contingencia. Em uma enviada sem resposta, consulta e, se a
+    // Sefaz nao tiver, envia de novo. Lanca ERPException se nao der nem para enviar.
     Resultado Emitir(const wxString& nota);
+
+    // Emite uma NFC-e sem a Sefaz. "motivo" vai na nota, com 15 letras ou mais. Devolve a nota que saiu, que e outra se esta
+    // ja tinha sido enviada.
+    wxString EmitirSemSefaz(const wxString& nota, const wxString& motivo);
+
+    // As que falta transmitir, das mais antigas para as mais novas, e a transmissao de todas elas.
+    static std::vector<wxString> Pendentes(ClassDatabase& database);
+    Resultado Transmitir(void);
 
     struct Arquivo
     {
@@ -37,7 +51,9 @@ public:
     // ---- Tambem para os eventos (ver ClassEventoNFe)
 
     // Poe a assinatura: "info", o infNFe ou o infEvento, e ela ficam dentro de um elemento com este nome.
-    static std::string Assinar(const std::string& nome, const std::string& atributos, const std::string& info, const ClassCertificado& certificado);
+    // "suplemento" fica entre os dois, sem ser assinado.
+    static std::string Assinar(const std::string& nome, const std::string& atributos, const std::string& info, const ClassCertificado& certificado,
+        const std::string& suplemento = std::string());
     // Uma linha para a nota ("evento" vazio) e uma para cada evento: o que tem o protocolo toma o lugar do que foi enviado.
     static void GravarXML(ClassDatabase& database, const wxString& nota, const wxString& evento, const std::string& xml);
     static wxString Edicao(const ClassDatabase& database); // u_edit e ts_edit, para um update
@@ -48,14 +64,20 @@ private:
 
     struct Dados // da nota, no banco
     {
-        wxString id, situacao, empresa, modelo, chave, serie, numero, ambiente;
-        wxString Nome(void) const { return "NF-e " + numero; }
+        wxString id, situacao, empresa, modelo, chave, serie, numero, ambiente, forma, contingencia, motivo, substituta;
+        bool EhNFCe(void) const { return modelo == "65"; }
+        bool SemSefaz(void) const { return forma == "9"; }
+        wxString Nome(void) const { return (EhNFCe() ? "NFC-e " : "NF-e ") + numero; }
+        wxString Volta(void) const { return SemSefaz() ? "T" : situacao == "J" ? "J" : "R"; } // a situacao, se nada foi processado
     };
     Dados Ler(const wxString& nota) const;
+    void ConferirEmpresa(const Dados& dados) const;
     void Numerar(Dados& dados, const ClassSefaz& sefaz);
     std::string Preparar(Dados& dados, const ClassSefaz& sefaz); // devolve a NFe
     Resultado Enviar(const Dados& dados, ClassSefaz& sefaz, const std::string& nfe);
-    Resultado Consultar(const Dados& dados, ClassSefaz& sefaz, const std::string& nfe, bool reenviar);
+    wxString Copiar(const Dados& dados); // devolve a nova, que fica no lugar desta
+    wxString Resolver(const Dados& anterior, const Dados& nova); // a que ficou sem resposta. Devolve o que aconteceu
+    Resultado Consultar(Dados dados, ClassSefaz& sefaz, const std::string& nfe, bool reenviar);
     Resultado Autorizada(const Dados& dados, const std::string& nfe, const std::string& protocolo);
     // "sem_numero": o numero ja e de outra nota na Sefaz, e a proxima tentativa pega outro.
     Resultado Rejeitada(const Dados& dados, const ClassSefaz::Resposta& resposta, bool sem_numero);

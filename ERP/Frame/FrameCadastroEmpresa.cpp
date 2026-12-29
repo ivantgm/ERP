@@ -130,18 +130,31 @@ void FrameCadastroEmpresa::ConferirCertificado(const Json& registro)
     }
 }
 
-// O endereco, o certificado e a conexao, sem precisar de uma nota.
+// O endereco, o certificado e a conexao, sem precisar de uma nota. A NF-e e a NFC-e tem enderecos diferentes.
 void FrameCadastroEmpresa::TestarSefaz(void)
 {
-    ClassSefaz sefaz(*Database(), Cadastro().Chave(Registro()), [this](const std::function<void(void)>& tarefa) {
-        FrameEspera::Esperar(this, "Esperando a resposta da Sefaz...", tarefa);
-    });
-    const ClassSefaz::Resposta resposta = sefaz.Status();
-    const bool certo = resposta.cstat == 107;
-    wxMessageBox((certo ? wxString::Format(L"%s está funcionando, em homologação.", sefaz.Simulador() ? wxString("O simulador") : "A Sefaz de " + sefaz.UF()) :
-            wxString(L"O teste não deu certo.")) + "\n\n" + resposta.Texto() + "\n\n" + wxString::Format(L"Certificado: %s, válido até %s.",
-            sefaz.Certificado().Nome(), sefaz.Certificado().Fim().Format("%d/%m/%Y")), "Testar Sefaz",
-        wxOK | (certo ? wxICON_INFORMATION : wxICON_WARNING), this);
+    const Json& emissao = Registro().at("emissao");
+    std::vector<wxString> modelos;
+    if (emissao.at("utiliza_nfe") == true || emissao.at("utiliza_nfce") != true) {
+        modelos.push_back("55");
+    }
+    if (emissao.at("utiliza_nfce") == true) {
+        modelos.push_back("65");
+    }
+    wxString texto, certificado;
+    bool certo = true;
+    for (const wxString& modelo : modelos) {
+        ClassSefaz sefaz(*Database(), Cadastro().Chave(Registro()), modelo, [this](const std::function<void(void)>& tarefa) {
+            FrameEspera::Esperar(this, "Esperando a resposta da Sefaz...", tarefa);
+        });
+        const ClassSefaz::Resposta resposta = sefaz.Status();
+        const wxString nome = modelo == "65" ? "NFC-e" : "NF-e";
+        certo = certo && resposta.cstat == 107;
+        texto += (resposta.cstat == 107 ? wxString::Format(L"%s: %s está funcionando, em homologação.", nome, sefaz.Simulador() ? wxString("o simulador") :
+            "a Sefaz de " + sefaz.UF()) : nome + L": o teste não deu certo.") + "\n" + resposta.Texto() + "\n\n";
+        certificado = wxString::Format(L"Certificado: %s, válido até %s.", sefaz.Certificado().Nome(), sefaz.Certificado().Fim().Format("%d/%m/%Y"));
+    }
+    wxMessageBox(texto + certificado, "Testar Sefaz", wxOK | (certo ? wxICON_INFORMATION : wxICON_WARNING), this);
 }
 
 // Para o proprio remetente, para ninguem mais receber.

@@ -308,7 +308,8 @@ void ClassImposto::SetNota(const Json& nota)
     const wxString contribuinte = ler("/destinatario/indicador_ie");
     const bool outro_local = ler("/entrega/outro") == "Sim";
     const bool levou = ler("/presenca") == "1" && !outro_local && !Um(ler("/transporte/mod_frete"), { "0", "3" });
-    const bool balcao = ler("/modelo") == "65" || (levou && consumidor_final && contribuinte != "1");
+    nfce = ler("/modelo") == "65";
+    const bool balcao = nfce || (levou && consumidor_final && contribuinte != "1");
     const wxString destino = ler(outro_local ? "/entrega/municipio/id" : "/destinatario/municipio/id");
     if (!balcao && !destino.empty()) {
         municipio = destino;
@@ -360,7 +361,7 @@ void ClassImposto::Calcular(Json& item)
     for (auto campo = conta.alterados.begin(); campo != conta.alterados.end();) { // apagado, volta a ser calculado
         const std::string grupo = campo->substr(0, campo->find('.')), resto = campo->substr(std::min(grupo.length() + 1, campo->length()));
         const bool vazio = resto.empty() ? Texto(item.at("cfop"), "id").empty() : Grupo{ item.at(grupo), grupo, conta.alterados }.Vazio(resto);
-        campo = vazio ? conta.alterados.erase(campo) : std::next(campo);
+        campo = vazio || (nfce && grupo == "ipi") ? conta.alterados.erase(campo) : std::next(campo);
     }
     PorAlterados(item, conta.alterados);
 
@@ -482,10 +483,13 @@ void ClassImposto::CalcularTodos(Conta& conta)
 
 void ClassImposto::CalcularIPI(Conta& conta)
 {
+    conta.ipi = 0;
+    if (nfce) { // a Sefaz nao aceita o grupo dele
+        return;
+    }
     Grupo ipi = conta.Abrir("ipi");
     ipi.Por("cst", conta.Regra("cst_ipi"));
     const wxString cst = ipi.Ler("cst");
-    conta.ipi = 0;
     if (cst.empty()) {
         return;
     }

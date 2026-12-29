@@ -2,11 +2,14 @@
 
 #include "ClassEmissorNFe.h"
 
-// Os eventos da NF-e autorizada que o emitente registra na Sefaz: o cancelamento e a carta de correcao.
+// Os eventos da nota autorizada que o emitente registra na Sefaz: o cancelamento e, so na NF-e, a carta de correcao.
 //
 // Cada um e uma linha de nota_fiscal_evento, com o XML dele em nota_fiscal_xml. Os dois sao gravados antes do envio, com
 // o cstat vazio: se a conexao cair, ele continua assim, e a proxima tentativa consulta a nota antes. Registrado, recebe o
 // protocolo. Rejeitado, fica no historico com o motivo, e a sequencia dele serve para o proximo.
+//
+// O cancelamento da NFC-e que tem outra no lugar, emitida em contingencia, e o por substituicao, com 7 dias de prazo em vez
+// de 30 minutos.
 class ClassEventoNFe
 {
 public:
@@ -38,7 +41,9 @@ private:
 
     struct Dados // da nota, no banco
     {
-        wxString id, situacao, empresa, chave, protocolo, numero;
+        wxString id, situacao, empresa, chave, protocolo, numero, modelo;
+        wxString substituta; // a chave da que ficou no lugar dela, se ja autorizada
+        wxString Nome(void) const { return (modelo == "65" ? "NFC-e " : "NF-e ") + numero; }
     };
     Dados Ler(const wxString& nota) const;
     std::string Montar(const Dados& dados, const ClassSefaz& sefaz, Tipo tipo, int sequencia, const wxString& texto) const; // assinado

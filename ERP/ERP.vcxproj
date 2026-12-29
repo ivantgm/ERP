@@ -93,9 +93,13 @@
     <ClCompile Include="Class\ClassCertificado.cpp" />
     <ClCompile Include="Class\ClassEmissorNFe.cpp" />
     <ClCompile Include="Class\ClassNFe.cpp" />
+    <ClCompile Include="Class\ClassNFCe.cpp" />
+    <ClCompile Include="Class\ClassQRCode.cpp" />
     <ClCompile Include="Class\ClassSefaz.cpp" />
     <ClCompile Include="Class\ClassXmlNFe.cpp" />
     <ClCompile Include="Class\ClassDanfe.cpp" />
+    <ClCompile Include="Class\ClassDanfeNFCe.cpp" />
+    <ClCompile Include="Class\LeitorNFe.cpp" />
     <ClCompile Include="Class\ClassDesenho.cpp" />
     <ClCompile Include="Class\ClassDocumentoNFe.cpp" />
     <ClCompile Include="Class\ClassEmail.cpp" />
@@ -207,9 +211,13 @@
     <ClInclude Include="Class\ClassCertificado.h" />
     <ClInclude Include="Class\ClassEmissorNFe.h" />
     <ClInclude Include="Class\ClassNFe.h" />
+    <ClInclude Include="Class\ClassNFCe.h" />
+    <ClInclude Include="Class\ClassQRCode.h" />
     <ClInclude Include="Class\ClassSefaz.h" />
     <ClInclude Include="Class\ClassXmlNFe.h" />
     <ClInclude Include="Class\ClassDanfe.h" />
+    <ClInclude Include="Class\ClassDanfeNFCe.h" />
+    <ClInclude Include="Class\LeitorNFe.h" />
     <ClInclude Include="Class\ClassDesenho.h" />
     <ClInclude Include="Class\ClassDocumentoNFe.h" />
     <ClInclude Include="Class\ClassEmail.h" />

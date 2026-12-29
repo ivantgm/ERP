@@ -9,6 +9,7 @@
 
 static const int BORDA = 12, PASSO = 20; // em volta das paginas, e de cada rolagem
 static const double MINIMA = 1.5, MAXIMA = 16; // de zoom
+static const double BOBINA = 6; // o zoom da bobina ao abrir, que na largura da janela ficaria enorme
 static const double NITIDEZ = 10; // pontos por milimetro em que a pagina e desenhada, antes de diminuir para a tela
 
 FrameImpressao::FrameImpressao(wxWindow* parent, std::unique_ptr<ClassDesenho> desenho, const wxString& arquivo)
@@ -88,7 +89,7 @@ void FrameImpressao::AjustarLargura(void)
     if (na_largura) {
         // Com a barra de rolagem sempre descontada, para ela nao aparecer e sumir sem parar.
         const int largura = m_tela->GetSize().x - wxSystemSettings::GetMetric(wxSYS_VSCROLL_X, m_tela) - 2 * BORDA - 6;
-        Zoom(largura / desenho->Largura());
+        Zoom(desenho->EhBobina() ? std::min(FromDIP(static_cast<int>(BOBINA * 10)) / 10.0, largura / desenho->Largura()) : largura / desenho->Largura());
         na_largura = true;
     }
 }
@@ -166,44 +167,87 @@ namespace {
     {
     public:
         explicit Impressao(const ClassDesenho& desenho) : wxPrintout(desenho.Titulo()), desenho(desenho) {}
-        bool HasPage(int pagina) override { return pagina >= 1 && pagina <= desenho.Paginas(); }
+        bool HasPage(int pagina) override { return pagina >= 1 && pagina <= Quantas(); }
         void GetPageInfo(int* minima, int* maxima, int* de, int* ate) override
         {
             *minima = *de = 1;
-            *maxima = *ate = desenho.Paginas();
+            *maxima = *ate = Quantas();
+        }
+        void OnPreparePrinting(void) override
+        {
+            int altos = 0;
+            GetPPIPrinter(&pontos, &altos);
+            GetPageSizePixels(&largura, &altura); // onde a impressora consegue imprimir, a partir do 0
+            folhas.clear();
+            if (pontos <= 0 || largura <= 0 || altura <= 0) {
+                return;
+            }
+            const double margem = desenho.Margem(), l = desenho.Largura() - 2 * margem, a = desenho.Altura() - 2 * margem;
+            escala = std::min(pontos / 25.4, (largura - 1) / l); // em um papel menor, diminui
+            if (!desenho.EhBobina()) {
+                escala = std::min(escala, (altura - 1) / a);
+            }
+            for (int pagina = 0; pagina < desenho.Paginas(); pagina++) {
+                double inicio = 0;
+                for (const double fim : desenho.EhBobina() ? desenho.Partes(pagina, (altura - 1) / escala) : std::vector<double>{ desenho.Altura() }) {
+                    folhas.push_back({ pagina, inicio, fim });
+                    inicio = fim;
+                }
+            }
         }
         bool OnPrintPage(int pagina) override
         {
-            int pontos = 0, altos = 0, largura = 0, altura = 0;
-            GetPPIPrinter(&pontos, &altos);
-            GetPageSizePixels(&largura, &altura); // onde a impressora consegue imprimir, a partir do 0
-            if (!GetDC() || pontos <= 0 || largura <= 0 || altura <= 0) {
+            wxDC* const dc = GetDC();
+            if (!dc || pagina < 1 || pagina > static_cast<int>(folhas.size())) {
                 return false;
             }
+            const Folha& folha = folhas[pagina - 1];
             const wxRect papel = GetPaperRectPixels();
-            const double cheio = pontos / 25.4, l = desenho.Largura() - 2 * ClassDesenho::MARGEM, a = desenho.Altura() - 2 * ClassDesenho::MARGEM;
-            const double escala = std::min({ cheio, (largura - 1) / l, (altura - 1) / a }); // em um papel menor que o A4, diminui
+            const double margem = desenho.Margem();
             const auto comeco = [&](int do_papel, int tamanho, int cabe, double usa) { // no meio do papel, sem perder nenhum lado
-                return std::max(0.0, std::min(cabe - 1 - usa * escala, do_papel + (tamanho - usa * escala) / 2)) - ClassDesenho::MARGEM * escala;
+                return std::max(0.0, std::min(cabe - 1 - usa * escala, do_papel + (tamanho - usa * escala) / 2)) - margem * escala;
             };
-            desenho.Desenhar(*GetDC(), pagina - 1, escala, wxPoint(static_cast<int>(std::lround(comeco(papel.x, papel.width, largura, l))),
-                static_cast<int>(std::lround(comeco(papel.y, papel.height, altura, a)))));
+            const int x = static_cast<int>(std::lround(comeco(papel.x, papel.width, largura, desenho.Largura() - 2 * margem)));
+            if (desenho.EhBobina()) { // do alto do papel, so a parte desta folha
+                const wxDCClipper parte(*dc, 0, 0, largura, static_cast<int>(std::lround((folha.fim - folha.inicio) * escala)));
+                desenho.Desenhar(*dc, folha.pagina, escala, wxPoint(x, -static_cast<int>(std::lround(folha.inicio * escala))));
+            }
+            else {
+                desenho.Desenhar(*dc, folha.pagina, escala, wxPoint(x, static_cast<int>(std::lround(comeco(papel.y, papel.height, altura,
+                    desenho.Altura() - 2 * margem)))));
+            }
             return true;
         }
 
     private:
+        struct Folha
+        {
+            int pagina;
+            double inicio, fim; // a parte dela, em mm
+        };
+        // Sem a janela de impressao, o wxWidgets pergunta antes do OnPreparePrinting(), e zero para o programa.
+        int Quantas(void) const { return folhas.empty() ? desenho.Paginas() : static_cast<int>(folhas.size()); }
         const ClassDesenho& desenho;
+        std::vector<Folha> folhas;
+        int pontos = 0, largura = 0, altura = 0;
+        double escala = 1;
     };
 }
 
 void FrameImpressao::Imprimir(void)
 {
-    static wxPrintDialogData escolhas; // a impressora continua escolhida ate fechar o ERP
+    // A impressora continua escolhida ate fechar o ERP. A do caixa e outra.
+    static wxPrintDialogData da_folha, da_bobina;
     static const bool iniciada = [] {
-        escolhas.GetPrintData().SetPaperId(wxPAPER_A4);
+        da_folha.GetPrintData().SetPaperId(wxPAPER_A4);
         return true;
     }();
     wxUnusedVar(iniciada);
+    wxPrintDialogData& escolhas = desenho->EhBobina() ? da_bobina : da_folha;
+    if (desenho->EhBobina()) { // uma folha do tamanho da nota. A impressora que nao aceitar usa o papel dela, e a nota vai em partes
+        escolhas.GetPrintData().SetPaperId(wxPAPER_NONE);
+        escolhas.GetPrintData().SetPaperSize(wxSize(static_cast<int>(desenho->Largura()), static_cast<int>(std::ceil(desenho->Altura()))));
+    }
     wxPrinter impressora(&escolhas);
     Impressao impressao(*desenho);
     if (impressora.Print(this, &impressao, true)) {

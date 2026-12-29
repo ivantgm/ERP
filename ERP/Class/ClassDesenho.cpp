@@ -1,5 +1,6 @@
 ﻿#include "ClassDesenho.h"
 #include "ClassException.h"
+#include "ClassQRCode.h"
 #include <wx/log.h>
 #include <wx/mstream.h>
 #include <wx/pdfdocument.h>
@@ -13,6 +14,7 @@ static const double SUBIDA = 0.88;  // da Times: do alto da linha ate a base das
 static const double MENOR = 0.6;    // ate quanto um texto diminui para caber
 static const double PONTO = 25.4 / 72; // em mm
 static const int LADO_IMAGEM = 800; // em pontos. Mais que isso so deixa o PDF pesado
+static const double PONTO_TERMICO = 0.125; // em mm: 8 por mm, os 203 por polegada das impressoras de caixa
 static const int CINZA = 232, CINZA_FUNDO = 222;
 
 static std::unique_ptr<wxPdfDocument> NovoPDF(double largura, double altura)
@@ -24,15 +26,21 @@ static std::unique_ptr<wxPdfDocument> NovoPDF(double largura, double altura)
     return pdf;
 }
 
-static void PorFonte(wxPdfDocument& pdf, const ClassDesenho::Fonte& fonte)
+void ClassDesenho::PorFonte(wxPdfDocument& pdf, const Fonte& fonte) const
 {
-    if (!pdf.SetFont("Times", fonte.negrito ? "B" : "", fonte.pontos)) {
+    if (!pdf.SetFont(bobina ? "Helvetica" : "Times", fonte.negrito ? "B" : "", fonte.pontos)) {
         throw ERPException(L"A fonte do documento não pôde ser usada no PDF.");
     }
 }
 
-ClassDesenho::ClassDesenho(const wxString& titulo, double largura, double altura)
-    : titulo(titulo), largura(largura), altura(altura), medidas(NovoPDF(largura, altura))
+ClassDesenho::ClassDesenho(const wxString& titulo)
+    : titulo(titulo), largura(210), altura(297), margem(MARGEM), bobina(false), medidas(NovoPDF(largura, altura))
+{
+}
+
+// A cabeca da impressora e mais estreita que o papel: imprime 72 mm no de 80, e 48 no de 58.
+ClassDesenho::ClassDesenho(const wxString& titulo, int bobina)
+    : titulo(titulo), largura(bobina), altura(297), margem(bobina < 70 ? 5 : 4), bobina(true), medidas(NovoPDF(largura, altura))
 {
 }
 
@@ -188,6 +196,34 @@ void ClassDesenho::CodigoDeBarras(double x, double y, double l, double a, const 
     }
 }
 
+double ClassDesenho::LadoDoQRCode(double lado, const wxString& texto)
+{
+    const int quantos = ClassQRCode(texto.utf8_string()).Lado();
+    return quantos * std::max(3.0, std::ceil(lado / quantos / PONTO_TERMICO - 0.001)) * PONTO_TERMICO;
+}
+
+double ClassDesenho::QRCode(double x, double y, double lado, const wxString& texto)
+{
+    const ClassQRCode qrcode(texto.utf8_string());
+    const int quantos = qrcode.Lado();
+    const double inteiro = LadoDoQRCode(lado, texto), modulo = inteiro / quantos;
+    std::vector<Elemento>& pagina = Pagina();
+    for (int i = 0; i < quantos; i++) {
+        for (int j = 0; j < quantos; j++) {
+            int fim = j;
+            while (fim < quantos && qrcode.Preto(i, fim)) {
+                fim++;
+            }
+            if (fim > j) { // os vizinhos da linha, juntos
+                pagina.push_back({ Elemento::Tipo::Barra, x + j * modulo, y + i * modulo, (fim - j) * modulo, modulo });
+                j = fim;
+            }
+        }
+    }
+    pagina.push_back({ Elemento::Tipo::Inteiro, x, y, inteiro, inteiro });
+    return inteiro;
+}
+
 std::vector<wxString> ClassDesenho::Quebrar(const wxString& texto, double largura, const Fonte& fonte) const
 {
     std::vector<wxString> linhas;
@@ -222,6 +258,45 @@ std::vector<wxString> ClassDesenho::Quebrar(const wxString& texto, double largur
 
 // ---- Mostrar
 
+std::vector<double> ClassDesenho::Partes(int pagina, double maximo) const
+{
+    std::vector<std::pair<double, double>> inteiros; // de onde ate onde nao pode cortar
+    for (const Elemento& e : paginas.at(pagina)) {
+        const double corpo = e.fonte.pontos * PONTO;
+        if (e.tipo == Elemento::Tipo::Texto) {
+            inteiros.push_back({ e.y - corpo * SUBIDA, e.y + corpo * (1.15 - SUBIDA) });
+        }
+        else if (e.tipo != Elemento::Tipo::Fundo && e.tipo != Elemento::Tipo::Barra) {
+            inteiros.push_back(e.tipo == Elemento::Tipo::Linha || e.tipo == Elemento::Tipo::Tracejada ? std::make_pair(std::min(e.y, e.a), std::max(e.y, e.a)) :
+                std::make_pair(e.y, e.y + e.a));
+        }
+    }
+    std::vector<double> partes;
+    double inicio = 0, fim = 0; // sem a margem de baixo, que sozinha seria uma folha em branco
+    for (const auto& inteiro : inteiros) {
+        fim = std::max(fim, inteiro.second);
+    }
+    while (fim - inicio > maximo) {
+        double corte = inicio + maximo;
+        for (bool mudou = true; mudou;) { // sobe ate passar entre eles
+            mudou = false;
+            for (const auto& inteiro : inteiros) {
+                if (inteiro.first < corte && inteiro.second > corte) {
+                    corte = inteiro.first;
+                    mudou = true;
+                }
+            }
+        }
+        if (corte <= inicio + 1) { // um so ocupa a parte toda
+            corte = inicio + maximo;
+        }
+        partes.push_back(corte);
+        inicio = corte;
+    }
+    partes.push_back(altura);
+    return partes;
+}
+
 void ClassDesenho::Desenhar(wxDC& dc, int pagina, double escala, const wxPoint& origem) const
 {
     const auto px = [&](double mm) { return static_cast<int>(std::lround(mm * escala)); };
@@ -252,6 +327,8 @@ void ClassDesenho::Desenhar(wxDC& dc, int pagina, double escala, const wxPoint& 
             dc.SetBrush(*wxBLACK_BRUSH);
             dc.DrawRectangle(x(e.x), y(e.y), std::max(1, l), a);
             break;
+        case Elemento::Tipo::Inteiro:
+            break;
         case Elemento::Tipo::Imagem:
             dc.DrawBitmap(wxBitmap(imagens[e.imagem].Scale(std::max(1, l), std::max(1, a), wxIMAGE_QUALITY_HIGH)), x(e.x), y(e.y));
             break;
@@ -260,7 +337,7 @@ void ClassDesenho::Desenhar(wxDC& dc, int pagina, double escala, const wxPoint& 
             const int tamanho = std::max(1, px(e.fonte.pontos * PONTO));
             wxFont& fonte = fontes[{ tamanho, e.fonte.negrito }];
             if (!fonte.IsOk()) {
-                fonte = wxFont(wxFontInfo(wxSize(0, tamanho)).Family(wxFONTFAMILY_ROMAN).FaceName("Times New Roman").Bold(e.fonte.negrito));
+                fonte = wxFont(wxFontInfo(wxSize(0, tamanho)).Family(bobina ? wxFONTFAMILY_SWISS : wxFONTFAMILY_ROMAN).FaceName(bobina ? "Arial" : "Times New Roman").Bold(e.fonte.negrito));
             }
             dc.SetFont(fonte);
             dc.SetTextForeground(e.tipo == Elemento::Tipo::Fundo ? wxColour(CINZA_FUNDO, CINZA_FUNDO, CINZA_FUNDO) : *wxBLACK);
@@ -308,6 +385,8 @@ std::string ClassDesenho::PDF(void) const
             case Elemento::Tipo::Barra:
                 pdf->SetFillColour(static_cast<unsigned char>(0));
                 pdf->Rect(e.x, e.y, e.l, e.a, wxPDF_STYLE_FILL);
+                break;
+            case Elemento::Tipo::Inteiro:
                 break;
             case Elemento::Tipo::Imagem:
                 if (!pdf->Image(wxString::Format("imagem%d", static_cast<int>(e.imagem)), imagens[e.imagem], e.x, e.y, e.l, e.a)) {

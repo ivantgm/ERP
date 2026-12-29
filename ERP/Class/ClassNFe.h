@@ -5,7 +5,8 @@
 #include <wx/datetime.h>
 #include <string>
 
-// Transforma uma nota do layout "nota_fiscal" no elemento infNFe da NF-e, modelo 55.
+// Transforma uma nota do layout "nota_fiscal" no elemento infNFe da NF-e, modelo 55, ou da NFC-e, modelo 65. O que a
+// NFC-e tem a mais esta na ClassNFCe.
 //
 // O que tem o atributo "nfe" no layout vai sozinho para o caminho que ele diz. Aqui fica so o que nao e uma copia
 // direta: o emitente, a transportadora, os totais, as parcelas e o que a NF-e pede e a tela nao tem.
@@ -21,6 +22,8 @@ public:
         int serie = 0;
         long numero = 0;
         wxString codigo; // cNF, com 8 numeros
+        wxString contingencia; // data e hora, no estado, de uma NFC-e emitida sem a Sefaz; vazio na normal
+        wxString motivo;       // dela
     };
 
     // "estrutura" e a do layout da nota. "nota" e o registro, como a ClassCadastro leu.
@@ -46,6 +49,7 @@ private:
     wxString uf;       // da empresa
     wxString emitida;  // dhEmi
     wxString natureza; // tipo
+    const bool nfce;
     std::map<std::string, wxString> nomes;
 
     // Troca o "*" do caminho pelo grupo do CST; vazio se o campo nao entra nesta nota.
@@ -57,6 +61,7 @@ private:
     void MontarIde(void);
     void MontarEmitente(void);
     void MontarDestinatario(void);
+    void CompletarEndereco(void); // o do destinatario
     void MontarItem(const Json& item, int numero);
     void CompletarImpostos(const ClassXmlNFe::Grupo& det, const std::map<std::string, std::string>& grupos) const;
     void MontarLotes(const Json& item, const ClassXmlNFe::Grupo& det);

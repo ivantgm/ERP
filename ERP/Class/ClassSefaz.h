@@ -6,8 +6,8 @@
 #include <memory>
 #include <string>
 
-// Conversa com os webservices da Sefaz: SOAP 1.2 por HTTPS, com o certificado da empresa. Por enquanto, so os da
-// NF-e, em homologacao.
+// Conversa com os webservices da Sefaz: SOAP 1.2 por HTTPS, com o certificado da empresa. A NF-e e a NFC-e tem
+// enderecos diferentes. Por enquanto, so em homologacao.
 //
 // Cada chamada fica na tabela webservice_log. O request e gravado antes do envio e o response depois, sempre fora
 // de uma transacao: se a conexao ou o programa cair no meio, o que foi enviado continua la. Nao chame dentro de
@@ -23,7 +23,7 @@ public:
     using Executor = std::function<void(const std::function<void(void)>&)>;
 
     // Le os dados da empresa e abre o certificado. Lanca ERPException se faltar algo para emitir.
-    ClassSefaz(ClassDatabase& database, const wxString& empresa, const Executor& executor = nullptr);
+    ClassSefaz(ClassDatabase& database, const wxString& empresa, const wxString& modelo, const Executor& executor = nullptr); // 55 ou 65
 
     int Ambiente(void) const { return 2; } // homologacao
     const wxString& UF(void) const { return uf; }
@@ -55,6 +55,7 @@ private:
     ClassDatabase& database;
     Executor executor;
     wxString empresa;
+    bool nfce;
     wxString uf;
     wxString simulador;             // endereco; vazio = a Sefaz do estado
     std::string confiar;            // certificado do simulador

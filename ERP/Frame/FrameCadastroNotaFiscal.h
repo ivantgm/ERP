@@ -3,9 +3,10 @@
 #include "ClassEventoNFe.h"
 #include "ClassNotaFiscal.h"
 #include "FrameCadastro.h"
+#include <wx/infobar.h>
 
-// Notas fiscais, a NF-e e a NFC-e (ver ClassNotaFiscal), a emissao da NF-e (ver ClassEmissorNFe) e o que se faz com ela
-// depois: o DANFE, o e-mail (ver ClassDocumentoNFe), o cancelamento e a carta de correcao (ver ClassEventoNFe).
+// Notas fiscais, a NF-e e a NFC-e (ver ClassNotaFiscal), a emissao delas (ver ClassEmissorNFe) e o que se faz depois: o
+// DANFE, o e-mail (ver ClassDocumentoNFe), o cancelamento e a carta de correcao (ver ClassEventoNFe).
 //
 // Os impostos sao calculados enquanto a pessoa digita, no item e na nota. O que ela muda a mao, se tiver a
 // permissao, fica com o nome em outra cor, e nao e mais calculado ate ela apagar o campo.
@@ -31,9 +32,14 @@ private:
     wxButton* m_btnDanfe;
     wxButton* m_btnEmail;
     wxButton* m_btnMais;
+    wxInfoBar* m_aviso; // as notas em contingencia que falta transmitir
 
     void AtualizarBotoes(void);
     void Emitir(void);
+    void EmitirSemSefaz(void);
+    void SairSemSefaz(const wxString& motivo); // emite em contingencia, e mostra o DANFE
+    void Transmitir(void);
+    void MostrarPendentes(void);
     void MostrarMais(void); // o menu com o que se usa menos
     void SalvarXML(void);
     void MostrarDanfe(void);

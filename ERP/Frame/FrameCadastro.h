@@ -61,6 +61,7 @@ protected:
     // Botao a mais no painel de cima, antes do Fechar. So fica ligado na consulta, com um registro na
     // tela. A falha da funcao e mostrada. Para desligar em mais algum caso, use AoMudarModo().
     wxButton* AdicionarBotao(const wxString& rotulo, const wxArtID& icone, std::function<void(void)> funcao);
+    void Abrir(const wxString& chave); // le do banco e mostra este registro
     // Le de novo no banco o registro da tela.
     void Recarregar(void) { Abrir(cadastro->Chave(dados)); }
 
@@ -144,7 +145,6 @@ private:
     void AtualizarOpcoes(void);
     // Desfaz a exclusao e mostra o registro.
     void Restaurar(const wxString& chave);
-    void Abrir(const wxString& chave);
     void Executar(void (FrameCadastro::* acao)(void));
     // Executa e mostra as falhas, oferecendo restaurar, abrir ou usar um registro que ja existe.
     void Tentar(const std::function<void(void)>& acao);
