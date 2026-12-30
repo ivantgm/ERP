@@ -4,16 +4,22 @@
 #include "FrameCadastro.h"
 #include "FrameCadastroAliquotaIBSCBS.h"
 #include "FrameCadastroAliquotaICMS.h"
+#include "FrameCadastroBanco.h"
 #include "FrameCadastroCEP.h"
 #include "FrameCadastroCEST.h"
 #include "FrameCadastroCFOP.h"
 #include "FrameCadastroCNAE.h"
+#include "FrameCadastroCarteiraCobranca.h"
 #include "FrameCadastroCategoria.h"
+#include "FrameCadastroCentroCusto.h"
 #include "FrameCadastroClassTrib.h"
 #include "FrameCadastroClassTribIS.h"
 #include "FrameCadastroCliente.h"
+#include "FrameCadastroContaCorrente.h"
 #include "FrameCadastroEmpresa.h"
 #include "FrameCadastroFamiliaTributaria.h"
+#include "FrameCadastroFeriado.h"
+#include "FrameCadastroFormaPagamento.h"
 #include "FrameCadastroFornecedor.h"
 #include "FrameCadastroGrupo.h"
 #include "FrameCadastroGrupoUsuario.h"
@@ -23,6 +29,7 @@
 #include "FrameCadastroNaturezaOperacao.h"
 #include "FrameCadastroPessoa.h"
 #include "FrameCadastroPisCofins.h"
+#include "FrameCadastroPlanoContas.h"
 #include "FrameCadastroProduto.h"
 #include "FrameCadastroProdutoFamilia.h"
 #include "FrameCadastroTransportadora.h"
@@ -201,6 +208,13 @@ FramePrincipal::FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao
     Bind(wxEVT_MENU, &FramePrincipal::OnCEST, this, ID_CEST);
     Bind(wxEVT_MENU, &FramePrincipal::OnIPI, this, ID_IPI);
     Bind(wxEVT_MENU, &FramePrincipal::OnPisCofins, this, ID_PisCofins);
+    Bind(wxEVT_MENU, &FramePrincipal::OnBancos, this, ID_Bancos);
+    Bind(wxEVT_MENU, &FramePrincipal::OnCarteirasCobranca, this, ID_CarteirasCobranca);
+    Bind(wxEVT_MENU, &FramePrincipal::OnCentrosCusto, this, ID_CentrosCusto);
+    Bind(wxEVT_MENU, &FramePrincipal::OnContasCorrentes, this, ID_ContasCorrentes);
+    Bind(wxEVT_MENU, &FramePrincipal::OnFeriados, this, ID_Feriados);
+    Bind(wxEVT_MENU, &FramePrincipal::OnFormasPagamento, this, ID_FormasPagamento);
+    Bind(wxEVT_MENU, &FramePrincipal::OnPlanoContas, this, ID_PlanoContas);
     Bind(wxEVT_MENU, &FramePrincipal::OnPovoarAleatorio, this, ID_PovoarAleatorio);
     Bind(wxEVT_MENU, &FramePrincipal::OnConversorNFe, this, ID_ConversorNFe);
     Bind(wxEVT_MENU, &FramePrincipal::OnCEP, this, ID_CEP);
@@ -500,6 +514,41 @@ void FramePrincipal::OnIPI(wxCommandEvent& event)
 void FramePrincipal::OnPisCofins(wxCommandEvent& event)
 {
     AbrirCadastro<FrameCadastroPisCofins>([this] { return new FrameCadastroPisCofins(this, sessao.database); });
+}
+
+void FramePrincipal::OnBancos(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroBanco>([this] { return new FrameCadastroBanco(this, sessao.database); });
+}
+
+void FramePrincipal::OnCarteirasCobranca(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroCarteiraCobranca>([this] { return new FrameCadastroCarteiraCobranca(this, sessao.database); });
+}
+
+void FramePrincipal::OnCentrosCusto(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroCentroCusto>([this] { return new FrameCadastroCentroCusto(this, sessao.database); });
+}
+
+void FramePrincipal::OnContasCorrentes(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroContaCorrente>([this] { return new FrameCadastroContaCorrente(this, sessao.database); });
+}
+
+void FramePrincipal::OnFeriados(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroFeriado>([this] { return new FrameCadastroFeriado(this, sessao.database); });
+}
+
+void FramePrincipal::OnFormasPagamento(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroFormaPagamento>([this] { return new FrameCadastroFormaPagamento(this, sessao.database); });
+}
+
+void FramePrincipal::OnPlanoContas(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroPlanoContas>([this] { return new FrameCadastroPlanoContas(this, sessao.database); });
 }
 
 void FramePrincipal::OnPovoarAleatorio(wxCommandEvent& event)

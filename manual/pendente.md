@@ -13,6 +13,10 @@ O manual já inclui tudo até 29/12/2026: o cadastro de produtos (etapas 1 a 4 e
   - Depois da ciência ou de outra manifestação, o XML completo é baixado e fica gravado. Se faltar algum, use Baixar XML. DANFE e Mais > Salvar XML usam esse arquivo.
   - Ver detalhes mostra a nota e o histórico dela.
 - Permissões novas nos grupos de usuários: Manifesto do destinatário, que abre a tela, e Manifestar as notas recebidas. As duas começam desligadas nos grupos que já existem.
+- Cadastros > Financeiro, submenu novo, com os cadastros que as contas a pagar e a receber vão usar. As permissões começam desligadas nos grupos que já existem.
+  - Bancos, Carteiras de cobrança, Centros de custo, Feriados, Formas de pagamento e Plano de contas já vêm preenchidos, e podem ser alterados.
+  - Contas correntes: contas em bancos e caixas, com as empresas que podem usar cada uma. Já vem com o Caixa geral.
+  - Plano de contas: o programa monta o código de cada conta. Com o número vazio, usa o próximo. O botão Árvore mostra as contas em árvore, para escolher uma.
 
 ## Imagens
 

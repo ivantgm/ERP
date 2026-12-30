@@ -1,0 +1,25 @@
+{
+    "id": 1,
+    "nome": "Itaú",
+    "tipo": "B",
+    "ativo": true,
+    "banco": {
+        "id": 1,
+        "codigo": "341",
+        "nome": "ITAÚ UNIBANCO S.A."
+    },
+    "agencia": "1234",
+    "agencia_digito": "",
+    "conta": "12345",
+    "conta_digito": "6",
+    "limite": 1000.5,
+    "empresas": [
+        {
+            "id": 1,
+            "empresa": {
+                "id": 3,
+                "nome": "Empresa de exemplo"
+            }
+        }
+    ]
+}

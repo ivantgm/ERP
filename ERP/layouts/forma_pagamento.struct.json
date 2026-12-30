@@ -1,0 +1,175 @@
+{
+    "versao": 1,
+    "caption": "Formas de pagamento",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "forma_pagamento"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Nome da forma de pagamento, como PIX ou Dinheiro. Não pode ser igual ao de outra.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "tamanho_maximo": 60,
+            "banco": {
+                "coluna": "nome"
+            }
+        },
+        "ativo": {
+            "caption": "Ativa",
+            "hint": "Desmarque se esta forma não é mais usada. O que já foi pago com ela continua.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "valor_inicial": true,
+            "banco": {
+                "coluna": "ativo"
+            }
+        },
+        "forma": {
+            "caption": "Código na NF-e",
+            "hint": "Como esta forma aparece na nota fiscal. No PIX com chave ou QR Code fixo, use 20. No PIX com um QR Code para cada venda, use 17.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes": [
+                {
+                    "valor": "01",
+                    "caption": "01 Dinheiro"
+                },
+                {
+                    "valor": "03",
+                    "caption": "03 Cartão de crédito"
+                },
+                {
+                    "valor": "04",
+                    "caption": "04 Cartão de débito"
+                },
+                {
+                    "valor": "05",
+                    "caption": "05 Cartão da loja"
+                },
+                {
+                    "valor": "10",
+                    "caption": "10 Vale alimentação"
+                },
+                {
+                    "valor": "11",
+                    "caption": "11 Vale refeição"
+                },
+                {
+                    "valor": "12",
+                    "caption": "12 Vale presente"
+                },
+                {
+                    "valor": "13",
+                    "caption": "13 Vale combustível"
+                },
+                {
+                    "valor": "14",
+                    "caption": "14 Duplicata mercantil"
+                },
+                {
+                    "valor": "15",
+                    "caption": "15 Boleto"
+                },
+                {
+                    "valor": "16",
+                    "caption": "16 Depósito bancário"
+                },
+                {
+                    "valor": "17",
+                    "caption": "17 PIX dinâmico"
+                },
+                {
+                    "valor": "18",
+                    "caption": "18 Transferência ou carteira digital"
+                },
+                {
+                    "valor": "19",
+                    "caption": "19 Fidelidade ou cashback"
+                },
+                {
+                    "valor": "20",
+                    "caption": "20 PIX estático"
+                },
+                {
+                    "valor": "21",
+                    "caption": "21 Crédito em loja"
+                },
+                {
+                    "valor": "22",
+                    "caption": "22 Eletrônico, sem os dados por falha"
+                },
+                {
+                    "valor": "99",
+                    "caption": "99 Outros"
+                }
+            ],
+            "nova_linha": true,
+            "largura": 48,
+            "banco": {
+                "coluna": "forma"
+            }
+        },
+        "dias_credito": {
+            "caption": "Dias para o crédito",
+            "hint": "Em quantos dias o dinheiro cai na conta, como 30 no cartão de crédito. Use 0 se cai na hora.",
+            "tipo": "inteiro",
+            "editavel": true,
+            "valor_inicial": 0,
+            "banco": {
+                "coluna": "dias_credito"
+            }
+        },
+        "conta": {
+            "caption": "Conta corrente",
+            "hint": "Conta em que o dinheiro costuma entrar ou sair. O ERP a sugere na baixa, e você pode trocar. Pode ficar vazia. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "nova_linha": true,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "nome": {
+                    "caption": "Conta corrente",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_conta_corrente",
+                "tabela": "conta_corrente",
+                "chave": "id",
+                "exibir": "nome"
+            }
+        }
+    }
+}

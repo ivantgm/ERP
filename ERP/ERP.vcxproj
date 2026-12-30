@@ -128,12 +128,14 @@
     <ClCompile Include="Ctrl\NumberCtrl.cpp" />
     <ClCompile Include="Ctrl\TextCtrl.cpp" />
     <ClCompile Include="Dados\Atualizacoes.cpp" />
+    <ClCompile Include="Dados\DadosFinanceiro.cpp" />
     <ClCompile Include="Dados\DadosFiscais.cpp" />
     <ClCompile Include="Dados\DadosIBGE.cpp" />
     <ClCompile Include="Dados\DadosImpostos.cpp" />
     <ClCompile Include="Dados\DadosNCM.cpp" />
     <ClCompile Include="Frame\BalaoAjuda.cpp" />
     <ClCompile Include="Frame\CadastrosLookup.cpp" />
+    <ClCompile Include="Frame\FrameArvorePlanoContas.cpp" />
     <ClCompile Include="Frame\FrameCadastro.cpp" />
     <ClCompile Include="Frame\FrameCadastroCEP.cpp" />
     <ClCompile Include="Frame\FrameCadastroCFOP.cpp" />
@@ -175,6 +177,13 @@
     <ClCompile Include="Class\Decimal.cpp" />
     <ClCompile Include="Frame\FramePesquisaSaldoEstoque.cpp" />
     <ClCompile Include="Frame\FrameCadastroMarca.cpp" />
+    <ClCompile Include="Frame\FrameCadastroBanco.cpp" />
+    <ClCompile Include="Frame\FrameCadastroCarteiraCobranca.cpp" />
+    <ClCompile Include="Frame\FrameCadastroCentroCusto.cpp" />
+    <ClCompile Include="Frame\FrameCadastroContaCorrente.cpp" />
+    <ClCompile Include="Frame\FrameCadastroFeriado.cpp" />
+    <ClCompile Include="Frame\FrameCadastroFormaPagamento.cpp" />
+    <ClCompile Include="Frame\FrameCadastroPlanoContas.cpp" />
     <ClCompile Include="Frame\FrameCadastroUnidade.cpp" />
     <ClCompile Include="Frame\FrameCadastroNCM.cpp" />
     <ClCompile Include="Frame\FrameCadastroNaturezaOperacao.cpp" />
@@ -254,6 +263,7 @@
     <ClInclude Include="Ctrl\NumberCtrl.h" />
     <ClInclude Include="Ctrl\PasswordCtrl.h" />
     <ClInclude Include="Ctrl\TextCtrl.h" />
+    <ClInclude Include="Dados\DadosFinanceiro.h" />
     <ClInclude Include="Dados\DadosFiscais.h" />
     <ClInclude Include="Dados\DadosIBGE.h" />
     <ClInclude Include="Dados\DadosImpostos.h" />
@@ -261,6 +271,7 @@
     <ClInclude Include="Frame\BalaoAjuda.h" />
     <ClInclude Include="Frame\CadastrosLookup.h" />
     <ClInclude Include="Frame\FrameBasico.h" />
+    <ClInclude Include="Frame\FrameArvorePlanoContas.h" />
     <ClInclude Include="Frame\FrameCadastro.h" />
     <ClInclude Include="Frame\FrameCadastroCEP.h" />
     <ClInclude Include="Frame\FrameCadastroCFOP.h" />
@@ -331,6 +342,20 @@
     <ClInclude Include="Frame\FramePesquisaProdutoLote.h" />
     <ClInclude Include="Frame\FramePesquisaMovimentoEstoque.h" />
     <ClInclude Include="Frame\FramePesquisaMarca.h" />
+    <ClInclude Include="Frame\FrameCadastroBanco.h" />
+    <ClInclude Include="Frame\FramePesquisaBanco.h" />
+    <ClInclude Include="Frame\FrameCadastroCarteiraCobranca.h" />
+    <ClInclude Include="Frame\FramePesquisaCarteiraCobranca.h" />
+    <ClInclude Include="Frame\FrameCadastroCentroCusto.h" />
+    <ClInclude Include="Frame\FramePesquisaCentroCusto.h" />
+    <ClInclude Include="Frame\FrameCadastroContaCorrente.h" />
+    <ClInclude Include="Frame\FramePesquisaContaCorrente.h" />
+    <ClInclude Include="Frame\FrameCadastroFeriado.h" />
+    <ClInclude Include="Frame\FramePesquisaFeriado.h" />
+    <ClInclude Include="Frame\FrameCadastroFormaPagamento.h" />
+    <ClInclude Include="Frame\FramePesquisaFormaPagamento.h" />
+    <ClInclude Include="Frame\FrameCadastroPlanoContas.h" />
+    <ClInclude Include="Frame\FramePesquisaPlanoContas.h" />
     <ClInclude Include="Frame\FramePesquisaUnidade.h" />
     <ClInclude Include="Frame\FramePesquisaNCM.h" />
     <ClInclude Include="Frame\FramePesquisaNaturezaOperacao.h" />
@@ -440,6 +465,48 @@
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\local_estoque.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\banco.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\banco.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\carteira_cobranca.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\carteira_cobranca.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\centro_custo.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\centro_custo.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\conta_corrente.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\conta_corrente.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\feriado.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\feriado.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\forma_pagamento.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\forma_pagamento.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\plano_contas.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\plano_contas.struct.json">
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\manifesto.json">

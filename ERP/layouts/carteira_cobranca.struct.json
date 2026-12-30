@@ -1,0 +1,43 @@
+{
+    "versao": 1,
+    "caption": "Carteiras de cobrança",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "carteira_cobranca"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Nome da carteira, como Carteira ou Descontada. Não pode ser igual ao de outra.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "tamanho_maximo": 60,
+            "banco": {
+                "coluna": "nome"
+            }
+        },
+        "compoe_caixa": {
+            "caption": "Compõe o caixa",
+            "hint": "Marque se o que é pago ou recebido nesta carteira entra no saldo da conta. Desmarque na carteira em que o dinheiro não passa pela conta, como a de títulos já descontados no banco.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "valor_inicial": true,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "compoe_caixa"
+            }
+        }
+    }
+}

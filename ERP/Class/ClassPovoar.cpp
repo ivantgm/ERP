@@ -189,6 +189,8 @@ wxString ClassPovoar::Povoar(void)
     Movimentos();
     NotasFiscais();
     Manifesto();
+    ContasCorrentes();
+    CentrosCusto();
 
     wxString resumo;
     for (const auto& total : totais) {
@@ -851,6 +853,41 @@ void ClassPovoar::NotasFiscais(void)
 // ---- Manifesto
 
 // O manifesto_nsu fica de fora: com um numero inventado, a primeira busca na Sefaz pularia notas.
+void ClassPovoar::ContasCorrentes(void)
+{
+    ClassCadastro cadastro("conta_corrente", database);
+    const Textos nomes = Embaralhar({ L"Conta do Cofrinho", "Conta que Vive no Vermelho", L"Reserva do Churrasco", "Conta do Aluguel Atrasado",
+        L"Poupança do Carnaval", "Conta Secreta da Diretoria", L"Conta do Pão de Queijo" });
+    for (size_t i = 0; i < QUANTIDADE; i++) {
+        Json registro = cadastro.Novo();
+        registro["nome"] = Livre("conta_corrente", "nome", nomes[i]).utf8_string();
+        registro["tipo"] = "B";
+        registro["ativo"] = true;
+        registro["banco"]["id"] = Sortear("banco");
+        registro["agencia"] = Digitos(4).utf8_string();
+        registro["conta"] = Digitos(7).utf8_string();
+        registro["conta_digito"] = Digitos(1).utf8_string();
+        registro["limite"] = Valor(0, 5000);
+        Json empresa = cadastro.NovoItem(Json::json_pointer("/empresas"));
+        empresa["empresa"]["id"] = empresas[i];
+        registro["empresas"].push_back(empresa);
+        Incluir(cadastro, "conta_corrente", registro);
+        Somar("conta_corrente_empresa");
+    }
+}
+
+void ClassPovoar::CentrosCusto(void)
+{
+    ClassCadastro cadastro("centro_custo", database);
+    const Textos nomes = Embaralhar({ "Cafezinho", L"Diretoria de Improvisos", "Setor de Puxadinhos", L"Departamento de Reuniões", "Almoxarifado Perdido",
+        L"Oficina do Seu Zé" });
+    for (size_t i = 0; i < QUANTIDADE; i++) {
+        Json registro = cadastro.Novo();
+        registro["nome"] = Livre("centro_custo", "nome", nomes[i]).utf8_string();
+        Incluir(cadastro, "centro_custo", registro);
+    }
+}
+
 void ClassPovoar::Manifesto(void)
 {
     ClassCadastro cadastro("manifesto", database);

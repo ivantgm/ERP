@@ -1,4 +1,5 @@
 ﻿#include "CadastrosLookup.h"
+#include "FrameCadastroBanco.h"
 #include "FrameCadastroCFOP.h"
 #include "FrameCadastroCNAE.h"
 #include "FrameCadastroCategoria.h"
@@ -7,6 +8,11 @@
 #include "FrameCadastroEmpresa.h"
 #include "FrameCadastroFamiliaTributaria.h"
 #include "FrameCadastroLocalEstoque.h"
+#include "FrameCadastroCarteiraCobranca.h"
+#include "FrameCadastroCentroCusto.h"
+#include "FrameCadastroContaCorrente.h"
+#include "FrameCadastroFormaPagamento.h"
+#include "FrameCadastroPlanoContas.h"
 #include "FrameCadastroMunicipio.h"
 #include "FrameCadastroNCM.h"
 #include "FrameCadastroNaturezaOperacao.h"
@@ -17,6 +23,7 @@
 #include "FrameCadastroMarca.h"
 #include "FrameCadastroTransportadora.h"
 #include "FrameCadastroUnidade.h"
+#include "FramePesquisaBanco.h"
 #include "FramePesquisaCFOP.h"
 #include "FramePesquisaCNAE.h"
 #include "FramePesquisaCategoria.h"
@@ -25,6 +32,11 @@
 #include "FramePesquisaEmpresa.h"
 #include "FramePesquisaFamiliaTributaria.h"
 #include "FramePesquisaLocalEstoque.h"
+#include "FramePesquisaCarteiraCobranca.h"
+#include "FramePesquisaCentroCusto.h"
+#include "FramePesquisaContaCorrente.h"
+#include "FramePesquisaFormaPagamento.h"
+#include "FramePesquisaPlanoContas.h"
 #include "FramePesquisaMunicipio.h"
 #include "FramePesquisaNCM.h"
 #include "FramePesquisaNaturezaOperacao.h"
@@ -66,6 +78,12 @@ const CadastroLookup& ProcurarCadastroLookup(const wxString& tabela)
         Telas<FramePesquisaProdutoLote, FrameCadastroProdutoLote>("produto_lote", "lotes"),
         Telas<FramePesquisaFamiliaTributaria, FrameCadastroFamiliaTributaria>("familia_tributaria", "familias_tributarias"),
         Telas<FramePesquisaTransportadora, FrameCadastroTransportadora>("transportadora", "transportadoras"),
+        Telas<FramePesquisaBanco, FrameCadastroBanco>("banco", "bancos"),
+        Telas<FramePesquisaCarteiraCobranca, FrameCadastroCarteiraCobranca>("carteira_cobranca", "carteiras_cobranca"),
+        Telas<FramePesquisaCentroCusto, FrameCadastroCentroCusto>("centro_custo", "centros_custo"),
+        Telas<FramePesquisaContaCorrente, FrameCadastroContaCorrente>("conta_corrente", "contas_correntes"),
+        Telas<FramePesquisaFormaPagamento, FrameCadastroFormaPagamento>("forma_pagamento", "formas_pagamento"),
+        Telas<FramePesquisaPlanoContas, FrameCadastroPlanoContas>("plano_contas", "plano_contas"),
     };
     for (const CadastroLookup& item : lista) {
         if (item.tabela == tabela) {

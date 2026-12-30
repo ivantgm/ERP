@@ -1,0 +1,103 @@
+{
+    "versao": 1,
+    "caption": "Plano de contas",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "plano_contas"
+    },
+    "ordem": [
+        {
+            "campo": "codigo"
+        }
+    ],
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "pai": {
+            "caption": "Conta acima",
+            "hint": "Conta em que esta fica. Deixe vazio se ela for do primeiro nível. Digite o código, como 5.1.02, ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "campos": {
+                "id": {
+                    "caption": "Id",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "codigo": {
+                    "caption": "Código",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 14,
+                    "banco": {
+                        "coluna": "codigo"
+                    }
+                },
+                "nome": {
+                    "caption": "Nome",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_pai",
+                "tabela": "plano_contas",
+                "chave": "id",
+                "exibir": "nome"
+            }
+        },
+        "numero": {
+            "caption": "Número",
+            "hint": "Número desta conta dentro da conta acima, como 004. Deixe vazio para usar o próximo.",
+            "tipo": "texto",
+            "editavel": true,
+            "nova_linha": true,
+            "na_pesquisa": false,
+            "tamanho_maximo": 6,
+            "banco": {
+                "coluna": "numero"
+            }
+        },
+        "codigo": {
+            "caption": "Código completo",
+            "hint": "O programa monta, com o da conta acima e o número desta, como em 5.1.02.004.",
+            "tipo": "texto",
+            "editavel": false,
+            "unico": true,
+            "tamanho_maximo": 40,
+            "banco": {
+                "coluna": "codigo"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Nome da conta, como Energia elétrica ou Venda de mercadorias.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "nova_linha": true,
+            "tamanho_maximo": 100,
+            "banco": {
+                "coluna": "nome"
+            }
+        }
+    }
+}

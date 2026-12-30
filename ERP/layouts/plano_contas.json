@@ -1,0 +1,11 @@
+{
+    "id": 1,
+    "pai": {
+        "id": 1,
+        "codigo": "5.1.02",
+        "nome": "Despesas administrativas"
+    },
+    "numero": "004",
+    "codigo": "5.1.02.004",
+    "nome": "Telefone"
+}

@@ -96,17 +96,23 @@ void FrameCadastro::SetDados(const Json& dados, bool tem_registro)
     SetModo(Modo::Consulta);
 }
 
-wxButton* FrameCadastro::AdicionarBotao(const wxString& rotulo, const wxArtID& icone, std::function<void(void)> funcao)
+wxButton* FrameCadastro::AdicionarBotao(const wxString& rotulo, const wxArtID& icone, std::function<void(void)> funcao,
+    bool sem_registro)
 {
     wxButton* botao = new wxButton(m_panelTop, wxID_ANY, rotulo);
     botao->SetBitmap(wxArtProvider::GetBitmap(icone, wxART_BUTTON, wxSize(16, 16)));
     botao->SetBitmapPosition(wxLEFT);
     wxSizer* sizer = m_panelTop->GetSizer();
-    sizer->Insert(sizer->GetItemCount() - 1, botao, 0, wxALL, 4);
-    botao->MoveBeforeInTabOrder(m_btnFechar);
-    botao->Enable(modo == Modo::Consulta && tem_registro);
+    wxButton* seguinte = sem_registro ? m_btnExcluir : m_btnFechar;
+    size_t posicao = 0;
+    while (sizer->GetItem(posicao)->GetWindow() != seguinte) {
+        posicao++;
+    }
+    sizer->Insert(posicao, botao, 0, wxALL, 4);
+    botao->MoveBeforeInTabOrder(seguinte);
+    botao->Enable(modo == Modo::Consulta && (tem_registro || sem_registro));
     botao->Bind(wxEVT_BUTTON, [this, funcao](wxCommandEvent&) { Tentar(funcao); });
-    botoes.push_back(botao);
+    botoes.push_back({ botao, sem_registro });
     m_panelTop->Layout();
     return botao;
 }
@@ -307,8 +313,8 @@ void FrameCadastro::SetModo(Modo modo)
     m_btnLocalizar->Enable(consulta);
     m_btnExcluir->Enable(consulta && tem_registro);
     m_btnFechar->Enable(consulta);
-    for (wxButton* botao : botoes) {
-        botao->Enable(consulta && tem_registro);
+    for (const auto& botao : botoes) {
+        botao.first->Enable(consulta && (tem_registro || botao.second));
     }
     m_btnGravar->Enable(!consulta);
     m_btnCancelar->Enable(!consulta);

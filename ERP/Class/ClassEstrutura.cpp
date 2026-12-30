@@ -589,7 +589,9 @@ void ClassEstrutura::AcertarChaves(void)
 bool ClassEstrutura::EhChaveDoLookup(const Json& no_lookup, const Json& no_campo)
 {
     const wxString chave = LerGrupo(no_lookup, "banco", "chave");
-    return !chave.empty() && LerGrupo(no_campo, "banco", "coluna").IsSameAs(chave, false);
+    // Com "tabela", o campo mostra o que esta em uma terceira tabela, mesmo se a coluna for a da chave.
+    return !chave.empty() && LerGrupo(no_campo, "banco", "tabela").empty() &&
+        LerGrupo(no_campo, "banco", "coluna").IsSameAs(chave, false);
 }
 
 std::string ClassEstrutura::UsoNoLookup(const Json& no_lookup, const std::string& campo)

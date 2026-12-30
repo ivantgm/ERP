@@ -28,6 +28,14 @@ const std::vector<ItemMenu>& MenuDoSistema(void)
                 { "cep", "&CEP", L"Cadastrar os CEPs, que preenchem os endereços", ID_CEP },
                 { "uf", "&Estados (UF)", L"Cadastrar os estados do Brasil", ID_UF },
                 { "municipios", L"&Municípios", L"Cadastrar os municípios, com o código do IBGE", ID_Municipios } } },
+            { "cadastros_financeiro", "Fi&nanceiro", wxEmptyString, wxID_NONE, {
+                { "bancos", L"&Bancos", L"Cadastrar os bancos e as instituições de pagamento, com o número e o ISPB", ID_Bancos },
+                { "carteiras_cobranca", L"Carteiras de c&obrança", L"Cadastrar as carteiras e dizer quais entram no saldo das contas", ID_CarteirasCobranca },
+                { "centros_custo", L"Centros de c&usto", L"Cadastrar as partes da empresa que gastam e recebem", ID_CentrosCusto },
+                { "contas_correntes", L"&Contas correntes", L"Cadastrar as contas nos bancos e os caixas", ID_ContasCorrentes },
+                { "feriados", L"&Feriados", L"Cadastrar os dias em que os bancos não abrem", ID_Feriados },
+                { "formas_pagamento", L"For&mas de pagamento", L"Cadastrar as formas, como PIX, dinheiro e cartão", ID_FormasPagamento },
+                { "plano_contas", L"&Plano de contas", L"Cadastrar as contas que classificam as receitas e as despesas", ID_PlanoContas } } },
             { "cadastros_fiscal", "&Fiscal", wxEmptyString, wxID_NONE, {
                 { "aliquotas_icms", L"&Alíquotas de ICMS por estado", L"Cadastrar a alíquota interna do ICMS de cada estado, por período", ID_AliquotasICMS },
                 { "aliquotas_ibs_cbs", L"Alíquotas do &IBS e da CBS", L"Cadastrar as alíquotas do IBS e da CBS, por período", ID_AliquotasIBSCBS },

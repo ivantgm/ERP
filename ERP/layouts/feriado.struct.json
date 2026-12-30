@@ -1,0 +1,52 @@
+{
+    "versao": 1,
+    "caption": "Feriados",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "feriado"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "data": {
+            "caption": "Data",
+            "hint": "Dia do feriado. Se ele se repete todo ano, vale o dia e o mês, em qualquer ano.",
+            "tipo": "data",
+            "editavel": true,
+            "requerido": true,
+            "banco": {
+                "coluna": "data"
+            }
+        },
+        "todo_ano": {
+            "caption": "Todo ano",
+            "hint": "Marque se o feriado é sempre no mesmo dia e mês, como o Natal. Desmarque no que muda a cada ano, como o Carnaval.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "valor_inicial": false,
+            "banco": {
+                "coluna": "todo_ano"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Nome do feriado. Inclua também os do seu estado e da sua cidade em que os bancos não abrem.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "nova_linha": true,
+            "tamanho_maximo": 60,
+            "banco": {
+                "coluna": "nome"
+            }
+        }
+    }
+}

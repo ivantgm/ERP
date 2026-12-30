@@ -1,0 +1,11 @@
+{
+    "id": 1,
+    "nome": "PIX",
+    "ativo": true,
+    "forma": "20",
+    "dias_credito": 0,
+    "conta": {
+        "id": 1,
+        "nome": "Itaú"
+    }
+}

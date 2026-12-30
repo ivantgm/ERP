@@ -1,0 +1,261 @@
+{
+    "versao": 1,
+    "caption": "Contas correntes",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "conta_corrente"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Nome da conta, como Caixa da loja ou Itaú. Não pode ser igual ao de outra.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "tamanho_maximo": 60,
+            "banco": {
+                "coluna": "nome"
+            }
+        },
+        "tipo": {
+            "caption": "Tipo",
+            "hint": "Banco é uma conta em um banco ou em uma instituição de pagamento. Caixa é o dinheiro que fica com você. Transitória serve só para acertos, como o encontro de contas, e o saldo dela deve voltar a zero.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes": [
+                {
+                    "valor": "B",
+                    "caption": "Banco"
+                },
+                {
+                    "valor": "C",
+                    "caption": "Caixa"
+                },
+                {
+                    "valor": "T",
+                    "caption": "Transitória"
+                }
+            ],
+            "valor_inicial": "B",
+            "nova_linha": true,
+            "banco": {
+                "coluna": "tipo"
+            }
+        },
+        "ativo": {
+            "caption": "Ativa",
+            "hint": "Desmarque se a conta não é mais usada. Ela deixa de receber lançamentos, e os antigos continuam.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "valor_inicial": true,
+            "banco": {
+                "coluna": "ativo"
+            }
+        },
+        "banco": {
+            "caption": "Banco",
+            "hint": "Banco da conta. Digite o número ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "nova_linha": true,
+            "visivel_se": {
+                "tipo": [
+                    "B"
+                ]
+            },
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "codigo": {
+                    "caption": "Número",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 6,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "codigo"
+                    }
+                },
+                "nome": {
+                    "caption": "Banco",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_banco",
+                "tabela": "banco",
+                "chave": "id",
+                "exibir": "nome"
+            }
+        },
+        "agencia": {
+            "caption": "Agência",
+            "hint": "Número da agência, sem o dígito.",
+            "tipo": "texto",
+            "editavel": true,
+            "nova_linha": true,
+            "visivel_se": {
+                "tipo": [
+                    "B"
+                ]
+            },
+            "tamanho_maximo": 10,
+            "banco": {
+                "coluna": "agencia"
+            }
+        },
+        "agencia_digito": {
+            "caption": "Dígito da agência",
+            "hint": "Dígito da agência, se ela tiver.",
+            "tipo": "texto",
+            "editavel": true,
+            "caixa": "upper",
+            "na_pesquisa": false,
+            "visivel_se": {
+                "tipo": [
+                    "B"
+                ]
+            },
+            "tamanho_maximo": 2,
+            "banco": {
+                "coluna": "agencia_digito"
+            }
+        },
+        "conta": {
+            "caption": "Conta",
+            "hint": "Número da conta, sem o dígito.",
+            "tipo": "texto",
+            "editavel": true,
+            "visivel_se": {
+                "tipo": [
+                    "B"
+                ]
+            },
+            "tamanho_maximo": 20,
+            "banco": {
+                "coluna": "conta"
+            }
+        },
+        "conta_digito": {
+            "caption": "Dígito da conta",
+            "hint": "Dígito da conta, se ela tiver.",
+            "tipo": "texto",
+            "editavel": true,
+            "caixa": "upper",
+            "na_pesquisa": false,
+            "visivel_se": {
+                "tipo": [
+                    "B"
+                ]
+            },
+            "tamanho_maximo": 2,
+            "banco": {
+                "coluna": "conta_digito"
+            }
+        },
+        "limite": {
+            "caption": "Limite",
+            "hint": "Limite do cheque especial, que a conta pode usar além do saldo. Pode ficar vazio.",
+            "tipo": "decimal",
+            "editavel": true,
+            "precisao": 2,
+            "na_pesquisa": false,
+            "visivel_se": {
+                "tipo": [
+                    "B"
+                ]
+            },
+            "banco": {
+                "coluna": "limite"
+            }
+        },
+        "empresas": {
+            "caption": "Empresas",
+            "hint": "Empresas que podem usar esta conta. Deixe a lista vazia para todas poderem.",
+            "tipo": "lista",
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    },
+                    "oculto": true
+                },
+                "empresa": {
+                    "caption": "Empresa",
+                    "hint": "Empresa que pode usar esta conta. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "requerido": true,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "banco": {
+                                "coluna": "id_pessoa"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Nome",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "id_pessoa",
+                                "tabela": "pessoa",
+                                "chave": "id",
+                                "exibir": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_empresa",
+                        "tabela": "empresa",
+                        "chave": "id_pessoa",
+                        "exibir": "id_pessoa"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "conta_corrente_empresa",
+                "ligacao": "id_conta_corrente"
+            }
+        }
+    }
+}

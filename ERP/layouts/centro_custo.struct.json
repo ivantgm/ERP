@@ -1,0 +1,32 @@
+{
+    "versao": 1,
+    "caption": "Centros de custo",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "centro_custo"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Parte da empresa que gasta ou recebe, como Loja, Oficina ou Administração. Não pode ser igual ao de outro.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "tamanho_maximo": 60,
+            "banco": {
+                "coluna": "nome"
+            }
+        }
+    }
+}

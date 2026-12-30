@@ -68,6 +68,13 @@ private:
     void OnCEST(wxCommandEvent& event);
     void OnIPI(wxCommandEvent& event);
     void OnPisCofins(wxCommandEvent& event);
+    void OnBancos(wxCommandEvent& event);
+    void OnCarteirasCobranca(wxCommandEvent& event);
+    void OnCentrosCusto(wxCommandEvent& event);
+    void OnContasCorrentes(wxCommandEvent& event);
+    void OnFeriados(wxCommandEvent& event);
+    void OnFormasPagamento(wxCommandEvent& event);
+    void OnPlanoContas(wxCommandEvent& event);
     void OnPovoarAleatorio(wxCommandEvent& event);
     void OnConversorNFe(wxCommandEvent& event);
     // Traz para frente o cadastro T, ou abre com "criar" se ele nao estiver aberto.

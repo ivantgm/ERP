@@ -1,0 +1,58 @@
+{
+    "versao": 1,
+    "caption": "Bancos",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "banco"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "codigo": {
+            "caption": "Número",
+            "hint": "Número do banco, com 3 dígitos, como 001 ou 341. Não pode ser igual ao de outro.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "mascara": "999",
+            "tamanho_minimo": 3,
+            "tamanho_maximo": 3,
+            "banco": {
+                "coluna": "codigo"
+            }
+        },
+        "ispb": {
+            "caption": "ISPB",
+            "hint": "Código do banco no Banco Central, com 8 caracteres. É o que identifica o banco no PIX. Pode ficar vazio.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_minimo": 8,
+            "caixa": "upper",
+            "tamanho_maximo": 8,
+            "banco": {
+                "coluna": "ispb"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Nome do banco ou da instituição de pagamento.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "nova_linha": true,
+            "tamanho_maximo": 150,
+            "banco": {
+                "coluna": "nome"
+            }
+        }
+    }
+}

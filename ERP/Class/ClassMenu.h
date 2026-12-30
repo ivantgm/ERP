@@ -50,6 +50,13 @@ enum IdMenu
     ID_CEST,
     ID_IPI,
     ID_PisCofins,
+    ID_Bancos,
+    ID_CarteirasCobranca,
+    ID_CentrosCusto,
+    ID_ContasCorrentes,
+    ID_Feriados,
+    ID_FormasPagamento,
+    ID_PlanoContas,
     ID_PovoarAleatorio,
     ID_ConversorNFe,
     ID_Ajuda

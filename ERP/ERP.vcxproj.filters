@@ -196,6 +196,9 @@
     <ClCompile Include="Dados\Atualizacoes.cpp">
       <Filter>Dados</Filter>
     </ClCompile>
+    <ClCompile Include="Dados\DadosFinanceiro.cpp">
+      <Filter>Dados</Filter>
+    </ClCompile>
     <ClCompile Include="Dados\DadosFiscais.cpp">
       <Filter>Dados</Filter>
     </ClCompile>
@@ -212,6 +215,9 @@
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\CadastrosLookup.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameArvorePlanoContas.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\FrameCadastro.cpp">
@@ -326,6 +332,27 @@
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\FrameCadastroMarca.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCadastroBanco.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCadastroCarteiraCobranca.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCadastroCentroCusto.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCadastroContaCorrente.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCadastroFeriado.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCadastroFormaPagamento.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCadastroPlanoContas.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\FrameCadastroUnidade.cpp">
@@ -570,6 +597,9 @@
     <ClInclude Include="Ctrl\TextCtrl.h">
       <Filter>Ctrl</Filter>
     </ClInclude>
+    <ClInclude Include="Dados\DadosFinanceiro.h">
+      <Filter>Dados</Filter>
+    </ClInclude>
     <ClInclude Include="Dados\DadosFiscais.h">
       <Filter>Dados</Filter>
     </ClInclude>
@@ -589,6 +619,9 @@
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameBasico.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameArvorePlanoContas.h">
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameCadastro.h">
@@ -790,6 +823,48 @@
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FramePesquisaMarca.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameCadastroBanco.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePesquisaBanco.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameCadastroCarteiraCobranca.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePesquisaCarteiraCobranca.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameCadastroCentroCusto.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePesquisaCentroCusto.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameCadastroContaCorrente.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePesquisaContaCorrente.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameCadastroFeriado.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePesquisaFeriado.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameCadastroFormaPagamento.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePesquisaFormaPagamento.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameCadastroPlanoContas.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePesquisaPlanoContas.h">
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FramePesquisaUnidade.h">
