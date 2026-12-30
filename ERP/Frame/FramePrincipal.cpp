@@ -31,6 +31,7 @@
 #include "FrameCadastroMarca.h"
 #include "FrameCadastroMovimentoEstoque.h"
 #include "FrameCadastroNotaFiscal.h"
+#include "FrameManifesto.h"
 #include "FrameCadastroProdutoLote.h"
 #include "FramePesquisaSaldoEstoque.h"
 #include "FrameCadastroUnidade.h"
@@ -191,6 +192,7 @@ FramePrincipal::FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao
     Bind(wxEVT_MENU, &FramePrincipal::OnLocaisEstoque, this, ID_LocaisEstoque);
     Bind(wxEVT_MENU, &FramePrincipal::OnLotes, this, ID_Lotes);
     Bind(wxEVT_MENU, &FramePrincipal::OnMovimentosEstoque, this, ID_MovimentosEstoque);
+    Bind(wxEVT_MENU, &FramePrincipal::OnManifesto, this, ID_Manifesto);
     Bind(wxEVT_MENU, &FramePrincipal::OnNotasFiscais, this, ID_NotasFiscais);
     Bind(wxEVT_MENU, &FramePrincipal::OnSaldoEstoque, this, ID_SaldoEstoque);
     Bind(wxEVT_MENU, &FramePrincipal::OnMarcas, this, ID_Marcas);
@@ -267,7 +269,7 @@ void FramePrincipal::OnTrocarSessao(wxCommandEvent& event)
     // uma que esta editando, continua tudo como estava.
     const Usuario& usuario = dialogo.GetSessao().usuario;
     const auto fechar = [&](wxWindow* janela) {
-        return dynamic_cast<FrameCadastro*>(janela) ||
+        return dynamic_cast<FrameCadastro*>(janela) || dynamic_cast<FrameManifesto*>(janela) ||
             (dynamic_cast<FrameTerminalSQL*>(janela) && !usuario.Pode("terminal_sql")) ||
             (dynamic_cast<FrameEstrutura*>(janela) && !usuario.Pode("estrutura_json")) ||
             (dynamic_cast<FrameConversorNFe*>(janela) && !usuario.Pode("conversor_nfe")) ||
@@ -440,6 +442,11 @@ void FramePrincipal::OnMovimentosEstoque(wxCommandEvent& event)
 void FramePrincipal::OnNotasFiscais(wxCommandEvent& event)
 {
     AbrirCadastro<FrameCadastroNotaFiscal>([this] { return new FrameCadastroNotaFiscal(this, sessao.database); });
+}
+
+void FramePrincipal::OnManifesto(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameManifesto>([this] { return new FrameManifesto(this, sessao.database); });
 }
 
 void FramePrincipal::OnSaldoEstoque(wxCommandEvent& event)

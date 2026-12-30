@@ -583,7 +583,7 @@ DataSet ClassCadastro::Pesquisar(const wxString& texto, int pular, int quantidad
 
     const wxString origem = database.EscaparNome(principal.nome) + " p" + (!derivada ? wxString(" WHERE p.u_delete IS NULL") :
         " JOIN " + database.EscaparNome(derivada->nome) + " d ON d." + database.EscaparNome(derivada->colunas[0].nome) +
-        " = p." + database.EscaparNome(principal.colunas[0].nome) + " WHERE d.u_delete IS NULL") + SqlFiltrado(filtrado, "p");
+        " = p." + database.EscaparNome(principal.colunas[0].nome) + " WHERE d.u_delete IS NULL") + SqlFiltrado(filtrados, "p");
     DataSet dados = database.Execute("SELECT * FROM (SELECT " + campos + " FROM " + origem + ") r" + filtro + " ORDER BY " +
         (escolhida.empty() ? padrao : escolhida + "1") + wxString::Format(" LIMIT %d OFFSET %d", quantidade, pular));
     for (size_t i = 1; i < usadas.size(); i++) {
@@ -599,10 +599,15 @@ DataSet ClassCadastro::Pesquisar(const wxString& texto, int pular, int quantidad
     return dados;
 }
 
-wxString ClassCadastro::SqlFiltrado(const Filtrado& filtrado, const wxString& apelido) const
+wxString ClassCadastro::SqlFiltrado(const std::vector<Filtrado>& filtrados, const wxString& apelido) const
 {
-    return filtrado.coluna.empty() ? wxString() :
-        " AND " + apelido + "." + database.EscaparNome(filtrado.coluna) + " = " + database.Escapar(filtrado.valor);
+    wxString sql;
+    for (const Filtrado& filtrado : filtrados) {
+        if (!filtrado.coluna.empty()) {
+            sql += " AND " + apelido + "." + database.EscaparNome(filtrado.coluna) + " = " + database.Escapar(filtrado.valor);
+        }
+    }
+    return sql;
 }
 
 void ClassCadastro::PorColuna(Json& registro, const Filtrado& valor) const
@@ -753,7 +758,7 @@ Json ClassCadastro::ProcurarLookup(const Json& no, const std::string& campo, con
         igual = database.SqlMinusculas(nome) + " = " + database.SqlMinusculas(database.Escapar(valor));
     }
     const auto achado = LerRepetido(database.Execute("SELECT " + database.EscaparNome(lookup->chave) + ", u_delete, ts_delete FROM " +
-        database.EscaparNome(lookup->tabela) + " l WHERE " + igual + SqlFiltrado(filtrado, "l") + " ORDER BY u_delete IS NOT NULL LIMIT 1"));
+        database.EscaparNome(lookup->tabela) + " l WHERE " + igual + SqlFiltrado({ filtrado }, "l") + " ORDER BY u_delete IS NOT NULL LIMIT 1"));
     if (!achado) {
         throw ERPException(wxString::Format(L"%s: nenhum registro com %s \"%s\".", titulo, wxString::FromUTF8(coluna->no->value("caption", campo)), digitado));
     }
@@ -1025,7 +1030,7 @@ bool ClassCadastro::TemRegistros(void)
 {
     return !database.Execute("SELECT 1 FROM " + database.EscaparNome(principal.nome) + " p" + (!derivada ? wxString() :
         " JOIN " + database.EscaparNome(derivada->nome) + " d ON d." + database.EscaparNome(derivada->colunas[0].nome) + " = p." +
-        database.EscaparNome(principal.colunas[0].nome)) + " WHERE 1 = 1" + SqlFiltrado(filtrado, "p") + " LIMIT 1").linhas.empty();
+        database.EscaparNome(principal.colunas[0].nome)) + " WHERE 1 = 1" + SqlFiltrado(filtrados, "p") + " LIMIT 1").linhas.empty();
 }
 
 Json ClassCadastro::Restaurar(const wxString& chave)

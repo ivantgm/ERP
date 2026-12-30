@@ -14,7 +14,7 @@ static const size_t MAXIMO_RESPOSTA = 20 * 1024 * 1024;
 // Nome no wsdl e a operacao, na ordem de Servico.
 static const struct { const char* nome; const char* operacao; } SERVICOS[] = {
     { "NFeStatusServico4", "nfeStatusServicoNF" }, { "NFeAutorizacao4", "nfeAutorizacaoLote" }, { "NFeConsultaProtocolo4", "nfeConsultaNF" },
-    { "NFeRecepcaoEvento4", "nfeRecepcaoEvento" } };
+    { "NFeRecepcaoEvento4", "nfeRecepcaoEvento" }, { "NFeDistribuicaoDFe", "nfeDistDFeInteresse" } };
 
 // Enderecos de homologacao da NF-e e da NFC-e, conferidos em 28/12/2026 com as paginas das Secretarias de SP, PE e GO e com a
 // lista do projeto sped-nfe. Os caminhos seguem a ordem de Servico.
@@ -74,34 +74,40 @@ static const Autorizador DA_NFCE[] = {
         { CAMINHOS_SVRS[0], CAMINHOS_SVRS[1], CAMINHOS_SVRS[2], CAMINHOS_SVRS[3] } },
 };
 
+// O Ambiente Nacional, igual para todos os estados. Conferido em 30/12/2026 com a lista do projeto sped-nfe.
+static const char* const DO_NACIONAL = "https://hom1.nfe.fazenda.gov.br";
+
 static const std::pair<const char*, int> CODIGOS_UF[] = { { "RO", 11 }, { "AC", 12 }, { "AM", 13 }, { "RR", 14 }, { "PA", 15 }, { "AP", 16 },
     { "TO", 17 }, { "MA", 21 }, { "PI", 22 }, { "CE", 23 }, { "RN", 24 }, { "PB", 25 }, { "PE", 26 }, { "AL", 27 }, { "SE", 28 }, { "BA", 29 },
     { "MG", 31 }, { "ES", 32 }, { "RJ", 33 }, { "SP", 35 }, { "PR", 41 }, { "SC", 42 }, { "RS", 43 }, { "MS", 50 }, { "MT", 51 }, { "GO", 52 },
     { "DF", 53 } };
 
 ClassSefaz::ClassSefaz(ClassDatabase& database, const wxString& empresa, const wxString& modelo, const Executor& executor)
-    : database(database), executor(executor), empresa(empresa), nfce(modelo == "65")
+    : database(database), executor(executor), empresa(empresa), nfce(modelo == "65"), nacional(modelo == NACIONAL)
 {
     const DataSet dados = database.Execute("SELECT homologacao, forma_emissao, HEX(pfx), senha_pfx, simulador, HEX(simulador_certificado) "
         "FROM empresa WHERE id_pessoa = " + database.Escapar(empresa));
     if (dados.linhas.empty()) {
-        throw ERPException(L"A empresa da nota não foi encontrada.");
+        throw ERPException(nacional ? L"A empresa não foi encontrada." : L"A empresa da nota não foi encontrada.");
     }
     const std::vector<wxString>& linha = dados.linhas[0];
     const auto faltando = [](const wxString& texto) { return ERPException(texto + L" Acerte na aba Emissão de notas do cadastro da empresa."); };
     if (linha[0] != "1") {
-        throw faltando(L"O ERP ainda só emite notas de teste, em homologação, e a empresa está em produção.");
+        throw faltando(nacional ? L"O ERP ainda só recebe notas de teste, em homologação, e a empresa está em produção." :
+            L"O ERP ainda só emite notas de teste, em homologação, e a empresa está em produção.");
     }
-    if (!nfce && !linha[1].empty() && linha[1] != "1") { // as SVC nao atendem a NFC-e
+    if (!nfce && !nacional && !linha[1].empty() && linha[1] != "1") { // as SVC nao atendem a NFC-e
         throw faltando(L"O ERP ainda não emite em contingência. A forma de emissão precisa ser Normal.");
     }
     if (linha[2].empty()) {
-        throw faltando(L"A empresa está sem o certificado digital, que assina a nota.");
+        throw faltando(nacional ? L"A empresa está sem o certificado digital, que a identifica na Sefaz." :
+            L"A empresa está sem o certificado digital, que assina a nota.");
     }
     const DataSet endereco = database.Execute("SELECT m.uf FROM pessoa_endereco e JOIN municipio m ON m.id = e.id_municipio "
         "WHERE e.u_delete IS NULL AND e.id_pessoa = " + database.Escapar(empresa) + " ORDER BY e.padrao DESC, e.id LIMIT 1");
     if (endereco.linhas.empty()) {
-        throw ERPException(L"A empresa está sem o município no endereço, e é o estado que diz qual Sefaz recebe a nota.");
+        throw ERPException(nacional ? L"A empresa está sem o município no endereço, e a Sefaz pede o estado dela." :
+            L"A empresa está sem o município no endereço, e é o estado que diz qual Sefaz recebe a nota.");
     }
     uf = endereco.linhas[0][0];
     simulador = linha[4];
@@ -125,6 +131,10 @@ int ClassSefaz::CodigoUF(void) const
 wxString ClassSefaz::Endereco(Servico servico) const
 {
     const int qual = static_cast<int>(servico);
+    if (nacional) {
+        const wxString nome = SERVICOS[qual].nome;
+        return (simulador.empty() ? wxString(DO_NACIONAL) : simulador + "/an") + "/" + nome + "/" + nome + ".asmx";
+    }
     if (!simulador.empty()) {
         return simulador + (nfce ? "/nfce" : "") + CAMINHOS_SVRS[qual];
     }
@@ -161,6 +171,14 @@ ClassSefaz::Resposta ClassSefaz::Consultar(const wxString& chave, const wxString
 ClassSefaz::Resposta ClassSefaz::Evento(const std::string& evento, const wxString& lote, const wxString& nota)
 {
     return Chamar(Servico::Evento, Lote(evento, lote.utf8_string()), nota);
+}
+
+ClassSefaz::Resposta ClassSefaz::Distribuir(const wxString& documento, const std::string& pedido)
+{
+    const std::string tag = documento.length() == 11 ? "CPF" : "CNPJ";
+    return Chamar(Servico::Distribuicao, std::string("<distDFeInt xmlns=\"") + NAMESPACE + "\" versao=\"1.01\"><tpAmb>" +
+        std::to_string(Ambiente()) + "</tpAmb><cUFAutor>" + std::to_string(CodigoUF()) + "</cUFAutor><" + tag + ">" + documento.utf8_string() +
+        "</" + tag + ">" + pedido + "</distDFeInt>", wxString());
 }
 
 std::string ClassSefaz::Lote(const std::string& evento, const std::string& id)
@@ -378,8 +396,11 @@ ClassSefaz::Resposta ClassSefaz::Chamar(Servico servico, const std::string& xml,
     Conexao conexao;
     conexao.url = Endereco(servico).utf8_string();
     conexao.acao = wsdl + "/" + dele.operacao;
-    conexao.pedido = "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><soap:Body>"
-        "<nfeDadosMsg xmlns=\"" + wsdl + "\">" + xml + "</nfeDadosMsg></soap:Body></soap:Envelope>";
+    const bool distribuicao = servico == Servico::Distribuicao; // o unico com um elemento a mais em volta
+    const std::string xmlns = " xmlns=\"" + wsdl + "\"", operacao = dele.operacao;
+    conexao.pedido = "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><soap:Body>" +
+        (distribuicao ? "<" + operacao + xmlns + "><nfeDadosMsg>" : "<nfeDadosMsg" + xmlns + ">") + xml + "</nfeDadosMsg>" +
+        (distribuicao ? "</" + operacao + ">" : std::string()) + "</soap:Body></soap:Envelope>";
     conexao.pfx = certificado->PFX();
     conexao.senha = certificado->Senha();
     conexao.confiar = simulador.empty() ? RAIZ_ICP_BRASIL : confiar;
@@ -406,7 +427,7 @@ ClassSefaz::Resposta ClassSefaz::Chamar(Servico servico, const std::string& xml,
         resposta.erro = Falha(conexao.codigo, conexao.enviou, conexao.detalhe);
     }
     else {
-        const std::string mensagem = Elemento(conexao.resposta, "nfeResultMsg");
+        const std::string mensagem = Elemento(conexao.resposta, distribuicao ? "nfeDistDFeInteresseResult" : "nfeResultMsg");
         const size_t inicio = mensagem.find('>'), fim = mensagem.rfind("</");
         if (EhXml(conexao.resposta) && inicio != std::string::npos && fim != std::string::npos && fim > inicio) {
             resposta.xml = mensagem.substr(inicio + 1, fim - inicio - 1);

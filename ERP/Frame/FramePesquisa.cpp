@@ -320,6 +320,28 @@ void FramePesquisa::Repetir(void)
     }
 }
 
+void FramePesquisa::Atualizar(void)
+{
+    if (!pesquisou) {
+        m_cboFiltro->ChangeValue(wxEmptyString);
+        Pesquisar();
+    }
+    else {
+        const int linha = LinhaAtual();
+        const wxString atual = linha < 0 ? wxString() : m_grid->GetCellValue(linha, 0);
+        IrPara(pagina);
+        if (m_grid->GetNumberRows() == 0 && pagina > 0) { // os desta pagina nao atendem mais ao filtro
+            IrPara(pagina - 1);
+        }
+        for (int i = 0; i < m_grid->GetNumberRows(); i++) {
+            if (m_grid->GetCellValue(i, 0) == atual) {
+                m_grid->Marcar(i);
+            }
+        }
+    }
+    m_grid->SetFocus();
+}
+
 void FramePesquisa::Escolher(void)
 {
     const int linha = LinhaAtual();

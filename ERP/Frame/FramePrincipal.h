@@ -59,6 +59,7 @@ private:
     void OnLocaisEstoque(wxCommandEvent& event);
     void OnLotes(wxCommandEvent& event);
     void OnMovimentosEstoque(wxCommandEvent& event);
+    void OnManifesto(wxCommandEvent& event);
     void OnNotasFiscais(wxCommandEvent& event);
     void OnSaldoEstoque(wxCommandEvent& event);
     void OnMarcas(wxCommandEvent& event);

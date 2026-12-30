@@ -2187,6 +2187,162 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "ALTER TABLE nota_fiscal ADD COLUMN forma_emissao INT NULL, ADD COLUMN ts_contingencia DATETIME NULL, "
                 "ADD COLUMN motivo_contingencia VARCHAR(255) NULL, ADD COLUMN id_substituta INT NULL, "
                 "ADD INDEX nota_fiscal_id_substituta(id_substituta)" } },
+        // As notas que outros emitiram para a empresa (ver ClassManifesto).
+        { 18, L"Manifesto do destinatário e distribuição de DF-e",
+            "CREATE TABLE manifesto(" // uma linha por nota recebida
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_empresa INT NOT NULL," // empresa.id_pessoa
+            "    ambiente INT NOT NULL," // tpAmb
+            "    chave VARCHAR(44) NOT NULL,"
+            "    nsu BIGINT," // do ultimo documento da nota na distribuicao
+            "    papel VARCHAR(1) NOT NULL," // D destinatario, T transportador, O outro autorizado a ver
+            "    situacao VARCHAR(1) NOT NULL," // na Sefaz: A autorizada, C cancelada, D denegada
+            "    manifestacao VARCHAR(6) NOT NULL DEFAULT '0'," // tpEvento da ultima registrada; 0 sem nenhuma
+            "    ts_manifestacao DATETIME,"
+            "    tem_xml INT NOT NULL DEFAULT 0," // o completo, na coluna xml
+            "    ts_download DATETIME," // quando ele chegou
+            "    cpf_cnpj VARCHAR(14)," // do emitente, como o nome e a ie
+            "    nome VARCHAR(100),"
+            "    ie VARCHAR(20),"
+            "    tipo_nf INT," // tpNF, do ponto de vista do emitente: 0 entrada, 1 saida
+            "    modelo VARCHAR(2),"
+            "    serie INT,"
+            "    numero INT,"
+            "    data_emissao DATE,"
+            "    valor DOUBLE," // vNF
+            "    protocolo VARCHAR(20),"
+            "    ts_autorizacao DATETIME,"
+            "    xml BLOB," // o nfeProc, byte por byte como a Sefaz mandou, para a entrada de compras
+            "    xml_resumo BLOB," // o resNFe, que vem antes da manifestacao
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX manifesto_id_empresa ON manifesto(id_empresa);"
+            "CREATE INDEX manifesto_chave ON manifesto(chave);"
+            "CREATE TABLE manifesto_evento(" // manifestacoes, cancelamentos e cartas de correcao
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_manifesto INT," // nulo se a nota nao esta no manifesto, como a que a empresa emitiu
+            "    id_empresa INT NOT NULL,"
+            "    ambiente INT NOT NULL,"
+            "    chave VARCHAR(44) NOT NULL,"
+            "    nsu BIGINT," // nulo no que foi enviado pelo ERP
+            "    tipo VARCHAR(6) NOT NULL," // tpEvento
+            "    sequencia INT NOT NULL,"
+            "    descricao VARCHAR(100),"
+            "    ts_evento DATETIME,"
+            "    texto TEXT," // a justificativa ou a correcao
+            "    protocolo VARCHAR(20),"
+            "    cstat INT," // nulo no enviado que ficou sem resposta
+            "    motivo VARCHAR(255),"
+            "    xml BLOB,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX manifesto_evento_id_manifesto ON manifesto_evento(id_manifesto);"
+            "CREATE INDEX manifesto_evento_chave ON manifesto_evento(chave);"
+            "CREATE TABLE manifesto_nsu(" // ate onde a distribuicao foi lida
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_empresa INT NOT NULL,"
+            "    ambiente INT NOT NULL,"
+            "    servidor VARCHAR(100) NOT NULL DEFAULT ''," // endereco do simulador; vazio na Sefaz
+            "    ult_nsu BIGINT NOT NULL DEFAULT 0,"
+            "    max_nsu BIGINT NOT NULL DEFAULT 0,"
+            "    ts_consulta DATETIME,"
+            "    ts_liberada DATETIME," // antes dela, a Sefaz recusa outra consulta
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX manifesto_nsu_id_empresa ON manifesto_nsu(id_empresa)",
+            {
+                "CREATE TABLE IF NOT EXISTS manifesto("
+                "    id INT AUTO_INCREMENT PRIMARY KEY,"
+                "    id_empresa INT NOT NULL,"
+                "    ambiente INT NOT NULL,"
+                "    chave VARCHAR(44) NOT NULL,"
+                "    nsu BIGINT NULL,"
+                "    papel VARCHAR(1) NOT NULL,"
+                "    situacao VARCHAR(1) NOT NULL,"
+                "    manifestacao VARCHAR(6) NOT NULL DEFAULT '0',"
+                "    ts_manifestacao DATETIME NULL,"
+                "    tem_xml INT NOT NULL DEFAULT 0,"
+                "    ts_download DATETIME NULL,"
+                "    cpf_cnpj VARCHAR(14) NULL,"
+                "    nome VARCHAR(100) NULL,"
+                "    ie VARCHAR(20) NULL,"
+                "    tipo_nf INT NULL,"
+                "    modelo VARCHAR(2) NULL,"
+                "    serie INT NULL,"
+                "    numero INT NULL,"
+                "    data_emissao DATE NULL,"
+                "    valor DOUBLE NULL,"
+                "    protocolo VARCHAR(20) NULL,"
+                "    ts_autorizacao DATETIME NULL,"
+                "    xml MEDIUMBLOB NULL,"
+                "    xml_resumo MEDIUMBLOB NULL,"
+                "    u_insert INT NULL,"
+                "    ts_insert DATETIME NULL,"
+                "    u_edit INT NULL,"
+                "    ts_edit DATETIME NULL,"
+                "    u_delete INT NULL,"
+                "    ts_delete DATETIME NULL,"
+                "    INDEX manifesto_id_empresa(id_empresa),"
+                "    INDEX manifesto_chave(chave)"
+                ") DEFAULT CHARSET = utf8mb4",
+                "CREATE TABLE IF NOT EXISTS manifesto_evento("
+                "    id INT AUTO_INCREMENT PRIMARY KEY,"
+                "    id_manifesto INT NULL,"
+                "    id_empresa INT NOT NULL,"
+                "    ambiente INT NOT NULL,"
+                "    chave VARCHAR(44) NOT NULL,"
+                "    nsu BIGINT NULL,"
+                "    tipo VARCHAR(6) NOT NULL,"
+                "    sequencia INT NOT NULL,"
+                "    descricao VARCHAR(100) NULL,"
+                "    ts_evento DATETIME NULL,"
+                "    texto TEXT NULL,"
+                "    protocolo VARCHAR(20) NULL,"
+                "    cstat INT NULL,"
+                "    motivo VARCHAR(255) NULL,"
+                "    xml MEDIUMBLOB NULL,"
+                "    u_insert INT NULL,"
+                "    ts_insert DATETIME NULL,"
+                "    u_edit INT NULL,"
+                "    ts_edit DATETIME NULL,"
+                "    u_delete INT NULL,"
+                "    ts_delete DATETIME NULL,"
+                "    INDEX manifesto_evento_id_manifesto(id_manifesto),"
+                "    INDEX manifesto_evento_chave(chave)"
+                ") DEFAULT CHARSET = utf8mb4",
+                "CREATE TABLE IF NOT EXISTS manifesto_nsu("
+                "    id INT AUTO_INCREMENT PRIMARY KEY,"
+                "    id_empresa INT NOT NULL,"
+                "    ambiente INT NOT NULL,"
+                "    servidor VARCHAR(100) NOT NULL DEFAULT '',"
+                "    ult_nsu BIGINT NOT NULL DEFAULT 0,"
+                "    max_nsu BIGINT NOT NULL DEFAULT 0,"
+                "    ts_consulta DATETIME NULL,"
+                "    ts_liberada DATETIME NULL,"
+                "    u_insert INT NULL,"
+                "    ts_insert DATETIME NULL,"
+                "    u_edit INT NULL,"
+                "    ts_edit DATETIME NULL,"
+                "    u_delete INT NULL,"
+                "    ts_delete DATETIME NULL,"
+                "    INDEX manifesto_nsu_id_empresa(id_empresa)"
+                ") DEFAULT CHARSET = utf8mb4",
+            } },
     };
     return lista;
 }

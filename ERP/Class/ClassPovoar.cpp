@@ -188,6 +188,7 @@ wxString ClassPovoar::Povoar(void)
     Lotes();
     Movimentos();
     NotasFiscais();
+    Manifesto();
 
     wxString resumo;
     for (const auto& total : totais) {
@@ -844,5 +845,53 @@ void ClassPovoar::NotasFiscais(void)
         Somar("nota_fiscal_item", 2);
         Somar("nota_fiscal_volume");
         Somar("nota_fiscal_pagamento");
+    }
+}
+
+// ---- Manifesto
+
+// O manifesto_nsu fica de fora: com um numero inventado, a primeira busca na Sefaz pularia notas.
+void ClassPovoar::Manifesto(void)
+{
+    ClassCadastro cadastro("manifesto", database);
+    const Textos emitentes = Embaralhar({ L"Atacado do Primo Rico Ltda", L"Distribuidora Já Vai Chegar", L"Indústria de Parafusos Sobrando S/A",
+        L"Papelaria Rasgou Pagou", L"Importadora Demora Mas Vem", L"Cafezal do Seu Zé ME" });
+    // Tipo do evento de cada uma, e o que ficou escrito nele.
+    const std::vector<std::pair<const char*, wxString>> eventos = { { "110110", L"Onde se lê parafuso, leia-se prego." }, { "210210", wxString() },
+        { "210200", wxString() }, { "210240", L"A mercadoria voltou no mesmo caminhão." }, { "210220", wxString() } };
+    for (size_t i = 0; i < QUANTIDADE; i++) {
+        const auto& evento = eventos[i % eventos.size()];
+        const std::string cnpj = CNPJ(), dia = DiasAtras(1, 8);
+        const long numero = Entre(1, 99999);
+        wxString chave = "35" + wxString(dia).Mid(2, 2) + wxString(dia).Mid(5, 2) + cnpj + "55001" + wxString::Format("%09ld", numero) + "1" + Digitos(8);
+        int soma = 0;
+        for (size_t j = 0; j < chave.length(); j++) { // modulo 11, da direita para a esquerda
+            soma += (static_cast<int>(chave[chave.length() - 1 - j].GetValue()) - '0') * static_cast<int>(2 + j % 8);
+        }
+        chave += wxString::Format("%d", soma % 11 < 2 ? 0 : 11 - soma % 11);
+        Json nota = cadastro.Novo();
+        nota["empresa"]["id"] = empresas[i];
+        nota["ambiente"] = 2;
+        nota["chave"] = chave.utf8_string();
+        nota["papel"] = "D";
+        nota["situacao"] = "A";
+        nota["manifestacao"] = i ? evento.first : "0";
+        nota["tem_xml"] = false;
+        nota["cpf_cnpj"] = cnpj;
+        nota["nome"] = emitentes[i % emitentes.size()].utf8_string();
+        nota["ie"] = "ISENTO";
+        nota["tipo_nf"] = 1;
+        nota["modelo"] = "55";
+        nota["serie"] = 1;
+        nota["numero"] = numero;
+        nota["data_emissao"] = dia;
+        nota["valor"] = Valor(50, 5000);
+        nota["protocolo"] = ("135" + Digitos(12)).utf8_string();
+        const wxString id = cadastro.Chave(Incluir(cadastro, "manifesto", nota));
+        database.Execute("INSERT INTO manifesto_evento(id_manifesto, id_empresa, ambiente, chave, tipo, sequencia, ts_evento, texto, protocolo, cstat, motivo, "
+            "u_insert, ts_insert) VALUES(" + id + ", " + TextoDoJson(empresas[i]) + ", 2, " + database.Escapar(chave) + ", '" + evento.first + "', 1, " +
+            database.SqlAgora() + ", " + (evento.second.empty() ? wxString("NULL") : database.Escapar(evento.second)) + ", '" + "891" + Digitos(12) +
+            "', 135, 'Evento registrado e vinculado a NF-e', " + wxString::Format("%lld", database.Usuario()) + ", " + database.SqlAgora() + ")");
+        Somar("manifesto_evento");
     }
 }

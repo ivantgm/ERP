@@ -1,0 +1,39 @@
+{
+    "id": 1,
+    "data_emissao": "2026-12-30",
+    "numero": 1,
+    "nome": "Fornecedor de Exemplo Ltda",
+    "valor": 150.0,
+    "manifestacao": "210210",
+    "tem_xml": true,
+    "situacao": "A",
+    "cpf_cnpj": "",
+    "serie": 1,
+    "papel": "D",
+    "ie": "",
+    "ts_manifestacao": "2026-12-30 10:00:00",
+    "ts_download": "2026-12-30 10:00:00",
+    "tipo_nf": 1,
+    "chave": "",
+    "modelo": "55",
+    "protocolo": "",
+    "ts_autorizacao": "2026-12-30 09:00:00",
+    "empresa": {
+        "id": 1,
+        "nome": "Loja do Centro"
+    },
+    "nsu": 1,
+    "ambiente": 2,
+    "eventos": [
+        {
+            "id": 1,
+            "data": "2026-12-30 10:00:00",
+            "tipo": "210210",
+            "sequencia": 1,
+            "protocolo": "",
+            "cstat": 135,
+            "motivo": "",
+            "texto": ""
+        }
+    ]
+}

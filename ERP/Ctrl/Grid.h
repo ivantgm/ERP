@@ -77,6 +77,8 @@ public:
 
     // Leva o cursor para a linha, sem mudar de coluna, e marca a celula dele.
     void Marcar(int linha);
+    // As que tem alguma celula selecionada ou, sem selecao, a do cursor. Na ordem da tela.
+    std::vector<int> LinhasEscolhidas(void) const;
 
 private:
     std::vector<ColunaGrid> colunas; // na ordem dos dados

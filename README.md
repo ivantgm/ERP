@@ -13,6 +13,7 @@ ERP de código aberto para computador, feito em C++17 com [wxWidgets](https://ww
 - **Estoque:** entradas, saídas, transferências e ajustes, por local, lote e validade.
 - **Fiscal:** famílias tributárias e alíquotas de ICMS, IBS e CBS, com as tabelas de NCM, CEST, CFOP, CNAE, IPI e PIS/Cofins já preenchidas.
 - **Notas fiscais:** NF-e e NFC-e, com cálculo dos impostos, inclusive IBS, CBS e Imposto Seletivo, emissão na Sefaz e cancelamento. A NF-e tem carta de correção, e a NFC-e, contingência offline. O DANFE sai em A4 ou em bobina de 80 ou 58 mm, na impressora ou em PDF, e pode ir por e-mail com o XML.
+- **Notas recebidas:** busca na Sefaz as notas que outros emitiram para a sua empresa, registra a manifestação do destinatário e guarda o XML.
 - **Usuários:** permissões por grupo, com ajustes para cada usuário.
 - **Exclusão reversível:** os registros excluídos dos cadastros continuam no banco e podem ser restaurados.
 

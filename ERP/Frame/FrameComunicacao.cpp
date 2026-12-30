@@ -55,7 +55,8 @@ FrameComunicacao::FrameComunicacao(wxWindow* parent, std::shared_ptr<ClassDataba
     CentreOnParent();
 
     static const std::map<wxString, wxString> SERVICOS = { { "NFeStatusServico4", L"Situação da Sefaz" }, { "NFeAutorizacao4", L"Envio da nota" },
-        { "NFeConsultaProtocolo4", "Consulta da nota" }, { "NFeRecepcaoEvento4", L"Cancelamento ou correção" } };
+        { "NFeConsultaProtocolo4", "Consulta da nota" }, { "NFeRecepcaoEvento4", L"Cancelamento ou correção" },
+        { "NFeDistribuicaoDFe", L"Distribuição de DF-e" } };
     const DataSet dados = database->Execute("SELECT l.id, l.ts_request, l.ts_response, l.servico, l.cstat, l.xmotivo, l.erro, l.id_nota_fiscal, l.url, u.nome "
         "FROM webservice_log l LEFT JOIN usuario u ON u.id = l.u_insert WHERE " +
         (nota.empty() ? "l.id_empresa = " + database->Escapar(empresa) : "l.id_nota_fiscal = " + database->Escapar(nota)) +
@@ -68,8 +69,10 @@ FrameComunicacao::FrameComunicacao(wxWindow* parent, std::shared_ptr<ClassDataba
         { "resposta", false, "Resposta" }, { "nota", true, L"Código da nota" }, { "usuario", false, L"Usuário" }, { "endereco", false, L"Endereço" } };
     for (const std::vector<wxString>& l : dados.linhas) {
         const auto nome = SERVICOS.find(l[3]);
+        // A manifestacao e um evento de uma nota que nao e a da empresa.
+        const wxString servico = l[3] == "NFeRecepcaoEvento4" && l[7].empty() ? wxString(L"Manifestação do destinatário") : nome != SERVICOS.end() ? nome->second : l[3];
         ids.push_back(l[0]);
-        tabela.linhas.push_back({ NaTela(l[1]), l[2].empty() ? wxString("sem resposta") : NaTela(l[2]), nome != SERVICOS.end() ? nome->second : l[3],
+        tabela.linhas.push_back({ NaTela(l[1]), l[2].empty() ? wxString("sem resposta") : NaTela(l[2]), servico,
             !l[6].empty() ? l[6] : l[4].empty() ? wxString() : l[4] + " - " + l[5], l[7], l[9], l[8] });
     }
     m_grid->SetDados(tabela);

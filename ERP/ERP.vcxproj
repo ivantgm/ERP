@@ -82,6 +82,7 @@
     <ClCompile Include="Class\ClassGrade.cpp" />
     <ClCompile Include="Class\ClassImagem.cpp" />
     <ClCompile Include="Class\ArquivoBanco.cpp" />
+    <ClCompile Include="Class\ClassManifesto.cpp" />
     <ClCompile Include="Class\ClassMascara.cpp" />
     <ClCompile Include="Class\ClassMenu.cpp" />
     <ClCompile Include="Class\ClassMySQL.cpp" />
@@ -157,6 +158,7 @@
     <ClCompile Include="Frame\FrameGrade.cpp" />
     <ClCompile Include="Frame\FrameJson.cpp" />
     <ClCompile Include="Frame\FrameLogin.cpp" />
+    <ClCompile Include="Frame\FrameManifesto.cpp" />
     <ClCompile Include="Frame\FrameOrdenacao.cpp" />
     <ClCompile Include="Frame\FramePesquisa.cpp" />
     <ClCompile Include="Frame\FramePrincipal.cpp" />
@@ -200,6 +202,7 @@
     <ClInclude Include="Class\ClassGrade.h" />
     <ClInclude Include="Class\ClassImagem.h" />
     <ClInclude Include="Class\ArquivoBanco.h" />
+    <ClInclude Include="Class\ClassManifesto.h" />
     <ClInclude Include="Class\ClassMascara.h" />
     <ClInclude Include="Class\ClassMenu.h" />
     <ClInclude Include="Class\ClassMySQL.h" />
@@ -282,6 +285,7 @@
     <ClInclude Include="Frame\FrameGrade.h" />
     <ClInclude Include="Frame\FrameJson.h" />
     <ClInclude Include="Frame\FrameLogin.h" />
+    <ClInclude Include="Frame\FrameManifesto.h" />
     <ClInclude Include="Frame\FrameOrdenacao.h" />
     <ClInclude Include="Frame\FramePesquisa.h" />
     <ClInclude Include="Frame\FramePesquisaCEP.h" />
@@ -436,6 +440,12 @@
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\local_estoque.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\manifesto.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\manifesto.struct.json">
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\nota_fiscal.json">

@@ -81,6 +81,13 @@ protected:
     // Procura de novo o mesmo texto, se ja tinha procurado.
     void Repetir(void);
 
+    // ---- Para uma consulta que fica aberta, sem ShowModal(), e age nos registros da tabela, como o manifesto.
+    // Chame no fim do construtor dela. Lanca ERPException se nao houver registros.
+    void Preparar(void);
+    Grid* Tabela(void) const { return m_grid; }
+    // Le de novo a pagina da tela, e volta para o mesmo registro. Se ainda nao procurou, traz todos.
+    void Atualizar(void);
+
 private:
     std::shared_ptr<ClassDatabase> database;
     ClassCadastro cadastro;
@@ -107,7 +114,6 @@ private:
     wxBoxSizer* m_filtros; // de AdicionarFiltro()
 
     void MostrarRecentes(const std::vector<wxString>& recentes);
-    void Preparar(void);
     void Pesquisar(void);
     void MudarPorPagina(void);
     wxString CaminhoRegistro(void) const;

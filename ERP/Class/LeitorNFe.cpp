@@ -33,10 +33,9 @@ Grupo Grupo::Abrir(const wxString& caminho) const
     return Grupo();
 }
 
-wxString Grupo::Texto(const wxString& caminho) const
+wxString Grupo::Texto(void) const
 {
-    const Grupo campo = Abrir(caminho);
-    return campo.no ? campo.no->GetNodeContent().Strip(wxString::both) : wxString();
+    return no ? no->GetNodeContent().Strip(wxString::both) : wxString();
 }
 
 Decimal Grupo::Numero(const wxString& caminho) const

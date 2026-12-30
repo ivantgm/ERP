@@ -6,6 +6,7 @@
 #include <wx/filename.h>
 #include <nlohmann/json.hpp>
 #include <algorithm>
+#include <set>
 
 using Json = nlohmann::ordered_json;
 
@@ -362,6 +363,21 @@ void Grid::Marcar(int linha)
         SelectBlock(linha, coluna, linha, coluna); // o cursor so aparece com o foco na tabela
         MakeCellVisible(linha, coluna);
     }
+}
+
+std::vector<int> Grid::LinhasEscolhidas(void) const
+{
+    std::set<int> linhas;
+    for (const wxGridBlockCoords& bloco : GetSelectedBlocks()) {
+        for (int linha = bloco.GetTopRow(); linha <= bloco.GetBottomRow(); linha++) {
+            linhas.insert(linha);
+        }
+    }
+    const int atual = GetGridCursorRow();
+    if (linhas.empty() && atual >= 0 && atual < GetNumberRows()) {
+        linhas.insert(atual);
+    }
+    return { linhas.begin(), linhas.end() };
 }
 
 // ---------------------------------------------------------------- botoes

@@ -80,7 +80,8 @@ public:
         wxString coluna;
         wxString valor;
     };
-    void Filtrar(const Filtrado& filtrado) { this->filtrado = filtrado; } // vale para Pesquisar() e TemRegistros()
+    void Filtrar(const Filtrado& filtrado) { filtrados = { filtrado }; } // vale para Pesquisar() e TemRegistros()
+    void Filtrar(const std::vector<Filtrado>& filtrados) { this->filtrados = filtrados; } // so os que atendem a todos
     // Poe o valor no campo que e gravado nesta coluna da tabela principal. Em um lookup, le o registro.
     void PorColuna(Json& registro, const Filtrado& valor) const;
 
@@ -197,9 +198,9 @@ private:
     std::vector<Tabela> listas;
     std::vector<ColunaPesquisa> pesquisa; // a primeira e a chave
     std::vector<OrdemCampo> ordem_fixa;   // da pesquisa
-    Filtrado filtrado;                    // da pesquisa
+    std::vector<Filtrado> filtrados;      // da pesquisa
 
-    wxString SqlFiltrado(const Filtrado& filtrado, const wxString& apelido) const; // vazio ou " AND ..."
+    wxString SqlFiltrado(const std::vector<Filtrado>& filtrados, const wxString& apelido) const; // vazio ou " AND ..."
     static wxString Arquivo(const wxString& layout);
     Json Herdar(Json gravada); // junta o layout de origem com este
     bool Proprio(int indice) const; // campo da tabela derivada

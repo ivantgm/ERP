@@ -1,0 +1,444 @@
+{
+    "versao": 1,
+    "caption": "Manifesto do destinatário",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "manifesto"
+    },
+    "ordem": [
+        {
+            "campo": "data_emissao",
+            "decrescente": true
+        },
+        {
+            "campo": "id",
+            "decrescente": true
+        }
+    ],
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "data_emissao": {
+            "caption": "Emissão",
+            "tipo": "data",
+            "editavel": false,
+            "banco": {
+                "coluna": "data_emissao"
+            }
+        },
+        "numero": {
+            "caption": "Número",
+            "tipo": "inteiro",
+            "editavel": false,
+            "banco": {
+                "coluna": "numero"
+            }
+        },
+        "nome": {
+            "caption": "Emitente",
+            "hint": "Quem emitiu a nota.",
+            "tipo": "texto",
+            "editavel": false,
+            "largura": 48,
+            "banco": {
+                "coluna": "nome"
+            }
+        },
+        "valor": {
+            "caption": "Valor",
+            "hint": "Total da nota, sem o IBS, a CBS e o Imposto Seletivo.",
+            "tipo": "decimal",
+            "editavel": false,
+            "precisao": 2,
+            "banco": {
+                "coluna": "valor"
+            }
+        },
+        "manifestacao": {
+            "caption": "Manifestação",
+            "hint": "A última que a Sefaz registrou para esta nota.",
+            "tipo": "lista_fechada",
+            "editavel": false,
+            "opcoes": [
+                {
+                    "valor": "0",
+                    "caption": "Sem manifestação"
+                },
+                {
+                    "valor": "210210",
+                    "caption": "Ciência da operação"
+                },
+                {
+                    "valor": "210200",
+                    "caption": "Confirmação da operação"
+                },
+                {
+                    "valor": "210240",
+                    "caption": "Operação não realizada"
+                },
+                {
+                    "valor": "210220",
+                    "caption": "Desconhecimento da operação"
+                }
+            ],
+            "banco": {
+                "coluna": "manifestacao"
+            }
+        },
+        "tem_xml": {
+            "caption": "XML completo",
+            "hint": "A nota inteira já foi baixada e está gravada. A Sefaz só libera depois da manifestação, e a ciência da operação já basta.",
+            "tipo": "sim_nao",
+            "editavel": false,
+            "banco": {
+                "coluna": "tem_xml"
+            }
+        },
+        "situacao": {
+            "caption": "Situação na Sefaz",
+            "tipo": "lista_fechada",
+            "editavel": false,
+            "opcoes": [
+                {
+                    "valor": "A",
+                    "caption": "Autorizada"
+                },
+                {
+                    "valor": "C",
+                    "caption": "Cancelada"
+                },
+                {
+                    "valor": "D",
+                    "caption": "Denegada"
+                }
+            ],
+            "banco": {
+                "coluna": "situacao"
+            }
+        },
+        "cpf_cnpj": {
+            "caption": "CNPJ/CPF do emitente",
+            "tipo": "cpf-cnpj",
+            "editavel": false,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "cpf_cnpj"
+            }
+        },
+        "serie": {
+            "caption": "Série",
+            "tipo": "inteiro",
+            "editavel": false,
+            "banco": {
+                "coluna": "serie"
+            }
+        },
+        "papel": {
+            "caption": "Sua empresa é",
+            "hint": "Só o destinatário se manifesta.",
+            "tipo": "lista_fechada",
+            "editavel": false,
+            "opcoes": [
+                {
+                    "valor": "D",
+                    "caption": "Destinatário"
+                },
+                {
+                    "valor": "T",
+                    "caption": "Transportador"
+                },
+                {
+                    "valor": "O",
+                    "caption": "Autorizado a ver o XML"
+                }
+            ],
+            "banco": {
+                "coluna": "papel"
+            }
+        },
+        "ie": {
+            "caption": "Inscrição estadual",
+            "tipo": "texto",
+            "editavel": false,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "ie"
+            }
+        },
+        "ts_manifestacao": {
+            "caption": "Manifestada em",
+            "tipo": "data",
+            "editavel": false,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "ts_manifestacao"
+            }
+        },
+        "ts_download": {
+            "caption": "Baixado em",
+            "tipo": "data",
+            "editavel": false,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "ts_download"
+            }
+        },
+        "tipo_nf": {
+            "caption": "Tipo",
+            "hint": "Do ponto de vista de quem emitiu a nota.",
+            "tipo": "lista_fechada",
+            "editavel": false,
+            "na_pesquisa": false,
+            "opcoes": [
+                {
+                    "valor": "0",
+                    "caption": "Entrada"
+                },
+                {
+                    "valor": "1",
+                    "caption": "Saída"
+                }
+            ],
+            "banco": {
+                "coluna": "tipo_nf"
+            }
+        },
+        "chave": {
+            "caption": "Chave de acesso",
+            "tipo": "texto",
+            "editavel": false,
+            "nova_linha": true,
+            "largura": 60,
+            "tamanho_maximo": 44,
+            "banco": {
+                "coluna": "chave"
+            }
+        },
+        "modelo": {
+            "caption": "Modelo",
+            "tipo": "texto",
+            "editavel": false,
+            "oculto": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "modelo"
+            }
+        },
+        "protocolo": {
+            "caption": "Protocolo de autorização",
+            "tipo": "texto",
+            "editavel": false,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "protocolo"
+            }
+        },
+        "ts_autorizacao": {
+            "caption": "Autorizada em",
+            "tipo": "data",
+            "editavel": false,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "ts_autorizacao"
+            }
+        },
+        "empresa": {
+            "caption": "Empresa",
+            "hint": "A sua empresa, que recebeu a nota.",
+            "tipo": "objeto",
+            "editavel": false,
+            "nova_linha": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id_pessoa"
+                    }
+                },
+                "nome": {
+                    "caption": "Empresa",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "banco": {
+                        "coluna": "id_pessoa",
+                        "tabela": "pessoa",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_empresa",
+                "tabela": "empresa",
+                "chave": "id_pessoa",
+                "exibir": "id_pessoa"
+            }
+        },
+        "nsu": {
+            "caption": "NSU",
+            "hint": "Número do último documento desta nota na distribuição da Sefaz.",
+            "tipo": "inteiro",
+            "editavel": false,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "nsu"
+            }
+        },
+        "ambiente": {
+            "caption": "Ambiente",
+            "tipo": "lista_fechada",
+            "editavel": false,
+            "na_pesquisa": false,
+            "opcoes": [
+                {
+                    "valor": "1",
+                    "caption": "Produção"
+                },
+                {
+                    "valor": "2",
+                    "caption": "Homologação"
+                }
+            ],
+            "banco": {
+                "coluna": "ambiente"
+            }
+        },
+        "eventos": {
+            "caption": "Histórico",
+            "hint": "As manifestações desta nota, e os cancelamentos e as cartas de correção de quem a emitiu.",
+            "tipo": "lista",
+            "editavel": false,
+            "ordem": [
+                {
+                    "campo": "id",
+                    "decrescente": true
+                }
+            ],
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "oculto": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "data": {
+                    "caption": "Data",
+                    "tipo": "data",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "ts_evento"
+                    }
+                },
+                "tipo": {
+                    "caption": "Tipo",
+                    "tipo": "lista_aberta",
+                    "editavel": false,
+                    "opcoes": [
+                        {
+                            "valor": "210210",
+                            "caption": "Ciência da operação"
+                        },
+                        {
+                            "valor": "210200",
+                            "caption": "Confirmação da operação"
+                        },
+                        {
+                            "valor": "210240",
+                            "caption": "Operação não realizada"
+                        },
+                        {
+                            "valor": "210220",
+                            "caption": "Desconhecimento da operação"
+                        },
+                        {
+                            "valor": "110110",
+                            "caption": "Carta de correção"
+                        },
+                        {
+                            "valor": "110111",
+                            "caption": "Cancelamento"
+                        },
+                        {
+                            "valor": "110112",
+                            "caption": "Cancelamento por substituição"
+                        }
+                    ],
+                    "banco": {
+                        "coluna": "tipo"
+                    }
+                },
+                "sequencia": {
+                    "caption": "Sequência",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "sequencia"
+                    }
+                },
+                "protocolo": {
+                    "caption": "Protocolo",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "protocolo"
+                    }
+                },
+                "cstat": {
+                    "caption": "Retorno",
+                    "hint": "Código da resposta da Sefaz. Vazio, a manifestação foi enviada e a resposta não chegou.",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "cstat"
+                    }
+                },
+                "motivo": {
+                    "caption": "Mensagem",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "motivo"
+                    }
+                },
+                "texto": {
+                    "caption": "Texto",
+                    "hint": "O motivo, na operação não realizada e no cancelamento, ou a correção.",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "linhas": 4,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "texto"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "manifesto_evento",
+                "ligacao": "id_manifesto"
+            }
+        }
+    }
+}

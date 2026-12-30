@@ -65,10 +65,12 @@ const std::vector<ItemMenu>& MenuDoSistema(void)
             { "operacoes_estoque", "&Estoque", wxEmptyString, wxID_NONE, {
                 { "movimentos_estoque", "&Movimentos de estoque", L"Lançar as entradas, as saídas, as transferências entre locais e os ajustes do estoque", ID_MovimentosEstoque },
                 { "saldo_estoque", "&Saldo do estoque", L"Ver quanto há de cada produto, por local, lote e validade", ID_SaldoEstoque } } },
+            { "manifesto", L"&Manifesto do destinatário", L"Buscar na Sefaz as notas que outros emitiram para a sua empresa, manifestar e baixar o XML", ID_Manifesto },
             { "notas_fiscais", "&Notas fiscais", L"Preencher as notas fiscais, NF-e e NFC-e, com os itens, o frete e o pagamento", ID_NotasFiscais },
             { "impostos_nota", L"Mudar os impostos da nota à mão", L"Trocar, nos itens da nota, o CST ou um valor de imposto que o ERP calculou", wxID_NONE, {}, false, true },
             { "emitir_nota", "Emitir as notas fiscais", L"Enviar as notas para a Sefaz autorizar", wxID_NONE, {}, false, true },
-            { "cancelar_nota", L"Cancelar as notas e fazer carta de correção", L"Registrar na Sefaz o cancelamento e a carta de correção das notas autorizadas", wxID_NONE, {}, false, true } } },
+            { "cancelar_nota", L"Cancelar as notas e fazer carta de correção", L"Registrar na Sefaz o cancelamento e a carta de correção das notas autorizadas", wxID_NONE, {}, false, true },
+            { "manifestar_nota", "Manifestar as notas recebidas", L"Registrar na Sefaz a ciência, a confirmação, a operação não realizada e o desconhecimento", wxID_NONE, {}, false, true } } },
         { "ferramentas", "&Ferramentas", wxEmptyString, wxID_NONE, {
             { "experimentais", "&Experimentais", wxEmptyString, wxID_NONE, {
                 { "abrir_arquivo_json", "Abrir Arquivo &Json", L"Montar um formulário a partir de um arquivo JSON", ID_AbrirJson },

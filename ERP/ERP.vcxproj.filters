@@ -49,6 +49,9 @@
     <ClCompile Include="Class\ArquivoBanco.cpp">
       <Filter>Class</Filter>
     </ClCompile>
+    <ClCompile Include="Class\ClassManifesto.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
     <ClCompile Include="Class\ClassMascara.cpp">
       <Filter>Class</Filter>
     </ClCompile>
@@ -283,6 +286,9 @@
     <ClCompile Include="Frame\FrameLogin.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
+    <ClCompile Include="Frame\FrameManifesto.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
     <ClCompile Include="Frame\FrameOrdenacao.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
@@ -397,6 +403,9 @@
       <Filter>Class</Filter>
     </ClInclude>
     <ClInclude Include="Class\ArquivoBanco.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassManifesto.h">
       <Filter>Class</Filter>
     </ClInclude>
     <ClInclude Include="Class\ClassMascara.h">
@@ -652,6 +661,9 @@
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameLogin.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameManifesto.h">
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameOrdenacao.h">

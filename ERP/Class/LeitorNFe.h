@@ -20,7 +20,8 @@ namespace LeitorNFe
         std::vector<Grupo> Filhos(const wxString& nome = wxString()) const;
         Grupo Abrir(const wxString& caminho) const; // o primeiro; "*" e qualquer nome
         bool Tem(const wxString& caminho) const { return Abrir(caminho).Existe(); }
-        wxString Texto(const wxString& caminho) const;
+        wxString Texto(void) const; // o dele mesmo
+        wxString Texto(const wxString& caminho) const { return Abrir(caminho).Texto(); }
         Decimal Numero(const wxString& caminho) const; // 0 se nao houver
         wxString Atributo(const wxString& nome) const { return no ? no->GetAttribute(nome) : wxString(); }
 
