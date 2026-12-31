@@ -323,7 +323,7 @@ std::vector<wxString> ClassFinanceiro::AvisosDaBaixa(const Baixa& baixa) const
     return avisos;
 }
 
-void ClassFinanceiro::Baixar(const Baixa& baixa)
+void ClassFinanceiro::Baixar(const Baixa& baixa, const std::function<void(const std::vector<wxString>&)>& ao_baixar)
 {
     ConferirBaixa(baixa);
     wxString ids;
@@ -337,6 +337,7 @@ void ClassFinanceiro::Baixar(const Baixa& baixa)
     Transacao transacao(database);
     // Antes de ler: prende os registros, para outra pessoa nao baixar os mesmos ao mesmo tempo.
     database.Execute("UPDATE movimento_financeiro SET " + editado + " WHERE id IN (" + ids + ") AND data_pagto IS NULL AND u_delete IS NULL");
+    std::vector<wxString> pagos;
     std::vector<Decimal> resta;
     for (const Pagamento& pagamento : baixa.pagamentos) {
         resta.push_back(pagamento.valor);
@@ -351,7 +352,7 @@ void ClassFinanceiro::Baixar(const Baixa& baixa)
         }
         for (const Pagamento& pagamento : baixa.pagamentos) {
             ConferirConta(pagamento.conta, dados.linhas[0][1], "");
-            ConferirInicio(pagamento.conta, pagamento.data, "");
+            ConferirPeriodo(pagamento.conta, pagamento.data, "");
         }
         const wxString raiz = database.Escapar(Raiz(titulo.id));
         const bool toda = titulo.valor == titulo.aberto;
@@ -374,6 +375,7 @@ void ClassFinanceiro::Baixar(const Baixa& baixa)
             database.Execute("UPDATE movimento_financeiro SET valor = " + sinal(parte.valor).Texto(2) + ", data_pagto = " + database.Escapar(pagamento.data) +
                 ", id_conta_corrente = " + database.Escapar(pagamento.conta) + ", id_forma_pagamento = " + database.Escapar(pagamento.forma) +
                 ", documento_pagto = " + texto(baixa.documento) + ", historico_pagto = " + texto(baixa.historico) + " WHERE id = " + database.Escapar(pago));
+            pagos.push_back(pago);
             IncluirAjuste(pago, "J", sinal(parte.juros));
             IncluirAjuste(pago, "D", -sinal(parte.desconto));
             IncluirAjuste(pago, "F", -parte.tarifa);
@@ -381,6 +383,9 @@ void ClassFinanceiro::Baixar(const Baixa& baixa)
         if (!toda) {
             database.Execute("UPDATE movimento_financeiro SET valor = " + sinal(titulo.aberto - titulo.valor).Texto(2) + " WHERE id = " + id);
         }
+    }
+    if (ao_baixar) {
+        ao_baixar(pagos);
     }
     transacao.Confirmar();
 }
@@ -504,10 +509,7 @@ void ClassFinanceiro::Estornar(const std::vector<wxString>& ids)
             id).linhas.empty()) {
             throw ERPException(L"Esta baixa já foi estornada.");
         }
-        if (!database.Execute("SELECT 1 FROM movimento_financeiro WHERE u_delete IS NULL AND data_conciliacao IS NOT NULL AND (id = " + id +
-            " OR id_titulo = " + id + ") LIMIT 1").linhas.empty()) {
-            throw ERPException(L"Esta baixa está conciliada com o banco. Desfaça antes a conciliação.");
-        }
+        ConferirLivre(pagamento);
         database.Execute("UPDATE movimento_financeiro SET data_pagto = NULL, documento_pagto = NULL, historico_pagto = NULL WHERE id = " + id);
         database.Execute("UPDATE movimento_financeiro SET u_delete = " + SqlUsuario() + ", ts_delete = " + database.SqlAgora() +
             " WHERE u_delete IS NULL AND tipo IN ('J', 'D', 'F') AND id_titulo = " + id);
@@ -535,6 +537,11 @@ void ClassFinanceiro::GravarSaldoInicial(const wxString& conta, const SaldoInici
     const SaldoInicial antes = LerSaldoInicial(conta);
     if (antes.data == saldo.data && antes.valor == saldo.valor) {
         return;
+    }
+    const wxString fechada = FechadaAte(conta);
+    if (!fechada.empty()) {
+        throw CampoException(wxString::Format(L"A conta está fechada até %s, e o saldo inicial não pode mudar.",
+            DateTextCtrl::DataParaTexto(LerData(fechada))), "/saldo_inicial");
     }
     const wxString id = database.Escapar(conta);
     const wxString o_atual = " WHERE u_delete IS NULL AND tipo = 'I' AND id_conta_corrente = " + id;
@@ -566,22 +573,41 @@ void ClassFinanceiro::GravarSaldoInicial(const wxString& conta, const SaldoInici
         ", " + empresa.linhas[0][0] + ", " + id + ", 'Saldo inicial', " + SqlUsuario() + ", " + database.SqlAgora() + ")");
 }
 
-void ClassFinanceiro::ConferirInicio(const wxString& conta, const wxString& data, const std::string& campo) const
+wxString ClassFinanceiro::FechadaAte(const wxString& conta) const
+{
+    const DataSet dados = database.Execute("SELECT fechada_ate FROM conta_corrente WHERE fechada_ate IS NOT NULL AND id = " + database.Escapar(conta));
+    return dados.linhas.empty() ? wxString() : dados.linhas[0][0].Left(10);
+}
+
+void ClassFinanceiro::ConferirPeriodo(const wxString& conta, const wxString& data, const std::string& campo) const
 {
     const wxString inicio = LerSaldoInicial(conta).data;
-    if (!inicio.empty() && data.Left(10) < inicio) {
+    const wxString fechada = FechadaAte(conta);
+    const bool antes = !inicio.empty() && data.Left(10) < inicio;
+    if (antes || (!fechada.empty() && data.Left(10) <= fechada)) {
         const DataSet dados = database.Execute("SELECT nome FROM conta_corrente WHERE id = " + database.Escapar(conta));
-        throw CampoException(wxString::Format(L"A conta corrente \"%s\" começa em %s, e o saldo inicial dela já inclui o que aconteceu antes.",
-            dados.linhas.empty() ? conta : dados.linhas[0][0], DateTextCtrl::DataParaTexto(LerData(inicio))), campo);
+        throw CampoException(wxString::Format(antes ?
+            L"A conta corrente \"%s\" começa em %s, e o saldo inicial dela já inclui o que aconteceu antes." :
+            L"A conta corrente \"%s\" está fechada até %s. Use outra data, ou reabra o período na conciliação bancária.",
+            dados.linhas.empty() ? conta : dados.linhas[0][0], DateTextCtrl::DataParaTexto(LerData(antes ? inicio : fechada))), campo);
     }
 }
 
-void ClassFinanceiro::ConferirNaoConciliado(const wxString& id) const
+void ClassFinanceiro::ConferirLivre(const wxString& id) const
 {
-    if (!database.Execute("SELECT 1 FROM movimento_financeiro WHERE u_delete IS NULL AND data_conciliacao IS NOT NULL AND (id = " +
-        database.Escapar(id) + " OR id_transferencia = " + database.Escapar(id) + ") LIMIT 1").linhas.empty()) {
-        throw ERPException(L"Este lançamento está conciliado com o banco. Desfaça antes a conciliação.");
+    const wxString chave = database.Escapar(id);
+    const DataSet dados = database.Execute("SELECT c.fechada_ate, CASE WHEN m.data_pagto <= c.fechada_ate THEN 1 ELSE 0 END FROM movimento_financeiro m "
+        "LEFT JOIN conta_corrente c ON c.id = m.id_conta_corrente WHERE m.u_delete IS NULL AND m.data_pagto IS NOT NULL AND (m.id = " + chave +
+        " OR m.id_transferencia = " + chave + " OR m.id_titulo = " + chave + ") AND (m.data_conciliacao IS NOT NULL OR m.data_pagto <= c.fechada_ate) "
+        "ORDER BY 2 DESC LIMIT 1");
+    if (dados.linhas.empty()) {
+        return;
     }
+    if (dados.linhas[0][1] == "1") {
+        throw ERPException(wxString::Format(L"Este lançamento é de um período fechado, até %s. Reabra antes o período, na conciliação bancária.",
+            DateTextCtrl::DataParaTexto(LerData(dados.linhas[0][0]))));
+    }
+    throw ERPException(L"Este lançamento está conciliado com o banco. Desfaça antes a conciliação.");
 }
 
 void ClassFinanceiro::AcertarLancamento(const wxString& id)

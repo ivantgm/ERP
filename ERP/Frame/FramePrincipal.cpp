@@ -21,6 +21,7 @@
 #include "FrameCadastroEmpresa.h"
 #include "FrameCadastroFamiliaTributaria.h"
 #include "FrameCadastroFeriado.h"
+#include "FrameCadastroExtratoClassificacao.h"
 #include "FrameCadastroFormaPagamento.h"
 #include "FrameCadastroFornecedor.h"
 #include "FrameCadastroGrupo.h"
@@ -43,6 +44,7 @@
 #include "FrameBaixarTitulos.h"
 #include "FrameCadastroLancamentoAvulso.h"
 #include "FrameCadastroTransferenciaConta.h"
+#include "FrameConciliacao.h"
 #include "FrameExtratoConta.h"
 #include "FrameManifesto.h"
 #include "FrameCadastroProdutoLote.h"
@@ -210,6 +212,8 @@ FramePrincipal::FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao
     Bind(wxEVT_MENU, &FramePrincipal::OnPagarContas, this, ID_PagarContas);
     Bind(wxEVT_MENU, &FramePrincipal::OnReceberContas, this, ID_ReceberContas);
     Bind(wxEVT_MENU, &FramePrincipal::OnExtratoContas, this, ID_ExtratoContas);
+    Bind(wxEVT_MENU, &FramePrincipal::OnConciliacao, this, ID_Conciliacao);
+    Bind(wxEVT_MENU, &FramePrincipal::OnRegrasExtrato, this, ID_RegrasExtrato);
     Bind(wxEVT_MENU, &FramePrincipal::OnLancamentosAvulsos, this, ID_LancamentosAvulsos);
     Bind(wxEVT_MENU, &FramePrincipal::OnTransferenciasContas, this, ID_TransferenciasContas);
     Bind(wxEVT_MENU, &FramePrincipal::OnManifesto, this, ID_Manifesto);
@@ -298,6 +302,7 @@ void FramePrincipal::OnTrocarSessao(wxCommandEvent& event)
     const auto fechar = [&](wxWindow* janela) {
         return dynamic_cast<FrameCadastro*>(janela) || dynamic_cast<FrameManifesto*>(janela) ||
             dynamic_cast<FrameBaixarTitulos*>(janela) || dynamic_cast<FrameExtratoConta*>(janela) ||
+            dynamic_cast<FrameConciliacao*>(janela) ||
             (dynamic_cast<FrameTerminalSQL*>(janela) && !usuario.Pode("terminal_sql")) ||
             (dynamic_cast<FrameEstrutura*>(janela) && !usuario.Pode("estrutura_json")) ||
             (dynamic_cast<FrameConversorNFe*>(janela) && !usuario.Pode("conversor_nfe")) ||
@@ -485,6 +490,16 @@ void FramePrincipal::OnPagarContas(wxCommandEvent& event)
 void FramePrincipal::OnReceberContas(wxCommandEvent& event)
 {
     AbrirCadastro<FrameReceberContas>([this] { return new FrameReceberContas(this, sessao.database); });
+}
+
+void FramePrincipal::OnConciliacao(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameConciliacao>([this] { return new FrameConciliacao(this, sessao.database); });
+}
+
+void FramePrincipal::OnRegrasExtrato(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroExtratoClassificacao>([this] { return new FrameCadastroExtratoClassificacao(this, sessao.database); });
 }
 
 void FramePrincipal::OnExtratoContas(wxCommandEvent& event)

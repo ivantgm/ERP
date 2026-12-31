@@ -35,7 +35,8 @@ const std::vector<ItemMenu>& MenuDoSistema(void)
                 { "contas_correntes", L"&Contas correntes", L"Cadastrar as contas nos bancos e os caixas", ID_ContasCorrentes },
                 { "feriados", L"&Feriados", L"Cadastrar os dias em que os bancos não abrem", ID_Feriados },
                 { "formas_pagamento", L"For&mas de pagamento", L"Cadastrar as formas, como PIX, dinheiro e cartão", ID_FormasPagamento },
-                { "plano_contas", L"&Plano de contas", L"Cadastrar as contas que classificam as receitas e as despesas", ID_PlanoContas } } },
+                { "plano_contas", L"&Plano de contas", L"Cadastrar as contas que classificam as receitas e as despesas", ID_PlanoContas },
+                { "regras_extrato", "&Regras do extrato", L"Cadastrar as regras que classificam as linhas do extrato do banco, como as tarifas", ID_RegrasExtrato } } },
             { "cadastros_fiscal", "&Fiscal", wxEmptyString, wxID_NONE, {
                 { "aliquotas_icms", L"&Alíquotas de ICMS por estado", L"Cadastrar a alíquota interna do ICMS de cada estado, por período", ID_AliquotasICMS },
                 { "aliquotas_ibs_cbs", L"Alíquotas do &IBS e da CBS", L"Cadastrar as alíquotas do IBS e da CBS, por período", ID_AliquotasIBSCBS },
@@ -74,6 +75,7 @@ const std::vector<ItemMenu>& MenuDoSistema(void)
                 { "movimentos_estoque", "&Movimentos de estoque", L"Lançar as entradas, as saídas, as transferências entre locais e os ajustes do estoque", ID_MovimentosEstoque },
                 { "saldo_estoque", "&Saldo do estoque", L"Ver quanto há de cada produto, por local, lote e validade", ID_SaldoEstoque } } },
             { "operacoes_financeiro", "&Financeiro", wxEmptyString, wxID_NONE, {
+                { "conciliacao", L"&Conciliação bancária", L"Conferir os lançamentos com o extrato do banco, com o arquivo OFX ou à mão, e fechar o período", ID_Conciliacao },
                 { "contas_pagar", "Contas a &pagar", L"Lançar e consultar o que a empresa tem a pagar, em uma ou mais parcelas", ID_ContasPagar },
                 { "contas_receber", "Contas a &receber", L"Lançar e consultar o que a empresa tem a receber, em uma ou mais parcelas", ID_ContasReceber },
                 { "extrato_contas", "E&xtrato de contas", L"Ver o que entrou e saiu de cada conta do banco ou caixa, com o saldo", ID_ExtratoContas },
@@ -81,7 +83,8 @@ const std::vector<ItemMenu>& MenuDoSistema(void)
                 { "pagar_contas", "Pa&gar contas", L"Pagar uma ou várias contas, no total ou em parte", ID_PagarContas },
                 { "receber_contas", "R&eceber contas", L"Receber uma ou várias contas, no total ou em parte", ID_ReceberContas },
                 { "transferencias_contas", L"&Transferências entre contas", L"Passar dinheiro de uma conta do banco ou caixa para outra", ID_TransferenciasContas },
-                { "estornar_baixa", "Estornar pagamentos e recebimentos", L"Desfazer o pagamento ou o recebimento de uma conta, que volta a ficar em aberto", wxID_NONE, {}, false, true } } },
+                { "estornar_baixa", "Estornar pagamentos e recebimentos", L"Desfazer o pagamento ou o recebimento de uma conta, que volta a ficar em aberto", wxID_NONE, {}, false, true },
+                { "reabrir_conta", L"Reabrir período fechado", L"Permitir mudanças em um período já fechado na conciliação bancária", wxID_NONE, {}, false, true } } },
             { "manifesto", L"&Manifesto do destinatário", L"Buscar na Sefaz as notas que outros emitiram para a sua empresa, manifestar e baixar o XML", ID_Manifesto },
             { "notas_fiscais", "&Notas fiscais", L"Preencher as notas fiscais, NF-e e NFC-e, com os itens, o frete e o pagamento", ID_NotasFiscais },
             { "impostos_nota", L"Mudar os impostos da nota à mão", L"Trocar, nos itens da nota, o CST ou um valor de imposto que o ERP calculou", wxID_NONE, {}, false, true },

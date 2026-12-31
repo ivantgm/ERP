@@ -3,6 +3,7 @@
 #include "ClassDatabase.h"
 #include "Decimal.h"
 #include <wx/datetime.h>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -87,8 +88,9 @@ public:
         std::vector<Pagamento> pagamentos;
     };
     static Decimal Total(const TituloBaixa& titulo, bool pagar); // o dinheiro que entra ou sai
-    // Confere e grava tudo em uma transacao. Lanca ERPException.
-    void Baixar(const Baixa& baixa);
+    // Confere e grava tudo em uma transacao. "ao_baixar" recebe os registros pagos, ainda dentro dela. Lanca
+    // ERPException.
+    void Baixar(const Baixa& baixa, const std::function<void(const std::vector<wxString>&)>& ao_baixar = {});
     // O que e estranho e a pessoa precisa confirmar, como pagar antes do vencimento.
     std::vector<wxString> AvisosDaBaixa(const Baixa& baixa) const;
     // Quando o dinheiro de uma forma de pagamento cai na conta: os dias para o credito dela, e
@@ -114,10 +116,14 @@ public:
     // Sem a data, tira o que houver. Chame dentro da transacao. Lanca CampoException, com o campo
     // "/saldo_inicial_data", se ja houver lancamentos antes da data, e ERPException se nao houver uma empresa.
     void GravarSaldoInicial(const wxString& conta, const SaldoInicial& saldo);
-    // Lanca CampoException se a data for antes do saldo inicial da conta, que ja inclui o que veio antes.
-    void ConferirInicio(const wxString& conta, const wxString& data, const std::string& campo) const;
-    // Lanca ERPException se o lancamento, ou a outra ponta dele, esta conciliado com o banco.
-    void ConferirNaoConciliado(const wxString& id) const;
+    // Ultimo dia do periodo fechado da conta (ver ClassConciliacao). Vazio se nada esta fechado.
+    wxString FechadaAte(const wxString& conta) const;
+    // Lanca CampoException se a data for antes do saldo inicial da conta, que ja inclui o que veio antes, ou
+    // de um periodo fechado.
+    void ConferirPeriodo(const wxString& conta, const wxString& data, const std::string& campo) const;
+    // Lanca ERPException se o lancamento, a outra ponta dele, ou os juros, o desconto e a tarifa estao
+    // conciliados com o banco ou em um periodo fechado.
+    void ConferirLivre(const wxString& id) const;
     // Completa um lancamento avulso ou uma transferencia que acabou de ser gravado: as outras datas sao a
     // do pagamento, e a entrada da transferencia fica igual a saida. Chame dentro da transacao, tambem ao excluir.
     void AcertarLancamento(const wxString& id);

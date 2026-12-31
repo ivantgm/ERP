@@ -23,13 +23,13 @@ void FrameCadastroTransferenciaConta::AoLer(Json& registro)
 
 void FrameCadastroTransferenciaConta::AntesDeEditar(const Json& registro)
 {
-    financeiro.ConferirNaoConciliado(Texto(registro, "/id"));
+    financeiro.ConferirLivre(Texto(registro, "/id"));
 }
 
 void FrameCadastroTransferenciaConta::AntesDeGravar(Json& registro)
 {
     if (GetModo() == Modo::Edicao) {
-        financeiro.ConferirNaoConciliado(Texto(registro, "/id")); // pode ter sido conciliada enquanto isso
+        financeiro.ConferirLivre(Texto(registro, "/id")); // pode ter sido conciliada enquanto isso
     }
     AcertarTextos(registro);
     for (const char* campo : { "/data_pagto", "/valor", "/conta_corrente/id", "/conta_destino/id", "/empresa/id" }) {
@@ -46,7 +46,7 @@ void FrameCadastroTransferenciaConta::AntesDeGravar(Json& registro)
         if (Mudou(registro, (campo + "/id").c_str()) || Mudou(registro, "/empresa/id")) { // o que ja estava gravado continua
             financeiro.ConferirConta(conta, Texto(registro, "/empresa/id"), campo);
         }
-        financeiro.ConferirInicio(conta, Texto(registro, "/data_pagto"), "/data_pagto");
+        financeiro.ConferirPeriodo(conta, Texto(registro, "/data_pagto"), "/data_pagto");
     }
     ConfirmarDataFutura(registro);
     registro["valor"] = (-Decimal::DoJson(registro.at("valor"))).Json();
@@ -55,11 +55,12 @@ void FrameCadastroTransferenciaConta::AntesDeGravar(Json& registro)
 void FrameCadastroTransferenciaConta::AoGravar(const Json& registro)
 {
     financeiro.AcertarLancamento(Texto(registro, "/id"));
+    ConciliarComALinha(registro);
 }
 
 void FrameCadastroTransferenciaConta::AntesDeExcluir(const Json& registro)
 {
-    financeiro.ConferirNaoConciliado(Texto(registro, "/id"));
+    financeiro.ConferirLivre(Texto(registro, "/id"));
 }
 
 void FrameCadastroTransferenciaConta::AoExcluir(const Json& registro)

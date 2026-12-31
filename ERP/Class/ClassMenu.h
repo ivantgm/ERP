@@ -50,6 +50,8 @@ enum IdMenu
     ID_ExtratoContas,
     ID_LancamentosAvulsos,
     ID_TransferenciasContas,
+    ID_Conciliacao,
+    ID_RegrasExtrato,
     ID_SaldoEstoque,
     ID_NotasFiscais,
     ID_Manifesto,

@@ -9,10 +9,11 @@ static wxString Dinheiro(const Decimal& valor)
     return FormatarNumero(valor.Texto(2), 2);
 }
 
-FrameBaixa::FrameBaixa(wxWindow* parent, std::shared_ptr<ClassDatabase> database, bool pagar, const std::vector<wxString>& ids)
+FrameBaixa::FrameBaixa(wxWindow* parent, std::shared_ptr<ClassDatabase> database, bool pagar, const std::vector<wxString>& ids,
+    const std::optional<ClassConciliacao::Linha>& linha_banco)
     : FrameBasico(parent, wxID_ANY, pagar ? "Pagar contas" : "Receber contas", wxDefaultPosition, wxDefaultSize,
         wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
-    database(database), financeiro(*database), pagar(pagar)
+    database(database), financeiro(*database), pagar(pagar), linha_banco(linha_banco)
 {
     m_txtData = new DateTextCtrl(this);
     m_txtData->SetData(wxDateTime::Today());
@@ -80,8 +81,11 @@ FrameBaixa::FrameBaixa(wxWindow* parent, std::shared_ptr<ClassDatabase> database
     LerFormasEContas();
     SetSizer(principal);
     IncluirLinha();
+    if (linha_banco) {
+        UsarLinhaDoBanco();
+    }
     CentreOnParent();
-    m_txtData->SetFocus();
+    (linha_banco ? static_cast<wxWindow*>(m_txtDocumento) : m_txtData)->SetFocus();
 
     m_txtData->Bind(wxEVT_TEXT, [this](wxCommandEvent& event) {
         event.Skip();
@@ -149,7 +153,7 @@ void FrameBaixa::LerFormasEContas(void)
             database->Escapar(empresa) + "))";
     }
     for (const auto& linha : database->Execute("SELECT c.id, c.nome FROM conta_corrente c WHERE c.u_delete IS NULL AND c.ativo = 1" + servem +
-        " ORDER BY c.nome").linhas) {
+        (linha_banco ? " AND c.id = " + database->Escapar(linha_banco->conta) : wxString()) + " ORDER BY c.nome").linhas) {
         contas.push_back(linha[0]);
         nomes_contas.Add(linha[1]);
     }
@@ -239,6 +243,31 @@ void FrameBaixa::IncluirLinha(void)
     linhas[0]->tirar->Enable(linhas.size() > 1);
     Somar();
     GetSizer()->SetSizeHints(this);
+}
+
+void FrameBaixa::UsarLinhaDoBanco(void)
+{
+    const Decimal valor = linha_banco->valor.Sinal() < 0 ? -linha_banco->valor : linha_banco->valor;
+    const wxDateTime data = DateTextCtrl::DataDoJson(linha_banco->data);
+    Linha& linha = *linhas[0];
+    m_txtData->SetData(data);
+    m_txtDocumento->ChangeValue(linha_banco->documento);
+    m_txtHistorico->ChangeValue(linha_banco->historico);
+    linha.conta->SetSelection(0); // a unica
+    linha.data->SetData(data);
+    linha.data_digitada = true;
+    linha.valor->ChangeValue(Dinheiro(valor));
+    linha.valor_digitado = true;
+    for (wxWindow* controle : std::initializer_list<wxWindow*>{ m_txtData, linha.conta, linha.data, linha.valor, m_btnOutra }) {
+        controle->Disable();
+    }
+    if (titulos.size() == 1) { // a parte que foi paga, ou os juros
+        ClassFinanceiro::TituloBaixa& titulo = titulos[0];
+        titulo.juros = valor > titulo.aberto ? valor - titulo.aberto : Decimal();
+        titulo.valor = valor < titulo.aberto ? valor : titulo.aberto;
+        MostrarTitulo(0);
+    }
+    Somar();
 }
 
 void FrameBaixa::TirarLinha(Linha* linha)
@@ -391,7 +420,12 @@ void FrameBaixa::OnOk(wxCommandEvent&)
             return;
         }
         wxBusyCursor ampulheta;
-        financeiro.Baixar(baixa);
+        financeiro.Baixar(baixa, [&](const std::vector<wxString>& pagos) {
+            if (linha_banco) {
+                ClassConciliacao conciliacao(*database);
+                conciliacao.Ligar(linha_banco->id, conciliacao.ComAjustes(pagos));
+            }
+        });
     }
     catch (const ERPException& e) {
         wxMessageBox(e.Mensagem(), "Erro", wxOK | wxICON_ERROR, this);

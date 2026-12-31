@@ -1,0 +1,18 @@
+{
+    "id": 1,
+    "texto": "TARIFA",
+    "ignorar": false,
+    "plano_contas": {
+        "id": 1,
+        "codigo": "5.1.04.003",
+        "nome": "Tarifas bancárias"
+    },
+    "centro_custo": {
+        "id": 1,
+        "nome": "Administrativo"
+    },
+    "forma_pagamento": {
+        "id": 1,
+        "nome": "PIX"
+    }
+}

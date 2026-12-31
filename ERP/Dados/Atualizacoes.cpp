@@ -2715,6 +2715,107 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "CREATE INDEX movimento_financeiro_id_transferencia ON movimento_financeiro(id_transferencia)",
             { "ALTER TABLE movimento_financeiro ADD COLUMN id_conta_destino INT NULL, "
                 "ADD INDEX movimento_financeiro_id_transferencia(id_transferencia)" } },
+        { 23, L"Conciliação bancária",
+            "CREATE TABLE extrato_bancario("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_conta_corrente INT NOT NULL,"
+            "    data DATE NOT NULL,"
+            "    valor DOUBLE NOT NULL," // a saida e negativa
+            "    historico VARCHAR(255),"
+            "    documento VARCHAR(40),"
+            "    codigo VARCHAR(100)," // o da linha no banco (FITID)
+            "    ignorada INT NOT NULL DEFAULT 0,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX extrato_bancario_id_conta_corrente ON extrato_bancario(id_conta_corrente);"
+            "CREATE TABLE extrato_saldo("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_conta_corrente INT NOT NULL,"
+            "    data DATE NOT NULL,"
+            "    valor DOUBLE NOT NULL," // o que o banco informou, no fim do dia
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX extrato_saldo_id_conta_corrente ON extrato_saldo(id_conta_corrente);"
+            "CREATE TABLE extrato_classificacao("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    texto VARCHAR(100) NOT NULL," // pedaco do historico
+            "    ignorar INT NOT NULL DEFAULT 0,"
+            "    id_plano_contas INT,"
+            "    id_centro_custo INT,"
+            "    id_forma_pagamento INT,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "ALTER TABLE movimento_financeiro ADD COLUMN id_extrato_bancario INT;" // linha do extrato que confirmou o lancamento
+            "CREATE INDEX movimento_financeiro_id_extrato_bancario ON movimento_financeiro(id_extrato_bancario);"
+            "ALTER TABLE conta_corrente ADD COLUMN fechada_ate DATE;" // ver ClassConciliacao
+            "INSERT INTO extrato_classificacao(texto, id_plano_contas) SELECT 'TARIFA', MIN(id) FROM plano_contas WHERE u_delete IS NULL AND codigo = '5.1.04.003';"
+            "INSERT INTO extrato_classificacao(texto, ignorar) VALUES('SALDO ANTERIOR', 1), ('SALDO DO DIA', 1)",
+            {
+                "CREATE TABLE IF NOT EXISTS extrato_bancario("
+                "    id INT AUTO_INCREMENT PRIMARY KEY,"
+                "    id_conta_corrente INT NOT NULL,"
+                "    data DATE NOT NULL,"
+                "    valor DOUBLE NOT NULL,"
+                "    historico VARCHAR(255) NULL,"
+                "    documento VARCHAR(40) NULL,"
+                "    codigo VARCHAR(100) NULL,"
+                "    ignorada INT NOT NULL DEFAULT 0,"
+                "    u_insert INT NULL,"
+                "    ts_insert DATETIME NULL,"
+                "    u_edit INT NULL,"
+                "    ts_edit DATETIME NULL,"
+                "    u_delete INT NULL,"
+                "    ts_delete DATETIME NULL,"
+                "    INDEX extrato_bancario_id_conta_corrente(id_conta_corrente)"
+                ") DEFAULT CHARSET = utf8mb4",
+                "CREATE TABLE IF NOT EXISTS extrato_saldo("
+                "    id INT AUTO_INCREMENT PRIMARY KEY,"
+                "    id_conta_corrente INT NOT NULL,"
+                "    data DATE NOT NULL,"
+                "    valor DOUBLE NOT NULL,"
+                "    u_insert INT NULL,"
+                "    ts_insert DATETIME NULL,"
+                "    u_edit INT NULL,"
+                "    ts_edit DATETIME NULL,"
+                "    u_delete INT NULL,"
+                "    ts_delete DATETIME NULL,"
+                "    INDEX extrato_saldo_id_conta_corrente(id_conta_corrente)"
+                ") DEFAULT CHARSET = utf8mb4",
+                "CREATE TABLE IF NOT EXISTS extrato_classificacao("
+                "    id INT AUTO_INCREMENT PRIMARY KEY,"
+                "    texto VARCHAR(100) NOT NULL,"
+                "    ignorar INT NOT NULL DEFAULT 0,"
+                "    id_plano_contas INT NULL,"
+                "    id_centro_custo INT NULL,"
+                "    id_forma_pagamento INT NULL,"
+                "    u_insert INT NULL,"
+                "    ts_insert DATETIME NULL,"
+                "    u_edit INT NULL,"
+                "    ts_edit DATETIME NULL,"
+                "    u_delete INT NULL,"
+                "    ts_delete DATETIME NULL"
+                ") DEFAULT CHARSET = utf8mb4",
+                "ALTER TABLE movimento_financeiro ADD COLUMN id_extrato_bancario INT NULL, "
+                    "ADD INDEX movimento_financeiro_id_extrato_bancario(id_extrato_bancario)",
+                "ALTER TABLE conta_corrente ADD COLUMN fechada_ate DATE NULL",
+                "INSERT INTO extrato_classificacao(texto, id_plano_contas) SELECT 'TARIFA', MIN(id) FROM plano_contas WHERE u_delete IS NULL AND codigo = '5.1.04.003'",
+                "INSERT INTO extrato_classificacao(texto, ignorar) VALUES('SALDO ANTERIOR', 1), ('SALDO DO DIA', 1)"
+            } },
     };
     return lista;
 }

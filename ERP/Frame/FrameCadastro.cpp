@@ -251,7 +251,12 @@ wxString FrameCadastro::ShowModal(const wxString& chave)
     {
         const wxWindowDisabler bloqueio(this);
         Show();
-        novo.Run();
+        if (so_um) {
+            Iniciar(Modo::Novo);
+        }
+        if (!so_um || modo == Modo::Novo) {
+            novo.Run();
+        }
         escolhida = tem_registro ? cadastro->Chave(dados) : wxString();
     }
     laco = nullptr;
@@ -261,6 +266,12 @@ wxString FrameCadastro::ShowModal(const wxString& chave)
     }
     Destroy();
     return escolhida;
+}
+
+wxString FrameCadastro::ShowModalNovo(void)
+{
+    so_um = true;
+    return ShowModal(wxEmptyString);
 }
 
 bool FrameCadastro::PesquisarLookup(wxWindow* janela, const Json& no, const wxString& texto, bool mostrar, Json& valor)
@@ -348,6 +359,9 @@ void FrameCadastro::SetModo(Modo modo)
     }
     else if (!m_formulario->FocarPrimeiroCampo() && m_painelExtra) {
         m_painelExtra->SetFocus();
+    }
+    if (so_um && laco && consulta) {
+        laco->Exit();
     }
 }
 

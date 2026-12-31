@@ -84,6 +84,7 @@ private:
     void CentrosCusto(void);
     void ContasPagarReceber(void);
     void CaixaEBancos(void);
+    void ExtratosDoBanco(void);
     void Manifesto(void); // notas recebidas, so com o resumo
     void NotasFiscais(void); // rascunhos, com os impostos em parte dos itens
 };

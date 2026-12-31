@@ -18,6 +18,38 @@ void FrameCadastroMovimento::AoIniciar(Json& registro)
     if (dados.linhas.size() == 1) { // com uma so, nao ha o que escolher
         Cadastro().PorColuna(registro, { "id_empresa", dados.linhas[0][0] });
     }
+    if (!linha_banco) {
+        return;
+    }
+    const bool saida = linha_banco->valor.Sinal() < 0, transferencia = registro.contains("conta_destino");
+    registro["data_pagto"] = linha_banco->data.utf8_string();
+    registro["valor"] = (saida ? -linha_banco->valor : linha_banco->valor).Json();
+    registro["historico"] = linha_banco->historico.utf8_string();
+    registro["documento"] = linha_banco->documento.utf8_string();
+    std::vector<ClassCadastro::Filtrado> campos = { { "id_empresa", ClassConciliacao(*Database()).EmpresaDaConta(linha_banco->conta) },
+        { transferencia && !saida ? "id_conta_destino" : "id_conta_corrente", linha_banco->conta } };
+    if (!transferencia) {
+        registro["operacao"] = saida ? "S" : "E";
+        campos.insert(campos.end(), { { "id_plano_contas", linha_banco->plano }, { "id_centro_custo", linha_banco->centro },
+            { "id_forma_pagamento", linha_banco->forma } });
+    }
+    for (const ClassCadastro::Filtrado& campo : campos) {
+        if (!campo.valor.empty()) {
+            Cadastro().PorColuna(registro, campo);
+        }
+    }
+}
+
+void FrameCadastroMovimento::ConciliarComALinha(const Json& registro)
+{
+    if (!linha_banco) {
+        return;
+    }
+    wxString id = Texto(registro, "/id");
+    if (linha_banco->valor.Sinal() > 0 && registro.contains("conta_destino")) { // o que entrou na conta e a outra ponta
+        id = Database()->Execute("SELECT id FROM movimento_financeiro WHERE u_delete IS NULL AND id_transferencia = " + id).linhas.at(0)[0];
+    }
+    ClassConciliacao(*Database()).Ligar(linha_banco->id, { id });
 }
 
 bool FrameCadastroMovimento::Mudou(const Json& registro, const char* campo) const

@@ -1,10 +1,11 @@
 ﻿#pragma once
 
-#include "ClassFinanceiro.h"
+#include "ClassConciliacao.h"
 #include "DateTextCtrl.h"
 #include "FrameBasico.h"
 #include <wx/grid.h>
 #include <memory>
+#include <optional>
 #include <set>
 #include <vector>
 
@@ -13,11 +14,15 @@
 //
 // O valor da ultima forma de pagamento acompanha o que falta, e a data dela, os dias para o credito
 // da forma, ate a pessoa digitar outro.
+//
+// A partir de uma linha do extrato do banco, a conta corrente, a data e o valor sao os dela, e a baixa ja
+// fica conciliada.
 class FrameBaixa : public FrameBasico<wxDialog>
 {
 public:
     // Lanca ERPException se alguma das contas ja foi paga ou excluida.
-    FrameBaixa(wxWindow* parent, std::shared_ptr<ClassDatabase> database, bool pagar, const std::vector<wxString>& ids);
+    FrameBaixa(wxWindow* parent, std::shared_ptr<ClassDatabase> database, bool pagar, const std::vector<wxString>& ids,
+        const std::optional<ClassConciliacao::Linha>& linha_banco = {});
 
 private:
     struct Forma
@@ -39,6 +44,7 @@ private:
     std::shared_ptr<ClassDatabase> database;
     ClassFinanceiro financeiro;
     const bool pagar;
+    const std::optional<ClassConciliacao::Linha> linha_banco;
     std::vector<ClassFinanceiro::TituloBaixa> titulos;
     std::vector<Forma> formas;    // na ordem de nomes_formas
     std::vector<wxString> contas; // na ordem de nomes_contas; so as que servem a todas as empresas
@@ -61,6 +67,7 @@ private:
     void MostrarTitulo(int linha);
     void Mudar(int linha, int coluna, const wxString& texto); // lanca ERPException
     void IncluirLinha(void);
+    void UsarLinhaDoBanco(void);
     void TirarLinha(Linha* linha);
     void SugerirConta(Linha& linha);
     void SugerirData(Linha& linha);

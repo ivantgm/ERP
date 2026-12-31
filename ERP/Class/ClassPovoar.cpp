@@ -1,6 +1,6 @@
 ﻿#include "ClassPovoar.h"
 #include "ClassEstoque.h"
-#include "ClassFinanceiro.h"
+#include "ClassConciliacao.h"
 #include "ClassImagem.h"
 #include "ClassMenu.h"
 #include "ClassNotaFiscal.h"
@@ -194,6 +194,7 @@ wxString ClassPovoar::Povoar(void)
     CentrosCusto();
     ContasPagarReceber();
     CaixaEBancos();
+    ExtratosDoBanco();
 
     wxString resumo;
     for (const auto& total : totais) {
@@ -983,6 +984,32 @@ void ClassPovoar::CaixaEBancos(void)
         registro["historico"] = "Levado em uma meia";
         transferencias.Incluir(registro, [&](const Json& gravado) { financeiro.AcertarLancamento(transferencias.Chave(gravado)); });
         Somar("movimento_financeiro", 2);
+    }
+}
+
+// Um extrato, como o de um arquivo OFX, para a conta de cada empresa, com o que falta conciliar.
+void ClassPovoar::ExtratosDoBanco(void)
+{
+    const Textos historicos = { L"TARIFA DO SUSPIRO", L"PIX RECEBIDO DA VOVÓ", L"COMPRA DE BALÃO", L"DÉBITO DO SOFÁ NOVO", "RENDIMENTO DE UM CENTAVO" };
+    ClassCadastro regras("extrato_classificacao", database);
+    const Textos textos = Embaralhar(historicos);
+    for (size_t i = 0; i < QUANTIDADE; i++) {
+        const wxString conta = TextoDoJson(Procurar("conta_corrente", "id IN (SELECT id_conta_corrente FROM conta_corrente_empresa WHERE u_delete IS NULL AND id_empresa = " +
+            TextoDoJson(empresas[i]) + ")"));
+        ExtratoOFX extrato;
+        for (size_t j = 0; j < 2; j++) {
+            const Decimal valor = Decimal::DoJson(Valor(1, 200));
+            extrato.linhas.push_back({ DiasAtras(0, 20), j ? valor : -valor, historicos[(i + j) % historicos.size()], Digitos(6), Digitos(12) });
+        }
+        extrato.data_saldo = wxDateTime::Today().FormatISODate();
+        extrato.saldo = Decimal::DoJson(Valor(0, 9000));
+        Somar("extrato_bancario", ClassConciliacao(database).Importar(conta, extrato).novas);
+        Somar("extrato_saldo");
+
+        Json registro = regras.Novo();
+        registro["texto"] = Livre("extrato_classificacao", "texto", textos[i]).utf8_string();
+        registro["plano_contas"]["id"] = Procurar("plano_contas", "codigo = '5.1.04.003'");
+        Incluir(regras, "extrato_classificacao", registro);
     }
 }
 

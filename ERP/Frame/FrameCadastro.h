@@ -36,6 +36,9 @@ public:
     // que estava na tela, ou vazio, e destroi a tela.
     wxString ShowModal(const wxString& chave);
 
+    // O mesmo, mas para incluir um registro so: abre no Novo, e fecha ao gravar ou cancelar.
+    wxString ShowModalNovo(void);
+
     // Um registro novo ja comeca com este valor no campo gravado nesta coluna, como o produto em um
     // lote incluido pelo campo de lote.
     void SetInicial(const ClassCadastro::Filtrado& inicial) { this->inicial = inicial; }
@@ -115,6 +118,7 @@ private:
     ClassCadastro::Filtrado inicial;
     std::vector<std::pair<wxButton*, bool>> botoes; // de AdicionarBotao(), e se vale sem registro
     wxGUIEventLoop* laco = nullptr; // so em ShowModal()
+    bool so_um = false; // em ShowModalNovo()
     wxWindow* m_painelExtra = nullptr;
     wxPanel* m_panelTop;
     wxPanel* m_panelClient;

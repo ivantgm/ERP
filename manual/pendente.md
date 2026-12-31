@@ -31,6 +31,12 @@ O manual já inclui tudo até 29/12/2026: o cadastro de produtos (etapas 1 a 4 e
   - Transferência: aparece como saída em uma conta e entrada na outra. A tarifa do banco é um lançamento avulso.
   - Extrato: abre no mês atual, com o saldo anterior, as entradas, as saídas e o saldo depois de cada lançamento. O botão Abrir mostra o cadastro do lançamento.
   - Contas correntes: os campos Saldo inicial e Dia do saldo inicial. A conta não aceita lançamentos antes desse dia.
+- Operações > Financeiro > Conciliação bancária e Cadastros > Financeiro > Regras do extrato, telas novas. As permissões, e a de reabrir o período fechado, começam desligadas nos grupos que já existem.
+  - Importar OFX lê o arquivo do banco. O mesmo arquivo pode ser importado de novo, sem repetir as linhas.
+  - A tela sugere o lançamento de cada linha, pelo valor e pela data. Da linha também dá para baixar uma conta, lançar um avulso ou uma transferência, que já ficam conciliados.
+  - Regras do extrato: um pedaço do histórico, como TARIFA, diz o plano de contas do lançamento, ou que a linha deve ser ignorada.
+  - Sem o arquivo, Conciliar sem o extrato marca o que apareceu no banco. Desfazer volta atrás.
+  - Fechar até esta data confere o saldo do banco e trava os lançamentos até esse dia.
 - Usuários e grupos de usuários: o botão direito na árvore de permissões tem as opções Desabilitar Tudo e Inverter. No usuário, só mudam os itens modificáveis.
 
 ## Imagens

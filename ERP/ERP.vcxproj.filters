@@ -352,6 +352,12 @@
     <ClCompile Include="Class\ClassFinanceiro.cpp">
       <Filter>Class</Filter>
     </ClCompile>
+    <ClCompile Include="Class\ClassConciliacao.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassOFX.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
     <ClCompile Include="Frame\FrameParcelas.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
@@ -359,6 +365,12 @@
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\FrameExtratoConta.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameConciliacao.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCadastroExtratoClassificacao.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\FramePesquisaMovimento.cpp">
@@ -894,6 +906,12 @@
     <ClInclude Include="Class\ClassFinanceiro.h">
       <Filter>Class</Filter>
     </ClInclude>
+    <ClInclude Include="Class\ClassConciliacao.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassOFX.h">
+      <Filter>Class</Filter>
+    </ClInclude>
     <ClInclude Include="Frame\FrameParcelas.h">
       <Filter>Frame</Filter>
     </ClInclude>
@@ -901,6 +919,18 @@
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameExtratoConta.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameConciliacao.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameEscolherTitulos.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameCadastroExtratoClassificacao.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePesquisaExtratoClassificacao.h">
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FramePesquisaMovimento.h">
