@@ -5,7 +5,7 @@
 
 // Base das pesquisas de contas a pagar e a receber. Alem do texto, filtra pela situacao, que vem da
 // data_pagto, e pelo periodo do vencimento, do pagamento
-// ou do lancamento, que e o dia em que a conta foi incluida. Abre nas que estao em aberto.
+// ou da emissao. Abre nas que estao em aberto.
 class FramePesquisaTitulo : public FramePesquisa
 {
 protected:
@@ -16,7 +16,7 @@ protected:
 
 private:
     enum Situacao { EmAberto, Vencidas, Pagas, Todas }; // na ordem da lista
-    enum Periodo { Vencimento, Pagamento, Lancamento };     // idem
+    enum Periodo { Vencimento, Pagamento, Emissao };     // idem
     const wxString tipo;
     bool buscou = false;
     wxChoice* m_choSituacao;

@@ -18,7 +18,7 @@ FramePesquisaTitulo::FramePesquisaTitulo(wxWindow* parent, const wxString& layou
     m_choPeriodo = new wxChoice(this, wxID_ANY);
     m_choPeriodo->Append("Vencimento");
     m_choPeriodo->Append(pagar ? "Pagamento" : "Recebimento");
-    m_choPeriodo->Append(L"Lançamento");
+    m_choPeriodo->Append(L"Emissão");
     m_choPeriodo->SetSelection(0);
     AdicionarFiltro(m_choPeriodo);
     AdicionarFiltro(new wxStaticText(this, wxID_ANY, "De:"));
@@ -74,13 +74,12 @@ void FramePesquisaTitulo::AplicarFiltros(void)
     if (de.IsValid() && ate.IsValid() && de > ate) {
         throw ERPException(L"O começo do período é depois do fim.");
     }
-    const bool lancamento = m_choPeriodo->GetSelection() == Lancamento; // ts_insert tem tambem a hora
-    const wxString coluna = lancamento ? "ts_insert" : PorPagamento() ? "data_pagto" : "data_vencimento";
+    const wxString coluna = PorPagamento() ? "data_pagto" : m_choPeriodo->GetSelection() == Emissao ? "data_emissao" : "data_vencimento";
     if (de.IsValid()) {
         filtros.push_back({ coluna, de.FormatISODate(), ">=" });
     }
     if (ate.IsValid()) {
-        filtros.push_back({ coluna, lancamento ? (ate + wxDateSpan::Day()).FormatISODate() : ate.FormatISODate(), lancamento ? "<" : "<=" });
+        filtros.push_back({ coluna, ate.FormatISODate(), "<=" });
     }
     Cadastro().Filtrar(filtros);
 }
