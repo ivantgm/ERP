@@ -54,14 +54,16 @@ static std::vector<wxString> DadosIniciais(void)
             L"('Devolução de venda de mercadoria', 'D', 'E', 4, 1), "
             L"('Transferência de mercadoria', 'T', 'S', 1, 1)"),
         // 2026: LC 214/2025, arts. 343 e 346. 2027: IBS do art. 344 e CBS do Informe Tecnico
-        // 2026.002 v2.00. A de 2027 comeca em 01/03/2027, pela decisao do STF de 21/12/2026,
-        // que ainda depende do plenario. As vigencias podem ser mudadas na tela.
-        "INSERT INTO aliquota_ibs_cbs(vigencia_inicio, vigencia_fim, aliq_ibs_uf, aliq_ibs_mun, aliq_cbs) VALUES"
-            "('2026-01-01', '2027-02-28', 0.1, 0, 0.9), ('2027-03-01', '2027-12-31', 0.05, 0.05, 10.4)",
+        // 2026.002 v2.00. Em janeiro e fevereiro de 2027, a nota ja mostra as aliquotas de 2027, e a
+        // cobranca so comeca em marco: decisao do STF de 21/12/2026, que ainda depende do plenario, e
+        // comunicado da Receita Federal e do Comite Gestor do IBS de 23/12/2026. Mudam na tela.
+        "INSERT INTO aliquota_ibs_cbs(vigencia_inicio, vigencia_fim, aliq_ibs_uf, aliq_ibs_mun, aliq_cbs, cobrado) VALUES"
+            "('2026-01-01', '2026-12-31', 0.1, 0, 0.9, 0), ('2027-01-01', '2027-02-28', 0.05, 0.05, 10.4, 0), "
+            "('2027-03-01', '2027-12-31', 0.05, 0.05, 10.4, 1)",
         SqlInserirClassTrib(),
         SqlInserirClassTribIS(),
     };
-    for (const auto& outros : { SqlInserirNCM(), SqlInserirImpostos() }) { // os impostos usam a ncm
+    for (const auto& outros : { SqlInserirNCM(), SqlInserirImpostos(), DadosFinanceiro() }) { // os impostos usam a ncm
         comandos.insert(comandos.end(), outros.begin(), outros.end());
     }
     return comandos;
@@ -74,7 +76,7 @@ static std::vector<wxString> DadosIniciais(void)
 const std::vector<Atualizacao>& AtualizacoesERP(void)
 {
     static const std::vector<Atualizacao> lista = {
-        { 1, L"Estrutura inicial de 26/12/2026 (4)",
+        { 1, L"Estrutura inicial de 31/12/2026",
             "CREATE TABLE grupo_usuario("
             "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
             "    descricao VARCHAR(100) NOT NULL,"
@@ -296,6 +298,21 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "    pfx BLOB,"
             "    crt INT," // 1 Simples, 2 Simples com excesso, 3 Normal, 4 MEI
             "    regime_ibs_cbs INT," // tpRegimeIBSCBS; nulo na maioria
+            "    icms_sem_ibs_cbs INT NOT NULL DEFAULT 0," // 1 = a base do ICMS fica sem eles
+            "    preco_com_ibs_cbs INT NOT NULL DEFAULT 0," // 1 = o preco de venda ja tem os dois
+            "    simulador VARCHAR(100)," // endereco e certificado do MockNFe, ver ClassSefaz
+            "    simulador_certificado BLOB,"
+            "    bobina INT," // largura do papel, em mm
+            "    logotipo BLOB,"
+            "    email_servidor VARCHAR(100),"
+            "    email_seguranca VARCHAR(1)," // S STARTTLS, T SSL/TLS
+            "    email_porta INT,"
+            "    email_usuario VARCHAR(150),"
+            "    email_senha VARCHAR(1000)," // criptografada por Cifrar()
+            "    email_remetente VARCHAR(150),"
+            "    email_nome VARCHAR(100),"
+            "    email_copia VARCHAR(255),"
+            "    email_final TEXT,"
             "    u_insert INT,"
             "    ts_insert DATETIME,"
             "    u_edit INT,"
@@ -474,6 +491,7 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "    aliq_ibs_uf DOUBLE NOT NULL,"
             "    aliq_ibs_mun DOUBLE NOT NULL,"
             "    aliq_cbs DOUBLE NOT NULL,"
+            "    cobrado INT NOT NULL DEFAULT 1," // 0 = so sai na nota, sem ser cobrada
             "    u_insert INT,"
             "    ts_insert DATETIME,"
             "    u_edit INT,"
@@ -541,6 +559,8 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "    id_cclasstrib INT,"
             "    id_cclasstrib_reg INT," // da tributacao regular
             "    id_cclasstrib_is INT,"
+            "    aliq_is DOUBLE,"
+            "    valor_is DOUBLE,"
             "    ativ_sn VARCHAR(2)," // cAtivSN
             "    mensagem VARCHAR(500),"
             "    u_insert INT,"
@@ -822,7 +842,588 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "    ts_delete DATETIME"
             ");"
             "CREATE INDEX produto_estoque_id_produto ON produto_estoque(id_produto);"
-            "CREATE INDEX produto_estoque_id_transferencia ON produto_estoque(id_transferencia);" +
+            "CREATE INDEX produto_estoque_id_transferencia ON produto_estoque(id_transferencia);"
+            "CREATE TABLE nota_fiscal("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    modelo INT NOT NULL," // 55 NF-e, 65 NFC-e
+            "    situacao CHAR(1) NOT NULL," // R rascunho, E enviada, A autorizada, J rejeitada, C cancelada, T contingencia
+            "    ambiente INT," // tpAmb: 1 producao, 2 homologacao; nulo ate emitir
+            "    serie INT,"
+            "    numero INT," // nulo ate emitir
+            "    id_empresa INT NOT NULL," // empresa.id_pessoa
+            "    id_natureza INT NOT NULL,"
+            "    id_pessoa INT," // quem recebe
+            "    presenca INT NOT NULL," // indPres
+            "    consumidor_final INT NOT NULL DEFAULT 1,"
+            "    data_emissao DATE NOT NULL,"
+            "    data_saida DATE,"
+            "    dest_cpf_cnpj VARCHAR(14)," // copia do cadastro no dia da nota
+            "    dest_nome VARCHAR(60),"
+            "    dest_indicador_ie INT,"
+            "    dest_ie VARCHAR(14),"
+            "    dest_email VARCHAR(60),"
+            "    dest_telefone VARCHAR(14),"
+            "    dest_cep VARCHAR(8),"
+            "    dest_rua VARCHAR(60),"
+            "    dest_numero VARCHAR(60),"
+            "    dest_complemento VARCHAR(60),"
+            "    dest_bairro VARCHAR(60),"
+            "    dest_id_municipio INT,"
+            "    entrega_outro INT NOT NULL DEFAULT 0," // 1 = o endereco e outro, nas colunas de baixo
+            "    entrega_cpf_cnpj VARCHAR(14),"
+            "    entrega_nome VARCHAR(60),"
+            "    entrega_ie VARCHAR(14),"
+            "    entrega_email VARCHAR(60),"
+            "    entrega_telefone VARCHAR(14),"
+            "    entrega_cep VARCHAR(8),"
+            "    entrega_rua VARCHAR(60),"
+            "    entrega_numero VARCHAR(60),"
+            "    entrega_complemento VARCHAR(60),"
+            "    entrega_bairro VARCHAR(60),"
+            "    entrega_id_municipio INT,"
+            "    retirada_outro INT NOT NULL DEFAULT 0,"
+            "    retirada_cpf_cnpj VARCHAR(14),"
+            "    retirada_nome VARCHAR(60),"
+            "    retirada_ie VARCHAR(14),"
+            "    retirada_email VARCHAR(60),"
+            "    retirada_telefone VARCHAR(14),"
+            "    retirada_cep VARCHAR(8),"
+            "    retirada_rua VARCHAR(60),"
+            "    retirada_numero VARCHAR(60),"
+            "    retirada_complemento VARCHAR(60),"
+            "    retirada_bairro VARCHAR(60),"
+            "    retirada_id_municipio INT,"
+            "    mod_frete INT NOT NULL," // modFrete; 9 sem frete
+            "    frete_nota DOUBLE," // os quatro "_nota" sao divididos entre os itens
+            "    seguro_nota DOUBLE,"
+            "    id_transportadora INT," // transportadora.id_pessoa
+            "    placa VARCHAR(7),"
+            "    placa_uf CHAR(2),"
+            "    rntc VARCHAR(20),"
+            "    info_complementar TEXT,"
+            "    info_fisco TEXT,"
+            "    intermediador INT," // indIntermed
+            "    intermed_cnpj VARCHAR(14),"
+            "    intermed_id VARCHAR(60),"
+            "    desconto_nota DOUBLE,"
+            "    outras_nota DOUBLE,"
+            "    troco DOUBLE,"
+            "    v_produtos DOUBLE," // somas dos itens, feitas por ClassNotaFiscal
+            "    v_desconto DOUBLE,"
+            "    v_frete DOUBLE,"
+            "    v_seguro DOUBLE,"
+            "    v_outras DOUBLE,"
+            "    v_bc_icms DOUBLE,"
+            "    v_icms DOUBLE,"
+            "    v_icms_deson DOUBLE,"
+            "    v_fcp DOUBLE,"
+            "    v_icms_dest DOUBLE,"
+            "    v_bc_st DOUBLE,"
+            "    v_st DOUBLE,"
+            "    v_fcp_st DOUBLE,"
+            "    v_ipi DOUBLE,"
+            "    v_ipi_devol DOUBLE,"
+            "    v_pis DOUBLE,"
+            "    v_cofins DOUBLE,"
+            "    v_ibs DOUBLE,"
+            "    v_cbs DOUBLE,"
+            "    v_is DOUBLE,"
+            "    v_nota DOUBLE,"
+            "    v_total DOUBLE," // com IBS, CBS e Seletivo
+            "    chave VARCHAR(44),"
+            "    protocolo VARCHAR(20),"
+            "    cstat INT,"
+            "    motivo VARCHAR(255),"
+            "    ts_autorizacao DATETIME,"
+            "    forma_emissao INT," // tpEmis: 1 normal, 9 contingencia offline; nulo ate emitir
+            "    ts_contingencia DATETIME," // a emissao dela, no fuso do estado
+            "    motivo_contingencia VARCHAR(255),"
+            "    id_substituta INT," // nota_fiscal.id: a em contingencia, no lugar desta, que ficou sem resposta
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX nota_fiscal_id_empresa ON nota_fiscal(id_empresa);"
+            "CREATE INDEX nota_fiscal_id_pessoa ON nota_fiscal(id_pessoa);"
+            "CREATE INDEX nota_fiscal_chave ON nota_fiscal(chave);"
+            "CREATE INDEX nota_fiscal_id_substituta ON nota_fiscal(id_substituta);"
+            "CREATE TABLE nota_fiscal_item("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_nota_fiscal INT NOT NULL,"
+            "    posicao INT NOT NULL,"
+            "    id_produto INT NOT NULL,"
+            "    descricao VARCHAR(120) NOT NULL,"
+            "    ncm VARCHAR(8),"
+            "    cest VARCHAR(7),"
+            "    gtin VARCHAR(14),"
+            "    pedido VARCHAR(15),"
+            "    item_pedido VARCHAR(6),"
+            "    id_cfop INT,"
+            "    unidade VARCHAR(6) NOT NULL,"
+            "    quantidade DOUBLE NOT NULL,"
+            "    valor_unitario DOUBLE NOT NULL,"
+            "    valor_total DOUBLE,"
+            "    compoe_total INT NOT NULL DEFAULT 1,"
+            "    desconto DOUBLE,"
+            "    frete DOUBLE,"
+            "    seguro DOUBLE,"
+            "    outras DOUBLE,"
+            "    valor_liquido DOUBLE,"
+            "    preco_final DOUBLE," // com IBS e CBS
+            "    info_adicional VARCHAR(500),"
+            "    cst_icms VARCHAR(3)," // CST ou CSOSN; ate v_is, copia do que esta nos blobs
+            "    v_bc_icms DOUBLE,"
+            "    v_icms DOUBLE,"
+            "    v_st DOUBLE,"
+            "    cst_ipi CHAR(2),"
+            "    v_ipi DOUBLE,"
+            "    cst_pis CHAR(2),"
+            "    v_pis DOUBLE,"
+            "    cst_cofins CHAR(2),"
+            "    v_cofins DOUBLE,"
+            "    v_ibs DOUBLE,"
+            "    v_cbs DOUBLE,"
+            "    v_is DOUBLE,"
+            "    icms BLOB," // JSON com todos os campos do imposto, como no layout
+            "    ipi BLOB,"
+            "    pis BLOB,"
+            "    cofins BLOB,"
+            "    reforma BLOB,"
+            "    lotes BLOB," // JSON com o lote e a quantidade de cada um
+            "    alterados TEXT," // campos dos impostos que a pessoa mudou a mao, ver ClassImposto
+            "    mensagem VARCHAR(500),"
+            "    id_regra INT," // familia_tributaria_regra.id: a que foi usada
+            "    ref_chave VARCHAR(44)," // nota de origem
+            "    ref_item INT,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX nota_fiscal_item_id_nota_fiscal ON nota_fiscal_item(id_nota_fiscal);"
+            "CREATE INDEX nota_fiscal_item_id_produto ON nota_fiscal_item(id_produto);"
+            "CREATE TABLE nota_fiscal_pagamento("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_nota_fiscal INT NOT NULL,"
+            "    forma CHAR(2) NOT NULL," // tPag
+            "    descricao VARCHAR(60),"
+            "    prazo INT," // indPag: 0 a vista, 1 a prazo
+            "    valor DOUBLE NOT NULL,"
+            "    vencimento DATE,"
+            "    card_integracao INT," // tpIntegra
+            "    card_bandeira CHAR(2)," // tBand
+            "    card_cnpj VARCHAR(14),"
+            "    card_autorizacao VARCHAR(128),"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX nota_fiscal_pagamento_id_nota_fiscal ON nota_fiscal_pagamento(id_nota_fiscal);"
+            "CREATE TABLE nota_fiscal_volume("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_nota_fiscal INT NOT NULL,"
+            "    quantidade INT,"
+            "    especie VARCHAR(60),"
+            "    marca VARCHAR(60),"
+            "    numeracao VARCHAR(60),"
+            "    peso_liquido DOUBLE," // em kg
+            "    peso_bruto DOUBLE,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX nota_fiscal_volume_id_nota_fiscal ON nota_fiscal_volume(id_nota_fiscal);"
+            "CREATE TABLE nota_fiscal_referencia("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_nota_fiscal INT NOT NULL,"
+            "    chave VARCHAR(44) NOT NULL,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX nota_fiscal_referencia_id_nota_fiscal ON nota_fiscal_referencia(id_nota_fiscal);"
+            "CREATE TABLE nota_fiscal_evento("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_nota_fiscal INT NOT NULL,"
+            "    ts_evento DATETIME,"
+            "    tipo VARCHAR(6) NOT NULL," // tpEvento
+            "    sequencia INT NOT NULL,"
+            "    protocolo VARCHAR(20),"
+            "    cstat INT,"
+            "    motivo VARCHAR(255),"
+            "    texto TEXT," // da carta de correcao ou do cancelamento
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX nota_fiscal_evento_id_nota_fiscal ON nota_fiscal_evento(id_nota_fiscal);"
+            "CREATE TABLE nota_fiscal_xml("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_nota_fiscal INT NOT NULL,"
+            "    id_evento INT," // nulo no XML da nota; no de um evento, nota_fiscal_evento.id
+            "    xml BLOB NOT NULL," // assinado e com o protocolo
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX nota_fiscal_xml_id_nota_fiscal ON nota_fiscal_xml(id_nota_fiscal);"
+            "CREATE TABLE webservice_log("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_empresa INT NOT NULL," // empresa.id_pessoa
+            "    id_nota_fiscal INT," // nulo nas consultas que nao sao de uma nota
+            "    servico VARCHAR(60) NOT NULL,"
+            "    ambiente INT NOT NULL," // tpAmb
+            "    url VARCHAR(255) NOT NULL,"
+            "    ts_request DATETIME NOT NULL,"
+            "    ts_response DATETIME,"
+            "    xml_request BLOB," // como foi enviado; nunca a senha nem a chave do certificado
+            "    xml_response BLOB,"
+            "    http_status INT,"
+            "    cstat INT,"
+            "    xmotivo VARCHAR(255),"
+            "    erro TEXT," // a falha, se nao houve resposta
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX webservice_log_id_empresa ON webservice_log(id_empresa);"
+            "CREATE INDEX webservice_log_id_nota_fiscal ON webservice_log(id_nota_fiscal);"
+            // As notas que outros emitiram para a empresa (ver ClassManifesto).
+            "CREATE TABLE manifesto(" // uma linha por nota recebida
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_empresa INT NOT NULL," // empresa.id_pessoa
+            "    ambiente INT NOT NULL," // tpAmb
+            "    chave VARCHAR(44) NOT NULL,"
+            "    nsu BIGINT," // do ultimo documento da nota na distribuicao
+            "    papel VARCHAR(1) NOT NULL," // D destinatario, T transportador, O outro autorizado a ver
+            "    situacao VARCHAR(1) NOT NULL," // na Sefaz: A autorizada, C cancelada, D denegada
+            "    manifestacao VARCHAR(6) NOT NULL DEFAULT '0'," // tpEvento da ultima registrada; 0 sem nenhuma
+            "    ts_manifestacao DATETIME,"
+            "    tem_xml INT NOT NULL DEFAULT 0," // o completo, na coluna xml
+            "    ts_download DATETIME," // quando ele chegou
+            "    cpf_cnpj VARCHAR(14)," // do emitente, como o nome e a ie
+            "    nome VARCHAR(100),"
+            "    ie VARCHAR(20),"
+            "    tipo_nf INT," // tpNF, do ponto de vista do emitente: 0 entrada, 1 saida
+            "    modelo VARCHAR(2),"
+            "    serie INT,"
+            "    numero INT,"
+            "    data_emissao DATE,"
+            "    valor DOUBLE," // vNF
+            "    protocolo VARCHAR(20),"
+            "    ts_autorizacao DATETIME,"
+            "    xml BLOB," // o nfeProc, byte por byte como a Sefaz mandou, para a entrada de compras
+            "    xml_resumo BLOB," // o resNFe, que vem antes da manifestacao
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX manifesto_id_empresa ON manifesto(id_empresa);"
+            "CREATE INDEX manifesto_chave ON manifesto(chave);"
+            "CREATE TABLE manifesto_evento(" // manifestacoes, cancelamentos e cartas de correcao
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_manifesto INT," // nulo se a nota nao esta no manifesto, como a que a empresa emitiu
+            "    id_empresa INT NOT NULL,"
+            "    ambiente INT NOT NULL,"
+            "    chave VARCHAR(44) NOT NULL,"
+            "    nsu BIGINT," // nulo no que foi enviado pelo ERP
+            "    tipo VARCHAR(6) NOT NULL," // tpEvento
+            "    sequencia INT NOT NULL,"
+            "    descricao VARCHAR(100),"
+            "    ts_evento DATETIME,"
+            "    texto TEXT," // a justificativa ou a correcao
+            "    protocolo VARCHAR(20),"
+            "    cstat INT," // nulo no enviado que ficou sem resposta
+            "    motivo VARCHAR(255),"
+            "    xml BLOB,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX manifesto_evento_id_manifesto ON manifesto_evento(id_manifesto);"
+            "CREATE INDEX manifesto_evento_chave ON manifesto_evento(chave);"
+            "CREATE TABLE manifesto_nsu(" // ate onde a distribuicao foi lida
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_empresa INT NOT NULL,"
+            "    ambiente INT NOT NULL,"
+            "    servidor VARCHAR(100) NOT NULL DEFAULT ''," // endereco do simulador; vazio na Sefaz
+            "    ult_nsu BIGINT NOT NULL DEFAULT 0,"
+            "    max_nsu BIGINT NOT NULL DEFAULT 0,"
+            "    ts_consulta DATETIME,"
+            "    ts_liberada DATETIME," // antes dela, a Sefaz recusa outra consulta
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX manifesto_nsu_id_empresa ON manifesto_nsu(id_empresa);"
+            "CREATE TABLE banco("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    codigo VARCHAR(3) NOT NULL," // numero de compensacao
+            "    ispb VARCHAR(8),"
+            "    nome VARCHAR(150) NOT NULL,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE TABLE conta_corrente("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    nome VARCHAR(60) NOT NULL,"
+            "    tipo CHAR(1) NOT NULL," // B banco, C caixa, T transitoria
+            "    id_banco INT," // so no tipo B, como os outros dados da conta
+            "    agencia VARCHAR(10),"
+            "    agencia_digito VARCHAR(2),"
+            "    conta VARCHAR(20),"
+            "    conta_digito VARCHAR(2),"
+            "    limite DOUBLE,"
+            "    ativo INT NOT NULL DEFAULT 1,"
+            "    fechada_ate DATE," // ver ClassConciliacao
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE TABLE conta_corrente_empresa("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_conta_corrente INT NOT NULL,"
+            "    id_empresa INT NOT NULL," // empresa.id_pessoa. Conta sem nenhuma linha serve a todas
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX conta_corrente_empresa_id_conta_corrente ON conta_corrente_empresa(id_conta_corrente);"
+            "CREATE TABLE forma_pagamento("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    nome VARCHAR(60) NOT NULL,"
+            "    forma CHAR(2) NOT NULL," // tPag da NF-e
+            "    id_conta_corrente INT," // a sugerida na baixa
+            "    dias_credito INT NOT NULL DEFAULT 0,"
+            "    ativo INT NOT NULL DEFAULT 1,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE TABLE carteira_cobranca("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    nome VARCHAR(60) NOT NULL,"
+            "    compoe_caixa INT NOT NULL DEFAULT 1," // 0 = o que e pago nela nao entra no saldo da conta
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE TABLE plano_contas("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_pai INT," // plano_contas.id
+            "    numero VARCHAR(6) NOT NULL," // dentro da conta acima
+            "    codigo VARCHAR(40) NOT NULL," // completo, como 5.1.02.004
+            "    nome VARCHAR(100) NOT NULL,"
+            "    uso_baixa VARCHAR(2)," // JP, JR, DC, DO ou TF: ver ClassFinanceiro::IncluirAjuste()
+            "    resultado INT NOT NULL DEFAULT 1," // 0 no ativo e no passivo; as de baixo seguem a de cima
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX plano_contas_id_pai ON plano_contas(id_pai);"
+            "CREATE TABLE centro_custo("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    nome VARCHAR(60) NOT NULL,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE TABLE feriado("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    data DATE NOT NULL,"
+            "    nome VARCHAR(60) NOT NULL,"
+            "    todo_ano INT NOT NULL DEFAULT 0," // 1 = vale o dia e o mes, em qualquer ano
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            // As contas a pagar e a receber, o caixa e os bancos ficam em uma tabela so.
+            "CREATE TABLE movimento_financeiro("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    tipo CHAR(1) NOT NULL," // P pagar, R receber, A avulso, T transferencia, I saldo inicial, J juros, D desconto, F tarifa
+            "    valor DOUBLE NOT NULL," // a saida e negativa
+            "    data_emissao DATE,"
+            "    data_vencimento DATE,"
+            "    data_prevista DATE," // o vencimento, no proximo dia util
+            "    data_pagto DATE," // vazia = em aberto. Preenchida, e o dia em que entra no saldo
+            "    data_conciliacao DATE," // dia em que apareceu no extrato do banco
+            "    parcela INT NOT NULL DEFAULT 1,"
+            "    parcelas INT NOT NULL DEFAULT 1,"
+            "    id_primeira_parcela INT," // liga as parcelas lancadas juntas; a primeira aponta para ela mesma
+            "    id_empresa INT NOT NULL," // empresa.id_pessoa
+            "    id_pessoa INT,"
+            "    id_conta_corrente INT," // obrigatoria so com data_pagto
+            "    id_forma_pagamento INT,"
+            "    id_carteira INT,"
+            "    id_plano_contas INT,"
+            "    id_centro_custo INT,"
+            "    documento VARCHAR(40),"
+            "    documento_pagto VARCHAR(40),"
+            "    historico VARCHAR(255),"
+            "    historico_pagto VARCHAR(255),"
+            "    id_titulo INT," // dos juros, do desconto e da tarifa
+            "    id_parcial INT," // titulo que foi baixado em parte
+            "    id_transferencia INT," // na entrada de uma transferencia, o id da saida dela
+            "    id_conta_destino INT," // so na saida de uma transferencia
+            "    id_nota_fiscal INT,"
+            "    id_extrato_bancario INT," // linha do extrato que confirmou o lancamento
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX movimento_financeiro_data_vencimento ON movimento_financeiro(data_vencimento);"
+            "CREATE INDEX movimento_financeiro_data_pagto ON movimento_financeiro(data_pagto);"
+            "CREATE INDEX movimento_financeiro_id_pessoa ON movimento_financeiro(id_pessoa);"
+            "CREATE INDEX movimento_financeiro_id_conta_corrente ON movimento_financeiro(id_conta_corrente);"
+            "CREATE INDEX movimento_financeiro_id_primeira_parcela ON movimento_financeiro(id_primeira_parcela);"
+            "CREATE INDEX movimento_financeiro_id_parcial ON movimento_financeiro(id_parcial);"
+            "CREATE INDEX movimento_financeiro_id_titulo ON movimento_financeiro(id_titulo);"
+            "CREATE INDEX movimento_financeiro_id_transferencia ON movimento_financeiro(id_transferencia);"
+            "CREATE INDEX movimento_financeiro_id_extrato_bancario ON movimento_financeiro(id_extrato_bancario);"
+            "CREATE TABLE movimento_financeiro_rateio("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_movimento_financeiro INT NOT NULL,"
+            "    id_plano_contas INT," // vazio = o do titulo, e o centro tambem
+            "    id_centro_custo INT,"
+            "    percentual DOUBLE NOT NULL,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX movimento_financeiro_rateio_id_movimento_financeiro ON movimento_financeiro_rateio(id_movimento_financeiro);"
+            "CREATE TABLE movimento_financeiro_ocorrencia("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_movimento_financeiro INT NOT NULL,"
+            "    data DATE NOT NULL,"
+            "    texto TEXT NOT NULL,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX movimento_financeiro_ocorrencia_id_movimento_financeiro ON movimento_financeiro_ocorrencia(id_movimento_financeiro);"
+            "CREATE TABLE extrato_bancario("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_conta_corrente INT NOT NULL,"
+            "    data DATE NOT NULL,"
+            "    valor DOUBLE NOT NULL," // a saida e negativa
+            "    historico VARCHAR(255),"
+            "    documento VARCHAR(40),"
+            "    codigo VARCHAR(100)," // o da linha no banco (FITID)
+            "    ignorada INT NOT NULL DEFAULT 0,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX extrato_bancario_id_conta_corrente ON extrato_bancario(id_conta_corrente);"
+            "CREATE TABLE extrato_saldo("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_conta_corrente INT NOT NULL,"
+            "    data DATE NOT NULL,"
+            "    valor DOUBLE NOT NULL," // o que o banco informou, no fim do dia
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX extrato_saldo_id_conta_corrente ON extrato_saldo(id_conta_corrente);"
+            "CREATE TABLE extrato_classificacao("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    texto VARCHAR(100) NOT NULL," // pedaco do historico
+            "    ignorar INT NOT NULL DEFAULT 0,"
+            "    id_plano_contas INT,"
+            "    id_centro_custo INT,"
+            "    id_forma_pagamento INT,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE TABLE movimento_financeiro_remanejado(" // ver ClassRemanejamento
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_antigo INT NOT NULL," // movimento_financeiro.id
+            "    id_novo INT NOT NULL," // idem, da primeira das contas novas
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX movimento_financeiro_remanejado_id_antigo ON movimento_financeiro_remanejado(id_antigo);"
+            "CREATE INDEX movimento_financeiro_remanejado_id_novo ON movimento_financeiro_remanejado(id_novo);" +
             INSERIR_ADMINISTRADOR + "WHERE NOT EXISTS (SELECT 1 FROM usuario)",
             {
                 "CREATE TABLE IF NOT EXISTS grupo_usuario("
@@ -1045,6 +1646,21 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    pfx MEDIUMBLOB NULL,"
                 "    crt INT NULL,"
                 "    regime_ibs_cbs INT NULL,"
+                "    icms_sem_ibs_cbs INT NOT NULL DEFAULT 0,"
+                "    preco_com_ibs_cbs INT NOT NULL DEFAULT 0,"
+                "    simulador VARCHAR(100) NULL,"
+                "    simulador_certificado BLOB NULL,"
+                "    bobina INT NULL,"
+                "    logotipo MEDIUMBLOB NULL,"
+                "    email_servidor VARCHAR(100) NULL,"
+                "    email_seguranca VARCHAR(1) NULL,"
+                "    email_porta INT NULL,"
+                "    email_usuario VARCHAR(150) NULL,"
+                "    email_senha VARCHAR(1000) NULL,"
+                "    email_remetente VARCHAR(150) NULL,"
+                "    email_nome VARCHAR(100) NULL,"
+                "    email_copia VARCHAR(255) NULL,"
+                "    email_final TEXT NULL,"
                 "    u_insert INT NULL,"
                 "    ts_insert DATETIME NULL,"
                 "    u_edit INT NULL,"
@@ -1223,6 +1839,7 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    aliq_ibs_uf DOUBLE NOT NULL,"
                 "    aliq_ibs_mun DOUBLE NOT NULL,"
                 "    aliq_cbs DOUBLE NOT NULL,"
+                "    cobrado INT NOT NULL DEFAULT 1,"
                 "    u_insert INT NULL,"
                 "    ts_insert DATETIME NULL,"
                 "    u_edit INT NULL,"
@@ -1290,6 +1907,8 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    id_cclasstrib INT NULL,"
                 "    id_cclasstrib_reg INT NULL,"
                 "    id_cclasstrib_is INT NULL,"
+                "    aliq_is DOUBLE NULL,"
+                "    valor_is DOUBLE NULL,"
                 "    ativ_sn VARCHAR(2) NULL,"
                 "    mensagem VARCHAR(500) NULL,"
                 "    u_insert INT NULL,"
@@ -1572,243 +2191,6 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    INDEX produto_estoque_id_produto(id_produto),"
                 "    INDEX produto_estoque_id_transferencia(id_transferencia)"
                 ") DEFAULT CHARSET = utf8mb4",
-                "START TRANSACTION",
-                INSERIR_ADMINISTRADOR + "FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM usuario)",
-            },
-            DadosIniciais },
-        { 2, L"Notas fiscais e log do webservice",
-            "CREATE TABLE nota_fiscal("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    modelo INT NOT NULL," // 55 NF-e, 65 NFC-e
-            "    situacao CHAR(1) NOT NULL," // R rascunho, E enviada, A autorizada, J rejeitada, C cancelada, T contingencia
-            "    ambiente INT," // tpAmb: 1 producao, 2 homologacao; nulo ate emitir
-            "    serie INT,"
-            "    numero INT," // nulo ate emitir
-            "    id_empresa INT NOT NULL," // empresa.id_pessoa
-            "    id_natureza INT NOT NULL,"
-            "    id_pessoa INT," // quem recebe
-            "    presenca INT NOT NULL," // indPres
-            "    consumidor_final INT NOT NULL DEFAULT 1,"
-            "    data_emissao DATE NOT NULL,"
-            "    data_saida DATE,"
-            "    dest_cpf_cnpj VARCHAR(14)," // copia do cadastro no dia da nota
-            "    dest_nome VARCHAR(60),"
-            "    dest_indicador_ie INT,"
-            "    dest_ie VARCHAR(14),"
-            "    dest_email VARCHAR(60),"
-            "    dest_telefone VARCHAR(14),"
-            "    dest_cep VARCHAR(8),"
-            "    dest_rua VARCHAR(60),"
-            "    dest_numero VARCHAR(60),"
-            "    dest_complemento VARCHAR(60),"
-            "    dest_bairro VARCHAR(60),"
-            "    dest_id_municipio INT,"
-            "    mod_frete INT NOT NULL," // modFrete; 9 sem frete
-            "    frete_nota DOUBLE," // os quatro "_nota" sao divididos entre os itens
-            "    seguro_nota DOUBLE,"
-            "    id_transportadora INT," // transportadora.id_pessoa
-            "    placa VARCHAR(7),"
-            "    placa_uf CHAR(2),"
-            "    rntc VARCHAR(20),"
-            "    info_complementar TEXT,"
-            "    info_fisco TEXT,"
-            "    intermediador INT," // indIntermed
-            "    intermed_cnpj VARCHAR(14),"
-            "    intermed_id VARCHAR(60),"
-            "    desconto_nota DOUBLE,"
-            "    outras_nota DOUBLE,"
-            "    troco DOUBLE,"
-            "    v_produtos DOUBLE," // somas dos itens, feitas por ClassNotaFiscal
-            "    v_desconto DOUBLE,"
-            "    v_frete DOUBLE,"
-            "    v_seguro DOUBLE,"
-            "    v_outras DOUBLE,"
-            "    v_bc_icms DOUBLE,"
-            "    v_icms DOUBLE,"
-            "    v_icms_deson DOUBLE,"
-            "    v_fcp DOUBLE,"
-            "    v_icms_dest DOUBLE,"
-            "    v_bc_st DOUBLE,"
-            "    v_st DOUBLE,"
-            "    v_fcp_st DOUBLE,"
-            "    v_ipi DOUBLE,"
-            "    v_ipi_devol DOUBLE,"
-            "    v_pis DOUBLE,"
-            "    v_cofins DOUBLE,"
-            "    v_ibs DOUBLE,"
-            "    v_cbs DOUBLE,"
-            "    v_is DOUBLE,"
-            "    v_nota DOUBLE,"
-            "    chave VARCHAR(44),"
-            "    protocolo VARCHAR(20),"
-            "    cstat INT,"
-            "    motivo VARCHAR(255),"
-            "    ts_autorizacao DATETIME,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX nota_fiscal_id_empresa ON nota_fiscal(id_empresa);"
-            "CREATE INDEX nota_fiscal_id_pessoa ON nota_fiscal(id_pessoa);"
-            "CREATE INDEX nota_fiscal_chave ON nota_fiscal(chave);"
-            "CREATE TABLE nota_fiscal_item("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_nota_fiscal INT NOT NULL,"
-            "    posicao INT NOT NULL,"
-            "    id_produto INT NOT NULL,"
-            "    descricao VARCHAR(120) NOT NULL,"
-            "    ncm VARCHAR(8),"
-            "    cest VARCHAR(7),"
-            "    gtin VARCHAR(14),"
-            "    pedido VARCHAR(15),"
-            "    item_pedido VARCHAR(6),"
-            "    id_cfop INT,"
-            "    unidade VARCHAR(6) NOT NULL,"
-            "    quantidade DOUBLE NOT NULL,"
-            "    valor_unitario DOUBLE NOT NULL,"
-            "    valor_total DOUBLE,"
-            "    compoe_total INT NOT NULL DEFAULT 1,"
-            "    desconto DOUBLE,"
-            "    frete DOUBLE,"
-            "    seguro DOUBLE,"
-            "    outras DOUBLE,"
-            "    info_adicional VARCHAR(500),"
-            "    cst_icms VARCHAR(3)," // CST ou CSOSN; ate v_is, copia do que esta nos blobs
-            "    v_bc_icms DOUBLE,"
-            "    v_icms DOUBLE,"
-            "    v_st DOUBLE,"
-            "    cst_ipi CHAR(2),"
-            "    v_ipi DOUBLE,"
-            "    cst_pis CHAR(2),"
-            "    v_pis DOUBLE,"
-            "    cst_cofins CHAR(2),"
-            "    v_cofins DOUBLE,"
-            "    v_ibs DOUBLE,"
-            "    v_cbs DOUBLE,"
-            "    v_is DOUBLE,"
-            "    icms BLOB," // JSON com todos os campos do imposto, como no layout
-            "    ipi BLOB,"
-            "    pis BLOB,"
-            "    cofins BLOB,"
-            "    reforma BLOB,"
-            "    lotes BLOB," // JSON com o lote e a quantidade de cada um
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX nota_fiscal_item_id_nota_fiscal ON nota_fiscal_item(id_nota_fiscal);"
-            "CREATE INDEX nota_fiscal_item_id_produto ON nota_fiscal_item(id_produto);"
-            "CREATE TABLE nota_fiscal_pagamento("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_nota_fiscal INT NOT NULL,"
-            "    forma CHAR(2) NOT NULL," // tPag
-            "    descricao VARCHAR(60),"
-            "    prazo INT," // indPag: 0 a vista, 1 a prazo
-            "    valor DOUBLE NOT NULL,"
-            "    vencimento DATE,"
-            "    card_integracao INT," // tpIntegra
-            "    card_bandeira CHAR(2)," // tBand
-            "    card_cnpj VARCHAR(14),"
-            "    card_autorizacao VARCHAR(128),"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX nota_fiscal_pagamento_id_nota_fiscal ON nota_fiscal_pagamento(id_nota_fiscal);"
-            "CREATE TABLE nota_fiscal_volume("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_nota_fiscal INT NOT NULL,"
-            "    quantidade INT,"
-            "    especie VARCHAR(60),"
-            "    marca VARCHAR(60),"
-            "    numeracao VARCHAR(60),"
-            "    peso_liquido DOUBLE," // em kg
-            "    peso_bruto DOUBLE,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX nota_fiscal_volume_id_nota_fiscal ON nota_fiscal_volume(id_nota_fiscal);"
-            "CREATE TABLE nota_fiscal_referencia("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_nota_fiscal INT NOT NULL,"
-            "    chave VARCHAR(44) NOT NULL,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX nota_fiscal_referencia_id_nota_fiscal ON nota_fiscal_referencia(id_nota_fiscal);"
-            "CREATE TABLE nota_fiscal_evento("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_nota_fiscal INT NOT NULL,"
-            "    ts_evento DATETIME,"
-            "    tipo VARCHAR(6) NOT NULL," // tpEvento
-            "    sequencia INT NOT NULL,"
-            "    protocolo VARCHAR(20),"
-            "    cstat INT,"
-            "    motivo VARCHAR(255),"
-            "    texto TEXT," // da carta de correcao ou do cancelamento
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX nota_fiscal_evento_id_nota_fiscal ON nota_fiscal_evento(id_nota_fiscal);"
-            "CREATE TABLE nota_fiscal_xml("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_nota_fiscal INT NOT NULL,"
-            "    id_evento INT," // nulo no XML da nota; no de um evento, nota_fiscal_evento.id
-            "    xml BLOB NOT NULL," // assinado e com o protocolo
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX nota_fiscal_xml_id_nota_fiscal ON nota_fiscal_xml(id_nota_fiscal);"
-            "CREATE TABLE webservice_log("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_empresa INT NOT NULL," // empresa.id_pessoa
-            "    id_nota_fiscal INT," // nulo nas consultas que nao sao de uma nota
-            "    servico VARCHAR(60) NOT NULL,"
-            "    ambiente INT NOT NULL," // tpAmb
-            "    url VARCHAR(255) NOT NULL,"
-            "    ts_request DATETIME NOT NULL,"
-            "    ts_response DATETIME,"
-            "    xml_request BLOB," // como foi enviado; nunca a senha nem a chave do certificado
-            "    xml_response BLOB,"
-            "    http_status INT,"
-            "    cstat INT,"
-            "    xmotivo VARCHAR(255),"
-            "    erro TEXT," // a falha, se nao houve resposta
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX webservice_log_id_empresa ON webservice_log(id_empresa);"
-            "CREATE INDEX webservice_log_id_nota_fiscal ON webservice_log(id_nota_fiscal)",
-            {
                 "CREATE TABLE IF NOT EXISTS nota_fiscal("
                 "    id INT AUTO_INCREMENT PRIMARY KEY,"
                 "    modelo INT NOT NULL,"
@@ -1835,6 +2217,30 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    dest_complemento VARCHAR(60) NULL,"
                 "    dest_bairro VARCHAR(60) NULL,"
                 "    dest_id_municipio INT NULL,"
+                "    entrega_outro INT NOT NULL DEFAULT 0,"
+                "    entrega_cpf_cnpj VARCHAR(14) NULL,"
+                "    entrega_nome VARCHAR(60) NULL,"
+                "    entrega_ie VARCHAR(14) NULL,"
+                "    entrega_email VARCHAR(60) NULL,"
+                "    entrega_telefone VARCHAR(14) NULL,"
+                "    entrega_cep VARCHAR(8) NULL,"
+                "    entrega_rua VARCHAR(60) NULL,"
+                "    entrega_numero VARCHAR(60) NULL,"
+                "    entrega_complemento VARCHAR(60) NULL,"
+                "    entrega_bairro VARCHAR(60) NULL,"
+                "    entrega_id_municipio INT NULL,"
+                "    retirada_outro INT NOT NULL DEFAULT 0,"
+                "    retirada_cpf_cnpj VARCHAR(14) NULL,"
+                "    retirada_nome VARCHAR(60) NULL,"
+                "    retirada_ie VARCHAR(14) NULL,"
+                "    retirada_email VARCHAR(60) NULL,"
+                "    retirada_telefone VARCHAR(14) NULL,"
+                "    retirada_cep VARCHAR(8) NULL,"
+                "    retirada_rua VARCHAR(60) NULL,"
+                "    retirada_numero VARCHAR(60) NULL,"
+                "    retirada_complemento VARCHAR(60) NULL,"
+                "    retirada_bairro VARCHAR(60) NULL,"
+                "    retirada_id_municipio INT NULL,"
                 "    mod_frete INT NOT NULL,"
                 "    frete_nota DOUBLE NULL,"
                 "    seguro_nota DOUBLE NULL,"
@@ -1871,11 +2277,16 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    v_cbs DOUBLE NULL,"
                 "    v_is DOUBLE NULL,"
                 "    v_nota DOUBLE NULL,"
+                "    v_total DOUBLE NULL,"
                 "    chave VARCHAR(44) NULL,"
                 "    protocolo VARCHAR(20) NULL,"
                 "    cstat INT NULL,"
                 "    motivo VARCHAR(255) NULL,"
                 "    ts_autorizacao DATETIME NULL,"
+                "    forma_emissao INT NULL,"
+                "    ts_contingencia DATETIME NULL,"
+                "    motivo_contingencia VARCHAR(255) NULL,"
+                "    id_substituta INT NULL,"
                 "    u_insert INT NULL,"
                 "    ts_insert DATETIME NULL,"
                 "    u_edit INT NULL,"
@@ -1884,7 +2295,8 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    ts_delete DATETIME NULL,"
                 "    INDEX nota_fiscal_id_empresa(id_empresa),"
                 "    INDEX nota_fiscal_id_pessoa(id_pessoa),"
-                "    INDEX nota_fiscal_chave(chave)"
+                "    INDEX nota_fiscal_chave(chave),"
+                "    INDEX nota_fiscal_id_substituta(id_substituta)"
                 ") DEFAULT CHARSET = utf8mb4",
                 "CREATE TABLE IF NOT EXISTS nota_fiscal_item("
                 "    id INT AUTO_INCREMENT PRIMARY KEY,"
@@ -1907,6 +2319,8 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    frete DOUBLE NULL,"
                 "    seguro DOUBLE NULL,"
                 "    outras DOUBLE NULL,"
+                "    valor_liquido DOUBLE NULL,"
+                "    preco_final DOUBLE NULL,"
                 "    info_adicional VARCHAR(500) NULL,"
                 "    cst_icms VARCHAR(3) NULL,"
                 "    v_bc_icms DOUBLE NULL,"
@@ -1927,6 +2341,11 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    cofins BLOB NULL,"
                 "    reforma BLOB NULL,"
                 "    lotes BLOB NULL,"
+                "    alterados TEXT NULL,"
+                "    mensagem VARCHAR(500) NULL,"
+                "    id_regra INT NULL,"
+                "    ref_chave VARCHAR(44) NULL,"
+                "    ref_item INT NULL,"
                 "    u_insert INT NULL,"
                 "    ts_insert DATETIME NULL,"
                 "    u_edit INT NULL,"
@@ -2040,233 +2459,6 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    INDEX webservice_log_id_empresa(id_empresa),"
                 "    INDEX webservice_log_id_nota_fiscal(id_nota_fiscal)"
                 ") DEFAULT CHARSET = utf8mb4",
-            } },
-        { 3, L"Locais de entrega e de retirada nas notas fiscais",
-            "ALTER TABLE nota_fiscal ADD COLUMN entrega_outro INT NOT NULL DEFAULT 0;"
-            "ALTER TABLE nota_fiscal ADD COLUMN entrega_cpf_cnpj VARCHAR(14);"
-            "ALTER TABLE nota_fiscal ADD COLUMN entrega_nome VARCHAR(60);"
-            "ALTER TABLE nota_fiscal ADD COLUMN entrega_ie VARCHAR(14);"
-            "ALTER TABLE nota_fiscal ADD COLUMN entrega_email VARCHAR(60);"
-            "ALTER TABLE nota_fiscal ADD COLUMN entrega_telefone VARCHAR(14);"
-            "ALTER TABLE nota_fiscal ADD COLUMN entrega_cep VARCHAR(8);"
-            "ALTER TABLE nota_fiscal ADD COLUMN entrega_rua VARCHAR(60);"
-            "ALTER TABLE nota_fiscal ADD COLUMN entrega_numero VARCHAR(60);"
-            "ALTER TABLE nota_fiscal ADD COLUMN entrega_complemento VARCHAR(60);"
-            "ALTER TABLE nota_fiscal ADD COLUMN entrega_bairro VARCHAR(60);"
-            "ALTER TABLE nota_fiscal ADD COLUMN entrega_id_municipio INT;"
-            "ALTER TABLE nota_fiscal ADD COLUMN retirada_outro INT NOT NULL DEFAULT 0;"
-            "ALTER TABLE nota_fiscal ADD COLUMN retirada_cpf_cnpj VARCHAR(14);"
-            "ALTER TABLE nota_fiscal ADD COLUMN retirada_nome VARCHAR(60);"
-            "ALTER TABLE nota_fiscal ADD COLUMN retirada_ie VARCHAR(14);"
-            "ALTER TABLE nota_fiscal ADD COLUMN retirada_email VARCHAR(60);"
-            "ALTER TABLE nota_fiscal ADD COLUMN retirada_telefone VARCHAR(14);"
-            "ALTER TABLE nota_fiscal ADD COLUMN retirada_cep VARCHAR(8);"
-            "ALTER TABLE nota_fiscal ADD COLUMN retirada_rua VARCHAR(60);"
-            "ALTER TABLE nota_fiscal ADD COLUMN retirada_numero VARCHAR(60);"
-            "ALTER TABLE nota_fiscal ADD COLUMN retirada_complemento VARCHAR(60);"
-            "ALTER TABLE nota_fiscal ADD COLUMN retirada_bairro VARCHAR(60);"
-            "ALTER TABLE nota_fiscal ADD COLUMN retirada_id_municipio INT",
-            {
-                "ALTER TABLE nota_fiscal "
-                "ADD COLUMN entrega_outro INT NOT NULL DEFAULT 0, "
-                "ADD COLUMN entrega_cpf_cnpj VARCHAR(14) NULL, "
-                "ADD COLUMN entrega_nome VARCHAR(60) NULL, "
-                "ADD COLUMN entrega_ie VARCHAR(14) NULL, "
-                "ADD COLUMN entrega_email VARCHAR(60) NULL, "
-                "ADD COLUMN entrega_telefone VARCHAR(14) NULL, "
-                "ADD COLUMN entrega_cep VARCHAR(8) NULL, "
-                "ADD COLUMN entrega_rua VARCHAR(60) NULL, "
-                "ADD COLUMN entrega_numero VARCHAR(60) NULL, "
-                "ADD COLUMN entrega_complemento VARCHAR(60) NULL, "
-                "ADD COLUMN entrega_bairro VARCHAR(60) NULL, "
-                "ADD COLUMN entrega_id_municipio INT NULL, "
-                "ADD COLUMN retirada_outro INT NOT NULL DEFAULT 0, "
-                "ADD COLUMN retirada_cpf_cnpj VARCHAR(14) NULL, "
-                "ADD COLUMN retirada_nome VARCHAR(60) NULL, "
-                "ADD COLUMN retirada_ie VARCHAR(14) NULL, "
-                "ADD COLUMN retirada_email VARCHAR(60) NULL, "
-                "ADD COLUMN retirada_telefone VARCHAR(14) NULL, "
-                "ADD COLUMN retirada_cep VARCHAR(8) NULL, "
-                "ADD COLUMN retirada_rua VARCHAR(60) NULL, "
-                "ADD COLUMN retirada_numero VARCHAR(60) NULL, "
-                "ADD COLUMN retirada_complemento VARCHAR(60) NULL, "
-                "ADD COLUMN retirada_bairro VARCHAR(60) NULL, "
-                "ADD COLUMN retirada_id_municipio INT NULL"
-            } },
-        { 4, L"Valor líquido nos itens da nota fiscal",
-            "ALTER TABLE nota_fiscal_item ADD COLUMN valor_liquido DOUBLE",
-            { "ALTER TABLE nota_fiscal_item ADD COLUMN valor_liquido DOUBLE NULL" } },
-        // Separada da 4, porque o MySQL nao desfaz o alter se o update falhar.
-        { 5, L"Valor líquido dos itens que já existiam",
-            "UPDATE nota_fiscal_item SET valor_liquido = ROUND(valor_total - COALESCE(desconto, 0) + COALESCE(frete, 0) + "
-            "COALESCE(seguro, 0) + COALESCE(outras, 0), 2)",
-            { "UPDATE nota_fiscal_item SET valor_liquido = ROUND(valor_total - COALESCE(desconto, 0) + COALESCE(frete, 0) + "
-                "COALESCE(seguro, 0) + COALESCE(outras, 0), 2)" } },
-        // "alterados" tem os campos dos impostos que a pessoa mudou a mao (ver ClassImposto), e id_regra e a
-        // regra da familia tributaria que foi usada.
-        { 6, L"Cálculo dos impostos nos itens da nota fiscal",
-            "ALTER TABLE nota_fiscal_item ADD COLUMN alterados TEXT;"
-            "ALTER TABLE nota_fiscal_item ADD COLUMN mensagem VARCHAR(500);"
-            "ALTER TABLE nota_fiscal_item ADD COLUMN id_regra INT",
-            { "ALTER TABLE nota_fiscal_item ADD COLUMN alterados TEXT NULL, ADD COLUMN mensagem VARCHAR(500) NULL, "
-                "ADD COLUMN id_regra INT NULL" } },
-        { 7, L"Total da nota fiscal com IBS, CBS e Seletivo",
-            "ALTER TABLE nota_fiscal ADD COLUMN v_total DOUBLE",
-            { "ALTER TABLE nota_fiscal ADD COLUMN v_total DOUBLE NULL" } },
-        { 8, L"Alíquotas de IBS e CBS que ainda não são cobradas",
-            "ALTER TABLE aliquota_ibs_cbs ADD COLUMN cobrado INT NOT NULL DEFAULT 1",
-            { "ALTER TABLE aliquota_ibs_cbs ADD COLUMN cobrado INT NOT NULL DEFAULT 1" } },
-        // Comunicado conjunto da Receita Federal e do Comite Gestor do IBS de 23/12/2026: em janeiro e
-        // fevereiro de 2027, a nota ja mostra as aliquotas de 2027, e a cobranca so comeca em marco. O que
-        // foi mudado na tela fica como esta.
-        { 9, L"Alíquotas de IBS e CBS de janeiro e fevereiro de 2027",
-            "UPDATE aliquota_ibs_cbs SET vigencia_fim = '2026-12-31' WHERE vigencia_inicio = '2026-01-01' AND vigencia_fim = '2027-02-28' "
-            "AND COALESCE(uf, '') = '' AND id_municipio IS NULL AND u_edit IS NULL AND u_delete IS NULL;"
-            "INSERT INTO aliquota_ibs_cbs(vigencia_inicio, vigencia_fim, aliq_ibs_uf, aliq_ibs_mun, aliq_cbs) "
-            "SELECT '2027-01-01', '2027-02-28', 0.05, 0.05, 10.4 WHERE NOT EXISTS(SELECT 1 FROM aliquota_ibs_cbs "
-            "WHERE u_delete IS NULL AND COALESCE(uf, '') = '' AND id_municipio IS NULL AND vigencia_inicio <= '2027-02-28' "
-            "AND (vigencia_fim IS NULL OR vigencia_fim >= '2027-01-01'));"
-            "UPDATE aliquota_ibs_cbs SET cobrado = 0 WHERE vigencia_fim < '2027-03-01';"
-            "UPDATE nota_fiscal SET v_total = v_nota WHERE v_total IS NULL",
-            {
-                "UPDATE aliquota_ibs_cbs SET vigencia_fim = '2026-12-31' WHERE vigencia_inicio = '2026-01-01' AND vigencia_fim = '2027-02-28' "
-                "AND COALESCE(uf, '') = '' AND id_municipio IS NULL AND u_edit IS NULL AND u_delete IS NULL",
-                "INSERT INTO aliquota_ibs_cbs(vigencia_inicio, vigencia_fim, aliq_ibs_uf, aliq_ibs_mun, aliq_cbs) "
-                "SELECT '2027-01-01', '2027-02-28', 0.05, 0.05, 10.4 FROM DUAL WHERE NOT EXISTS(SELECT 1 FROM aliquota_ibs_cbs "
-                "WHERE u_delete IS NULL AND COALESCE(uf, '') = '' AND id_municipio IS NULL AND vigencia_inicio <= '2027-02-28' "
-                "AND (vigencia_fim IS NULL OR vigencia_fim >= '2027-01-01'))",
-                "UPDATE aliquota_ibs_cbs SET cobrado = 0 WHERE vigencia_fim < '2027-03-01'",
-                "UPDATE nota_fiscal SET v_total = v_nota WHERE v_total IS NULL",
-            } },
-        { 10, L"ICMS sem IBS e CBS na base, nas empresas",
-            "ALTER TABLE empresa ADD COLUMN icms_sem_ibs_cbs INT NOT NULL DEFAULT 0",
-            { "ALTER TABLE empresa ADD COLUMN icms_sem_ibs_cbs INT NOT NULL DEFAULT 0" } },
-        { 11, L"Alíquota do Imposto Seletivo nas regras de impostos",
-            "ALTER TABLE familia_tributaria_regra ADD COLUMN aliq_is DOUBLE;"
-            "ALTER TABLE familia_tributaria_regra ADD COLUMN valor_is DOUBLE",
-            { "ALTER TABLE familia_tributaria_regra ADD COLUMN aliq_is DOUBLE NULL, ADD COLUMN valor_is DOUBLE NULL" } },
-        { 12, L"Preço de venda com IBS e CBS, nas empresas",
-            "ALTER TABLE empresa ADD COLUMN preco_com_ibs_cbs INT NOT NULL DEFAULT 0",
-            { "ALTER TABLE empresa ADD COLUMN preco_com_ibs_cbs INT NOT NULL DEFAULT 0" } },
-        { 13, L"Preço com IBS e CBS nos itens da nota fiscal",
-            "ALTER TABLE nota_fiscal_item ADD COLUMN preco_final DOUBLE",
-            { "ALTER TABLE nota_fiscal_item ADD COLUMN preco_final DOUBLE NULL" } },
-        // Endereco e certificado do MockNFe, para testar a emissao sem a Sefaz (ver ClassSefaz).
-        { 14, L"Simulador da Sefaz, nas empresas",
-            "ALTER TABLE empresa ADD COLUMN simulador VARCHAR(100);"
-            "ALTER TABLE empresa ADD COLUMN simulador_certificado BLOB",
-            { "ALTER TABLE empresa ADD COLUMN simulador VARCHAR(100) NULL, ADD COLUMN simulador_certificado BLOB NULL" } },
-        { 15, L"Logotipo do DANFE e envio de e-mail, nas empresas",
-            "ALTER TABLE empresa ADD COLUMN logotipo BLOB;"
-            "ALTER TABLE empresa ADD COLUMN email_servidor VARCHAR(100);"
-            "ALTER TABLE empresa ADD COLUMN email_seguranca VARCHAR(1);" // S STARTTLS, T SSL/TLS
-            "ALTER TABLE empresa ADD COLUMN email_porta INT;"
-            "ALTER TABLE empresa ADD COLUMN email_usuario VARCHAR(150);"
-            "ALTER TABLE empresa ADD COLUMN email_senha VARCHAR(1000);" // criptografada por Cifrar()
-            "ALTER TABLE empresa ADD COLUMN email_remetente VARCHAR(150);"
-            "ALTER TABLE empresa ADD COLUMN email_nome VARCHAR(100);"
-            "ALTER TABLE empresa ADD COLUMN email_copia VARCHAR(255);"
-            "ALTER TABLE empresa ADD COLUMN email_final TEXT",
-            { "ALTER TABLE empresa ADD COLUMN logotipo MEDIUMBLOB NULL, ADD COLUMN email_servidor VARCHAR(100) NULL, "
-                "ADD COLUMN email_seguranca VARCHAR(1) NULL, ADD COLUMN email_porta INT NULL, ADD COLUMN email_usuario VARCHAR(150) NULL, "
-                "ADD COLUMN email_senha VARCHAR(1000) NULL, ADD COLUMN email_remetente VARCHAR(150) NULL, ADD COLUMN email_nome VARCHAR(100) NULL, "
-                "ADD COLUMN email_copia VARCHAR(255) NULL, ADD COLUMN email_final TEXT NULL" } },
-        { 16, L"Nota de origem, nos itens da nota",
-            "ALTER TABLE nota_fiscal_item ADD COLUMN ref_chave VARCHAR(44);"
-            "ALTER TABLE nota_fiscal_item ADD COLUMN ref_item INT",
-            { "ALTER TABLE nota_fiscal_item ADD COLUMN ref_chave VARCHAR(44) NULL, ADD COLUMN ref_item INT NULL" } },
-        { 17, L"Emissão da NFC-e e contingência offline",
-            "ALTER TABLE empresa ADD COLUMN bobina INT;" // largura do papel, em mm
-            "UPDATE empresa SET bobina = 80;"
-            "ALTER TABLE nota_fiscal ADD COLUMN forma_emissao INT;" // tpEmis: 1 normal, 9 contingencia offline; nulo ate emitir
-            "ALTER TABLE nota_fiscal ADD COLUMN ts_contingencia DATETIME;" // a emissao dela, no fuso do estado
-            "ALTER TABLE nota_fiscal ADD COLUMN motivo_contingencia VARCHAR(255);"
-            "ALTER TABLE nota_fiscal ADD COLUMN id_substituta INT;" // nota_fiscal.id: a em contingencia, no lugar desta, que ficou sem resposta
-            "CREATE INDEX nota_fiscal_id_substituta ON nota_fiscal(id_substituta)",
-            { "ALTER TABLE empresa ADD COLUMN bobina INT NULL",
-                "UPDATE empresa SET bobina = 80",
-                "ALTER TABLE nota_fiscal ADD COLUMN forma_emissao INT NULL, ADD COLUMN ts_contingencia DATETIME NULL, "
-                "ADD COLUMN motivo_contingencia VARCHAR(255) NULL, ADD COLUMN id_substituta INT NULL, "
-                "ADD INDEX nota_fiscal_id_substituta(id_substituta)" } },
-        // As notas que outros emitiram para a empresa (ver ClassManifesto).
-        { 18, L"Manifesto do destinatário e distribuição de DF-e",
-            "CREATE TABLE manifesto(" // uma linha por nota recebida
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_empresa INT NOT NULL," // empresa.id_pessoa
-            "    ambiente INT NOT NULL," // tpAmb
-            "    chave VARCHAR(44) NOT NULL,"
-            "    nsu BIGINT," // do ultimo documento da nota na distribuicao
-            "    papel VARCHAR(1) NOT NULL," // D destinatario, T transportador, O outro autorizado a ver
-            "    situacao VARCHAR(1) NOT NULL," // na Sefaz: A autorizada, C cancelada, D denegada
-            "    manifestacao VARCHAR(6) NOT NULL DEFAULT '0'," // tpEvento da ultima registrada; 0 sem nenhuma
-            "    ts_manifestacao DATETIME,"
-            "    tem_xml INT NOT NULL DEFAULT 0," // o completo, na coluna xml
-            "    ts_download DATETIME," // quando ele chegou
-            "    cpf_cnpj VARCHAR(14)," // do emitente, como o nome e a ie
-            "    nome VARCHAR(100),"
-            "    ie VARCHAR(20),"
-            "    tipo_nf INT," // tpNF, do ponto de vista do emitente: 0 entrada, 1 saida
-            "    modelo VARCHAR(2),"
-            "    serie INT,"
-            "    numero INT,"
-            "    data_emissao DATE,"
-            "    valor DOUBLE," // vNF
-            "    protocolo VARCHAR(20),"
-            "    ts_autorizacao DATETIME,"
-            "    xml BLOB," // o nfeProc, byte por byte como a Sefaz mandou, para a entrada de compras
-            "    xml_resumo BLOB," // o resNFe, que vem antes da manifestacao
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX manifesto_id_empresa ON manifesto(id_empresa);"
-            "CREATE INDEX manifesto_chave ON manifesto(chave);"
-            "CREATE TABLE manifesto_evento(" // manifestacoes, cancelamentos e cartas de correcao
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_manifesto INT," // nulo se a nota nao esta no manifesto, como a que a empresa emitiu
-            "    id_empresa INT NOT NULL,"
-            "    ambiente INT NOT NULL,"
-            "    chave VARCHAR(44) NOT NULL,"
-            "    nsu BIGINT," // nulo no que foi enviado pelo ERP
-            "    tipo VARCHAR(6) NOT NULL," // tpEvento
-            "    sequencia INT NOT NULL,"
-            "    descricao VARCHAR(100),"
-            "    ts_evento DATETIME,"
-            "    texto TEXT," // a justificativa ou a correcao
-            "    protocolo VARCHAR(20),"
-            "    cstat INT," // nulo no enviado que ficou sem resposta
-            "    motivo VARCHAR(255),"
-            "    xml BLOB,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX manifesto_evento_id_manifesto ON manifesto_evento(id_manifesto);"
-            "CREATE INDEX manifesto_evento_chave ON manifesto_evento(chave);"
-            "CREATE TABLE manifesto_nsu(" // ate onde a distribuicao foi lida
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_empresa INT NOT NULL,"
-            "    ambiente INT NOT NULL,"
-            "    servidor VARCHAR(100) NOT NULL DEFAULT ''," // endereco do simulador; vazio na Sefaz
-            "    ult_nsu BIGINT NOT NULL DEFAULT 0,"
-            "    max_nsu BIGINT NOT NULL DEFAULT 0,"
-            "    ts_consulta DATETIME,"
-            "    ts_liberada DATETIME," // antes dela, a Sefaz recusa outra consulta
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX manifesto_nsu_id_empresa ON manifesto_nsu(id_empresa)",
-            {
                 "CREATE TABLE IF NOT EXISTS manifesto("
                 "    id INT AUTO_INCREMENT PRIMARY KEY,"
                 "    id_empresa INT NOT NULL,"
@@ -2343,113 +2535,6 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    ts_delete DATETIME NULL,"
                 "    INDEX manifesto_nsu_id_empresa(id_empresa)"
                 ") DEFAULT CHARSET = utf8mb4",
-            } },
-        // As contas a pagar e a receber, o caixa e os bancos vao ficar em uma tabela so, movimento_financeiro.
-        { 19, L"Cadastros de apoio do financeiro",
-            "CREATE TABLE banco("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    codigo VARCHAR(3) NOT NULL," // numero de compensacao
-            "    ispb VARCHAR(8),"
-            "    nome VARCHAR(150) NOT NULL,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE TABLE conta_corrente("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    nome VARCHAR(60) NOT NULL,"
-            "    tipo CHAR(1) NOT NULL," // B banco, C caixa, T transitoria
-            "    id_banco INT," // so no tipo B, como os outros dados da conta
-            "    agencia VARCHAR(10),"
-            "    agencia_digito VARCHAR(2),"
-            "    conta VARCHAR(20),"
-            "    conta_digito VARCHAR(2),"
-            "    limite DOUBLE,"
-            "    ativo INT NOT NULL DEFAULT 1,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE TABLE conta_corrente_empresa("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_conta_corrente INT NOT NULL,"
-            "    id_empresa INT NOT NULL," // empresa.id_pessoa. Conta sem nenhuma linha serve a todas
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX conta_corrente_empresa_id_conta_corrente ON conta_corrente_empresa(id_conta_corrente);"
-            "CREATE TABLE forma_pagamento("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    nome VARCHAR(60) NOT NULL,"
-            "    forma CHAR(2) NOT NULL," // tPag da NF-e
-            "    id_conta_corrente INT," // a sugerida na baixa
-            "    dias_credito INT NOT NULL DEFAULT 0,"
-            "    ativo INT NOT NULL DEFAULT 1,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE TABLE carteira_cobranca("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    nome VARCHAR(60) NOT NULL,"
-            "    compoe_caixa INT NOT NULL DEFAULT 1," // 0 = o que e pago nela nao entra no saldo da conta
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE TABLE plano_contas("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_pai INT," // plano_contas.id
-            "    numero VARCHAR(6) NOT NULL," // dentro da conta acima
-            "    codigo VARCHAR(40) NOT NULL," // completo, como 5.1.02.004
-            "    nome VARCHAR(100) NOT NULL,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX plano_contas_id_pai ON plano_contas(id_pai);"
-            "CREATE TABLE centro_custo("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    nome VARCHAR(60) NOT NULL,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE TABLE feriado("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    data DATE NOT NULL,"
-            "    nome VARCHAR(60) NOT NULL,"
-            "    todo_ano INT NOT NULL DEFAULT 0," // 1 = vale o dia e o mes, em qualquer ano
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ")",
-            {
                 "CREATE TABLE IF NOT EXISTS banco("
                 "    id INT AUTO_INCREMENT PRIMARY KEY,"
                 "    codigo VARCHAR(3) NOT NULL,"
@@ -2473,6 +2558,7 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    conta_digito VARCHAR(2) NULL,"
                 "    limite DOUBLE NULL,"
                 "    ativo INT NOT NULL DEFAULT 1,"
+                "    fechada_ate DATE NULL,"
                 "    u_insert INT NULL,"
                 "    ts_insert DATETIME NULL,"
                 "    u_edit INT NULL,"
@@ -2523,6 +2609,8 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    numero VARCHAR(6) NOT NULL,"
                 "    codigo VARCHAR(40) NOT NULL,"
                 "    nome VARCHAR(100) NOT NULL,"
+                "    uso_baixa VARCHAR(2) NULL,"
+                "    resultado INT NOT NULL DEFAULT 1,"
                 "    u_insert INT NULL,"
                 "    ts_insert DATETIME NULL,"
                 "    u_edit INT NULL,"
@@ -2553,78 +2641,6 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    u_delete INT NULL,"
                 "    ts_delete DATETIME NULL"
                 ") DEFAULT CHARSET = utf8mb4",
-                "START TRANSACTION",
-            },
-            DadosFinanceiro },
-        // Contas a pagar e a receber. O caixa e os bancos vao usar a mesma tabela.
-        { 20, L"Contas a pagar e a receber",
-            "CREATE TABLE movimento_financeiro("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    tipo CHAR(1) NOT NULL," // P pagar, R receber, A avulso, T transferencia, I saldo inicial, J juros, D desconto, F tarifa
-            "    valor DOUBLE NOT NULL," // a saida e negativa
-            "    data_emissao DATE,"
-            "    data_vencimento DATE,"
-            "    data_prevista DATE," // o vencimento, no proximo dia util
-            "    data_pagto DATE," // vazia = em aberto. Preenchida, e o dia em que entra no saldo
-            "    data_conciliacao DATE," // dia em que apareceu no extrato do banco
-            "    parcela INT NOT NULL DEFAULT 1,"
-            "    parcelas INT NOT NULL DEFAULT 1,"
-            "    id_primeira_parcela INT," // liga as parcelas lancadas juntas; a primeira aponta para ela mesma
-            "    id_empresa INT NOT NULL," // empresa.id_pessoa
-            "    id_pessoa INT,"
-            "    id_conta_corrente INT," // obrigatoria so com data_pagto
-            "    id_forma_pagamento INT,"
-            "    id_carteira INT,"
-            "    id_plano_contas INT,"
-            "    id_centro_custo INT,"
-            "    documento VARCHAR(40),"
-            "    documento_pagto VARCHAR(40),"
-            "    historico VARCHAR(255),"
-            "    historico_pagto VARCHAR(255),"
-            "    id_titulo INT," // dos juros, do desconto e da tarifa
-            "    id_parcial INT," // titulo que foi baixado em parte
-            "    id_transferencia INT," // na entrada de uma transferencia, o id da saida dela
-            "    id_nota_fiscal INT,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX movimento_financeiro_data_vencimento ON movimento_financeiro(data_vencimento);"
-            "CREATE INDEX movimento_financeiro_data_pagto ON movimento_financeiro(data_pagto);"
-            "CREATE INDEX movimento_financeiro_id_pessoa ON movimento_financeiro(id_pessoa);"
-            "CREATE INDEX movimento_financeiro_id_conta_corrente ON movimento_financeiro(id_conta_corrente);"
-            "CREATE INDEX movimento_financeiro_id_primeira_parcela ON movimento_financeiro(id_primeira_parcela);"
-            "CREATE TABLE movimento_financeiro_rateio("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_movimento_financeiro INT NOT NULL,"
-            "    id_plano_contas INT," // vazio = o do titulo, e o centro tambem
-            "    id_centro_custo INT,"
-            "    percentual DOUBLE NOT NULL,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX movimento_financeiro_rateio_id_movimento_financeiro ON movimento_financeiro_rateio(id_movimento_financeiro);"
-            "CREATE TABLE movimento_financeiro_ocorrencia("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_movimento_financeiro INT NOT NULL,"
-            "    data DATE NOT NULL,"
-            "    texto TEXT NOT NULL,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX movimento_financeiro_ocorrencia_id_movimento_financeiro ON movimento_financeiro_ocorrencia(id_movimento_financeiro)",
-            {
                 "CREATE TABLE IF NOT EXISTS movimento_financeiro("
                 "    id INT AUTO_INCREMENT PRIMARY KEY,"
                 "    tipo CHAR(1) NOT NULL,"
@@ -2651,7 +2667,9 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    id_titulo INT NULL,"
                 "    id_parcial INT NULL,"
                 "    id_transferencia INT NULL,"
+                "    id_conta_destino INT NULL,"
                 "    id_nota_fiscal INT NULL,"
+                "    id_extrato_bancario INT NULL,"
                 "    u_insert INT NULL,"
                 "    ts_insert DATETIME NULL,"
                 "    u_edit INT NULL,"
@@ -2662,7 +2680,11 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    INDEX movimento_financeiro_data_pagto(data_pagto),"
                 "    INDEX movimento_financeiro_id_pessoa(id_pessoa),"
                 "    INDEX movimento_financeiro_id_conta_corrente(id_conta_corrente),"
-                "    INDEX movimento_financeiro_id_primeira_parcela(id_primeira_parcela)"
+                "    INDEX movimento_financeiro_id_primeira_parcela(id_primeira_parcela),"
+                "    INDEX movimento_financeiro_id_parcial(id_parcial),"
+                "    INDEX movimento_financeiro_id_titulo(id_titulo),"
+                "    INDEX movimento_financeiro_id_transferencia(id_transferencia),"
+                "    INDEX movimento_financeiro_id_extrato_bancario(id_extrato_bancario)"
                 ") DEFAULT CHARSET = utf8mb4",
                 "CREATE TABLE IF NOT EXISTS movimento_financeiro_rateio("
                 "    id INT AUTO_INCREMENT PRIMARY KEY,"
@@ -2691,81 +2713,6 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    ts_delete DATETIME NULL,"
                 "    INDEX movimento_financeiro_ocorrencia_id_movimento_financeiro(id_movimento_financeiro)"
                 ") DEFAULT CHARSET = utf8mb4",
-            } },
-        // Os indices sao das partes de uma conta, e dos juros, descontos e tarifas de um pagamento.
-        { 21, L"Baixa das contas a pagar e a receber",
-            "ALTER TABLE plano_contas ADD COLUMN uso_baixa VARCHAR(2);" // JP, JR, DC, DO ou TF: ver ClassFinanceiro::IncluirAjuste()
-            "UPDATE plano_contas SET uso_baixa = 'JP' WHERE u_delete IS NULL AND codigo = '5.1.04.002';"
-            "UPDATE plano_contas SET uso_baixa = 'JR' WHERE u_delete IS NULL AND codigo = '5.1.05.001';"
-            "UPDATE plano_contas SET uso_baixa = 'DC' WHERE u_delete IS NULL AND codigo = '5.1.04.005';"
-            "UPDATE plano_contas SET uso_baixa = 'DO' WHERE u_delete IS NULL AND codigo = '5.1.05.002';"
-            "UPDATE plano_contas SET uso_baixa = 'TF' WHERE u_delete IS NULL AND codigo = '5.1.04.003';"
-            "CREATE INDEX movimento_financeiro_id_parcial ON movimento_financeiro(id_parcial);"
-            "CREATE INDEX movimento_financeiro_id_titulo ON movimento_financeiro(id_titulo)",
-            { "ALTER TABLE plano_contas ADD COLUMN uso_baixa VARCHAR(2) NULL",
-                "UPDATE plano_contas SET uso_baixa = 'JP' WHERE u_delete IS NULL AND codigo = '5.1.04.002'",
-                "UPDATE plano_contas SET uso_baixa = 'JR' WHERE u_delete IS NULL AND codigo = '5.1.05.001'",
-                "UPDATE plano_contas SET uso_baixa = 'DC' WHERE u_delete IS NULL AND codigo = '5.1.04.005'",
-                "UPDATE plano_contas SET uso_baixa = 'DO' WHERE u_delete IS NULL AND codigo = '5.1.05.002'",
-                "UPDATE plano_contas SET uso_baixa = 'TF' WHERE u_delete IS NULL AND codigo = '5.1.04.003'",
-                "ALTER TABLE movimento_financeiro ADD INDEX movimento_financeiro_id_parcial(id_parcial), "
-                "ADD INDEX movimento_financeiro_id_titulo(id_titulo)" } },
-        { 22, L"Caixa e bancos",
-            "ALTER TABLE movimento_financeiro ADD COLUMN id_conta_destino INT;" // so na saida de uma transferencia
-            "CREATE INDEX movimento_financeiro_id_transferencia ON movimento_financeiro(id_transferencia)",
-            { "ALTER TABLE movimento_financeiro ADD COLUMN id_conta_destino INT NULL, "
-                "ADD INDEX movimento_financeiro_id_transferencia(id_transferencia)" } },
-        { 23, L"Conciliação bancária",
-            "CREATE TABLE extrato_bancario("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_conta_corrente INT NOT NULL,"
-            "    data DATE NOT NULL,"
-            "    valor DOUBLE NOT NULL," // a saida e negativa
-            "    historico VARCHAR(255),"
-            "    documento VARCHAR(40),"
-            "    codigo VARCHAR(100)," // o da linha no banco (FITID)
-            "    ignorada INT NOT NULL DEFAULT 0,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX extrato_bancario_id_conta_corrente ON extrato_bancario(id_conta_corrente);"
-            "CREATE TABLE extrato_saldo("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_conta_corrente INT NOT NULL,"
-            "    data DATE NOT NULL,"
-            "    valor DOUBLE NOT NULL," // o que o banco informou, no fim do dia
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX extrato_saldo_id_conta_corrente ON extrato_saldo(id_conta_corrente);"
-            "CREATE TABLE extrato_classificacao("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    texto VARCHAR(100) NOT NULL," // pedaco do historico
-            "    ignorar INT NOT NULL DEFAULT 0,"
-            "    id_plano_contas INT,"
-            "    id_centro_custo INT,"
-            "    id_forma_pagamento INT,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "ALTER TABLE movimento_financeiro ADD COLUMN id_extrato_bancario INT;" // linha do extrato que confirmou o lancamento
-            "CREATE INDEX movimento_financeiro_id_extrato_bancario ON movimento_financeiro(id_extrato_bancario);"
-            "ALTER TABLE conta_corrente ADD COLUMN fechada_ate DATE;" // ver ClassConciliacao
-            "INSERT INTO extrato_classificacao(texto, id_plano_contas) SELECT 'TARIFA', MIN(id) FROM plano_contas WHERE u_delete IS NULL AND codigo = '5.1.04.003';"
-            "INSERT INTO extrato_classificacao(texto, ignorar) VALUES('SALDO ANTERIOR', 1), ('SALDO DO DIA', 1)",
-            {
                 "CREATE TABLE IF NOT EXISTS extrato_bancario("
                 "    id INT AUTO_INCREMENT PRIMARY KEY,"
                 "    id_conta_corrente INT NOT NULL,"
@@ -2810,29 +2757,6 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    u_delete INT NULL,"
                 "    ts_delete DATETIME NULL"
                 ") DEFAULT CHARSET = utf8mb4",
-                "ALTER TABLE movimento_financeiro ADD COLUMN id_extrato_bancario INT NULL, "
-                    "ADD INDEX movimento_financeiro_id_extrato_bancario(id_extrato_bancario)",
-                "ALTER TABLE conta_corrente ADD COLUMN fechada_ate DATE NULL",
-                "INSERT INTO extrato_classificacao(texto, id_plano_contas) SELECT 'TARIFA', MIN(id) FROM plano_contas WHERE u_delete IS NULL AND codigo = '5.1.04.003'",
-                "INSERT INTO extrato_classificacao(texto, ignorar) VALUES('SALDO ANTERIOR', 1), ('SALDO DO DIA', 1)"
-            } },
-        { 24, L"Remanejamento e consultas do financeiro",
-            "CREATE TABLE movimento_financeiro_remanejado(" // ver ClassRemanejamento
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_antigo INT NOT NULL," // movimento_financeiro.id
-            "    id_novo INT NOT NULL," // idem, da primeira das contas novas
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX movimento_financeiro_remanejado_id_antigo ON movimento_financeiro_remanejado(id_antigo);"
-            "CREATE INDEX movimento_financeiro_remanejado_id_novo ON movimento_financeiro_remanejado(id_novo);"
-            "ALTER TABLE plano_contas ADD COLUMN resultado INT NOT NULL DEFAULT 1;" // 0 no ativo e no passivo; as de baixo seguem a de cima
-            "UPDATE plano_contas SET resultado = 0 WHERE codigo IN ('1', '2') OR codigo LIKE '1.%' OR codigo LIKE '2.%'",
-            {
                 "CREATE TABLE IF NOT EXISTS movimento_financeiro_remanejado("
                 "    id INT AUTO_INCREMENT PRIMARY KEY,"
                 "    id_antigo INT NOT NULL,"
@@ -2846,9 +2770,10 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    INDEX movimento_financeiro_remanejado_id_antigo(id_antigo),"
                 "    INDEX movimento_financeiro_remanejado_id_novo(id_novo)"
                 ") DEFAULT CHARSET = utf8mb4",
-                "ALTER TABLE plano_contas ADD COLUMN resultado INT NOT NULL DEFAULT 1",
-                "UPDATE plano_contas SET resultado = 0 WHERE codigo IN ('1', '2') OR codigo LIKE '1.%' OR codigo LIKE '2.%'"
-            } },
+                "START TRANSACTION",
+                INSERIR_ADMINISTRADOR + "FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM usuario)",
+            },
+            DadosIniciais },
     };
     return lista;
 }

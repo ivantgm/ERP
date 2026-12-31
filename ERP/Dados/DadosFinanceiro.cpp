@@ -733,6 +733,9 @@ static wxString SqlInserirBancos(void)
 
 static wxString SqlInserirPlanoContas(void)
 {
+    static const std::map<wxString, wxString> USO_BAIXA = { // ver ClassFinanceiro::IncluirAjuste()
+        { "5.1.04.002", "JP" }, { "5.1.05.001", "JR" }, { "5.1.04.005", "DC" }, { "5.1.05.002", "DO" }, { "5.1.04.003", "TF" },
+    };
     wxString valores;
     std::map<wxString, int> ids;
     for (const ItemConta& item : CONTAS) {
@@ -740,10 +743,13 @@ static wxString SqlInserirPlanoContas(void)
         const wxString acima = codigo.BeforeLast('.');
         const int id = static_cast<int>(ids.size()) + 1;
         ids[codigo] = id;
+        const auto uso = USO_BAIXA.find(codigo);
+        const bool resultado = !codigo.StartsWith("1") && !codigo.StartsWith("2"); // nem ativo, nem passivo
         Juntar(valores, wxString::Format("%d, ", id) + (acima.empty() ? wxString("NULL") : wxString::Format("%d", ids.at(acima))) +
-            ", " + Texto(codigo.AfterLast('.')) + ", " + Texto(codigo) + ", " + Texto(item.nome));
+            ", " + Texto(codigo.AfterLast('.')) + ", " + Texto(codigo) + ", " + Texto(item.nome) +
+            ", " + (uso == USO_BAIXA.end() ? wxString("NULL") : Texto(uso->second)) + (resultado ? ", 1" : ", 0"));
     }
-    return "INSERT INTO plano_contas(id, id_pai, numero, codigo, nome) VALUES" + valores;
+    return "INSERT INTO plano_contas(id, id_pai, numero, codigo, nome, uso_baixa, resultado) VALUES" + valores;
 }
 
 // Domingo de Pascoa, pelo calendario gregoriano.
@@ -802,5 +808,7 @@ std::vector<wxString> DadosFinanceiro(void)
             L"('Dinheiro', '01', 1, 0, 1), ('PIX', '20', NULL, 0, 1), ('Cartão de crédito', '03', NULL, 30, 1), "
             L"('Cartão de débito', '04', NULL, 1, 1), ('Boleto', '15', NULL, 1, 1), ('Transferência', '18', NULL, 0, 1), "
             L"('Vale', '99', NULL, 0, 1), ('Permuta', '99', NULL, 0, 1)"),
+        "INSERT INTO extrato_classificacao(texto, id_plano_contas) SELECT 'TARIFA', MIN(id) FROM plano_contas WHERE codigo = '5.1.04.003'",
+        "INSERT INTO extrato_classificacao(texto, ignorar) VALUES('SALDO ANTERIOR', 1), ('SALDO DO DIA', 1)",
     };
 }
