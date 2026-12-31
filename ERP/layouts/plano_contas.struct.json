@@ -66,7 +66,7 @@
         },
         "numero": {
             "caption": "Número",
-            "hint": "Número desta conta dentro da conta acima, como 004. Deixe vazio para usar o próximo.",
+            "hint": "Número desta conta dentro da conta acima, como 004. Em uma conta nova, já vem o próximo quando você escolhe a conta acima. Vazio, o programa usa o próximo.",
             "tipo": "texto",
             "editavel": true,
             "nova_linha": true,

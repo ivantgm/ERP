@@ -16,7 +16,7 @@ O manual já inclui tudo até 29/12/2026: o cadastro de produtos (etapas 1 a 4 e
 - Cadastros > Financeiro, submenu novo, com os cadastros que as contas a pagar e a receber vão usar. As permissões começam desligadas nos grupos que já existem.
   - Bancos, Carteiras de cobrança, Centros de custo, Feriados, Formas de pagamento e Plano de contas já vêm preenchidos, e podem ser alterados.
   - Contas correntes: contas em bancos e caixas, com as empresas que podem usar cada uma. Já vem com o Caixa geral.
-  - Plano de contas: o programa monta o código de cada conta. Com o número vazio, usa o próximo. O botão Árvore mostra as contas em árvore, para escolher uma.
+  - Plano de contas: o programa monta o código de cada conta. Em uma conta nova, o número já vem com o próximo quando a pessoa escolhe a conta acima. Com o número vazio, usa o próximo. O botão Árvore mostra as contas em árvore, para escolher uma.
 - Operações > Financeiro, submenu novo, com Contas a pagar e Contas a receber. As permissões começam desligadas nos grupos que já existem.
   - Com mais de uma parcela, o programa mostra os vencimentos e os valores para conferir antes de gravar. Cada parcela vira uma conta. Ao excluir uma, dá para excluir todas as que estão em aberto.
   - A aba Rateio divide a conta entre planos de contas e centros de custo, em percentual. A aba Ocorrências guarda anotações.

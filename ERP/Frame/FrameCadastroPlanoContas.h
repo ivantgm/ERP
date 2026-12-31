@@ -11,12 +11,16 @@ public:
 
 protected:
     std::unique_ptr<FramePesquisa> CriarPesquisa(void) override;
+    void AoMudarModo(void) override;
     void AntesDeGravar(Json& registro) override;
     void AoGravar(const Json& registro) override;
     void AntesDeExcluir(const Json& registro) override;
     void AntesDeRestaurar(const Json& registro) override;
 
 private:
+    wxString pai_da_tela; // conta acima do registro novo
+
+    void SugerirNumero(void); // o proximo da conta acima, quando a pessoa escolhe uma
     void MostrarArvore(void); // como o Localizar, com as contas em arvore
     void ConferirUso(const Json& registro); // so uma conta tem cada uso na baixa
     // O codigo das que ficam abaixo desta, em todos os niveis, tambem das excluidas, que podem voltar.

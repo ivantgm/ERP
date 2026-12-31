@@ -60,6 +60,36 @@ wxString FrameCadastroPlanoContas::Numerar(const wxString& numero, const wxStrin
     return completo;
 }
 
+void FrameCadastroPlanoContas::AoMudarModo(void)
+{
+    if (GetModo() != Modo::Novo) {
+        return;
+    }
+    pai_da_tela.clear();
+    // O formulario e refeito a cada registro.
+    Formulario()->AoMudar([this](const Json::json_pointer& campo) {
+        if (campo == Json::json_pointer("/pai")) {
+            SugerirNumero();
+        }
+    });
+}
+
+void FrameCadastroPlanoContas::SugerirNumero(void)
+{
+    try {
+        const wxString pai = TextoDoJson(Formulario()->LerCampo(Json::json_pointer("/pai")).at("id"));
+        if (pai == pai_da_tela) {
+            return; // fica o numero que ja esta na tela
+        }
+        // Sem a conta acima, volta a ficar vazio, e o programa numera ao gravar.
+        Formulario()->Preencher(Json::json_pointer("/numero"), pai.empty() ? std::string() : Numerar(wxEmptyString, pai, wxEmptyString).utf8_string());
+        pai_da_tela = pai;
+    }
+    catch (const ERPException& e) {
+        wxMessageBox(e.Mensagem(), "Erro", wxOK | wxICON_ERROR, this);
+    }
+}
+
 void FrameCadastroPlanoContas::AntesDeGravar(Json& registro)
 {
     registro["nome"] = TextoDoJson(registro.at("nome")).Strip(wxString::both).utf8_string();
