@@ -355,6 +355,12 @@
     <ClCompile Include="Class\ClassConciliacao.cpp">
       <Filter>Class</Filter>
     </ClCompile>
+    <ClCompile Include="Class\ClassRemanejamento.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassConsultaFinanceira.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
     <ClCompile Include="Class\ClassOFX.cpp">
       <Filter>Class</Filter>
     </ClCompile>
@@ -368,6 +374,27 @@
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\FrameConciliacao.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameResultadoPlano.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameRemanejar.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameRemanejamento.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FramePosicaoPessoa.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameLancamentos.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameFluxoCaixa.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameConsulta.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\FrameCadastroExtratoClassificacao.cpp">
@@ -604,6 +631,9 @@
       <Filter>Ctrl</Filter>
     </ClInclude>
     <ClInclude Include="Ctrl\DateTextCtrl.h">
+      <Filter>Ctrl</Filter>
+    </ClInclude>
+    <ClInclude Include="Ctrl\EmpresaChoice.h">
       <Filter>Ctrl</Filter>
     </ClInclude>
     <ClInclude Include="Ctrl\DoubleCtrl.h">
@@ -909,6 +939,12 @@
     <ClInclude Include="Class\ClassConciliacao.h">
       <Filter>Class</Filter>
     </ClInclude>
+    <ClInclude Include="Class\ClassRemanejamento.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassConsultaFinanceira.h">
+      <Filter>Class</Filter>
+    </ClInclude>
     <ClInclude Include="Class\ClassOFX.h">
       <Filter>Class</Filter>
     </ClInclude>
@@ -922,6 +958,27 @@
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameConciliacao.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameResultadoPlano.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameRemanejar.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameRemanejamento.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePosicaoPessoa.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameLancamentos.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameFluxoCaixa.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameConsulta.h">
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameEscolherTitulos.h">

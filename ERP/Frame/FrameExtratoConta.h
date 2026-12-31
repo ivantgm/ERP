@@ -25,5 +25,4 @@ private:
     wxStaticText* m_lblResumo;
 
     void MostrarResumo(const wxString& conta, const Periodo& periodo);
-    void Abrir(const wxString& id); // lanca ERPException
 };

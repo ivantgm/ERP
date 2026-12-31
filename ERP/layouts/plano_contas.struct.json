@@ -99,6 +99,18 @@
                 "coluna": "nome"
             }
         },
+        "resultado": {
+            "caption": "Entra no resultado",
+            "hint": "Marque nas receitas, nos custos e nas despesas, para entrarem na consulta Resultado por plano de contas. Vale o da conta do primeiro nível: as que ficam abaixo dela seguem o mesmo.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "valor_inicial": true,
+            "na_pesquisa": false,
+            "nova_linha": true,
+            "banco": {
+                "coluna": "resultado"
+            }
+        },
         "uso_baixa": {
             "caption": "Usar na baixa para",
             "hint": "Ao pagar ou receber uma conta, o programa lança aqui os juros, os descontos ou as tarifas dela. Só uma conta do plano pode ter cada uso. Deixe vazio nas outras.",

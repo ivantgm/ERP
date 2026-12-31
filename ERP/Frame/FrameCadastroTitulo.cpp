@@ -3,6 +3,7 @@
 #include "FrameBaixa.h"
 #include "FrameBaixasConta.h"
 #include "FrameParcelas.h"
+#include "FrameRemanejamento.h"
 
 FrameCadastroTitulo::FrameCadastroTitulo(wxWindow* parent, const wxString& layout, const char* tipo, std::shared_ptr<ClassDatabase> database)
     : FrameCadastroMovimento(parent, layout, database), tipo(tipo)
@@ -12,6 +13,7 @@ FrameCadastroTitulo::FrameCadastroTitulo(wxWindow* parent, const wxString& layou
         m_btnBaixar->Hide();
     }
     AdicionarBotao("&Baixas...", wxART_LIST_VIEW, [this] { MostrarBaixas(); });
+    AdicionarBotao("Remane&jamento...", wxART_REDO, [this] { MostrarRemanejamento(); });
     SetSize(FromDIP(wxSize(960, 700)));
     CentreOnParent();
 }
@@ -60,6 +62,15 @@ void FrameCadastroTitulo::MostrarBaixas(void)
     frame.ShowModal();
     if (frame.Estornou()) {
         Abrir(financeiro.Vigente(id));
+    }
+}
+
+void FrameCadastroTitulo::MostrarRemanejamento(void)
+{
+    FrameRemanejamento frame(this, Database(), Texto(Registro(), "/id"));
+    frame.ShowModal();
+    if (frame.Desfez()) { // a conta da tela foi excluida
+        Abrir(frame.Antiga());
     }
 }
 

@@ -32,4 +32,5 @@ private:
     void Parcelar(Json& registro);
     void Baixar(void);
     void MostrarBaixas(void);
+    void MostrarRemanejamento(void);
 };

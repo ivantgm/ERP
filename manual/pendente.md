@@ -38,6 +38,12 @@ O manual já inclui tudo até 29/12/2026: o cadastro de produtos (etapas 1 a 4 e
   - Regras do extrato: um pedaço do histórico, como TARIFA, diz o plano de contas do lançamento, ou que a linha deve ser ignorada.
   - Sem o arquivo, Conciliar sem o extrato marca o que apareceu no banco. Desfazer volta atrás.
   - Fechar até esta data confere o saldo do banco e trava os lançamentos até esse dia.
+- Operações > Financeiro > Fluxo de caixa previsto, Posição por pessoa e Resultado por plano de contas, telas novas. As permissões começam desligadas nos grupos que já existem. Em todas, Ver lançamentos mostra o que forma cada linha.
+  - Fluxo de caixa previsto: o saldo de hoje e o que há para receber e pagar, por dia, semana ou mês, com aviso do dia em que o saldo fica negativo.
+  - Posição por pessoa: o que está em aberto, vencido e a vencer, e o que foi recebido e pago no período.
+  - Resultado por plano de contas: receitas, custos e despesas, pela data da baixa ou da emissão, com o rateio.
+  - Plano de contas: o campo Entra no resultado. Já vem preenchido.
+- Pagar contas e Receber contas: o botão Remanejar troca as contas escolhidas por outras, com novos vencimentos, acréscimo ou desconto. Ver remanejamento mostra as antigas e as novas, e permite desfazer enquanto nenhuma nova foi paga. A permissão de remanejar começa desligada nos grupos que já existem.
 - Usuários e grupos de usuários: o botão direito na árvore de permissões tem as opções Desabilitar Tudo e Inverter. No usuário, só mudam os itens modificáveis.
 
 ## Imagens

@@ -23,8 +23,9 @@ private:
     void SugerirNumero(void); // o proximo da conta acima, quando a pessoa escolhe uma
     void MostrarArvore(void); // como o Localizar, com as contas em arvore
     void ConferirUso(const Json& registro); // so uma conta tem cada uso na baixa
-    // O codigo das que ficam abaixo desta, em todos os niveis, tambem das excluidas, que podem voltar.
-    void AcertarAbaixo(const wxString& id, const wxString& codigo);
+    // O codigo e o "entra no resultado" das que ficam abaixo desta, em todos os niveis, tambem das excluidas, que podem voltar.
+    void AcertarAbaixo(const wxString& id, const wxString& codigo, bool resultado);
+    bool EntraNoResultado(const wxString& id); // o da conta
     // Codigo da conta, ou vazio se ela nao existir ou estiver excluida.
     wxString CodigoDe(const wxString& id);
     // O numero com os zeros das outras contas que ficam em "pai" ou, vazio, o proximo delas.

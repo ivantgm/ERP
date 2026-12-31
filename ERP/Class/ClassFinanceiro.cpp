@@ -390,7 +390,6 @@ void ClassFinanceiro::Baixar(const Baixa& baixa, const std::function<void(const 
     transacao.Confirmar();
 }
 
-// A conta do plano marcada para isto, se nao tiver outras abaixo. Vazio se nao houver.
 wxString ClassFinanceiro::PlanoDoAjuste(const char* uso) const
 {
     const DataSet dados = database.Execute("SELECT id FROM plano_contas WHERE u_delete IS NULL AND uso_baixa = " + database.Escapar(uso) +
@@ -642,6 +641,16 @@ void ClassFinanceiro::AcertarLancamento(const wxString& id)
     database.Execute(nova ? "INSERT INTO movimento_financeiro(tipo, id_transferencia, " + nomes + "u_insert, ts_insert) VALUES('T', " + chave + ", " +
         valores + SqlUsuario() + ", " + database.SqlAgora() + ")" :
         "UPDATE movimento_financeiro SET " + mudancas + "u_edit = " + SqlUsuario() + ", ts_edit = " + database.SqlAgora() + entrada);
+}
+
+wxString ClassFinanceiro::SqlTipo(const wxString& apelido) const
+{
+    wxString sql = "CASE " + apelido + ".tipo ";
+    for (const auto& tipo : std::vector<std::pair<wxString, wxString>>{ { "P", "Pagamento" }, { "R", "Recebimento" }, { "A", L"Lançamento" },
+        { "T", L"Transferência" }, { "I", "Saldo inicial" }, { "J", "Juros" }, { "D", "Desconto" }, { "F", "Tarifa" } }) {
+        sql += "WHEN '" + tipo.first + "' THEN " + database.Escapar(tipo.second) + " ";
+    }
+    return sql + "END";
 }
 
 wxString ClassFinanceiro::SqlDoSaldo(const wxString& apelido, const wxString& conta)

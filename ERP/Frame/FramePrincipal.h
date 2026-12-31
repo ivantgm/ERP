@@ -66,6 +66,9 @@ private:
     void OnExtratoContas(wxCommandEvent& event);
     void OnConciliacao(wxCommandEvent& event);
     void OnRegrasExtrato(wxCommandEvent& event);
+    void OnFluxoCaixa(wxCommandEvent& event);
+    void OnPosicaoPessoa(wxCommandEvent& event);
+    void OnResultadoPlano(wxCommandEvent& event);
     void OnLancamentosAvulsos(wxCommandEvent& event);
     void OnTransferenciasContas(wxCommandEvent& event);
     void OnManifesto(wxCommandEvent& event);

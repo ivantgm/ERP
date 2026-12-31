@@ -1,12 +1,7 @@
 ﻿#include "FrameExtratoConta.h"
-#include "ClassUsuario.h"
-#include "FrameCadastroContaCorrente.h"
-#include "FrameCadastroContaPagar.h"
-#include "FrameCadastroContaReceber.h"
-#include "FrameCadastroLancamentoAvulso.h"
-#include "FrameCadastroTransferenciaConta.h"
+#include "ClassConsultaFinanceira.h"
+#include "FrameLancamentos.h"
 #include "Util.h"
-#include <wx/tokenzr.h>
 
 FrameExtratoConta::FrameExtratoConta(wxWindow* parent, std::shared_ptr<ClassDatabase> database)
     : FramePesquisa(parent, "lancamento_avulso", database), financeiro(*database)
@@ -64,12 +59,7 @@ DataSet FrameExtratoConta::Buscar(const wxString& texto, int pular, int quantida
     const wxString id = contas[m_choConta->GetSelection()], conta = Database()->Escapar(id);
 
     // Na transferencia, "quem" e a outra conta.
-    wxString lancamentos = "SELECT m.id AS id, m.data_pagto AS data, CASE m.tipo ";
-    for (const auto& tipo : std::vector<std::pair<wxString, wxString>>{ { "P", "Pagamento" }, { "R", "Recebimento" }, { "A", L"Lançamento" },
-        { "T", L"Transferência" }, { "I", "Saldo inicial" }, { "J", "Juros" }, { "D", "Desconto" }, { "F", "Tarifa" } }) {
-        lancamentos += "WHEN '" + tipo.first + "' THEN " + Database()->Escapar(tipo.second) + " ";
-    }
-    lancamentos += "END AS tipo, COALESCE(c.nome, p.nome) AS quem, COALESCE(NULLIF(m.historico_pagto, ''), m.historico) AS historico, "
+    wxString lancamentos = "SELECT m.id AS id, m.data_pagto AS data, " + financeiro.SqlTipo("m") + " AS tipo, COALESCE(c.nome, p.nome) AS quem, COALESCE(NULLIF(m.historico_pagto, ''), m.historico) AS historico, "
         "COALESCE(NULLIF(m.documento_pagto, ''), m.documento) AS documento, f.nome AS forma, m.valor AS valor, " + ClassFinanceiro::SqlPosicao("m") +
         " AS posicao FROM movimento_financeiro m LEFT JOIN pessoa p ON p.id = m.id_pessoa LEFT JOIN forma_pagamento f ON f.id = m.id_forma_pagamento "
         "LEFT JOIN movimento_financeiro s ON s.id = m.id_transferencia "
@@ -82,22 +72,7 @@ DataSet FrameExtratoConta::Buscar(const wxString& texto, int pular, int quantida
         lancamentos += " AND m.data_pagto <= " + Database()->Escapar(periodo.ate);
     }
 
-    wxString filtro;
-    for (const wxString& palavra : wxStringTokenize(SemAcentos(texto))) {
-        wxString condicao;
-        for (const char* coluna : { "id", "data", "tipo", "quem", "historico", "documento", "forma" }) {
-            const wxString procurada = wxString(coluna) == "data" ? DateTextCtrl::TextoParaBusca(palavra) : palavra;
-            condicao += (condicao.empty() ? "" : " OR ") + Database()->SqlSemAcentos(wxString("r.") + coluna) + " LIKE " +
-                Database()->Escapar("%" + EscaparLike(procurada) + "%") + " ESCAPE '!'";
-        }
-        try {
-            condicao += " OR ROUND(ABS(r.valor), 2) = " + ClassFinanceiro::LerValor(palavra).Texto(2);
-        }
-        catch (const ERPException&) {
-            // Nao e um valor.
-        }
-        filtro += (filtro.empty() ? " WHERE (" : " AND (") + condicao + ")";
-    }
+    const wxString filtro = ClassConsultaFinanceira::SqlProcurar(*Database(), texto, { "id", "data", "tipo", "quem", "historico", "documento", "forma" });
     const wxString pagina = "SELECT * FROM (" + lancamentos + ") r" + filtro + " ORDER BY r.data, r.posicao" +
         wxString::Format(" LIMIT %d OFFSET %d", quantidade, pular);
     const wxString posicao = ClassFinanceiro::SqlPosicao("a");
@@ -129,42 +104,10 @@ void FrameExtratoConta::Escolher(void)
         return;
     }
     try {
-        Abrir(Tabela()->GetCellValue(LinhaAtual(), 0));
+        FrameLancamentos::Abrir(this, Database(), Tabela()->GetCellValue(LinhaAtual(), 0));
         Atualizar();
     }
     catch (const ERPException& e) {
         wxMessageBox(e.Mensagem(), "Erro", wxOK | wxICON_ERROR, this);
-    }
-}
-
-void FrameExtratoConta::Abrir(const wxString& id)
-{
-    // Os juros, o desconto e a tarifa abrem a conta paga, e a entrada de uma transferencia, a saida.
-    const DataSet dados = Database()->Execute("SELECT COALESCE(o.id, m.id), COALESCE(o.tipo, m.tipo), m.id_conta_corrente FROM movimento_financeiro m "
-        "LEFT JOIN movimento_financeiro o ON o.id = COALESCE(m.id_titulo, m.id_transferencia) WHERE m.id = " + Database()->Escapar(id));
-    if (dados.linhas.empty()) {
-        throw ERPException(L"Este lançamento não existe mais.");
-    }
-    const wxString chave = dados.linhas[0][0], tipo = dados.linhas[0][1];
-    const auto abrir = [&](const char* permissao, const wxString& nome, const std::function<FrameCadastro*(void)>& criar, const wxString& registro) {
-        if (!ClassUsuario(*Database()).Pode(permissao)) {
-            throw ERPException(wxString::Format(L"Seu usuário não tem acesso a %s.", nome));
-        }
-        criar()->ShowModal(registro);
-    };
-    if (tipo == "P") {
-        abrir("contas_pagar", "Contas a pagar", [this] { return new FrameCadastroContaPagar(this, Database()); }, chave);
-    }
-    else if (tipo == "R") {
-        abrir("contas_receber", "Contas a receber", [this] { return new FrameCadastroContaReceber(this, Database()); }, chave);
-    }
-    else if (tipo == "T") {
-        abrir("transferencias_contas", L"Transferências entre contas", [this] { return new FrameCadastroTransferenciaConta(this, Database()); }, chave);
-    }
-    else if (tipo == "I") {
-        abrir("contas_correntes", "Contas correntes", [this] { return new FrameCadastroContaCorrente(this, Database()); }, dados.linhas[0][2]);
-    }
-    else {
-        abrir("lancamentos_avulsos", L"Lançamentos avulsos", [this] { return new FrameCadastroLancamentoAvulso(this, Database()); }, chave);
     }
 }

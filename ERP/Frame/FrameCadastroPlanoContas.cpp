@@ -10,7 +10,7 @@ FrameCadastroPlanoContas::FrameCadastroPlanoContas(wxWindow* parent, std::shared
     : FrameCadastro(parent, "plano_contas", database)
 {
     AdicionarBotao(L"Á&rvore", wxART_LIST_VIEW, [this] { MostrarArvore(); }, true);
-    SetSize(FromDIP(wxSize(680, 340)));
+    SetSize(FromDIP(wxSize(680, 380)));
     CentreOnParent();
 }
 
@@ -33,6 +33,11 @@ wxString FrameCadastroPlanoContas::CodigoDe(const wxString& id)
 {
     const DataSet dados = Database()->Execute("SELECT codigo FROM plano_contas WHERE u_delete IS NULL AND id = " + Database()->Escapar(id));
     return dados.linhas.empty() ? wxString() : dados.linhas[0][0];
+}
+
+bool FrameCadastroPlanoContas::EntraNoResultado(const wxString& id)
+{
+    return !Database()->Execute("SELECT 1 FROM plano_contas WHERE resultado = 1 AND id = " + Database()->Escapar(id)).linhas.empty();
 }
 
 wxString FrameCadastroPlanoContas::Numerar(const wxString& numero, const wxString& pai, const wxString& id)
@@ -83,6 +88,9 @@ void FrameCadastroPlanoContas::SugerirNumero(void)
         }
         // Sem a conta acima, volta a ficar vazio, e o programa numera ao gravar.
         Formulario()->Preencher(Json::json_pointer("/numero"), pai.empty() ? std::string() : Numerar(wxEmptyString, pai, wxEmptyString).utf8_string());
+        if (!pai.empty()) {
+            Formulario()->Preencher(Json::json_pointer("/resultado"), EntraNoResultado(pai));
+        }
         pai_da_tela = pai;
     }
     catch (const ERPException& e) {
@@ -116,6 +124,7 @@ void FrameCadastroPlanoContas::AntesDeGravar(Json& registro)
             throw CampoException(L"A conta acima foi excluída. Escolha outra.", "/pai");
         }
         codigo += ".";
+        registro["resultado"] = EntraNoResultado(pai);
     }
     ConferirUso(registro);
     const wxString completo = Numerar(numero, pai, id);
@@ -143,12 +152,12 @@ void FrameCadastroPlanoContas::ConferirUso(const Json& registro)
 
 void FrameCadastroPlanoContas::AoGravar(const Json& registro)
 {
-    if (GetModo() == Modo::Edicao && registro.at("codigo") != Registro().at("codigo")) {
-        AcertarAbaixo(TextoDoJson(registro.at("id")), TextoDoJson(registro.at("codigo")));
+    if (GetModo() == Modo::Edicao && (registro.at("codigo") != Registro().at("codigo") || registro.at("resultado") != Registro().at("resultado"))) {
+        AcertarAbaixo(TextoDoJson(registro.at("id")), TextoDoJson(registro.at("codigo")), registro.at("resultado") == true);
     }
 }
 
-void FrameCadastroPlanoContas::AcertarAbaixo(const wxString& id, const wxString& codigo)
+void FrameCadastroPlanoContas::AcertarAbaixo(const wxString& id, const wxString& codigo, bool resultado)
 {
     for (const auto& linha : Database()->Execute("SELECT id, numero FROM plano_contas WHERE id_pai = " + Database()->Escapar(id)).linhas) {
         const wxString novo = codigo + "." + linha[1];
@@ -156,8 +165,8 @@ void FrameCadastroPlanoContas::AcertarAbaixo(const wxString& id, const wxString&
             throw CampoException(wxString::Format(L"Com esta mudança, o código \"%s\", de uma conta abaixo desta, passa de 40 caracteres.",
                 novo), "/pai");
         }
-        Database()->Execute("UPDATE plano_contas SET codigo = " + Database()->Escapar(novo) + " WHERE id = " + Database()->Escapar(linha[0]));
-        AcertarAbaixo(linha[0], novo);
+        Database()->Execute("UPDATE plano_contas SET codigo = " + Database()->Escapar(novo) + ", resultado = " + (resultado ? "1" : "0") + " WHERE id = " + Database()->Escapar(linha[0]));
+        AcertarAbaixo(linha[0], novo, resultado);
     }
 }
 

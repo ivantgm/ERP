@@ -2816,6 +2816,39 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "INSERT INTO extrato_classificacao(texto, id_plano_contas) SELECT 'TARIFA', MIN(id) FROM plano_contas WHERE u_delete IS NULL AND codigo = '5.1.04.003'",
                 "INSERT INTO extrato_classificacao(texto, ignorar) VALUES('SALDO ANTERIOR', 1), ('SALDO DO DIA', 1)"
             } },
+        { 24, L"Remanejamento e consultas do financeiro",
+            "CREATE TABLE movimento_financeiro_remanejado(" // ver ClassRemanejamento
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_antigo INT NOT NULL," // movimento_financeiro.id
+            "    id_novo INT NOT NULL," // idem, da primeira das contas novas
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX movimento_financeiro_remanejado_id_antigo ON movimento_financeiro_remanejado(id_antigo);"
+            "CREATE INDEX movimento_financeiro_remanejado_id_novo ON movimento_financeiro_remanejado(id_novo);"
+            "ALTER TABLE plano_contas ADD COLUMN resultado INT NOT NULL DEFAULT 1;" // 0 no ativo e no passivo; as de baixo seguem a de cima
+            "UPDATE plano_contas SET resultado = 0 WHERE codigo IN ('1', '2') OR codigo LIKE '1.%' OR codigo LIKE '2.%'",
+            {
+                "CREATE TABLE IF NOT EXISTS movimento_financeiro_remanejado("
+                "    id INT AUTO_INCREMENT PRIMARY KEY,"
+                "    id_antigo INT NOT NULL,"
+                "    id_novo INT NOT NULL,"
+                "    u_insert INT NULL,"
+                "    ts_insert DATETIME NULL,"
+                "    u_edit INT NULL,"
+                "    ts_edit DATETIME NULL,"
+                "    u_delete INT NULL,"
+                "    ts_delete DATETIME NULL,"
+                "    INDEX movimento_financeiro_remanejado_id_antigo(id_antigo),"
+                "    INDEX movimento_financeiro_remanejado_id_novo(id_novo)"
+                ") DEFAULT CHARSET = utf8mb4",
+                "ALTER TABLE plano_contas ADD COLUMN resultado INT NOT NULL DEFAULT 1",
+                "UPDATE plano_contas SET resultado = 0 WHERE codigo IN ('1', '2') OR codigo LIKE '1.%' OR codigo LIKE '2.%'"
+            } },
     };
     return lista;
 }

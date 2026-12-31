@@ -2,6 +2,7 @@
 #include "ClassEstoque.h"
 #include "ClassConciliacao.h"
 #include "ClassImagem.h"
+#include "ClassRemanejamento.h"
 #include "ClassMenu.h"
 #include "ClassNotaFiscal.h"
 #include "Util.h"
@@ -195,6 +196,7 @@ wxString ClassPovoar::Povoar(void)
     ContasPagarReceber();
     CaixaEBancos();
     ExtratosDoBanco();
+    Remanejamentos();
 
     wxString resumo;
     for (const auto& total : totais) {
@@ -919,6 +921,8 @@ void ClassPovoar::ContasPagarReceber(void)
                 Json item = cadastro.NovoItem(Json::json_pointer("/rateio"));
                 item["centro_custo"]["id"] = Procurar("centro_custo", percentual == 60 ? "1 = 1" : "id > 1");
                 item["percentual"] = percentual;
+                item["plano_contas"]["id"] = Procurar("plano_contas", wxString("codigo LIKE '") + (pagar ? percentual == 60 ? "4" : "5" : "3") +
+                    ".%' AND NOT EXISTS(SELECT 1 FROM plano_contas f WHERE f.id_pai = plano_contas.id AND f.u_delete IS NULL)"); // sem outras abaixo
                 registro["rateio"].push_back(item);
             }
             Json anotacao = cadastro.NovoItem(Json::json_pointer("/ocorrencias"));
@@ -1010,6 +1014,25 @@ void ClassPovoar::ExtratosDoBanco(void)
         registro["texto"] = Livre("extrato_classificacao", "texto", textos[i]).utf8_string();
         registro["plano_contas"]["id"] = Procurar("plano_contas", "codigo = '5.1.04.003'");
         Incluir(regras, "extrato_classificacao", registro);
+    }
+}
+
+// Algumas contas em aberto viram duas, com um acrescimo.
+void ClassPovoar::Remanejamentos(void)
+{
+    ClassRemanejamento remanejamento(database);
+    const DataSet abertas = database.Execute("SELECT id FROM movimento_financeiro WHERE u_delete IS NULL AND data_pagto IS NULL AND parcelas = 1 AND "
+        "id_parcial IS NULL AND tipo IN ('P', 'R') ORDER BY id DESC" + wxString::Format(" LIMIT %d", static_cast<int>(QUANTIDADE)));
+    for (const auto& conta : abertas.linhas) {
+        ClassRemanejamento::Pedido pedido;
+        pedido.ids = { conta[0] };
+        pedido.aberto = remanejamento.Ler(pedido.ids).aberto;
+        pedido.acrescimo = Decimal(5);
+        pedido.historico = L"Trocada por duas depois de um cafezinho";
+        pedido.parcelas = ClassFinanceiro::Dividir(pedido.aberto + pedido.acrescimo, wxString((wxDateTime::Today() + wxDateSpan::Days(15)).FormatISODate()), 2, 0);
+        remanejamento.Remanejar(pedido);
+        Somar("movimento_financeiro", 2);
+        Somar("movimento_financeiro_remanejado");
     }
 }
 

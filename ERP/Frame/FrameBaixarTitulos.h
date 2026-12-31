@@ -4,7 +4,7 @@
 
 // Base das telas que pagam e recebem as contas. E a pesquisa delas, que fica aberta: o botao de baixo,
 // ou o Enter, baixa todas as linhas selecionadas (FrameBaixa), e o Baixas mostra os pagamentos da conta
-// do cursor (FrameBaixasConta).
+// do cursor (FrameBaixasConta). As selecionadas tambem podem ser trocadas por outras (FrameRemanejar).
 class FrameBaixarTitulos : public FramePesquisaTitulo
 {
 protected:
@@ -16,7 +16,11 @@ protected:
 private:
     const bool pagar;
 
+    std::vector<wxString> Escolhidas(void) const;
+    wxString DoCursor(void) const; // lanca ERPException se nao houver
     void MostrarBaixas(void);
+    void Remanejar(void);
+    void MostrarRemanejamento(void);
 };
 
 class FramePagarContas : public FrameBaixarTitulos

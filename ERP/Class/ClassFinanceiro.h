@@ -102,6 +102,10 @@ public:
     // Desfaz a baixa destes pagamentos. O valor volta para o que esta em aberto da mesma conta, se
     // houver, e os juros, o desconto e a tarifa sao excluidos. Lanca ERPException.
     void Estornar(const std::vector<wxString>& ids);
+    // Fica um so registro em aberto da conta deste, com a soma dos que estavam. Chame dentro da transacao.
+    void JuntarPartes(const wxString& id) { Juntar(Raiz(id)); }
+    // A conta do plano marcada para os juros, os descontos ou as tarifas, se nao tiver outras abaixo. Vazia se nao houver.
+    wxString PlanoDoAjuste(const char* uso) const;
     // O registro ou, se um estorno o juntou a outro, esse outro.
     wxString Vigente(const wxString& id) const;
 
@@ -139,6 +143,8 @@ public:
     // O que entra no saldo desta conta: "FROM ... WHERE ...", com este apelido na tabela. Fica de fora o que
     // esta em uma carteira que nao compoe o caixa.
     static wxString SqlDoSaldo(const wxString& apelido, const wxString& conta);
+    // O tipo por extenso, como "Pagamento".
+    wxString SqlTipo(const wxString& apelido) const;
     // Posicao no extrato, para ordenar: o saldo inicial e o primeiro do dia.
     static wxString SqlPosicao(const wxString& apelido) { return "CASE WHEN " + apelido + ".tipo = 'I' THEN 0 ELSE " + apelido + ".id END"; }
 
@@ -156,7 +162,6 @@ private:
     static std::vector<Parte> Repartir(const TituloBaixa& titulo, bool pagar, std::vector<Decimal>& resta);
     void ConferirBaixa(const Baixa& baixa) const;
     void IncluirAjuste(const wxString& pagamento, const char* tipo, const Decimal& valor);
-    wxString PlanoDoAjuste(const char* uso) const;
     wxString Raiz(const wxString& id) const; // a conta de que este registro e uma parte, ou ele mesmo
     void Juntar(const wxString& raiz);
 
