@@ -1,0 +1,252 @@
+{
+    "versao": 1,
+    "caption": "Transferências entre contas",
+    "tipo": "objeto",
+    "ordem": [
+        {
+            "campo": "data_pagto",
+            "decrescente": true
+        },
+        {
+            "campo": "id",
+            "decrescente": true
+        }
+    ],
+    "banco": {
+        "tabela": "movimento_financeiro"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "data_pagto": {
+            "caption": "Data",
+            "hint": "Dia em que o dinheiro passou de uma conta para a outra.",
+            "tipo": "data",
+            "editavel": true,
+            "requerido": true,
+            "valor_inicial": "hoje",
+            "banco": {
+                "coluna": "data_pagto"
+            }
+        },
+        "valor": {
+            "caption": "Valor",
+            "hint": "Quanto passou de uma conta para a outra. A tarifa do banco, se houver, é um lançamento avulso.",
+            "tipo": "decimal",
+            "editavel": true,
+            "requerido": true,
+            "precisao": 2,
+            "banco": {
+                "coluna": "valor"
+            }
+        },
+        "conta_corrente": {
+            "caption": "Sai de",
+            "hint": "Conta do banco ou caixa de onde o dinheiro sai. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "nome": {
+                    "caption": "Sai de",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "banco": {
+                        "coluna": "nome"
+                    },
+                    "na_pesquisa": true
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_conta_corrente",
+                "tabela": "conta_corrente",
+                "chave": "id",
+                "exibir": "nome"
+            },
+            "requerido": true,
+            "nova_linha": true
+        },
+        "conta_destino": {
+            "caption": "Entra em",
+            "hint": "Conta do banco ou caixa em que o dinheiro entra. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "nome": {
+                    "caption": "Entra em",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "banco": {
+                        "coluna": "nome"
+                    },
+                    "na_pesquisa": true
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_conta_destino",
+                "tabela": "conta_corrente",
+                "chave": "id",
+                "exibir": "nome"
+            },
+            "requerido": true
+        },
+        "empresa": {
+            "caption": "Empresa",
+            "hint": "Empresa que usa as duas contas. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "requerido": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id_pessoa"
+                    }
+                },
+                "nome": {
+                    "caption": "Empresa",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "id_pessoa",
+                        "tabela": "pessoa",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_empresa",
+                "tabela": "empresa",
+                "chave": "id_pessoa",
+                "exibir": "id_pessoa"
+            },
+            "nova_linha": true
+        },
+        "forma_pagamento": {
+            "caption": "Forma de pagamento",
+            "hint": "Como o dinheiro passou de uma conta para a outra. Pode ficar vazia. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "nome": {
+                    "caption": "Forma de pagamento",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_forma_pagamento",
+                "tabela": "forma_pagamento",
+                "chave": "id",
+                "exibir": "nome"
+            }
+        },
+        "documento": {
+            "caption": "Documento",
+            "hint": "Número do comprovante.",
+            "tipo": "texto",
+            "editavel": true,
+            "nova_linha": true,
+            "largura": 30,
+            "tamanho_maximo": 40,
+            "banco": {
+                "coluna": "documento"
+            }
+        },
+        "historico": {
+            "caption": "Histórico",
+            "hint": "Motivo da transferência, como Depósito do caixa.",
+            "tipo": "texto",
+            "editavel": true,
+            "largura": 66,
+            "tamanho_maximo": 255,
+            "banco": {
+                "coluna": "historico"
+            }
+        },
+        "transferencia": {
+            "caption": "Transferência",
+            "tipo": "inteiro",
+            "editavel": false,
+            "oculto": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "id_transferencia"
+            }
+        },
+        "tipo": {
+            "caption": "Tipo",
+            "tipo": "texto",
+            "editavel": false,
+            "oculto": true,
+            "na_pesquisa": false,
+            "valor_inicial": "T",
+            "tamanho_maximo": 1,
+            "banco": {
+                "coluna": "tipo"
+            }
+        }
+    }
+}

@@ -313,6 +313,41 @@ void FramePesquisa::AdicionarFiltro(wxWindow* controle)
     controle->MoveBeforeInTabOrder(m_grid->Janela());
 }
 
+void FramePesquisa::AdicionarPeriodo(void)
+{
+    const auto data = [this](const wxString& rotulo) {
+        AdicionarFiltro(new wxStaticText(this, wxID_ANY, rotulo));
+        DateTextCtrl* controle = new DateTextCtrl(this);
+        AdicionarFiltro(controle);
+        // Depois da primeira pesquisa, o Enter escolheria o registro do cursor.
+        controle->Bind(wxEVT_CHAR_HOOK, [this](wxKeyEvent& event) {
+            if (pesquisou && (event.GetKeyCode() == WXK_RETURN || event.GetKeyCode() == WXK_NUMPAD_ENTER)) {
+                Repetir();
+                return;
+            }
+            event.Skip();
+        });
+        return controle;
+    };
+    m_txtDe = data("De:");
+    m_txtAte = data(L"Até:");
+}
+
+FramePesquisa::Periodo FramePesquisa::LerPeriodo(void) const
+{
+    const wxDateTime de = m_txtDe->Data(), ate = m_txtAte->Data();
+    if (de.IsValid() && ate.IsValid() && de > ate) {
+        throw ERPException(L"O começo do período é depois do fim.");
+    }
+    return { de.IsValid() ? de.FormatISODate() : wxString(), ate.IsValid() ? ate.FormatISODate() : wxString() };
+}
+
+void FramePesquisa::SetPeriodo(const wxDateTime& de, const wxDateTime& ate)
+{
+    m_txtDe->SetData(de);
+    m_txtAte->SetData(ate);
+}
+
 void FramePesquisa::Repetir(void)
 {
     if (pesquisou) {

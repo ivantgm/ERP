@@ -41,6 +41,9 @@
 #include "FrameCadastroMovimentoEstoque.h"
 #include "FrameCadastroNotaFiscal.h"
 #include "FrameBaixarTitulos.h"
+#include "FrameCadastroLancamentoAvulso.h"
+#include "FrameCadastroTransferenciaConta.h"
+#include "FrameExtratoConta.h"
 #include "FrameManifesto.h"
 #include "FrameCadastroProdutoLote.h"
 #include "FramePesquisaSaldoEstoque.h"
@@ -206,6 +209,9 @@ FramePrincipal::FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao
     Bind(wxEVT_MENU, &FramePrincipal::OnContasReceber, this, ID_ContasReceber);
     Bind(wxEVT_MENU, &FramePrincipal::OnPagarContas, this, ID_PagarContas);
     Bind(wxEVT_MENU, &FramePrincipal::OnReceberContas, this, ID_ReceberContas);
+    Bind(wxEVT_MENU, &FramePrincipal::OnExtratoContas, this, ID_ExtratoContas);
+    Bind(wxEVT_MENU, &FramePrincipal::OnLancamentosAvulsos, this, ID_LancamentosAvulsos);
+    Bind(wxEVT_MENU, &FramePrincipal::OnTransferenciasContas, this, ID_TransferenciasContas);
     Bind(wxEVT_MENU, &FramePrincipal::OnManifesto, this, ID_Manifesto);
     Bind(wxEVT_MENU, &FramePrincipal::OnNotasFiscais, this, ID_NotasFiscais);
     Bind(wxEVT_MENU, &FramePrincipal::OnSaldoEstoque, this, ID_SaldoEstoque);
@@ -291,7 +297,7 @@ void FramePrincipal::OnTrocarSessao(wxCommandEvent& event)
     const Usuario& usuario = dialogo.GetSessao().usuario;
     const auto fechar = [&](wxWindow* janela) {
         return dynamic_cast<FrameCadastro*>(janela) || dynamic_cast<FrameManifesto*>(janela) ||
-            dynamic_cast<FrameBaixarTitulos*>(janela) ||
+            dynamic_cast<FrameBaixarTitulos*>(janela) || dynamic_cast<FrameExtratoConta*>(janela) ||
             (dynamic_cast<FrameTerminalSQL*>(janela) && !usuario.Pode("terminal_sql")) ||
             (dynamic_cast<FrameEstrutura*>(janela) && !usuario.Pode("estrutura_json")) ||
             (dynamic_cast<FrameConversorNFe*>(janela) && !usuario.Pode("conversor_nfe")) ||
@@ -479,6 +485,21 @@ void FramePrincipal::OnPagarContas(wxCommandEvent& event)
 void FramePrincipal::OnReceberContas(wxCommandEvent& event)
 {
     AbrirCadastro<FrameReceberContas>([this] { return new FrameReceberContas(this, sessao.database); });
+}
+
+void FramePrincipal::OnExtratoContas(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameExtratoConta>([this] { return new FrameExtratoConta(this, sessao.database); });
+}
+
+void FramePrincipal::OnLancamentosAvulsos(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroLancamentoAvulso>([this] { return new FrameCadastroLancamentoAvulso(this, sessao.database); });
+}
+
+void FramePrincipal::OnTransferenciasContas(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroTransferenciaConta>([this] { return new FrameCadastroTransferenciaConta(this, sessao.database); });
 }
 
 void FramePrincipal::OnNotasFiscais(wxCommandEvent& event)

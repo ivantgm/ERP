@@ -185,6 +185,11 @@
     <ClCompile Include="Class\ClassFinanceiro.cpp" />
     <ClCompile Include="Frame\FrameParcelas.cpp" />
     <ClCompile Include="Frame\FrameBaixarTitulos.cpp" />
+    <ClCompile Include="Frame\FrameExtratoConta.cpp" />
+    <ClCompile Include="Frame\FramePesquisaMovimento.cpp" />
+    <ClCompile Include="Frame\FrameCadastroTransferenciaConta.cpp" />
+    <ClCompile Include="Frame\FrameCadastroLancamentoAvulso.cpp" />
+    <ClCompile Include="Frame\FrameCadastroMovimento.cpp" />
     <ClCompile Include="Frame\FrameBaixasConta.cpp" />
     <ClCompile Include="Frame\FrameBaixa.cpp" />
     <ClCompile Include="Frame\FrameCadastroTitulo.cpp" />
@@ -362,6 +367,11 @@
     <ClInclude Include="Class\ClassFinanceiro.h" />
     <ClInclude Include="Frame\FrameParcelas.h" />
     <ClInclude Include="Frame\FrameBaixarTitulos.h" />
+    <ClInclude Include="Frame\FrameExtratoConta.h" />
+    <ClInclude Include="Frame\FramePesquisaMovimento.h" />
+    <ClInclude Include="Frame\FrameCadastroTransferenciaConta.h" />
+    <ClInclude Include="Frame\FrameCadastroLancamentoAvulso.h" />
+    <ClInclude Include="Frame\FrameCadastroMovimento.h" />
     <ClInclude Include="Frame\FrameBaixasConta.h" />
     <ClInclude Include="Frame\FrameBaixa.h" />
     <ClInclude Include="Frame\FrameCadastroTitulo.h" />
@@ -525,6 +535,18 @@
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\conta_receber.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\lancamento_avulso.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\lancamento_avulso.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\transferencia_conta.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\transferencia_conta.struct.json">
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\forma_pagamento.json">

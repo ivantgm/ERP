@@ -1,0 +1,456 @@
+{
+    "versao": 1,
+    "caption": "Lançamentos avulsos",
+    "tipo": "objeto",
+    "ordem": [
+        {
+            "campo": "data_pagto",
+            "decrescente": true
+        },
+        {
+            "campo": "id",
+            "decrescente": true
+        }
+    ],
+    "banco": {
+        "tabela": "movimento_financeiro"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "data_pagto": {
+            "caption": "Data",
+            "hint": "Dia em que o dinheiro entrou ou saiu da conta corrente.",
+            "tipo": "data",
+            "editavel": true,
+            "requerido": true,
+            "valor_inicial": "hoje",
+            "banco": {
+                "coluna": "data_pagto"
+            }
+        },
+        "operacao": {
+            "caption": "Operação",
+            "hint": "Entrada soma no saldo da conta corrente, e saída diminui.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes": [
+                {
+                    "valor": "S",
+                    "caption": "Saída"
+                },
+                {
+                    "valor": "E",
+                    "caption": "Entrada"
+                }
+            ],
+            "valor_inicial": "S"
+        },
+        "valor": {
+            "caption": "Valor",
+            "hint": "Quanto entrou ou saiu, sempre positivo. Quem diz se soma ou diminui é a operação.",
+            "tipo": "decimal",
+            "editavel": true,
+            "requerido": true,
+            "precisao": 2,
+            "banco": {
+                "coluna": "valor"
+            }
+        },
+        "conta_corrente": {
+            "caption": "Conta corrente",
+            "hint": "Conta do banco ou caixa em que o dinheiro entrou ou de onde saiu. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "nome": {
+                    "caption": "Conta corrente",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "banco": {
+                        "coluna": "nome"
+                    },
+                    "na_pesquisa": true
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_conta_corrente",
+                "tabela": "conta_corrente",
+                "chave": "id",
+                "exibir": "nome"
+            },
+            "requerido": true,
+            "nova_linha": true
+        },
+        "empresa": {
+            "caption": "Empresa",
+            "hint": "De qual das suas empresas é o lançamento. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "requerido": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id_pessoa"
+                    }
+                },
+                "nome": {
+                    "caption": "Empresa",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "id_pessoa",
+                        "tabela": "pessoa",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_empresa",
+                "tabela": "empresa",
+                "chave": "id_pessoa",
+                "exibir": "id_pessoa"
+            }
+        },
+        "pessoa": {
+            "caption": "Pessoa",
+            "hint": "De quem o dinheiro veio ou para quem foi. Pode ficar vazia. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "nova_linha": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "nome": {
+                    "caption": "Pessoa",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_pessoa",
+                "tabela": "pessoa",
+                "chave": "id",
+                "exibir": "nome"
+            }
+        },
+        "forma_pagamento": {
+            "caption": "Forma de pagamento",
+            "hint": "Como o dinheiro entrou ou saiu. Pode ficar vazia. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "nome": {
+                    "caption": "Forma de pagamento",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_forma_pagamento",
+                "tabela": "forma_pagamento",
+                "chave": "id",
+                "exibir": "nome"
+            }
+        },
+        "documento": {
+            "caption": "Documento",
+            "hint": "Número do recibo, do comprovante ou do extrato.",
+            "tipo": "texto",
+            "editavel": true,
+            "nova_linha": true,
+            "largura": 30,
+            "tamanho_maximo": 40,
+            "banco": {
+                "coluna": "documento"
+            }
+        },
+        "historico": {
+            "caption": "Histórico",
+            "hint": "Do que é o lançamento, como Rendimento da aplicação.",
+            "tipo": "texto",
+            "editavel": true,
+            "largura": 66,
+            "tamanho_maximo": 255,
+            "banco": {
+                "coluna": "historico"
+            }
+        },
+        "plano_contas": {
+            "caption": "Plano de contas",
+            "hint": "Classifica a receita ou a despesa. Precisa ser uma conta sem outras abaixo dela. Para dividir em mais de uma, use a aba Rateio. Digite o código, como 5.1.02.004, ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "nova_linha": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Id",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "codigo": {
+                    "caption": "Código",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 14,
+                    "banco": {
+                        "coluna": "codigo"
+                    }
+                },
+                "nome": {
+                    "caption": "Plano de contas",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_plano_contas",
+                "tabela": "plano_contas",
+                "chave": "id",
+                "exibir": "nome"
+            }
+        },
+        "centro_custo": {
+            "caption": "Centro de custo",
+            "hint": "Parte da empresa que gastou. Para dividir em mais de um, use a aba Rateio. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "nome": {
+                    "caption": "Centro de custo",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_centro_custo",
+                "tabela": "centro_custo",
+                "chave": "id",
+                "exibir": "nome"
+            }
+        },
+        "tipo": {
+            "caption": "Tipo",
+            "tipo": "texto",
+            "editavel": false,
+            "oculto": true,
+            "na_pesquisa": false,
+            "valor_inicial": "A",
+            "tamanho_maximo": 1,
+            "banco": {
+                "coluna": "tipo"
+            }
+        },
+        "rateio": {
+            "caption": "Rateio",
+            "hint": "Divide o lançamento entre planos de contas e centros de custo. A soma tem de ser 100%. Vazio, vale o que está no formulário.",
+            "tipo": "lista",
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    },
+                    "oculto": true
+                },
+                "plano_contas": {
+                    "caption": "Plano de contas",
+                    "hint": "Precisa ser uma conta sem outras abaixo dela. Vazio, vale o do formulário. Digite o código, como 5.1.02.004, ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "campos": {
+                        "id": {
+                            "caption": "Id",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "codigo": {
+                            "caption": "Código",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 14,
+                            "banco": {
+                                "coluna": "codigo"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Plano de contas",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_plano_contas",
+                        "tabela": "plano_contas",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "centro_custo": {
+                    "caption": "Centro de custo",
+                    "hint": "Vazio, vale o do formulário. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Centro de custo",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_centro_custo",
+                        "tabela": "centro_custo",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "percentual": {
+                    "caption": "Percentual",
+                    "hint": "Quanto do valor da conta vai para cá, em %.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "requerido": true,
+                    "precisao": 2,
+                    "soma": true,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "percentual"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "movimento_financeiro_rateio",
+                "ligacao": "id_movimento_financeiro"
+            }
+        }
+    }
+}

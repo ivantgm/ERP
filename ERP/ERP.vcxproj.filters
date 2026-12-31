@@ -358,6 +358,21 @@
     <ClCompile Include="Frame\FrameBaixarTitulos.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
+    <ClCompile Include="Frame\FrameExtratoConta.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FramePesquisaMovimento.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCadastroTransferenciaConta.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCadastroLancamentoAvulso.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCadastroMovimento.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
     <ClCompile Include="Frame\FrameBaixasConta.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
@@ -883,6 +898,21 @@
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameBaixarTitulos.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameExtratoConta.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePesquisaMovimento.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameCadastroTransferenciaConta.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameCadastroLancamentoAvulso.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameCadastroMovimento.h">
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameBaixasConta.h">

@@ -1,0 +1,49 @@
+{
+    "id": 1,
+    "data_pagto": "2026-12-31",
+    "operacao": "S",
+    "valor": 25.5,
+    "conta_corrente": {
+        "id": 1,
+        "nome": "Caixa geral"
+    },
+    "empresa": {
+        "id": 3,
+        "nome": "Empresa de exemplo"
+    },
+    "pessoa": {
+        "id": 1,
+        "nome": "Pessoa de exemplo"
+    },
+    "forma_pagamento": {
+        "id": 2,
+        "nome": "PIX"
+    },
+    "documento": "1234",
+    "historico": "Tarifa da conta",
+    "plano_contas": {
+        "id": 1,
+        "codigo": "5.1.02.004",
+        "nome": "Aluguel"
+    },
+    "centro_custo": {
+        "id": 1,
+        "nome": "Geral"
+    },
+    "tipo": "A",
+    "rateio": [
+        {
+            "id": 1,
+            "plano_contas": {
+                "id": 1,
+                "codigo": "5.1.02.004",
+                "nome": "Aluguel"
+            },
+            "centro_custo": {
+                "id": 1,
+                "nome": "Geral"
+            },
+            "percentual": 100.5
+        }
+    ]
+}

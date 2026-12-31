@@ -193,6 +193,7 @@ wxString ClassPovoar::Povoar(void)
     ContasCorrentes();
     CentrosCusto();
     ContasPagarReceber();
+    CaixaEBancos();
 
     wxString resumo;
     for (const auto& total : totais) {
@@ -948,6 +949,40 @@ void ClassPovoar::ContasPagarReceber(void)
                 Somar("movimento_financeiro"); // os juros, ou a parte paga
             }
         }
+    }
+}
+
+// Lancamentos avulsos, que entram e saem, e transferencias que saem do Caixa geral.
+void ClassPovoar::CaixaEBancos(void)
+{
+    ClassFinanceiro financeiro(database);
+    ClassCadastro avulsos("lancamento_avulso", database), transferencias("transferencia_conta", database);
+    const Textos historicos = { L"Moeda achada no sofá", L"Tarifa por respirar no banco", L"Rendimento da poupança do porquinho", L"Café do cobrador",
+        "Rifa do peru" };
+    for (size_t i = 0; i < QUANTIDADE; i++) {
+        const Decimal valor = Decimal::DoJson(Valor(5, 300));
+        Json registro = avulsos.Novo();
+        registro["data_pagto"] = DiasAtras(0, 20);
+        registro["valor"] = (i % 2 ? -valor : valor).Json();
+        registro["conta_corrente"]["id"] = 1; // Caixa geral
+        registro["empresa"]["id"] = empresas[i];
+        registro["pessoa"]["id"] = pessoas[i].at("id");
+        registro["historico"] = historicos[i].utf8_string();
+        registro["plano_contas"]["id"] = Procurar("plano_contas", i % 2 ? "codigo = '5.1.04.003'" : "codigo = '5.1.05.003'");
+        avulsos.Incluir(registro, [&](const Json& gravado) { financeiro.AcertarLancamento(avulsos.Chave(gravado)); });
+        Somar("movimento_financeiro");
+
+        // Para uma conta que a empresa pode usar: ContasCorrentes() incluiu uma para cada.
+        registro = transferencias.Novo();
+        registro["data_pagto"] = DiasAtras(0, 20);
+        registro["valor"] = (-Decimal::DoJson(Valor(5, 100))).Json();
+        registro["conta_corrente"]["id"] = 1;
+        registro["conta_destino"]["id"] = Procurar("conta_corrente", "id IN (SELECT id_conta_corrente FROM conta_corrente_empresa WHERE u_delete IS NULL AND id_empresa = " +
+            TextoDoJson(empresas[i]) + ")");
+        registro["empresa"]["id"] = empresas[i];
+        registro["historico"] = "Levado em uma meia";
+        transferencias.Incluir(registro, [&](const Json& gravado) { financeiro.AcertarLancamento(transferencias.Chave(gravado)); });
+        Somar("movimento_financeiro", 2);
     }
 }
 

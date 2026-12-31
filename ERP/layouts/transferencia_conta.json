@@ -1,0 +1,25 @@
+{
+    "id": 1,
+    "data_pagto": "2026-12-31",
+    "valor": 500.5,
+    "conta_corrente": {
+        "id": 1,
+        "nome": "Caixa geral"
+    },
+    "conta_destino": {
+        "id": 2,
+        "nome": "Itaú"
+    },
+    "empresa": {
+        "id": 3,
+        "nome": "Empresa de exemplo"
+    },
+    "forma_pagamento": {
+        "id": 2,
+        "nome": "PIX"
+    },
+    "documento": "1234",
+    "historico": "Depósito do caixa",
+    "transferencia": 1,
+    "tipo": "T"
+}

@@ -2560,7 +2560,7 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
         { 20, L"Contas a pagar e a receber",
             "CREATE TABLE movimento_financeiro("
             "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    tipo CHAR(1) NOT NULL," // P pagar, R receber, A avulso, T transferencia, J juros, D desconto, F tarifa
+            "    tipo CHAR(1) NOT NULL," // P pagar, R receber, A avulso, T transferencia, I saldo inicial, J juros, D desconto, F tarifa
             "    valor DOUBLE NOT NULL," // a saida e negativa
             "    data_emissao DATE,"
             "    data_vencimento DATE,"
@@ -2583,7 +2583,7 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "    historico_pagto VARCHAR(255),"
             "    id_titulo INT," // dos juros, do desconto e da tarifa
             "    id_parcial INT," // titulo que foi baixado em parte
-            "    id_transferencia INT," // a outra ponta
+            "    id_transferencia INT," // na entrada de uma transferencia, o id da saida dela
             "    id_nota_fiscal INT,"
             "    u_insert INT,"
             "    ts_insert DATETIME,"
@@ -2710,6 +2710,11 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "UPDATE plano_contas SET uso_baixa = 'TF' WHERE u_delete IS NULL AND codigo = '5.1.04.003'",
                 "ALTER TABLE movimento_financeiro ADD INDEX movimento_financeiro_id_parcial(id_parcial), "
                 "ADD INDEX movimento_financeiro_id_titulo(id_titulo)" } },
+        { 22, L"Caixa e bancos",
+            "ALTER TABLE movimento_financeiro ADD COLUMN id_conta_destino INT;" // so na saida de uma transferencia
+            "CREATE INDEX movimento_financeiro_id_transferencia ON movimento_financeiro(id_transferencia)",
+            { "ALTER TABLE movimento_financeiro ADD COLUMN id_conta_destino INT NULL, "
+                "ADD INDEX movimento_financeiro_id_transferencia(id_transferencia)" } },
     };
     return lista;
 }

@@ -13,6 +13,8 @@
     "conta": "12345",
     "conta_digito": "6",
     "limite": 1000.5,
+    "saldo_inicial": 1500.5,
+    "saldo_inicial_data": "2026-12-31",
     "empresas": [
         {
             "id": 1,

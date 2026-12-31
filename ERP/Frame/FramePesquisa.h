@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "ClassCadastro.h"
+#include "DateTextCtrl.h"
 #include "FrameBasico.h"
 #include "Grid.h"
 #include <memory>
@@ -78,6 +79,12 @@ protected:
     void SetRotuloEscolher(const wxString& rotulo) { m_btnOk->SetLabel(rotulo); }
     // Controle a mais, criado com a pesquisa como pai, em uma linha embaixo do texto procurado.
     void AdicionarFiltro(wxWindow* controle);
+    // Rotulo e data do comeco e do fim de um periodo. Enter neles procura de novo.
+    void AdicionarPeriodo(void);
+    // Data em ISO, ou vazia. Lanca ERPException se uma for invalida, ou se o comeco for depois do fim.
+    struct Periodo { wxString de, ate; };
+    Periodo LerPeriodo(void) const;
+    void SetPeriodo(const wxDateTime& de, const wxDateTime& ate);
     // Procura de novo o mesmo texto, se ja tinha procurado.
     void Repetir(void);
 
@@ -112,6 +119,8 @@ private:
     wxChoice* m_choPorPagina;
     wxButton* m_btnOk;
     wxBoxSizer* m_filtros; // de AdicionarFiltro()
+    DateTextCtrl* m_txtDe = nullptr; // de AdicionarPeriodo()
+    DateTextCtrl* m_txtAte = nullptr;
 
     void MostrarRecentes(const std::vector<wxString>& recentes);
     void Pesquisar(void);

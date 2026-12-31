@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include "FramePesquisa.h"
-#include "DateTextCtrl.h"
 
 // Base das pesquisas de contas a pagar e a receber. Alem do texto, filtra pela situacao, que vem da
 // data_pagto, e pelo periodo do vencimento, do pagamento
@@ -16,15 +15,11 @@ protected:
 
 private:
     enum Situacao { EmAberto, Vencidas, Pagas, Todas }; // na ordem da lista
-    enum Periodo { Vencimento, Pagamento, Emissao };     // idem
+    enum DataDoPeriodo { Vencimento, Pagamento, Emissao }; // idem
     const wxString tipo;
-    bool buscou = false;
     wxChoice* m_choSituacao;
     wxChoice* m_choPeriodo;
-    DateTextCtrl* m_txtDe;
-    DateTextCtrl* m_txtAte;
 
     bool PorPagamento(void) const { return m_choPeriodo->GetSelection() == Pagamento; }
     void AplicarFiltros(void); // lanca ERPException se uma data for invalida
-    void OnTecla(wxKeyEvent& event);
 };

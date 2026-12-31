@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
-// Regras da tabela movimento_financeiro, que tem as contas a pagar e a receber e vai ter tambem o
-// caixa e os bancos. data_pagto vazia e conta em aberto; preenchida, e o dia em que o dinheiro
+// Regras da tabela movimento_financeiro, que tem as contas a pagar e a receber, o caixa e os
+// bancos. data_pagto vazia e conta em aberto; preenchida, e o dia em que o dinheiro
 // entrou ou saiu. Nao ha campo de situacao, e o saldo nunca e gravado. O valor que sai e negativo.
 //
 // As datas sao texto em ISO, como no banco.
@@ -16,6 +16,10 @@
 // pagamento vira um registro, com id_parcial apontando para ela, e o que falta continua na
 // conta, com o valor menor. Assim ha no maximo um registro em aberto para cada conta. Os juros,
 // o desconto e a tarifa sao registros dos tipos J, D e F, com id_titulo apontando para o pagamento.
+//
+// O lancamento avulso (A), a transferencia (T) e o saldo inicial (I) ja nascem com a data_pagto. A
+// transferencia sao dois registros: a saida, que tem o id_conta_destino, e a entrada, com
+// id_transferencia apontando para a saida. So a saida e editada, e a entrada acompanha.
 class ClassFinanceiro
 {
 public:
@@ -98,6 +102,39 @@ public:
     void Estornar(const std::vector<wxString>& ids);
     // O registro ou, se um estorno o juntou a outro, esse outro.
     wxString Vigente(const wxString& id) const;
+
+    // ---- Caixa e bancos
+
+    struct SaldoInicial
+    {
+        wxString data; // vazia se a conta nao tem
+        Decimal valor; // do comeco do dia; pode ser negativo
+    };
+    SaldoInicial LerSaldoInicial(const wxString& conta) const;
+    // Sem a data, tira o que houver. Chame dentro da transacao. Lanca CampoException, com o campo
+    // "/saldo_inicial_data", se ja houver lancamentos antes da data, e ERPException se nao houver uma empresa.
+    void GravarSaldoInicial(const wxString& conta, const SaldoInicial& saldo);
+    // Lanca CampoException se a data for antes do saldo inicial da conta, que ja inclui o que veio antes.
+    void ConferirInicio(const wxString& conta, const wxString& data, const std::string& campo) const;
+    // Lanca ERPException se o lancamento, ou a outra ponta dele, esta conciliado com o banco.
+    void ConferirNaoConciliado(const wxString& id) const;
+    // Completa um lancamento avulso ou uma transferencia que acabou de ser gravado: as outras datas sao a
+    // do pagamento, e a entrada da transferencia fica igual a saida. Chame dentro da transacao, tambem ao excluir.
+    void AcertarLancamento(const wxString& id);
+
+    struct Resumo // de uma conta, em um periodo
+    {
+        Decimal anterior; // com o saldo inicial, mesmo que seja do periodo
+        Decimal entradas;
+        Decimal saidas; // positivas
+        Decimal Final(void) const { return anterior + entradas - saidas; }
+    };
+    Resumo Resumir(const wxString& conta, const wxString& de, const wxString& ate) const; // data vazia: sem limite
+    // O que entra no saldo desta conta: "FROM ... WHERE ...", com este apelido na tabela. Fica de fora o que
+    // esta em uma carteira que nao compoe o caixa.
+    static wxString SqlDoSaldo(const wxString& apelido, const wxString& conta);
+    // Posicao no extrato, para ordenar: o saldo inicial e o primeiro do dia.
+    static wxString SqlPosicao(const wxString& apelido) { return "CASE WHEN " + apelido + ".tipo = 'I' THEN 0 ELSE " + apelido + ".id END"; }
 
 private:
     ClassDatabase& database;

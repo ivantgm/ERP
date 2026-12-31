@@ -26,6 +26,11 @@ O manual já inclui tudo até 29/12/2026: o cadastro de produtos (etapas 1 a 4 e
   - Dá para baixar só uma parte, e o resto continua em aberto. Juros, desconto e tarifa são digitados em cada conta. O pagamento pode ter mais de uma forma, cada uma com a sua conta corrente e o dia em que o dinheiro entra ou sai.
   - O botão Baixas mostra os pagamentos de uma conta e permite estornar. O valor volta a ficar em aberto.
   - Plano de contas: o campo Usar na baixa para diz em que conta entram os juros, os descontos e as tarifas. Já vem preenchido.
+- Operações > Financeiro > Lançamentos avulsos, Transferências entre contas e Extrato de contas, telas novas. As permissões começam desligadas nos grupos que já existem.
+  - Lançamento avulso: dinheiro que entrou ou saiu sem ser de uma conta a pagar ou a receber, com rateio.
+  - Transferência: aparece como saída em uma conta e entrada na outra. A tarifa do banco é um lançamento avulso.
+  - Extrato: abre no mês atual, com o saldo anterior, as entradas, as saídas e o saldo depois de cada lançamento. O botão Abrir mostra o cadastro do lançamento.
+  - Contas correntes: os campos Saldo inicial e Dia do saldo inicial. A conta não aceita lançamentos antes desse dia.
 - Usuários e grupos de usuários: o botão direito na árvore de permissões tem as opções Desabilitar Tudo e Inverter. No usuário, só mudam os itens modificáveis.
 
 ## Imagens

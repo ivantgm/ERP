@@ -4,9 +4,9 @@
 #include <set>
 
 FrameCadastroContaCorrente::FrameCadastroContaCorrente(wxWindow* parent, std::shared_ptr<ClassDatabase> database)
-    : FrameCadastro(parent, "conta_corrente", database)
+    : FrameCadastro(parent, "conta_corrente", database), financeiro(*database)
 {
-    SetSize(FromDIP(wxSize(700, 580)));
+    SetSize(FromDIP(wxSize(700, 620)));
     CentreOnParent();
 }
 
@@ -27,8 +27,39 @@ static std::string SoLetrasENumeros(const wxString& texto)
     return limpo.utf8_string();
 }
 
+void FrameCadastroContaCorrente::AoLer(Json& registro)
+{
+    const ClassFinanceiro::SaldoInicial inicial = financeiro.LerSaldoInicial(TextoDoJson(registro.at("id")));
+    registro["saldo_inicial"] = inicial.data.empty() ? Json() : inicial.valor.Json();
+    registro["saldo_inicial_data"] = inicial.data.empty() ? Json() : Json(inicial.data.utf8_string());
+}
+
+void FrameCadastroContaCorrente::LerSaldoDaTela(const Json& registro)
+{
+    saldo = {};
+    saldo.data = TextoDoJson(registro.at("saldo_inicial_data")).Left(10);
+    const bool com_valor = registro.at("saldo_inicial").is_number();
+    if (com_valor != !saldo.data.empty()) {
+        throw com_valor ? CampoException(L"Informe o dia do saldo inicial.", "/saldo_inicial_data") :
+            CampoException(L"Informe o saldo inicial. Se a conta não tinha nada, digite 0.", "/saldo_inicial");
+    }
+    saldo.valor = Decimal::DoJson(registro.at("saldo_inicial"));
+    if (saldo.valor != saldo.valor.Arredondar(2)) {
+        throw CampoException(L"O valor pode ter até 2 casas depois da vírgula.", "/saldo_inicial");
+    }
+    if (saldo.data > wxString(wxDateTime::Today().FormatISODate())) { // em ISO, a ordem do texto e a das datas
+        throw CampoException(L"O dia do saldo inicial não pode ser depois de hoje.", "/saldo_inicial_data");
+    }
+}
+
+void FrameCadastroContaCorrente::AoGravar(const Json& registro)
+{
+    financeiro.GravarSaldoInicial(TextoDoJson(registro.at("id")), saldo);
+}
+
 void FrameCadastroContaCorrente::AntesDeGravar(Json& registro)
 {
+    LerSaldoDaTela(registro);
     registro["nome"] = TextoDoJson(registro.at("nome")).Strip(wxString::both).utf8_string();
     for (const char* campo : { "agencia", "agencia_digito", "conta", "conta_digito" }) {
         registro[campo] = SoLetrasENumeros(TextoDoJson(registro.at(campo)));

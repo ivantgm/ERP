@@ -21,12 +21,7 @@ FramePesquisaTitulo::FramePesquisaTitulo(wxWindow* parent, const wxString& layou
     m_choPeriodo->Append(L"Emissão");
     m_choPeriodo->SetSelection(0);
     AdicionarFiltro(m_choPeriodo);
-    AdicionarFiltro(new wxStaticText(this, wxID_ANY, "De:"));
-    m_txtDe = new DateTextCtrl(this);
-    AdicionarFiltro(m_txtDe);
-    AdicionarFiltro(new wxStaticText(this, wxID_ANY, L"Até:"));
-    m_txtAte = new DateTextCtrl(this);
-    AdicionarFiltro(m_txtAte);
+    AdicionarPeriodo();
 
     m_choSituacao->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
         if (m_choSituacao->GetSelection() < Pagas && PorPagamento()) { // em aberto nao tem a data
@@ -40,20 +35,8 @@ FramePesquisaTitulo::FramePesquisaTitulo(wxWindow* parent, const wxString& layou
         }
         Repetir();
     });
-    m_txtDe->Bind(wxEVT_CHAR_HOOK, &FramePesquisaTitulo::OnTecla, this);
-    m_txtAte->Bind(wxEVT_CHAR_HOOK, &FramePesquisaTitulo::OnTecla, this);
     SetSize(FromDIP(wxSize(1040, 560)));
     CentreOnParent();
-}
-
-// Enter em uma das datas procura de novo, em vez de escolher o registro do cursor.
-void FramePesquisaTitulo::OnTecla(wxKeyEvent& event)
-{
-    if (buscou && (event.GetKeyCode() == WXK_RETURN || event.GetKeyCode() == WXK_NUMPAD_ENTER)) {
-        Repetir();
-        return;
-    }
-    event.Skip();
 }
 
 void FramePesquisaTitulo::AplicarFiltros(void)
@@ -70,23 +53,19 @@ void FramePesquisaTitulo::AplicarFiltros(void)
     if (situacao == Pagas) {
         filtros.push_back({ "data_pagto", wxEmptyString, "IS NOT NULL" });
     }
-    const wxDateTime de = m_txtDe->Data(), ate = m_txtAte->Data();
-    if (de.IsValid() && ate.IsValid() && de > ate) {
-        throw ERPException(L"O começo do período é depois do fim.");
-    }
+    const Periodo periodo = LerPeriodo();
     const wxString coluna = PorPagamento() ? "data_pagto" : m_choPeriodo->GetSelection() == Emissao ? "data_emissao" : "data_vencimento";
-    if (de.IsValid()) {
-        filtros.push_back({ coluna, de.FormatISODate(), ">=" });
+    if (!periodo.de.empty()) {
+        filtros.push_back({ coluna, periodo.de, ">=" });
     }
-    if (ate.IsValid()) {
-        filtros.push_back({ coluna, ate.FormatISODate(), "<=" });
+    if (!periodo.ate.empty()) {
+        filtros.push_back({ coluna, periodo.ate, "<=" });
     }
     Cadastro().Filtrar(filtros);
 }
 
 DataSet FramePesquisaTitulo::Buscar(const wxString& texto, int pular, int quantidade, const std::vector<OrdemCampo>& ordem)
 {
-    buscou = true;
     AplicarFiltros();
     if (tipo != "P") {
         return FramePesquisa::Buscar(texto, pular, quantidade, ordem);

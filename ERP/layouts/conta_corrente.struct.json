@@ -196,6 +196,20 @@
                 "coluna": "limite"
             }
         },
+        "saldo_inicial": {
+            "caption": "Saldo inicial",
+            "hint": "Quanto havia na conta no começo do dia ao lado, antes do primeiro lançamento. Se a conta estava no negativo, digite o valor com o sinal de menos. Deixe os dois campos vazios se a conta começa sem nada.",
+            "tipo": "decimal",
+            "editavel": true,
+            "precisao": 2,
+            "nova_linha": true
+        },
+        "saldo_inicial_data": {
+            "caption": "Dia do saldo inicial",
+            "hint": "Dia em que você começa a controlar esta conta. O saldo é o do começo do dia, e a conta não aceita lançamentos antes dele.",
+            "tipo": "data",
+            "editavel": true
+        },
         "empresas": {
             "caption": "Empresas",
             "hint": "Empresas que podem usar esta conta. Deixe a lista vazia para todas poderem.",
