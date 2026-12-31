@@ -33,6 +33,7 @@ private:
     wxButton* m_btnEmail;
     wxButton* m_btnMais;
     wxInfoBar* m_aviso; // as notas em contingencia que falta transmitir
+    wxInfoBar* m_avisoConferir; // as que ficaram sem resposta, com outra no lugar
     wxInfoBar* m_avisoNumeros; // os numeros sem uso com o prazo da Sefaz perto
     wxString empresa_do_aviso;
     void AvisarNumeros(void);
@@ -41,6 +42,10 @@ private:
     void Emitir(void);
     void EmitirSemSefaz(void);
     void SairSemSefaz(const wxString& motivo); // emite em contingencia, e mostra o DANFE
+    // Ve se a SVC esta ligada e, se estiver, oferece emitir a NF-e por ela. "falha" e o que a Sefaz do estado respondeu.
+    void OferecerSVC(const wxString& falha);
+    void EmitirNaSVC(const wxString& motivo);
+    void Conferir(void);
     void Transmitir(void);
     void MostrarPendentes(void);
     void MostrarMais(void); // o menu com o que se usa menos

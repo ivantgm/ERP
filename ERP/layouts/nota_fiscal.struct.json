@@ -6121,7 +6121,7 @@
                 },
                 "forma_emissao": {
                     "caption": "Forma de emissão",
-                    "hint": "Normal, com a autorização da Sefaz na hora, ou em contingência, sem ela: a NFC-e é impressa e entregue, e o ERP envia para a Sefaz depois.",
+                    "hint": "Normal, pela Sefaz do estado, ou em contingência. A NF-e é autorizada na hora pela SVC, a Sefaz reserva. A NFC-e é impressa e entregue, e o ERP envia para a Sefaz depois.",
                     "tipo": "lista_fechada",
                     "editavel": false,
                     "nova_linha": true,
@@ -6129,6 +6129,14 @@
                         {
                             "valor": "1",
                             "caption": "Normal"
+                        },
+                        {
+                            "valor": "6",
+                            "caption": "Contingência SVC-AN"
+                        },
+                        {
+                            "valor": "7",
+                            "caption": "Contingência SVC-RS"
                         },
                         {
                             "valor": "9",
@@ -6142,11 +6150,13 @@
                 },
                 "contingencia_data": {
                     "caption": "Emitida em contingência em",
-                    "hint": "Quando a nota foi emitida sem a Sefaz.",
+                    "hint": "Quando a nota foi emitida sem a Sefaz do estado.",
                     "tipo": "data",
                     "editavel": false,
                     "visivel_se": {
                         "forma_emissao": [
+                            "6",
+                            "7",
                             "9"
                         ]
                     },
@@ -6162,6 +6172,8 @@
                     "editavel": false,
                     "visivel_se": {
                         "forma_emissao": [
+                            "6",
+                            "7",
                             "9"
                         ]
                     },

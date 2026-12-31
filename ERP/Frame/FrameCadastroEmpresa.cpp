@@ -152,6 +152,13 @@ void FrameCadastroEmpresa::TestarSefaz(void)
         certo = certo && resposta.cstat == 107;
         texto += (resposta.cstat == 107 ? wxString::Format(L"%s: %s está funcionando, em homologação.", nome, sefaz.Simulador() ? wxString("o simulador") :
             "a Sefaz de " + sefaz.UF()) : nome + L": o teste não deu certo.") + "\n" + resposta.Texto() + "\n\n";
+        if (modelo == "55" && resposta.http) { // desligada e o normal dela
+            sefaz.Contingencia(true);
+            const ClassSefaz::Resposta da_svc = sefaz.Status();
+            texto += L"Contingência da NF-e, pela " + ClassSefaz::NomeSVC(ClassSefaz::FormaSVC(sefaz.UF())) + ": " + (da_svc.cstat == 107 ? wxString(L"ligada.") :
+                da_svc.cstat == 113 || da_svc.cstat == 114 ? wxString(L"desligada, que é o normal com a Sefaz do estado funcionando.") :
+                L"não foi possível saber. " + da_svc.Texto()) + "\n\n";
+        }
         certificado = wxString::Format(L"Certificado: %s, válido até %s.", sefaz.Certificado().Nome(), sefaz.Certificado().Fim().Format("%d/%m/%Y"));
     }
     wxMessageBox(texto + certificado, "Testar Sefaz", wxOK | (certo ? wxICON_INFORMATION : wxICON_WARNING), this);

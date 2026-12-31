@@ -9,7 +9,7 @@
 // protocolo. Rejeitado, fica no historico com o motivo, e a sequencia dele serve para o proximo.
 //
 // O cancelamento da NFC-e que tem outra no lugar, emitida em contingencia, e o por substituicao, com 7 dias de prazo em vez
-// de 30 minutos.
+// de 30 minutos. O da NF-e e sempre o comum.
 class ClassEventoNFe
 {
 public:
@@ -43,6 +43,7 @@ private:
     {
         wxString id, situacao, empresa, chave, protocolo, numero, modelo;
         wxString substituta; // a chave da que ficou no lugar dela, se ja autorizada
+        const char* Codigo(Tipo tipo) const; // o tpEvento
         wxString Nome(void) const { return (modelo == "65" ? "NFC-e " : "NF-e ") + numero; }
     };
     Dados Ler(const wxString& nota) const;

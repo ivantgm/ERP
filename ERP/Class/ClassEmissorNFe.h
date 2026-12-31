@@ -17,6 +17,10 @@
 // primeiro dia util seguinte. Se a Sefaz recusar, ela vai para J, e e emitida de novo com o mesmo numero e a mesma data. A
 // que ja tinha sido enviada, e ficou em E, continua la, e uma copia dela sai em contingencia (id_substituta). Transmitida a
 // copia, o ERP consulta a primeira e, se ela tiver sido autorizada, a cancela.
+//
+// Com a Sefaz do estado parada, e a SVC ligada por ela (ver ClassSefaz), a NF-e e autorizada na hora pela SVC, e nao fica nada
+// para transmitir. A que ficou em E tambem continua la, com uma copia no lugar. So da para saber o que aconteceu com a primeira
+// quando a Sefaz do estado volta: ate la, ela fica em PorConferir().
 class ClassEmissorNFe
 {
 public:
@@ -27,6 +31,7 @@ public:
         bool autorizada = false;
         wxString mensagem; // para mostrar
         bool sem_sefaz = false; // ela nao respondeu, e a nota pode sair em contingencia
+        wxString nota;          // so em EmitirNaSVC(): a que saiu
     };
     // Emite um rascunho ou uma rejeitada, e transmite uma em contingencia. Em uma enviada sem resposta, consulta e, se a
     // Sefaz nao tiver, envia de novo. Lanca ERPException se nao der nem para enviar.
@@ -35,6 +40,22 @@ public:
     // Emite uma NFC-e sem a Sefaz. "motivo" vai na nota, com 15 letras ou mais. Devolve a nota que saiu, que e outra se esta
     // ja tinha sido enviada.
     wxString EmitirSemSefaz(const wxString& nota, const wxString& motivo);
+
+    struct SVC
+    {
+        bool ativa = false;
+        wxString nome;  // SVC-AN ou SVC-RS
+        wxString texto; // o que ela respondeu
+    };
+    // Pergunta a SVC do estado da nota se ela esta ligada.
+    SVC ConsultarSVC(const wxString& nota);
+    // Emite uma NF-e pela SVC. "nota" do resultado e outra se esta ja tinha sido enviada para a Sefaz do estado. Se nada foi
+    // processado, tudo fica como estava.
+    Resultado EmitirNaSVC(const wxString& nota, const wxString& motivo);
+
+    // As que ficaram sem resposta e tem outra, ja autorizada, no lugar: falta saber se foram autorizadas ou falta cancelar.
+    static std::vector<wxString> PorConferir(ClassDatabase& database);
+    Resultado Conferir(void); // "autorizada" se nao sobrou nenhuma
 
     // As que falta transmitir, das mais antigas para as mais novas, e a transmissao de todas elas.
     static std::vector<wxString> Pendentes(ClassDatabase& database);
@@ -68,6 +89,7 @@ private:
         wxString id, situacao, empresa, modelo, chave, serie, numero, ambiente, forma, contingencia, motivo, substituta;
         bool EhNFCe(void) const { return modelo == "65"; }
         bool SemSefaz(void) const { return forma == "9"; }
+        bool NaSVC(void) const { return forma == "6" || forma == "7"; }
         wxString Nome(void) const { return (EhNFCe() ? "NFC-e " : "NF-e ") + numero; }
         wxString Volta(void) const { return SemSefaz() ? "T" : situacao == "J" ? "J" : "R"; } // a situacao, se nada foi processado
     };
@@ -77,8 +99,14 @@ private:
     void Numerar(Dados& dados, const ClassSefaz& sefaz);
     std::string Preparar(Dados& dados, const ClassSefaz& sefaz); // devolve a NFe
     Resultado Enviar(const Dados& dados, ClassSefaz& sefaz, const std::string& nfe);
+    wxString Motivo(const wxString& digitado) const; // o da contingencia. Lanca ERPException se for curto ou longo
     wxString Copiar(const Dados& dados); // devolve a nova, que fica no lugar desta
-    wxString Resolver(const Dados& anterior, const Dados& nova); // a que ficou sem resposta. Devolve o que aconteceu
+    void DesfazerCopia(const wxString& anterior, const wxString& copia);
+    // A que ficou sem resposta, com a nova ja autorizada. "autorizada" se nao falta mais nada nela.
+    Resultado Resolver(const Dados& anterior, const Dados& nova);
+    // Antes de emitir, pelo estado, a que esta no lugar de outra. Devolve false, com o motivo, se e melhor nao emitir.
+    bool ConferirAnterior(const Dados& nova, ClassSefaz& sefaz, Resultado& resultado);
+    void NaoChegou(const Dados& dados, ClassSefaz::Resposta resposta, const Dados& nova); // e o numero dela fica sem uso
     Resultado Consultar(Dados dados, ClassSefaz& sefaz, const std::string& nfe, bool reenviar);
     Resultado Autorizada(const Dados& dados, const std::string& nfe, const std::string& protocolo);
     // "sem_numero": o numero ja e de outra nota na Sefaz, e a proxima tentativa pega outro.

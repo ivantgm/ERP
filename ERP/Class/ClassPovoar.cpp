@@ -707,7 +707,6 @@ void ClassPovoar::Empresas(void)
         emissao["utiliza_nfe"] = false;
         emissao["serie_nfe"] = 1;
         emissao["homologacao"] = true; // nota sem valor fiscal
-        emissao["forma_emissao"] = 1;
         emissao["utiliza_nfce"] = false;
         emissao["serie_nfce"] = 1;
         emissao["bobina"] = 80;

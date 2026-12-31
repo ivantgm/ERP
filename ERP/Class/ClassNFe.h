@@ -22,7 +22,8 @@ public:
         int serie = 0;
         long numero = 0;
         wxString codigo; // cNF, com 8 numeros
-        wxString contingencia; // data e hora, no estado, de uma NFC-e emitida sem a Sefaz; vazio na normal
+        int forma = 1;         // tpEmis: 1 normal, 6 e 7 pela SVC, e 9 a NFC-e sem a Sefaz
+        wxString contingencia; // data e hora em que ela comecou, no estado; vazio na normal
         wxString motivo;       // dela
     };
 

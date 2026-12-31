@@ -577,6 +577,11 @@ wxString Danfe::Informacoes(void) const
     const auto mais = [&](const wxString& parte) { texto += (texto.empty() || parte.empty() ? "" : "\n") + parte; };
     mais(adicionais.Texto("infAdFisco"));
     mais(adicionais.Texto("infCpl"));
+    if (ide.Texto("tpEmis") == "6" || ide.Texto("tpEmis") == "7") {
+        const wxString desde = ide.Texto("dhCont");
+        mais(wxString::Format(L"Emitida em contingência pela %s, desde %s %s. Motivo: %s.", ide.Texto("tpEmis") == "6" ? "SVC-AN" : "SVC-RS", Data(desde),
+            Hora(desde), ide.Texto("xJust")));
+    }
     for (const Grupo& outra : ide.Filhos("NFref")) {
         const wxString dela = outra.Texto("refNFe");
         mais(dela.empty() ? wxString() : "Nota referenciada: " + ChaveEmGrupos(dela));

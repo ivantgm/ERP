@@ -15,6 +15,9 @@
 //
 // A empresa pode apontar para o MockNFe, o simulador, com o endereco e o certificado dele na aba Emissao de notas. So vale
 // em homologacao.
+//
+// Com a Sefaz do estado fora do ar, ela mesma liga a SVC, a Sefaz Virtual de Contingencia, que autoriza a NF-e no lugar dela
+// (ver Contingencia()). A NFC-e nao tem isso.
 class ClassSefaz
 {
 public:
@@ -36,6 +39,12 @@ public:
     // A do endereco da empresa. Lanca ERPException se ela estiver sem o municipio.
     static wxString LerUF(ClassDatabase& database, const wxString& empresa);
     const ClassCertificado& Certificado(void) const { return *certificado; }
+
+    // A SVC que atende o estado, com o tpEmis dela: 6, a SVC-AN, ou 7, a SVC-RS.
+    static int FormaSVC(const wxString& uf);
+    static wxString NomeSVC(int forma) { return forma == 6 ? "SVC-AN" : "SVC-RS"; }
+    // Ligada, o status, a autorizacao e a consulta vao para a SVC. Os eventos e a inutilizacao, sempre para o estado.
+    void Contingencia(bool ligada);
 
     struct Resposta
     {
@@ -65,7 +74,7 @@ private:
     ClassDatabase& database;
     Executor executor;
     wxString empresa;
-    bool nfce, nacional;
+    bool nfce, nacional, contingencia = false;
     wxString uf;
     wxString simulador;             // endereco; vazio = a Sefaz do estado
     std::string confiar;            // certificado do simulador

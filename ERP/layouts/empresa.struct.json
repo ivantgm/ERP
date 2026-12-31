@@ -370,30 +370,6 @@
                         "coluna": "homologacao"
                     }
                 },
-                "forma_emissao": {
-                    "caption": "Forma de emissão",
-                    "hint": "Normal é a do dia a dia. SVC-AN e SVC-RS são as contingências, para quando a Sefaz do estado está fora do ar.",
-                    "tipo": "lista_fechada",
-                    "editavel": true,
-                    "na_pesquisa": false,
-                    "opcoes": [
-                        {
-                            "valor": "1",
-                            "caption": "Normal"
-                        },
-                        {
-                            "valor": "6",
-                            "caption": "SVC-AN"
-                        },
-                        {
-                            "valor": "7",
-                            "caption": "SVC-RS"
-                        }
-                    ],
-                    "banco": {
-                        "coluna": "forma_emissao"
-                    }
-                },
                 "utiliza_nfce": {
                     "nova_linha": true,
                     "caption": "Utiliza NFC-e",

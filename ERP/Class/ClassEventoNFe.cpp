@@ -27,6 +27,12 @@ static const char* const CANCELAMENTO = "110111";
 static const char* const SUBSTITUICAO = "110112"; // tambem cancela
 static const char* const TODOS = "('110110', '110111', '110112')";
 
+// A Sefaz so aceita o por substituicao na NFC-e. Na NF-e, a partir de 05/05/2027, e so com o DANFE Simplificado Tipo 2.
+const char* ClassEventoNFe::Dados::Codigo(Tipo tipo) const
+{
+    return tipo == Tipo::Correcao ? CARTA : substituta.empty() || modelo != "65" ? CANCELAMENTO : SUBSTITUICAO;
+}
+
 static wxString Codigos(ClassEventoNFe::Tipo tipo)
 {
     return tipo == ClassEventoNFe::Tipo::Cancelamento ? "('110111', '110112')" : "('110110')";
@@ -64,7 +70,7 @@ ClassEventoNFe::Resultado ClassEventoNFe::Enviar(const wxString& nota, Tipo tipo
     if (tipo == Tipo::Correcao && dados.modelo == "65") {
         throw ERPException(L"A NFC-e não tem carta de correção. Se for preciso, cancele em até 30 minutos e emita outra.");
     }
-    const wxString codigo = tipo == Tipo::Correcao ? CARTA : dados.substituta.empty() ? CANCELAMENTO : SUBSTITUICAO;
+    const wxString codigo = dados.Codigo(tipo);
     ClassSefaz sefaz(database, dados.empresa, dados.modelo, executor);
     const wxString sem_resposta = L"Ainda não dá para saber se a Sefaz registrou o pedido. Tente de novo daqui a pouco: o ERP consulta a Sefaz antes de "
         L"enviar outra vez.\n\n";
@@ -127,7 +133,7 @@ ClassEventoNFe::Resultado ClassEventoNFe::Enviar(const wxString& nota, Tipo tipo
 // Na forma canonica, para ser assinado como esta.
 std::string ClassEventoNFe::Montar(const Dados& dados, const ClassSefaz& sefaz, Tipo tipo, int sequencia, const wxString& texto) const
 {
-    const std::string codigo = tipo == Tipo::Correcao ? CARTA : dados.substituta.empty() ? CANCELAMENTO : SUBSTITUICAO, chave = dados.chave.utf8_string(), escapado = ClassXmlNFe::Escapar(texto.utf8_string());
+    const std::string codigo = dados.Codigo(tipo), chave = dados.chave.utf8_string(), escapado = ClassXmlNFe::Escapar(texto.utf8_string());
     wxString fuso;
     wxDateTime quando = ClassNFe::Agora(sefaz.UF(), fuso);
     // O relogio daqui pode estar atrasado, e a Sefaz recusa um evento de antes da autorizacao. Ela pode usar outro fuso.

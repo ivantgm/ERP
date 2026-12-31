@@ -222,7 +222,7 @@ void ClassNFe::MontarIde(void)
     const wxDateTime agora = Agora(uf, fuso);
     wxString contingencia = emissao.contingencia.Left(19);
     contingencia.Replace(" ", "T");
-    emitida = (!contingencia.empty() ? contingencia : nfce || data == hoje ? agora.FormatISOCombined() : data + "T12:00:00") + fuso;
+    emitida = (emissao.forma == 9 ? contingencia : nfce || data == hoje ? agora.FormatISOCombined() : data + "T12:00:00") + fuso;
     const wxString saida = Texto(nota, "data_saida").Left(10);
 
     const Grupo ide = raiz.Novo("ide");
@@ -237,9 +237,9 @@ void ClassNFe::MontarIde(void)
     ide.Por("tpNF", wxString(linha[2] == "E" ? "0" : "1"));
     ide.Por("idDest", destino);
     ide.Por("tpImp", Json(nfce ? 4 : 1)); // DANFE da NFC-e, ou em retrato
-    ide.Por("tpEmis", Json(contingencia.empty() ? 1 : 9)); // normal, ou em contingencia offline
-    if (!contingencia.empty()) {
-        ide.Por("dhCont", emitida);
+    ide.Por("tpEmis", Json(emissao.forma));
+    if (emissao.forma != 1) {
+        ide.Por("dhCont", contingencia + fuso);
         ide.Por("xJust", emissao.motivo);
     }
     ide.Por("tpAmb", Json(emissao.ambiente));
@@ -299,7 +299,7 @@ void ClassNFe::MontarEmitente(void)
 
     const wxString documento = linha[2].length() == 11 ? "000" + linha[2] : linha[2];
     chave = wxString::Format("%02d", emissao.codigo_uf) + emitida.Mid(2, 2) + emitida.Mid(5, 2) + documento + Texto(nota, "modelo") +
-        wxString::Format("%03d%09ld%d", emissao.serie, emissao.numero, emissao.contingencia.empty() ? 1 : 9) + emissao.codigo;
+        wxString::Format("%03d%09ld%d", emissao.serie, emissao.numero, emissao.forma) + emissao.codigo;
     chave += ClassNotaFiscal::DigitoDaChave(chave);
     raiz.Por("@versao", wxString("4.00"));
     raiz.Por("@Id", "NFe" + chave);

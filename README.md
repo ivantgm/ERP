@@ -12,7 +12,7 @@ ERP de código aberto para computador, feito em C++17 com [wxWidgets](https://ww
 - **Produtos:** categorias, marcas, famílias com variações (cor, tamanho), fotos, kits, composições e embalagens. Um gerador de grade cria todas as variações de uma vez.
 - **Estoque:** entradas, saídas, transferências e ajustes, por local, lote e validade.
 - **Fiscal:** famílias tributárias e alíquotas de ICMS, IBS e CBS, com as tabelas de NCM, CEST, CFOP, CNAE, IPI e PIS/Cofins já preenchidas.
-- **Notas fiscais:** NF-e e NFC-e, com cálculo dos impostos, inclusive IBS, CBS e Imposto Seletivo, emissão na Sefaz, cancelamento e inutilização de números. A NF-e tem carta de correção, e a NFC-e, contingência offline. O DANFE sai em A4 ou em bobina de 80 ou 58 mm, na impressora ou em PDF, e pode ir por e-mail com o XML.
+- **Notas fiscais:** NF-e e NFC-e, com cálculo dos impostos, inclusive IBS, CBS e Imposto Seletivo, emissão na Sefaz, cancelamento e inutilização de números. A NF-e tem carta de correção e contingência pela SVC, e a NFC-e, contingência offline. O DANFE sai em A4 ou em bobina de 80 ou 58 mm, na impressora ou em PDF, e pode ir por e-mail com o XML.
 - **Notas recebidas:** busca na Sefaz as notas que outros emitiram para a sua empresa, registra a manifestação do destinatário e guarda o XML.
 - **Contas a pagar e a receber:** parcelas, rateio por plano de contas e centro de custo, baixa de uma ou várias contas, total ou parcial, com juros, desconto e tarifa, estorno e remanejamento.
 - **Caixa e bancos:** lançamentos avulsos, transferências, extrato com saldo e conciliação bancária, com a importação do arquivo OFX, regras para as tarifas e o fechamento do período.
@@ -20,7 +20,7 @@ ERP de código aberto para computador, feito em C++17 com [wxWidgets](https://ww
 - **Usuários:** permissões por grupo, com ajustes para cada usuário.
 - **Exclusão reversível:** os registros excluídos dos cadastros continuam no banco e podem ser restaurados.
 
-Ainda faltam na emissão de notas o ambiente de produção, a contingência da NF-e (SVC) e as notas de devolução e complementar. Emitir uma nota não baixa o estoque nem lança no financeiro, e as notas recebidas não entram no estoque nem nas contas a pagar. O PIX é só uma forma de pagamento, sem integração com o banco.
+Ainda faltam na emissão de notas o ambiente de produção e as notas de devolução e complementar. Emitir uma nota não baixa o estoque nem lança no financeiro, e as notas recebidas não entram no estoque nem nas contas a pagar. O PIX é só uma forma de pagamento, sem integração com o banco.
 
 ## Compilar
 

@@ -20,7 +20,7 @@ using Json = FrameCadastroNotaFiscal::Json;
 
 static const Json::json_pointer ITENS("/itens");
 
-enum { ID_Transmitir = wxID_HIGHEST + 1, ID_SemSefaz, ID_Corrigir, ID_Cancelar, ID_VerCarta, ID_VerCancelamento, ID_XML, ID_Comunicacao, ID_Numeros };
+enum { ID_Transmitir = wxID_HIGHEST + 1, ID_Conferir, ID_SemSefaz, ID_Corrigir, ID_Cancelar, ID_VerCarta, ID_VerCancelamento, ID_XML, ID_Comunicacao, ID_Numeros };
 
 static const char* const ENVELOPE[] = {
     "16 16 3 1", "  c None", ". c #4A5568", "# c #FFFFFF",
@@ -65,6 +65,21 @@ FrameCadastroNotaFiscal::FrameCadastroNotaFiscal(wxWindow* parent, std::shared_p
         }
     });
     PainelCliente()->GetParent()->GetSizer()->Insert(1, m_aviso, 0, wxEXPAND);
+    m_avisoConferir = new wxInfoBar(PainelCliente()->GetParent());
+    m_avisoConferir->AddButton(ID_Conferir, "Conferir agora");
+    m_avisoConferir->Bind(wxEVT_BUTTON, [this](wxCommandEvent& event) {
+        if (event.GetId() != ID_Conferir) {
+            event.Skip();
+            return;
+        }
+        try {
+            Conferir();
+        }
+        catch (const ERPException& e) {
+            wxMessageBox(e.Mensagem(), "Erro", wxOK | wxICON_ERROR, this);
+        }
+    });
+    PainelCliente()->GetParent()->GetSizer()->Insert(2, m_avisoConferir, 0, wxEXPAND);
     m_avisoNumeros = new wxInfoBar(PainelCliente()->GetParent());
     m_avisoNumeros->AddButton(ID_Numeros, L"Ver os números");
     m_avisoNumeros->Bind(wxEVT_BUTTON, [this](wxCommandEvent& event) {
@@ -83,7 +98,7 @@ FrameCadastroNotaFiscal::FrameCadastroNotaFiscal(wxWindow* parent, std::shared_p
             wxMessageBox(e.Mensagem(), "Erro", wxOK | wxICON_ERROR, this);
         }
     });
-    PainelCliente()->GetParent()->GetSizer()->Insert(2, m_avisoNumeros, 0, wxEXPAND);
+    PainelCliente()->GetParent()->GetSizer()->Insert(3, m_avisoNumeros, 0, wxEXPAND);
     // A procura le todas as notas: ao abrir e, enquanto o aviso estiver na tela, ao voltar da outra janela.
     Bind(wxEVT_ACTIVATE, [this](wxActivateEvent& event) {
         event.Skip();
@@ -436,6 +451,7 @@ void FrameCadastroNotaFiscal::AntesDeExcluir(const Json& registro)
 void FrameCadastroNotaFiscal::AoExcluir(const Json& registro)
 {
     nota.DevolverNumero(Cadastro().Chave(registro));
+    nota.SoltarAnterior(Cadastro().Chave(registro));
 }
 
 void FrameCadastroNotaFiscal::AntesDeGravar(Json& registro)
@@ -468,8 +484,7 @@ void FrameCadastroNotaFiscal::AtualizarBotoes(void)
     m_btnEmitir->Enable((situacao == "R" || situacao == "J" || situacao == "E" || situacao == "T") && ClassUsuario(*Database()).Pode("emitir_nota"));
     m_btnDanfe->Enable(autorizada || situacao == "T");
     m_btnEmail->Enable(autorizada);
-    m_btnMais->Enable(consulta && (situacao == "J" || TextoDoJson(Registro().at("modelo")) == "65" ||
-        !TextoDoJson(Registro().at("autorizacao").at("chave")).empty())); // ja foi enviada, ou pode sair em contingencia
+    m_btnMais->Enable(consulta && (situacao == "J" || situacao == "R" || !TextoDoJson(Registro().at("autorizacao").at("chave")).empty())); // ja foi enviada, ou pode sair em contingencia
     MostrarPendentes();
 }
 
@@ -483,6 +498,15 @@ void FrameCadastroNotaFiscal::MostrarPendentes(void)
     }
     else if (m_aviso->IsShown()) {
         m_aviso->Dismiss();
+    }
+    const size_t duvidas = GetModo() == Modo::Consulta ? ClassEmissorNFe::PorConferir(*Database()).size() : 0;
+    if (duvidas && ClassUsuario(*Database()).Pode("emitir_nota")) {
+        m_avisoConferir->ShowMessage((duvidas == 1 ? wxString(L"Há 1 nota que ficou sem resposta, e a venda saiu em outra. ") :
+            wxString::Format(L"Há %zu notas que ficaram sem resposta, e as vendas saíram em outras. ", duvidas)) +
+            L"Confira logo: se a Sefaz autorizou, é preciso cancelar, e o prazo é curto.", wxICON_WARNING);
+    }
+    else if (m_avisoConferir->IsShown()) {
+        m_avisoConferir->Dismiss();
     }
 }
 
@@ -513,11 +537,13 @@ void FrameCadastroNotaFiscal::MostrarMais(void)
     const bool pode = situacao == "A" && ClassUsuario(*Database()).Pode("cancelar_nota");
     const auto tem = [&](Tipo tipo) { return !ClassEventoNFe::LerXML(*Database(), chave, tipo).xml.empty(); };
     const bool nfce = TextoDoJson(Registro().at("modelo")) == "65", emite = ClassUsuario(*Database()).Pode("emitir_nota");
-    const size_t pendentes = ClassEmissorNFe::Pendentes(*Database()).size();
+    const size_t pendentes = ClassEmissorNFe::Pendentes(*Database()).size(), duvidas = ClassEmissorNFe::PorConferir(*Database()).size();
+    const wxString forma = TextoDoJson(Registro().at("autorizacao").at("forma_emissao"));
     wxMenu menu;
-    menu.Append(ID_SemSefaz, L"Emitir em con&tingência...")->Enable(emite && nfce && (situacao == "R" || situacao == "J" || situacao == "E") &&
-        TextoDoJson(Registro().at("autorizacao").at("forma_emissao")) != "9");
+    menu.Append(ID_SemSefaz, L"Emitir em con&tingência...")->Enable(emite && (situacao == "R" || situacao == "J" ||
+        (situacao == "E" && forma != "6" && forma != "7")) && forma != "9");
     menu.Append(ID_Transmitir, wxString::Format(L"T&ransmitir as notas em contingência (%zu)", pendentes))->Enable(emite && pendentes > 0);
+    menu.Append(ID_Conferir, wxString::Format(L"C&onferir as notas sem resposta (%zu)", duvidas))->Enable(emite && duvidas > 0);
     menu.AppendSeparator();
     menu.Append(ID_Corrigir, L"Fazer carta de &correção...")->Enable(pode && !nfce);
     menu.Append(ID_Cancelar, "Cancelar a &nota...")->Enable(pode);
@@ -530,6 +556,7 @@ void FrameCadastroNotaFiscal::MostrarMais(void)
     switch (GetPopupMenuSelectionFromUser(menu, ScreenToClient(m_btnMais->ClientToScreen(wxPoint(0, m_btnMais->GetSize().y))))) {
     case ID_SemSefaz: EmitirSemSefaz(); break;
     case ID_Transmitir: Transmitir(); break;
+    case ID_Conferir: Conferir(); break;
     case ID_Corrigir: EnviarEvento(Tipo::Correcao); break;
     case ID_Cancelar: EnviarEvento(Tipo::Cancelamento); break;
     case ID_VerCarta: MostrarEvento(Tipo::Correcao); break;
@@ -564,14 +591,78 @@ void FrameCadastroNotaFiscal::Emitir(void)
         }
         return;
     }
+    const wxString forma = TextoDoJson(Registro().at("autorizacao").at("forma_emissao")), agora = TextoDoJson(Registro().at("situacao"));
+    if (!nfce && resultado.sem_sefaz && !(agora == "E" && (forma == "6" || forma == "7"))) {
+        OferecerSVC(resultado.mensagem);
+        return;
+    }
     wxMessageBox(resultado.mensagem, "Emitir", wxOK | (resultado.autorizada ? wxICON_INFORMATION : wxICON_WARNING), this);
     if (nfce && resultado.autorizada && situacao != "T") { // o cliente esta esperando
         MostrarDanfe();
     }
 }
 
+void FrameCadastroNotaFiscal::OferecerSVC(const wxString& falha)
+{
+    const ClassEmissorNFe::SVC svc = ClassEmissorNFe(*Database(), Esperar(this, L"Consultando a contingência...")).ConsultarSVC(Cadastro().Chave(Registro()));
+    const wxString antes = falha.empty() ? wxString() : falha + "\n\n";
+    if (!svc.ativa) {
+        wxMessageBox(antes + L"A contingência da NF-e, pela " + svc.nome + L", não está ligada. É a Sefaz do estado que liga, quando fica fora do ar. Até lá, "
+            L"é preciso esperar e tentar de novo.\n\n" + svc.nome + ": " + svc.texto, "Emitir", wxOK | wxICON_WARNING, this);
+        return;
+    }
+    if (falha.empty()) {
+        wxString motivo;
+        FrameTexto(this, L"Emitir em contingência", L"A Sefaz do estado ligou a contingência, pela " + svc.nome + L". A nota é autorizada na hora, e não precisa "
+            L"ser enviada de novo depois.\n\nEscreva o motivo, como a Sefaz do estado fora do ar. Ele vai na nota.", L"Sefaz do estado fora do ar",
+            L"&Emitir em contingência", 15, 255, [&](wxWindow*, const wxString& texto) {
+                motivo = texto;
+                return true;
+            }).ShowModal();
+        if (!motivo.empty()) {
+            EmitirNaSVC(motivo);
+        }
+        return;
+    }
+    const bool enviada = TextoDoJson(Registro().at("situacao")) == "E";
+    if (wxMessageBox(antes + L"A contingência, pela " + svc.nome + L", está ligada. Emitir por ela? A nota é autorizada na hora." + (enviada ?
+            L"\n\nComo esta nota pode ter chegado na Sefaz, o ERP emite uma cópia, com outro número. Depois, quando a Sefaz voltar, ele confere esta e "
+            L"cancela, se for preciso." : L""), "Emitir", wxYES_NO | wxICON_WARNING, this) == wxYES) {
+        EmitirNaSVC(L"Sem resposta da Sefaz ao tentar emitir a nota");
+    }
+}
+
+void FrameCadastroNotaFiscal::EmitirNaSVC(const wxString& motivo)
+{
+    const ClassEmissorNFe::Resultado resultado = ClassEmissorNFe(*Database(), Esperar(this, L"Esperando a resposta da contingência...")).EmitirNaSVC(
+        Cadastro().Chave(Registro()), motivo);
+    Abrir(resultado.nota);
+    wxMessageBox(resultado.mensagem, L"Emitir em contingência", wxOK | (resultado.autorizada ? wxICON_INFORMATION : wxICON_WARNING), this);
+}
+
+void FrameCadastroNotaFiscal::Conferir(void)
+{
+    const ClassEmissorNFe::Resultado resultado = ClassEmissorNFe(*Database(), Esperar(this, "Conferindo as notas...")).Conferir();
+    if (TemRegistro()) {
+        Recarregar();
+    }
+    else {
+        MostrarPendentes();
+    }
+    wxMessageBox(resultado.mensagem, "Conferir", wxOK | (resultado.autorizada ? wxICON_INFORMATION : wxICON_WARNING), this);
+}
+
 void FrameCadastroNotaFiscal::EmitirSemSefaz(void)
 {
+    if (TextoDoJson(Registro().at("modelo")) != "65") {
+        if (TextoDoJson(Registro().at("situacao")) == "E") {
+            Emitir(); // consulta antes, e oferece a contingencia se a Sefaz continuar sem responder
+        }
+        else {
+            OferecerSVC(wxString());
+        }
+        return;
+    }
     wxString motivo;
     FrameTexto(this, L"Emitir em contingência", L"Escreva o motivo, como a falta de internet na loja. Ele vai para a Sefaz.\n\nA nota é impressa e "
         L"entregue ao cliente sem a autorização. Transmita até o primeiro dia útil depois da emissão, assim que a conexão voltar.",

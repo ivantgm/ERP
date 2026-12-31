@@ -75,6 +75,13 @@ static const Autorizador DA_NFCE[] = {
         { CAMINHOS_SVRS[0], CAMINHOS_SVRS[1], CAMINHOS_SVRS[2], CAMINHOS_SVRS[3], CAMINHOS_SVRS[4] } },
 };
 
+// A SVC, so da NF-e. Os servidores sao os mesmos da Sefaz Virtual de cada uma, e o caminho da SVC-AN e o nome do servico, duas
+// vezes. Conferido em 31/12/2026 com a lista do projeto sped-nfe. O CE, o PA e o PI variam conforme a fonte: confira no portal
+// da NF-e antes de usar em producao. Os outros estados usam a SVC-AN.
+static const char* const DA_SVC_AN = "https://hom.sefazvirtual.fazenda.gov.br";
+static const char* const DA_SVC_RS = "https://nfe-homologacao.svrs.rs.gov.br";
+static const char* const UFS_SVC_RS = "AM BA GO MA MS MT PE PR";
+
 // O Ambiente Nacional, igual para todos os estados. Conferido em 30/12/2026 com a lista do projeto sped-nfe.
 static const char* const DO_NACIONAL = "https://hom1.nfe.fazenda.gov.br";
 
@@ -86,7 +93,7 @@ static const std::pair<const char*, int> CODIGOS_UF[] = { { "RO", 11 }, { "AC", 
 ClassSefaz::ClassSefaz(ClassDatabase& database, const wxString& empresa, const wxString& modelo, const Executor& executor)
     : database(database), executor(executor), empresa(empresa), nfce(modelo == "65"), nacional(modelo == NACIONAL)
 {
-    const DataSet dados = database.Execute("SELECT homologacao, forma_emissao, HEX(pfx), senha_pfx, simulador, HEX(simulador_certificado) "
+    const DataSet dados = database.Execute("SELECT homologacao, HEX(pfx), senha_pfx, simulador, HEX(simulador_certificado) "
         "FROM empresa WHERE id_pessoa = " + database.Escapar(empresa));
     if (dados.linhas.empty()) {
         throw ERPException(nacional ? L"A empresa não foi encontrada." : L"A empresa da nota não foi encontrada.");
@@ -97,20 +104,17 @@ ClassSefaz::ClassSefaz(ClassDatabase& database, const wxString& empresa, const w
         throw faltando(nacional ? L"O ERP ainda só recebe notas de teste, em homologação, e a empresa está em produção." :
             L"O ERP ainda só emite notas de teste, em homologação, e a empresa está em produção.");
     }
-    if (!nfce && !nacional && !linha[1].empty() && linha[1] != "1") { // as SVC nao atendem a NFC-e
-        throw faltando(L"O ERP ainda não emite em contingência. A forma de emissão precisa ser Normal.");
-    }
-    if (linha[2].empty()) {
+    if (linha[1].empty()) {
         throw faltando(nacional ? L"A empresa está sem o certificado digital, que a identifica na Sefaz." :
             L"A empresa está sem o certificado digital, que assina a nota.");
     }
     uf = LerUF(database, empresa);
-    simulador = linha[4];
+    simulador = linha[3];
     while (simulador.EndsWith("/")) {
         simulador.RemoveLast();
     }
-    confiar = DeHexadecimal(linha[5]);
-    certificado = std::make_unique<ClassCertificado>(linha[2], linha[3].empty() ? wxString() : Decifrar(linha[3]));
+    confiar = DeHexadecimal(linha[4]);
+    certificado = std::make_unique<ClassCertificado>(linha[1], linha[2].empty() ? wxString() : Decifrar(linha[2]));
     certificado->ConferirValidade();
 }
 
@@ -122,6 +126,19 @@ wxString ClassSefaz::LerUF(ClassDatabase& database, const wxString& empresa)
         throw ERPException(L"A empresa está sem o município no endereço, e é o estado que diz qual é a Sefaz dela.");
     }
     return endereco.linhas[0][0];
+}
+
+int ClassSefaz::FormaSVC(const wxString& uf)
+{
+    return wxString(UFS_SVC_RS).Contains(uf) ? 7 : 6;
+}
+
+void ClassSefaz::Contingencia(bool ligada)
+{
+    if (ligada && (nfce || nacional)) {
+        throw ERPException(L"A SVC só atende a NF-e.");
+    }
+    contingencia = ligada;
 }
 
 int ClassSefaz::CodigoUF(void) const
@@ -139,6 +156,13 @@ wxString ClassSefaz::Endereco(Servico servico) const
     if (nacional) {
         const wxString nome = SERVICOS[qual].nome;
         return (simulador.empty() ? wxString(DO_NACIONAL) : simulador + "/an") + "/" + nome + "/" + nome + ".asmx";
+    }
+    if (contingencia && (servico == Servico::Status || servico == Servico::Autorizacao || servico == Servico::Consulta)) {
+        if (FormaSVC(uf) == 7) {
+            return (simulador.empty() ? wxString(DA_SVC_RS) : simulador + "/svc-rs") + CAMINHOS_SVRS[qual];
+        }
+        const wxString nome = SERVICOS[qual].nome;
+        return (simulador.empty() ? wxString(DA_SVC_AN) : simulador + "/svc-an") + "/" + nome + "/" + nome + ".asmx";
     }
     if (!simulador.empty()) {
         return simulador + (nfce ? "/nfce" : "") + CAMINHOS_SVRS[qual];

@@ -66,6 +66,8 @@ public:
     // Senao, fica sem uso, e aparece na ClassInutilizacao.
     wxString NumeroSemUso(const wxString& id) const; // vazio se nenhum vai ficar
     void DevolverNumero(const wxString& id) const; // na transacao da exclusao
+    // Se ela estava no lugar de outra, sem resposta, a outra volta a ser a nota da venda. Tambem na transacao da exclusao.
+    void SoltarAnterior(const wxString& id) const;
 
     // Se tem os 44 caracteres e o digito verificador confere.
     static bool ChaveValida(const wxString& chave);

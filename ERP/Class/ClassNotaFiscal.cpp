@@ -458,6 +458,11 @@ wxString ClassNotaFiscal::NumeroSemUso(const wxString& id) const
     return dados.linhas.empty() ? wxString() : dados.linhas[0][0];
 }
 
+void ClassNotaFiscal::SoltarAnterior(const wxString& id) const
+{
+    database.Execute("UPDATE nota_fiscal SET id_substituta = NULL WHERE id_substituta = " + database.Escapar(id));
+}
+
 void ClassNotaFiscal::DevolverNumero(const wxString& id) const
 {
     const DataSet dados = database.Execute(SqlUltimoNumero(database.Escapar(id), "="));
