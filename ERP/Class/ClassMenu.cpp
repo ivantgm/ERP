@@ -85,12 +85,13 @@ const std::vector<ItemMenu>& MenuDoSistema(void)
                 { "transferencias_contas", L"&Transferências entre contas", L"Passar dinheiro de uma conta do banco ou caixa para outra", ID_TransferenciasContas },
                 { "estornar_baixa", "Estornar pagamentos e recebimentos", L"Desfazer o pagamento ou o recebimento de uma conta, que volta a ficar em aberto", wxID_NONE, {}, false, true },
                 { "reabrir_conta", L"Reabrir período fechado", L"Permitir mudanças em um período já fechado na conciliação bancária", wxID_NONE, {}, false, true } } },
-            { "manifesto", L"&Manifesto do destinatário", L"Buscar na Sefaz as notas que outros emitiram para a sua empresa, manifestar e baixar o XML", ID_Manifesto },
-            { "notas_fiscais", "&Notas fiscais", L"Preencher as notas fiscais, NF-e e NFC-e, com os itens, o frete e o pagamento", ID_NotasFiscais },
-            { "impostos_nota", L"Mudar os impostos da nota à mão", L"Trocar, nos itens da nota, o CST ou um valor de imposto que o ERP calculou", wxID_NONE, {}, false, true },
-            { "emitir_nota", "Emitir as notas fiscais", L"Enviar as notas para a Sefaz autorizar", wxID_NONE, {}, false, true },
-            { "cancelar_nota", L"Cancelar as notas e fazer carta de correção", L"Registrar na Sefaz o cancelamento e a carta de correção das notas autorizadas", wxID_NONE, {}, false, true },
-            { "manifestar_nota", "Manifestar as notas recebidas", L"Registrar na Sefaz a ciência, a confirmação, a operação não realizada e o desconhecimento", wxID_NONE, {}, false, true } } },
+            { "operacoes_fiscal", "F&iscais", wxEmptyString, wxID_NONE, {
+                { "manifesto", L"&Manifesto do destinatário", L"Buscar na Sefaz as notas que outros emitiram para a sua empresa, manifestar e baixar o XML", ID_Manifesto },
+                { "notas_fiscais", "&Notas fiscais", L"Preencher as notas fiscais, NF-e e NFC-e, com os itens, o frete e o pagamento", ID_NotasFiscais },
+                { "impostos_nota", L"Mudar os impostos da nota à mão", L"Trocar, nos itens da nota, o CST ou um valor de imposto que o ERP calculou", wxID_NONE, {}, false, true },
+                { "emitir_nota", "Emitir as notas fiscais", L"Enviar as notas para a Sefaz autorizar", wxID_NONE, {}, false, true },
+                { "cancelar_nota", L"Cancelar as notas e fazer carta de correção", L"Registrar na Sefaz o cancelamento e a carta de correção das notas autorizadas", wxID_NONE, {}, false, true },
+                { "manifestar_nota", "Manifestar as notas recebidas", L"Registrar na Sefaz a ciência, a confirmação, a operação não realizada e o desconhecimento", wxID_NONE, {}, false, true } } } } },
         { "ferramentas", "&Ferramentas", wxEmptyString, wxID_NONE, {
             { "experimentais", "&Experimentais", wxEmptyString, wxID_NONE, {
                 { "abrir_arquivo_json", "Abrir Arquivo &Json", L"Montar um formulário a partir de um arquivo JSON", ID_AbrirJson },
