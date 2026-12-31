@@ -31,6 +31,7 @@ PanelMenu::PanelMenu(wxWindow* parent, Uso uso) : wxPanel(parent), uso(uso)
     SetSizer(principal);
 
     m_arvore->Bind(wxEVT_TREE_SEL_CHANGED, [this](wxTreeEvent&) { MostrarOpcoes(); });
+    m_arvore->Bind(wxEVT_CONTEXT_MENU, &PanelMenu::OnMenuArvore, this);
     m_habilitado->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& event) { OnOpcao("habilitado", event.IsChecked()); });
     m_modificavel->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& event) { OnOpcao("modificavel", event.IsChecked()); });
     MostrarOpcoes();
@@ -156,11 +157,86 @@ void PanelMenu::SetObservacao(const wxString& texto)
 void PanelMenu::OnOpcao(const char* atributo, bool valor)
 {
     if (Json* item = Selecionado()) {
-        (*item)[atributo] = valor; // o atributo ja existe, entao os outros nos nao mudam de endereco
-        if (uso == Uso::Usuario) {
-            (*item)["ajustado"] = valor != item->value("do_grupo", false); // igual ao grupo, volta a segui-lo
+        if (atributo == std::string("habilitado")) {
+            Habilitar(*item, valor);
+        }
+        else {
+            (*item)[atributo] = valor;
         }
         AtualizarArvore(m_arvore->GetRootItem(), true);
         MostrarOpcoes();
     }
+}
+
+void PanelMenu::Habilitar(Json& item, bool valor)
+{
+    item["habilitado"] = valor; // o atributo ja existe, entao os outros nos nao mudam de endereco
+    if (uso == Uso::Usuario) {
+        item["ajustado"] = valor != item.value("do_grupo", false); // igual ao grupo, volta a segui-lo
+    }
+}
+
+void PanelMenu::DesabilitarTudo(Json& itens)
+{
+    for (Json& item : itens) {
+        if (PodeHabilitar(item)) {
+            Habilitar(item, false);
+        }
+        if (item.contains("itens")) {
+            DesabilitarTudo(item["itens"]);
+        }
+    }
+}
+
+bool PanelMenu::Inverter(Json& itens, bool pai_habilitado)
+{
+    bool sobrou = false;
+    for (Json& item : itens) {
+        const bool liberado = pai_habilitado && item.value("habilitado", false);
+        if (!item.contains("itens")) {
+            if (PodeHabilitar(item)) {
+                Habilitar(item, !liberado);
+            }
+        }
+        else if (PodeHabilitar(item)) {
+            Habilitar(item, Inverter(item["itens"], liberado));
+        }
+        else if (liberado) { // preso e desabilitado, os itens dele nao seriam liberados
+            Inverter(item["itens"], true);
+        }
+        sobrou = sobrou || item.value("habilitado", false);
+    }
+    return sobrou;
+}
+
+void PanelMenu::OnMenuArvore(wxContextMenuEvent& event)
+{
+    enum { ID_Desabilitar = 1, ID_Inverter };
+    wxMenu opcoes;
+    opcoes.Append(ID_Desabilitar, "&Desabilitar Tudo");
+    opcoes.Append(ID_Inverter, "&Inverter");
+    opcoes.Enable(ID_Desabilitar, edicao);
+    opcoes.Enable(ID_Inverter, edicao);
+    // Pelo teclado, nao ha posicao do mouse: abre no item selecionado.
+    wxPoint onde = event.GetPosition();
+    if (onde == wxDefaultPosition) {
+        wxRect item;
+        const wxTreeItemId selecionado = m_arvore->GetSelection();
+        onde = selecionado.IsOk() && m_arvore->GetBoundingRect(selecionado, item, true) ? item.GetBottomLeft() : wxPoint(0, 0);
+    }
+    else {
+        onde = m_arvore->ScreenToClient(onde);
+    }
+    switch (m_arvore->GetPopupMenuSelectionFromUser(opcoes, onde)) {
+    case ID_Desabilitar:
+        DesabilitarTudo(menu["itens"]);
+        break;
+    case ID_Inverter:
+        Inverter(menu["itens"], true);
+        break;
+    default:
+        return;
+    }
+    AtualizarArvore(m_arvore->GetRootItem(), true);
+    MostrarOpcoes();
 }

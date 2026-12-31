@@ -7,7 +7,8 @@
 
 // Permissoes do menu do sistema (ver ClassMenu): a arvore do menu a esquerda e,
 // a direita, as opcoes do item selecionado. No grupo, da para mudar todas; no
-// usuario, so as que o grupo permite, e o menu vem de ClassMenu::Herdar().
+// usuario, so as que o grupo permite, e o menu vem de ClassMenu::Herdar(). O botao
+// direito na arvore muda todas de uma vez.
 class PanelMenu : public wxPanel
 {
 public:
@@ -46,4 +47,11 @@ private:
     Json* Selecionado(void) const;
     void MostrarOpcoes(void);
     void OnOpcao(const char* atributo, bool valor);
+    bool PodeHabilitar(const Json& item) const { return uso == Uso::Grupo || item.value("modificavel", false); }
+    void Habilitar(Json& item, bool valor); // sem refazer a tela
+    void DesabilitarTudo(Json& itens);
+    // O item que estava liberado deixa de estar, e o que nao estava passa a estar. O menu fica
+    // habilitado se sobrar algum item liberado nele. Devolve se sobrou.
+    bool Inverter(Json& itens, bool pai_habilitado);
+    void OnMenuArvore(wxContextMenuEvent& event);
 };

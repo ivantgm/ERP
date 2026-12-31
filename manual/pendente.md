@@ -21,11 +21,12 @@ O manual já inclui tudo até 29/12/2026: o cadastro de produtos (etapas 1 a 4 e
   - Com mais de uma parcela, o programa mostra os vencimentos e os valores para conferir antes de gravar. Cada parcela vira uma conta. Ao excluir uma, dá para excluir todas as que estão em aberto.
   - A aba Rateio divide a conta entre planos de contas e centros de custo, em percentual. A aba Ocorrências guarda anotações.
   - A previsão é o vencimento ou, se ele cair em fim de semana ou feriado, o próximo dia útil.
-  - A pesquisa abre nas contas em aberto, e filtra também as vencidas, as pagas, e um período do vencimento ou do pagamento.
+  - A pesquisa abre nas contas em aberto, e filtra também as vencidas, as pagas, e um período do vencimento, do pagamento ou do lançamento, que é o dia em que a conta foi incluída.
 - Operações > Financeiro > Pagar contas e Receber contas, telas novas, para uma ou várias contas de uma vez. Os botões Pagar e Receber também estão nos cadastros das contas. As permissões, e a de estornar, começam desligadas nos grupos que já existem.
   - Dá para baixar só uma parte, e o resto continua em aberto. Juros, desconto e tarifa são digitados em cada conta. O pagamento pode ter mais de uma forma, cada uma com a sua conta corrente e o dia em que o dinheiro entra ou sai.
   - O botão Baixas mostra os pagamentos de uma conta e permite estornar. O valor volta a ficar em aberto.
   - Plano de contas: o campo Usar na baixa para diz em que conta entram os juros, os descontos e as tarifas. Já vem preenchido.
+- Usuários e grupos de usuários: o botão direito na árvore de permissões tem as opções Desabilitar Tudo e Inverter. No usuário, só mudam os itens modificáveis.
 
 ## Imagens
 
