@@ -56,7 +56,7 @@ FrameComunicacao::FrameComunicacao(wxWindow* parent, std::shared_ptr<ClassDataba
 
     static const std::map<wxString, wxString> SERVICOS = { { "NFeStatusServico4", L"Situação da Sefaz" }, { "NFeAutorizacao4", L"Envio da nota" },
         { "NFeConsultaProtocolo4", "Consulta da nota" }, { "NFeRecepcaoEvento4", L"Cancelamento ou correção" },
-        { "NFeDistribuicaoDFe", L"Distribuição de DF-e" } };
+        { "NFeInutilizacao4", L"Inutilização de números" }, { "NFeDistribuicaoDFe", L"Distribuição de DF-e" } };
     const DataSet dados = database->Execute("SELECT l.id, l.ts_request, l.ts_response, l.servico, l.cstat, l.xmotivo, l.erro, l.id_nota_fiscal, l.url, u.nome "
         "FROM webservice_log l LEFT JOIN usuario u ON u.id = l.u_insert WHERE " +
         (nota.empty() ? "l.id_empresa = " + database->Escapar(empresa) : "l.id_nota_fiscal = " + database->Escapar(nota)) +

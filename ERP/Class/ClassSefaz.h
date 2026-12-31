@@ -43,6 +43,7 @@ public:
         wxString xmotivo;
         std::string xml;    // dentro do SOAP, como veio
         wxString erro;      // o que falhou; vazio se respondeu
+        long http = 0;      // o codigo HTTP; 0 se nao respondeu
         bool enviou = true; // false se nem conectou: com certeza, nada foi processado
         wxString Texto(void) const; // para mostrar
     };
@@ -51,6 +52,7 @@ public:
     Resposta Autorizar(const std::string& nfe, const wxString& nota); // "nfe" e o elemento NFe assinado
     Resposta Consultar(const wxString& chave, const wxString& nota);
     Resposta Evento(const std::string& evento, const wxString& lote, const wxString& nota); // o elemento evento assinado
+    Resposta Inutilizar(const std::string& pedido); // o elemento inutNFe assinado (ver ClassInutilizacao)
     // So no Ambiente Nacional. "documento" e o CNPJ ou o CPF da empresa, e "pedido", o distNSU, o consNSU ou o consChNFe.
     Resposta Distribuir(const wxString& documento, const std::string& pedido);
     static std::string Lote(const std::string& evento, const std::string& id); // como ele vai: o elemento envEvento
@@ -70,7 +72,7 @@ private:
     std::unique_ptr<ClassCertificado> certificado;
 
     struct Conexao;
-    enum class Servico { Status, Autorizacao, Consulta, Evento, Distribuicao };
+    enum class Servico { Status, Autorizacao, Consulta, Evento, Inutilizacao, Distribuicao };
     wxString Endereco(Servico servico) const;
     Resposta Chamar(Servico servico, const std::string& xml, const wxString& nota);
     static void Conectar(Conexao& conexao);

@@ -33,6 +33,9 @@ private:
     wxButton* m_btnEmail;
     wxButton* m_btnMais;
     wxInfoBar* m_aviso; // as notas em contingencia que falta transmitir
+    wxInfoBar* m_avisoNumeros; // os numeros sem uso com o prazo da Sefaz perto
+    wxString empresa_do_aviso;
+    void AvisarNumeros(void);
 
     void AtualizarBotoes(void);
     void Emitir(void);

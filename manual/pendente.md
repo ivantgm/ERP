@@ -7,8 +7,8 @@ O manual já inclui tudo até 31/12/2026: os cadastros, o estoque, as notas fisc
 
 ## Mudanças
 
-- **Inutilização de números** (31/12/2026): tela nova em Operações > Fiscais, com a permissão "Registrar os números de nota sem uso". O botão Números sem uso mostra os números da NF-e e da NFC-e que foram pulados ou ficaram de notas excluídas, com o prazo na Sefaz. Dá para registrar o motivo, em AC, BA e SP, ou dizer que foram usados em outro programa, em qualquer estado. O envio à Sefaz ainda não existe.
-- **Notas fiscais** (31/12/2026): o aviso ao excluir uma nota com número muda conforme o estado, e a nota que muda de modelo, de empresa ou de série pega outro número.
+- **Inutilização de números** (31/12/2026): tela nova em Operações > Fiscais, com a permissão "Inutilizar os números de nota sem uso". O botão Números sem uso mostra os números da NF-e e da NFC-e que foram pulados ou ficaram de notas excluídas, com o prazo na Sefaz. Em Resolver, o ERP pede a inutilização à Sefaz ou, em AC, BA e SP, só guarda o motivo. Também dá para dizer que foram usados em outro programa. Enviar de novo repete um pedido sem resposta, e Salvar XML guarda o pedido homologado para o contador.
+- **Notas fiscais** (31/12/2026): um aviso aparece no alto quando há números para inutilizar com o prazo no mês ou vencido, com o botão Ver os números. O aviso ao excluir uma nota com número muda conforme o estado, e a nota que muda de modelo, de empresa ou de série pega outro número.
 
 ## Imagens
 

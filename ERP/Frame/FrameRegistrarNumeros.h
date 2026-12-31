@@ -4,8 +4,8 @@
 #include "FrameBasico.h"
 #include <memory>
 
-// Diz o que aconteceu com uma faixa de numeros, que pode ser digitada, ou com varias ja escolhidas, e guarda na
-// ClassInutilizacao.
+// Diz o que aconteceu com uma faixa de numeros, que pode ser digitada, ou com varias ja escolhidas, e pede a
+// inutilizacao a Sefaz ou so guarda o motivo, pela ClassInutilizacao.
 class FrameRegistrarNumeros : public FrameBasico<wxDialog>
 {
 public:
@@ -28,5 +28,10 @@ private:
 
     void MostrarTamanho(void);
     ClassInutilizacao::Faixa Digitada(void) const; // lanca ERPException
-    void Registrar(void);
+    wxButton* m_btnRegistrar;
+    const bool dispensa;
+
+    bool Pede(void) const { return !dispensa && m_optSemUso->GetValue(); } // a Sefaz
+    void MudarBotao(void);
+    bool Registrar(void); // false se a pessoa desistiu ou nada foi enviado
 };

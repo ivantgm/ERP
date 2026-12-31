@@ -14,64 +14,65 @@ static const size_t MAXIMO_RESPOSTA = 20 * 1024 * 1024;
 // Nome no wsdl e a operacao, na ordem de Servico.
 static const struct { const char* nome; const char* operacao; } SERVICOS[] = {
     { "NFeStatusServico4", "nfeStatusServicoNF" }, { "NFeAutorizacao4", "nfeAutorizacaoLote" }, { "NFeConsultaProtocolo4", "nfeConsultaNF" },
-    { "NFeRecepcaoEvento4", "nfeRecepcaoEvento" }, { "NFeDistribuicaoDFe", "nfeDistDFeInteresse" } };
+    { "NFeRecepcaoEvento4", "nfeRecepcaoEvento" }, { "NFeInutilizacao4", "nfeInutilizacaoNF" },
+    { "NFeDistribuicaoDFe", "nfeDistDFeInteresse" } };
 
 // Enderecos de homologacao da NF-e e da NFC-e, conferidos em 28/12/2026 com as paginas das Secretarias de SP, PE e GO e com a
-// lista do projeto sped-nfe. Os caminhos seguem a ordem de Servico.
+// lista do projeto sped-nfe. Os da inutilizacao, em 31/12/2026, so com a lista. Os caminhos seguem a ordem de Servico.
 struct Autorizador
 {
     const char* ufs;
     const char* endereco;
-    const char* caminhos[4];
+    const char* caminhos[5];
 };
 static const char* const CAMINHOS_SVRS[] = { "/ws/NfeStatusServico/NfeStatusServico4.asmx", "/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
-    "/ws/NfeConsulta/NfeConsulta4.asmx", "/ws/recepcaoevento/recepcaoevento4.asmx" };
+    "/ws/NfeConsulta/NfeConsulta4.asmx", "/ws/recepcaoevento/recepcaoevento4.asmx", "/ws/nfeinutilizacao/nfeinutilizacao4.asmx" };
 static const Autorizador DA_NFE[] = {
     { "AM", "https://homnfe.sefaz.am.gov.br/services2/services", { "/NfeStatusServico4", "/NfeAutorizacao4", "/NfeConsulta4",
-        "/RecepcaoEvento4" } },
+        "/RecepcaoEvento4", "/NfeInutilizacao4" } },
     { "BA", "https://hnfe.sefaz.ba.gov.br/webservices", { "/NFeStatusServico4/NFeStatusServico4.asmx",
         "/NFeAutorizacao4/NFeAutorizacao4.asmx", "/NFeConsultaProtocolo4/NFeConsultaProtocolo4.asmx",
-        "/NFeRecepcaoEvento4/NFeRecepcaoEvento4.asmx" } },
+        "/NFeRecepcaoEvento4/NFeRecepcaoEvento4.asmx", "/NFeInutilizacao4/NFeInutilizacao4.asmx" } },
     { "GO", "https://homolog.sefaz.go.gov.br/nfe/services", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
-        "/NFeRecepcaoEvento4" } },
+        "/NFeRecepcaoEvento4", "/NFeInutilizacao4" } },
     { "MG", "https://hnfe.fazenda.mg.gov.br/nfe2/services", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
-        "/NFeRecepcaoEvento4" } },
+        "/NFeRecepcaoEvento4", "/NFeInutilizacao4" } },
     { "MS", "https://hom.nfe.sefaz.ms.gov.br/ws", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
-        "/NFeRecepcaoEvento4" } },
+        "/NFeRecepcaoEvento4", "/NFeInutilizacao4" } },
     { "MT", "https://homologacao.sefaz.mt.gov.br/nfews/v2/services", { "/NfeStatusServico4", "/NfeAutorizacao4", "/NfeConsulta4",
-        "/RecepcaoEvento4" } },
+        "/RecepcaoEvento4", "/NfeInutilizacao4" } },
     { "PE", "https://nfehomolog.sefaz.pe.gov.br/nfe-service/services", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
-        "/NFeRecepcaoEvento4" } },
+        "/NFeRecepcaoEvento4", "/NFeInutilizacao4" } },
     { "PR", "https://homologacao.nfe.sefa.pr.gov.br/nfe", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
-        "/NFeRecepcaoEvento4" } },
-    { "RS", "https://nfe-homologacao.sefazrs.rs.gov.br", { CAMINHOS_SVRS[0], CAMINHOS_SVRS[1], CAMINHOS_SVRS[2], CAMINHOS_SVRS[3] } },
+        "/NFeRecepcaoEvento4", "/NFeInutilizacao4" } },
+    { "RS", "https://nfe-homologacao.sefazrs.rs.gov.br", { CAMINHOS_SVRS[0], CAMINHOS_SVRS[1], CAMINHOS_SVRS[2], CAMINHOS_SVRS[3], CAMINHOS_SVRS[4] } },
     { "SP", "https://homologacao.nfe.fazenda.sp.gov.br/ws", { "/nfestatusservico4.asmx", "/nfeautorizacao4.asmx",
-        "/nfeconsultaprotocolo4.asmx", "/nferecepcaoevento4.asmx" } },
+        "/nfeconsultaprotocolo4.asmx", "/nferecepcaoevento4.asmx", "/nfeinutilizacao4.asmx" } },
     { "MA", "https://hom.sefazvirtual.fazenda.gov.br", { "/NFeStatusServico4/NFeStatusServico4.asmx",
         "/NFeAutorizacao4/NFeAutorizacao4.asmx", "/NFeConsultaProtocolo4/NFeConsultaProtocolo4.asmx",
-        "/NFeRecepcaoEvento4/NFeRecepcaoEvento4.asmx" } },
+        "/NFeRecepcaoEvento4/NFeRecepcaoEvento4.asmx", "/NFeInutilizacao4/NFeInutilizacao4.asmx" } },
     { "AC AL AP CE DF ES PA PB PI RJ RN RO RR SC SE TO", "https://nfe-homologacao.svrs.rs.gov.br",
-        { CAMINHOS_SVRS[0], CAMINHOS_SVRS[1], CAMINHOS_SVRS[2], CAMINHOS_SVRS[3] } },
+        { CAMINHOS_SVRS[0], CAMINHOS_SVRS[1], CAMINHOS_SVRS[2], CAMINHOS_SVRS[3], CAMINHOS_SVRS[4] } },
 };
 
 static const Autorizador DA_NFCE[] = {
     { "AM", "https://homnfce.sefaz.am.gov.br/nfce-services/services", { "/NfeStatusServico4", "/NfeAutorizacao4", "/NfeConsulta4",
-        "/RecepcaoEvento4" } },
+        "/RecepcaoEvento4", "/NfeInutilizacao4" } },
     { "GO", "https://homolog.sefaz.go.gov.br/nfe/services", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
-        "/NFeRecepcaoEvento4" } },
+        "/NFeRecepcaoEvento4", "/NFeInutilizacao4" } },
     { "MG", "https://hnfce.fazenda.mg.gov.br/nfce/services", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
-        "/NFeRecepcaoEvento4" } },
+        "/NFeRecepcaoEvento4", "/NFeInutilizacao4" } },
     { "MS", "https://hom.nfce.sefaz.ms.gov.br/ws", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
-        "/NFeRecepcaoEvento4" } },
+        "/NFeRecepcaoEvento4", "/NFeInutilizacao4" } },
     { "MT", "https://homologacao.sefaz.mt.gov.br/nfcews/services", { "/NfeStatusServico4", "/NfeAutorizacao4", "/NfeConsulta4",
-        "/RecepcaoEvento4" } },
+        "/RecepcaoEvento4", "/NfeInutilizacao4" } },
     { "PR", "https://homologacao.nfce.sefa.pr.gov.br/nfce", { "/NFeStatusServico4", "/NFeAutorizacao4", "/NFeConsultaProtocolo4",
-        "/NFeRecepcaoEvento4" } },
-    { "RS", "https://nfce-homologacao.sefazrs.rs.gov.br", { CAMINHOS_SVRS[0], CAMINHOS_SVRS[1], CAMINHOS_SVRS[2], CAMINHOS_SVRS[3] } },
+        "/NFeRecepcaoEvento4", "/NFeInutilizacao4" } },
+    { "RS", "https://nfce-homologacao.sefazrs.rs.gov.br", { CAMINHOS_SVRS[0], CAMINHOS_SVRS[1], CAMINHOS_SVRS[2], CAMINHOS_SVRS[3], CAMINHOS_SVRS[4] } },
     { "SP", "https://homologacao.nfce.fazenda.sp.gov.br/ws", { "/NFeStatusServico4.asmx", "/NFeAutorizacao4.asmx",
-        "/NFeConsultaProtocolo4.asmx", "/NFeRecepcaoEvento4.asmx" } },
+        "/NFeConsultaProtocolo4.asmx", "/NFeRecepcaoEvento4.asmx", "/NFeInutilizacao4.asmx" } },
     { "AC AL AP BA CE DF ES MA PA PB PE PI RJ RN RO RR SC SE TO", "https://nfce-homologacao.svrs.rs.gov.br",
-        { CAMINHOS_SVRS[0], CAMINHOS_SVRS[1], CAMINHOS_SVRS[2], CAMINHOS_SVRS[3] } },
+        { CAMINHOS_SVRS[0], CAMINHOS_SVRS[1], CAMINHOS_SVRS[2], CAMINHOS_SVRS[3], CAMINHOS_SVRS[4] } },
 };
 
 // O Ambiente Nacional, igual para todos os estados. Conferido em 30/12/2026 com a lista do projeto sped-nfe.
@@ -175,6 +176,11 @@ ClassSefaz::Resposta ClassSefaz::Consultar(const wxString& chave, const wxString
 ClassSefaz::Resposta ClassSefaz::Evento(const std::string& evento, const wxString& lote, const wxString& nota)
 {
     return Chamar(Servico::Evento, Lote(evento, lote.utf8_string()), nota);
+}
+
+ClassSefaz::Resposta ClassSefaz::Inutilizar(const std::string& pedido)
+{
+    return Chamar(Servico::Inutilizacao, pedido, wxString());
 }
 
 ClassSefaz::Resposta ClassSefaz::Distribuir(const wxString& documento, const std::string& pedido)
@@ -427,6 +433,7 @@ ClassSefaz::Resposta ClassSefaz::Chamar(Servico servico, const std::string& xml,
 
     Resposta resposta;
     resposta.enviou = conexao.enviou;
+    resposta.http = conexao.http;
     if (conexao.codigo != CURLE_OK) {
         resposta.erro = Falha(conexao.codigo, conexao.enviou, conexao.detalhe);
     }

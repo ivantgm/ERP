@@ -1,10 +1,11 @@
 ﻿#include "FrameRegistrarNumeros.h"
+#include "FrameEspera.h"
 #include <wx/valtext.h>
 
 FrameRegistrarNumeros::FrameRegistrarNumeros(wxWindow* parent, std::shared_ptr<ClassDatabase> database, const wxString& empresa,
     const std::vector<ClassInutilizacao::Faixa>& faixas, bool dispensa)
-    : FrameBasico(parent, wxID_ANY, L"Registrar números", wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
-    database(database), empresa(empresa), faixas(faixas)
+    : FrameBasico(parent, wxID_ANY, L"Números sem uso", wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
+    database(database), empresa(empresa), faixas(faixas), dispensa(dispensa)
 {
     wxBoxSizer* principal = new wxBoxSizer(wxVERTICAL);
     if (faixas.size() > 1) {
@@ -42,30 +43,25 @@ FrameRegistrarNumeros::FrameRegistrarNumeros(wxWindow* parent, std::shared_ptr<C
         principal->Add(linha, 0, wxLEFT | wxRIGHT | wxTOP, 12);
     }
 
-    m_optSemUso = new wxRadioButton(this, wxID_ANY, L"Ficaram &sem uso, e basta guardar aqui o motivo", wxDefaultPosition, wxDefaultSize, wxRB_GROUP);
+    m_optSemUso = new wxRadioButton(this, wxID_ANY, dispensa ? L"Ficaram &sem uso, e basta guardar aqui o motivo" :
+        L"Ficaram &sem uso, e a inutilização vai ser pedida à Sefaz", wxDefaultPosition, wxDefaultSize, wxRB_GROUP);
     m_optUsado = new wxRadioButton(this, wxID_ANY, L"Já foram &usados ou inutilizados em outro programa");
-    m_optSemUso->Enable(dispensa);
-    (dispensa ? m_optSemUso : m_optUsado)->SetValue(true);
+    m_optSemUso->SetValue(true);
     principal->Add(m_optSemUso, 0, wxLEFT | wxRIGHT | wxTOP, 12);
-    if (!dispensa) {
-        wxStaticText* explica = new wxStaticText(this, wxID_ANY, L"No estado desta empresa, os números sem uso precisam ser inutilizados na Sefaz, e o ERP "
-            L"ainda não envia esse pedido.");
-        explica->Wrap(FromDIP(500));
-        principal->Add(explica, 0, wxLEFT | wxRIGHT | wxTOP, 12);
-    }
     principal->Add(m_optUsado, 0, wxLEFT | wxRIGHT | wxTOP, 12);
 
     m_txtMotivo = new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, FromDIP(wxSize(520, 80)), wxTE_MULTILINE);
     m_lblTamanho = new wxStaticText(this, wxID_ANY, wxEmptyString);
-    wxButton* registrar = new wxButton(this, wxID_OK, "&Registrar");
+    m_btnRegistrar = new wxButton(this, wxID_OK, "&Registrar");
     principal->Add(new wxStaticText(this, wxID_ANY, "Motivo:"), 0, wxLEFT | wxRIGHT | wxTOP, 12);
     principal->Add(m_txtMotivo, 1, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 12);
     wxBoxSizer* botoes = new wxBoxSizer(wxHORIZONTAL);
     botoes->Add(m_lblTamanho, 1, wxALIGN_CENTER_VERTICAL);
-    botoes->Add(registrar);
+    botoes->Add(m_btnRegistrar);
     botoes->Add(new wxButton(this, wxID_CANCEL, "&Cancelar"), 0, wxLEFT, 8);
     principal->Add(botoes, 0, wxEXPAND | wxALL, 12);
     MostrarTamanho();
+    MudarBotao();
     SetSizerAndFit(principal);
     CentreOnParent();
     if (faixas.empty()) {
@@ -76,15 +72,25 @@ FrameRegistrarNumeros::FrameRegistrarNumeros(wxWindow* parent, std::shared_ptr<C
     }
 
     m_txtMotivo->Bind(wxEVT_TEXT, [this](wxCommandEvent&) { MostrarTamanho(); });
-    registrar->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+    for (wxRadioButton* opcao : { m_optSemUso, m_optUsado }) {
+        opcao->Bind(wxEVT_RADIOBUTTON, [this](wxCommandEvent&) { MudarBotao(); });
+    }
+    m_btnRegistrar->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
         try {
-            Registrar();
-            EndModal(wxID_OK);
+            if (Registrar()) {
+                EndModal(wxID_OK);
+            }
         }
         catch (const ERPException& e) {
             wxMessageBox(e.Mensagem(), "Erro", wxOK | wxICON_ERROR, this);
         }
     });
+}
+
+void FrameRegistrarNumeros::MudarBotao(void)
+{
+    m_btnRegistrar->SetLabel(Pede() ? "&Inutilizar" : "&Registrar");
+    Layout();
 }
 
 void FrameRegistrarNumeros::MostrarTamanho(void)
@@ -97,10 +103,11 @@ ClassInutilizacao::Faixa FrameRegistrarNumeros::Digitada(void) const
 {
     ClassInutilizacao::Faixa faixa;
     faixa.modelo = m_choModelo->GetSelection() == 1 ? "65" : "55";
-    faixa.serie = m_txtSerie->GetValue().Strip(wxString::both);
-    if (faixa.serie.empty()) {
+    long serie = 0;
+    if (!m_txtSerie->GetValue().ToLong(&serie)) {
         throw ERPException(L"Informe a série.");
     }
+    faixa.serie = wxString::Format("%ld", serie); // sem os zeros da frente
     if (!m_txtPrimeiro->GetValue().ToLong(&faixa.primeiro)) {
         throw ERPException(L"Informe o primeiro número.");
     }
@@ -113,10 +120,29 @@ ClassInutilizacao::Faixa FrameRegistrarNumeros::Digitada(void) const
     return faixa;
 }
 
-void FrameRegistrarNumeros::Registrar(void)
+bool FrameRegistrarNumeros::Registrar(void)
 {
     const std::vector<ClassInutilizacao::Faixa> quais = m_choModelo ? std::vector<ClassInutilizacao::Faixa>{ Digitada() } : faixas;
-    const wxBusyCursor ampulheta;
-    ClassInutilizacao(*database).Registrar(empresa, quais, m_optUsado->GetValue() ? ClassInutilizacao::USADO_FORA : ClassInutilizacao::CONTROLE_INTERNO,
-        m_txtMotivo->GetValue());
+    if (!Pede()) {
+        const wxBusyCursor ampulheta;
+        ClassInutilizacao(*database).Registrar(empresa, quais, m_optUsado->GetValue() ? ClassInutilizacao::USADO_FORA : ClassInutilizacao::CONTROLE_INTERNO,
+            m_txtMotivo->GetValue());
+        return true;
+    }
+    wxString texto;
+    const size_t MOSTRAR = 10; // o resto nao cabe na mensagem
+    for (size_t i = 0; i < std::min(quais.size(), MOSTRAR); i++) {
+        texto += "\n" + (quais[i].primeiro == quais[i].ultimo ? wxString("- ") : wxString::Format("- %ld ", quais[i].ultimo - quais[i].primeiro + 1)) + quais[i].Texto();
+    }
+    if (quais.size() > MOSTRAR) {
+        texto += wxString::Format(L"\n- e mais %zu faixas", quais.size() - MOSTRAR);
+    }
+    if (wxMessageBox(L"Pedir à Sefaz a inutilização?\n" + texto + L"\n\nIsso não tem volta: esses números nunca mais poderão ser usados em uma nota.",
+            "Inutilizar", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+        return false;
+    }
+    const ClassInutilizacao::Resultado resultado = ClassInutilizacao(*database).Inutilizar(empresa, quais, m_txtMotivo->GetValue(),
+        [this](const std::function<void(void)>& tarefa) { FrameEspera::Esperar(this, "Esperando a resposta da Sefaz...", tarefa); });
+    wxMessageBox(resultado.mensagem, "Inutilizar", wxOK | (resultado.certo ? wxICON_INFORMATION : wxICON_WARNING), this);
+    return resultado.enviou; // senao, o motivo digitado fica para tentar de novo
 }

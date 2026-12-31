@@ -7,20 +7,20 @@
 
 FrameNumerosSemUso::FrameNumerosSemUso(wxWindow* parent, std::shared_ptr<ClassDatabase> database, const wxString& empresa, const wxString& nome)
     : FrameBasico(parent, wxID_ANY, L"Números sem uso", wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER | wxMAXIMIZE_BOX),
-    database(database), empresa(empresa), dispensa(ClassInutilizacao::Dispensa(ClassSefaz::LerUF(*database, empresa)))
+    database(database), empresa(empresa), uf(ClassSefaz::LerUF(*database, empresa))
 {
     m_lblAviso = new wxStaticText(this, wxID_ANY, wxEmptyString);
     m_grid = new Grid(this);
     m_grid->SetMinSize(FromDIP(wxSize(880, 300)));
     m_grid->SetNomeArquivo(L"Números sem uso");
     m_grid->SetRegistro(ClassRegistro::CaminhoUsuario(*database) + "\\Colunas\\" + NomeClasse());
-    wxButton* registrar = m_grid->AdicionarBotao("&Registrar...", wxART_TICK_MARK, [this] {
+    wxButton* registrar = m_grid->AdicionarBotao("&Resolver...", wxART_TICK_MARK, [this] {
         std::vector<ClassInutilizacao::Faixa> quais;
         for (const int linha : m_grid->LinhasEscolhidas()) {
             quais.push_back(faixas[linha]);
         }
         if (quais.empty()) {
-            throw ERPException(L"Não há números para registrar. Para informar outros, use Digitar uma faixa.");
+            throw ERPException(L"Não há números para resolver. Para informar outros, use Digitar uma faixa.");
         }
         Registrar(quais);
     }, Grid::Painel::EmCima);
@@ -28,7 +28,7 @@ FrameNumerosSemUso::FrameNumerosSemUso(wxWindow* parent, std::shared_ptr<ClassDa
     if (!ClassUsuario(*database).Pode("inutilizar_numeros")) {
         for (wxButton* botao : { registrar, digitar }) {
             botao->Enable(false);
-            botao->SetToolTip(L"Seu usuário não tem a permissão para registrar números sem uso.");
+            botao->SetToolTip(L"Seu usuário não tem a permissão para inutilizar números.");
         }
     }
     wxStaticText* titulo = new wxStaticText(this, wxID_ANY, wxEmptyString);
@@ -56,6 +56,7 @@ void FrameNumerosSemUso::Procurar(void)
 {
     const wxBusyCursor ampulheta;
     faixas = ClassInutilizacao(*database).Procurar(empresa);
+    dispensa = ClassInutilizacao::Dispensa(*database, uf); // muda se a Sefaz disser que o servico acabou
     DataSet dados;
     dados.colunas = { { "modelo", false, "Modelo" }, { "serie", true, L"Série" }, { "primeiro", true, L"Do número" }, { "ultimo", true, L"Até o número" },
         { "quantidade", true, "Quantidade" }, { "causa", false, "O que aconteceu" }, { "desde", false, "Desde" } };
@@ -80,7 +81,7 @@ void FrameNumerosSemUso::Procurar(void)
     }
     m_lblAviso->SetLabelText(faixas.empty() ? wxString(L"Nenhum número ficou sem uso.") : dispensa ?
         wxString(L"No estado desta empresa, a Sefaz dispensa a inutilização. Registre o motivo de cada faixa, para o contador.") :
-        wxString(L"No estado desta empresa, a Sefaz exige a inutilização até o prazo, e o ERP ainda não envia esse pedido. Em homologação, não é preciso."));
+        wxString(L"No estado desta empresa, a Sefaz precisa ser avisada até o prazo. Em Resolver, o ERP envia o pedido de inutilização."));
     m_lblAviso->Wrap(FromDIP(800));
     Layout();
 }
@@ -89,6 +90,6 @@ void FrameNumerosSemUso::Registrar(const std::vector<ClassInutilizacao::Faixa>& 
 {
     if (FrameRegistrarNumeros(this, database, empresa, quais, dispensa).ShowModal() == wxID_OK) {
         registrou = true;
-        Procurar();
     }
+    Procurar();
 }

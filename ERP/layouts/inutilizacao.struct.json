@@ -190,7 +190,7 @@
         },
         "cstat": {
             "caption": "Retorno",
-            "hint": "Código da resposta da Sefaz, quando foi ela que recusou o número.",
+            "hint": "Código da resposta da Sefaz ao pedido ou à nota que tinha o número.",
             "tipo": "inteiro",
             "editavel": false,
             "nova_linha": true,
@@ -203,10 +203,21 @@
             "caption": "Mensagem da Sefaz",
             "tipo": "texto",
             "editavel": false,
-            "largura": 60,
+            "largura": 52,
             "na_pesquisa": false,
             "banco": {
                 "coluna": "motivo"
+            }
+        },
+        "protocolo": {
+            "caption": "Protocolo",
+            "hint": "O número que a Sefaz dá quando homologa a inutilização.",
+            "tipo": "texto",
+            "largura": 24,
+            "editavel": false,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "protocolo"
             }
         }
     }

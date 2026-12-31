@@ -4,7 +4,7 @@
 #include "ClassManifesto.h"
 #include "FramePesquisa.h"
 
-// O que foi feito com os numeros da NF-e e da NFC-e que ficaram sem uso (ver ClassInutilizacao): as faixas ja registradas e,
+// O que foi feito com os numeros da NF-e e da NFC-e que ficaram sem uso (ver ClassInutilizacao): as faixas ja registradas ou inutilizadas na Sefaz e,
 // pelo botao Numeros sem uso, as que falta resolver.
 //
 // Nao e um cadastro, porque uma faixa registrada nao muda. Usa a FramePesquisa como o FrameManifesto: fica aberta, e os botoes
@@ -29,5 +29,8 @@ private:
     void AplicarFiltros(void);
     void MostrarEstado(void);
     void MostrarSemUso(void);
+    std::vector<wxString> Escolhidas(void) const; // lanca ERPException se nao houver
+    void Reenviar(void);
+    void SalvarXML(void);
     void Excluir(void);
 };

@@ -1,11 +1,18 @@
 ﻿#include "FrameInutilizacao.h"
 #include "ClassRegistro.h"
 #include "ClassUsuario.h"
+#include "FrameComunicacao.h"
 #include "FrameDetalhes.h"
+#include "FrameEspera.h"
 #include "FrameNumerosSemUso.h"
+#include "Util.h"
+#include <wx/dirdlg.h>
+#include <wx/filedlg.h>
+#include <wx/filename.h>
 
 // Cada opcao do filtro, depois da primeira, que e Todas.
-static const std::pair<const char*, const wchar_t*> FILTROS[] = { { ClassInutilizacao::CONTROLE_INTERNO, L"Sem uso, no controle interno" },
+static const std::pair<const char*, const wchar_t*> FILTROS[] = { { ClassInutilizacao::HOMOLOGADO, L"Inutilizados na Sefaz" },
+    { ClassInutilizacao::ENVIADO, L"Enviados, sem resposta" }, { ClassInutilizacao::RECUSADO, L"Recusados pela Sefaz" }, { ClassInutilizacao::CONTROLE_INTERNO, L"Sem uso, no controle interno" },
     { ClassInutilizacao::USADO_FORA, L"Usados fora do ERP" } };
 
 FrameInutilizacao::FrameInutilizacao(wxWindow* parent, std::shared_ptr<ClassDatabase> database)
@@ -43,11 +50,17 @@ FrameInutilizacao::FrameInutilizacao(wxWindow* parent, std::shared_ptr<ClassData
     m_lblEstado = new wxStaticText(this, wxID_ANY, wxEmptyString);
     AdicionarFiltro(m_lblEstado);
 
-    Tabela()->AdicionarBotao(L"Números sem &uso", wxART_FIND, [this] { MostrarSemUso(); }, Grid::Painel::EmCima);
+    Tabela()->AdicionarBotao(L"&Números sem uso", wxART_FIND, [this] { MostrarSemUso(); }, Grid::Painel::EmCima);
+    wxButton* reenviar = Tabela()->AdicionarBotao("Env&iar de novo", wxART_GO_FORWARD, [this] { Reenviar(); }, Grid::Painel::EmCima);
+    Tabela()->AdicionarBotao("Salvar X&ML", wxART_FILE_SAVE, [this] { SalvarXML(); }, Grid::Painel::EmCima);
+    Tabela()->AdicionarBotao(L"&Comunicação", wxART_LIST_VIEW, [this] { FrameComunicacao(this, Database(), Empresa().id, wxString()).ShowModal(); },
+        Grid::Painel::EmCima);
     wxButton* excluir = Tabela()->AdicionarBotao("&Excluir", wxART_DELETE, [this] { Excluir(); }, Grid::Painel::EmCima);
     if (!ClassUsuario(*database).Pode("inutilizar_numeros")) {
-        excluir->Enable(false);
-        excluir->SetToolTip(L"Seu usuário não tem a permissão para registrar números sem uso.");
+        for (wxButton* botao : { reenviar, excluir }) {
+            botao->Enable(false);
+            botao->SetToolTip(L"Seu usuário não tem a permissão para inutilizar números.");
+        }
     }
 
     m_choEmpresa->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
@@ -99,8 +112,8 @@ void FrameInutilizacao::MostrarEstado(void)
     wxString texto;
     try {
         const wxString uf = ClassSefaz::LerUF(*Database(), Empresa().id);
-        texto = ClassInutilizacao::Dispensa(uf) ? uf + L": basta registrar aqui, sem pedido à Sefaz." :
-            uf + L": exige o pedido à Sefaz, que o ERP ainda não envia.";
+        texto = ClassInutilizacao::Dispensa(*Database(), uf) ? uf + L": basta registrar aqui, sem pedido à Sefaz." :
+            uf + L": exige o pedido à Sefaz, até o dia 10 do mês seguinte.";
     }
     catch (const ERPException& e) {
         texto = e.Mensagem();
@@ -137,7 +150,7 @@ void FrameInutilizacao::MostrarSemUso(void)
     }
 }
 
-void FrameInutilizacao::Excluir(void)
+std::vector<wxString> FrameInutilizacao::Escolhidas(void) const
 {
     std::vector<wxString> ids;
     for (const int linha : Tabela()->LinhasEscolhidas()) {
@@ -146,6 +159,45 @@ void FrameInutilizacao::Excluir(void)
     if (ids.empty()) {
         throw ERPException(L"Escolha antes as faixas na tabela. Para mostrar todas, deixe o campo vazio e clique em Pesquisar.");
     }
+    return ids;
+}
+
+void FrameInutilizacao::Reenviar(void)
+{
+    const ClassInutilizacao::Resultado resultado = ClassInutilizacao(*Database()).Reenviar(Escolhidas(),
+        [this](const std::function<void(void)>& tarefa) { FrameEspera::Esperar(this, "Esperando a resposta da Sefaz...", tarefa); });
+    Atualizar();
+    wxMessageBox(resultado.mensagem, "Enviar de novo", wxOK | (resultado.certo ? wxICON_INFORMATION : wxICON_WARNING), this);
+}
+
+void FrameInutilizacao::SalvarXML(void)
+{
+    const std::vector<wxString> ids = Escolhidas();
+    if (ids.size() == 1) {
+        const ClassInutilizacao::Arquivo arquivo = ClassInutilizacao::LerXML(*Database(), ids[0]);
+        wxFileDialog dialogo(this, "Salvar XML", wxEmptyString, arquivo.nome, "Arquivo XML (*.xml)|*.xml", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+        if (dialogo.ShowModal() == wxID_OK) {
+            SalvarArquivo(dialogo.GetPath(), arquivo.xml);
+        }
+        return;
+    }
+    std::vector<ClassInutilizacao::Arquivo> arquivos;
+    for (const wxString& id : ids) {
+        arquivos.push_back(ClassInutilizacao::LerXML(*Database(), id));
+    }
+    wxDirDialog dialogo(this, L"Escolha a pasta para salvar os XML", wxEmptyString, wxDD_DEFAULT_STYLE);
+    if (dialogo.ShowModal() != wxID_OK) {
+        return;
+    }
+    for (const ClassInutilizacao::Arquivo& arquivo : arquivos) {
+        SalvarArquivo(wxFileName(dialogo.GetPath(), arquivo.nome).GetFullPath(), arquivo.xml);
+    }
+    wxMessageBox(wxString::Format(L"%zu arquivos foram salvos.", arquivos.size()), "Salvar XML", wxOK | wxICON_INFORMATION, this);
+}
+
+void FrameInutilizacao::Excluir(void)
+{
+    const std::vector<wxString> ids = Escolhidas();
     if (wxMessageBox((ids.size() == 1 ? wxString(L"Excluir a faixa selecionada?") : wxString::Format(L"Excluir as %zu faixas selecionadas?", ids.size())) +
             L"\n\nOs números voltam para Números sem uso, se estiverem sem nota.", "Excluir", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
         return;

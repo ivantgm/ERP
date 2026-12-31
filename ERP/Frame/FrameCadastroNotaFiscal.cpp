@@ -1,6 +1,7 @@
 ﻿#include "FrameCadastroNotaFiscal.h"
 #include "ClassDocumentoNFe.h"
 #include "ClassInutilizacao.h"
+#include "ClassRegistro.h"
 #include "ClassSefaz.h"
 #include "ClassUsuario.h"
 #include "FrameComunicacao.h"
@@ -19,7 +20,7 @@ using Json = FrameCadastroNotaFiscal::Json;
 
 static const Json::json_pointer ITENS("/itens");
 
-enum { ID_Transmitir = wxID_HIGHEST + 1, ID_SemSefaz, ID_Corrigir, ID_Cancelar, ID_VerCarta, ID_VerCancelamento, ID_XML, ID_Comunicacao };
+enum { ID_Transmitir = wxID_HIGHEST + 1, ID_SemSefaz, ID_Corrigir, ID_Cancelar, ID_VerCarta, ID_VerCancelamento, ID_XML, ID_Comunicacao, ID_Numeros };
 
 static const char* const ENVELOPE[] = {
     "16 16 3 1", "  c None", ". c #4A5568", "# c #FFFFFF",
@@ -64,9 +65,36 @@ FrameCadastroNotaFiscal::FrameCadastroNotaFiscal(wxWindow* parent, std::shared_p
         }
     });
     PainelCliente()->GetParent()->GetSizer()->Insert(1, m_aviso, 0, wxEXPAND);
+    m_avisoNumeros = new wxInfoBar(PainelCliente()->GetParent());
+    m_avisoNumeros->AddButton(ID_Numeros, L"Ver os números");
+    m_avisoNumeros->Bind(wxEVT_BUTTON, [this](wxCommandEvent& event) {
+        if (event.GetId() != ID_Numeros) {
+            event.Skip();
+            return;
+        }
+        try { // a tela abre na ultima empresa escolhida
+            long long id = 0;
+            empresa_do_aviso.ToLongLong(&id);
+            ClassRegistro(ClassRegistro::CaminhoUsuario(*Database()) + "\\Inutilizacao").GravarInteiro("Empresa", id);
+            wxCommandEvent abrir(wxEVT_MENU, ID_Inutilizacao);
+            GetParent()->GetEventHandler()->ProcessEvent(abrir);
+        }
+        catch (const ERPException& e) {
+            wxMessageBox(e.Mensagem(), "Erro", wxOK | wxICON_ERROR, this);
+        }
+    });
+    PainelCliente()->GetParent()->GetSizer()->Insert(2, m_avisoNumeros, 0, wxEXPAND);
+    // A procura le todas as notas: ao abrir e, enquanto o aviso estiver na tela, ao voltar da outra janela.
+    Bind(wxEVT_ACTIVATE, [this](wxActivateEvent& event) {
+        event.Skip();
+        if (event.GetActive() && m_avisoNumeros->IsShown()) {
+            CallAfter([this] { AvisarNumeros(); });
+        }
+    });
     AtualizarBotoes();
     SetSize(wxSize(std::max(GetSize().x, FromDIP(1080)), std::max(GetSize().y, FromDIP(620))));
     CentreOnParent();
+    AvisarNumeros();
 }
 
 std::unique_ptr<FramePesquisa> FrameCadastroNotaFiscal::CriarPesquisa(void)
@@ -399,9 +427,9 @@ void FrameCadastroNotaFiscal::AntesDeExcluir(const Json& registro)
     }
     const wxString uf = ClassSefaz::LerUF(*Database(), TextoDoJson(registro.at("empresa").at("id")));
     const wxDateTime prazo = ClassInutilizacao::Prazo(TextoDoJson(registro.at("data_emissao")));
-    wxMessageBox(wxString::Format(L"Esta nota já tem o número %s, que vai ficar sem uso se ela for excluída.\n\n", numero) + (ClassInutilizacao::Dispensa(uf) ?
+    wxMessageBox(wxString::Format(L"Esta nota já tem o número %s, que vai ficar sem uso se ela for excluída.\n\n", numero) + (ClassInutilizacao::Dispensa(*Database(), uf) ?
         wxString(L"Depois de excluir, registre o motivo em Operações > Fiscais > Inutilização de números.") :
-        wxString::Format(L"Em produção, a Sefaz de %s precisa ser avisada%s. O ERP ainda não envia esse pedido, mas mostra o número em Operações > Fiscais > "
+        wxString::Format(L"Em produção, a Sefaz de %s precisa ser avisada%s. Depois de excluir, envie o pedido em Operações > Fiscais > "
             L"Inutilização de números.", uf, prazo.IsValid() ? L" até " + prazo.Format("%d/%m/%Y") : wxString())), "Excluir", wxOK | wxICON_WARNING, this);
 }
 
@@ -455,6 +483,26 @@ void FrameCadastroNotaFiscal::MostrarPendentes(void)
     }
     else if (m_aviso->IsShown()) {
         m_aviso->Dismiss();
+    }
+}
+
+void FrameCadastroNotaFiscal::AvisarNumeros(void)
+{
+    ClassInutilizacao::Alerta alerta;
+    try {
+        if (ClassUsuario(*Database()).Pode("inutilizacao")) {
+            alerta = ClassInutilizacao::Avisar(*Database());
+        }
+    }
+    catch (const ERPException& e) { // as notas continuam funcionando
+        alerta.texto = L"Não foi possível conferir os números sem uso. " + e.Mensagem();
+    }
+    empresa_do_aviso = alerta.empresa;
+    if (!alerta.texto.empty()) {
+        m_avisoNumeros->ShowMessage(alerta.texto, wxICON_WARNING);
+    }
+    else if (m_avisoNumeros->IsShown()) {
+        m_avisoNumeros->Dismiss();
     }
 }
 

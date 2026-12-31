@@ -6,7 +6,7 @@
 
 class Grid;
 
-// Os numeros que ficaram sem uso em uma empresa, com a causa e o prazo de cada faixa. Daqui eles sao registrados, um a um ou
+// Os numeros que ficaram sem uso em uma empresa, com a causa e o prazo de cada faixa. Daqui eles sao inutilizados ou registrados, um a um ou
 // varios de uma vez, pela FrameRegistrarNumeros. ShowModal() devolve wxID_OK se algum foi.
 class FrameNumerosSemUso : public FrameBasico<wxDialog>
 {
@@ -18,7 +18,8 @@ private:
     std::shared_ptr<ClassDatabase> database;
     const wxString empresa;
     std::vector<ClassInutilizacao::Faixa> faixas; // na ordem da tabela
-    bool dispensa;
+    const wxString uf;
+    bool dispensa = false;
     bool registrou = false;
     Grid* m_grid;
     wxStaticText* m_lblAviso;
