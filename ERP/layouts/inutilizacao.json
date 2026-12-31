@@ -1,0 +1,18 @@
+{
+    "id": 1,
+    "modelo": 55,
+    "serie": 1,
+    "primeiro": 10,
+    "ultimo": 12,
+    "situacao": "C",
+    "registrado": "2026-12-31 10:00:00",
+    "justificativa": "",
+    "empresa": {
+        "id": 1,
+        "nome": "Loja do Centro"
+    },
+    "uf": "SP",
+    "ambiente": 2,
+    "cstat": 206,
+    "motivo": ""
+}

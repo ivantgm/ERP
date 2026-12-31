@@ -447,6 +447,7 @@ static wxString SqlUltimoNumero(const wxString& id, const wxString& comparacao)
 {
     return "SELECT n.numero, e.id_pessoa, n.modelo FROM nota_fiscal n JOIN empresa e ON e.id_pessoa = n.id_empresa WHERE n.id = " + id +
         " AND n.situacao IN ('R', 'J') AND n.numero IS NOT NULL AND (n.serie = CASE WHEN n.modelo = 65 THEN e.serie_nfce ELSE e.serie_nfe END "
+        "AND COALESCE(SUBSTR(n.chave, 21, 2), n.modelo) = n.modelo " // o modelo pode ter mudado depois do numero
         "AND n.numero = CASE WHEN n.modelo = 65 THEN e.numero_ult_nfce ELSE e.numero_ult_nfe END "
         "AND n.ambiente = CASE WHEN e.homologacao = 1 THEN 2 ELSE 1 END) " + comparacao + " 1";
 }

@@ -2774,6 +2774,61 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 INSERIR_ADMINISTRADOR + "FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM usuario)",
             },
             DadosIniciais },
+        { 2, L"Números das notas sem uso",
+            "CREATE TABLE nota_fiscal_inutilizacao(" // uma linha por faixa, ver ClassInutilizacao
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_empresa INT NOT NULL," // empresa.id_pessoa
+            "    modelo INT NOT NULL," // 55 NF-e, 65 NFC-e
+            "    ambiente INT NOT NULL," // tpAmb
+            "    serie INT NOT NULL,"
+            "    uf CHAR(2)," // a do pedido ou do registro
+            "    ano INT," // do pedido a Sefaz, com 2 digitos
+            "    numero_inicial INT NOT NULL,"
+            "    numero_final INT NOT NULL,"
+            "    situacao CHAR(1) NOT NULL," // C controle interno, E enviado, F usado fora, H homologado, J recusado, P sem uso
+            "    justificativa VARCHAR(255),"
+            "    cstat INT,"
+            "    motivo VARCHAR(255)," // o que a Sefaz respondeu
+            "    protocolo VARCHAR(20),"
+            "    ts_registro DATETIME," // quando foi registrado aqui ou na Sefaz
+            "    xml BLOB," // do pedido, assinado e depois com o protocolo
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX nota_fiscal_inutilizacao_id_empresa ON nota_fiscal_inutilizacao(id_empresa)",
+            { "CREATE TABLE IF NOT EXISTS nota_fiscal_inutilizacao("
+                "    id INT AUTO_INCREMENT PRIMARY KEY,"
+                "    id_empresa INT NOT NULL,"
+                "    modelo INT NOT NULL,"
+                "    ambiente INT NOT NULL,"
+                "    serie INT NOT NULL,"
+                "    uf CHAR(2) NULL,"
+                "    ano INT NULL,"
+                "    numero_inicial INT NOT NULL,"
+                "    numero_final INT NOT NULL,"
+                "    situacao CHAR(1) NOT NULL,"
+                "    justificativa VARCHAR(255) NULL,"
+                "    cstat INT NULL,"
+                "    motivo VARCHAR(255) NULL,"
+                "    protocolo VARCHAR(20) NULL,"
+                "    ts_registro DATETIME NULL,"
+                "    xml MEDIUMBLOB NULL,"
+                "    u_insert INT NULL,"
+                "    ts_insert DATETIME NULL,"
+                "    u_edit INT NULL,"
+                "    ts_edit DATETIME NULL,"
+                "    u_delete INT NULL,"
+                "    ts_delete DATETIME NULL,"
+                "    INDEX nota_fiscal_inutilizacao_id_empresa(id_empresa)"
+                ") DEFAULT CHARSET = utf8mb4" } },
+        // Para a numeracao e a procura dos numeros sem uso. Separada, porque no MySQL ela nao pode repetir.
+        { 3, L"Índice pelo número da nota",
+            "CREATE INDEX nota_fiscal_numero ON nota_fiscal(id_empresa, modelo, ambiente, serie, numero)",
+            { "CREATE INDEX nota_fiscal_numero ON nota_fiscal(id_empresa, modelo, ambiente, serie, numero)" } },
     };
     return lista;
 }

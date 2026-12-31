@@ -103,13 +103,7 @@ ClassSefaz::ClassSefaz(ClassDatabase& database, const wxString& empresa, const w
         throw faltando(nacional ? L"A empresa está sem o certificado digital, que a identifica na Sefaz." :
             L"A empresa está sem o certificado digital, que assina a nota.");
     }
-    const DataSet endereco = database.Execute("SELECT m.uf FROM pessoa_endereco e JOIN municipio m ON m.id = e.id_municipio "
-        "WHERE e.u_delete IS NULL AND e.id_pessoa = " + database.Escapar(empresa) + " ORDER BY e.padrao DESC, e.id LIMIT 1");
-    if (endereco.linhas.empty()) {
-        throw ERPException(nacional ? L"A empresa está sem o município no endereço, e a Sefaz pede o estado dela." :
-            L"A empresa está sem o município no endereço, e é o estado que diz qual Sefaz recebe a nota.");
-    }
-    uf = endereco.linhas[0][0];
+    uf = LerUF(database, empresa);
     simulador = linha[4];
     while (simulador.EndsWith("/")) {
         simulador.RemoveLast();
@@ -117,6 +111,16 @@ ClassSefaz::ClassSefaz(ClassDatabase& database, const wxString& empresa, const w
     confiar = DeHexadecimal(linha[5]);
     certificado = std::make_unique<ClassCertificado>(linha[2], linha[3].empty() ? wxString() : Decifrar(linha[3]));
     certificado->ConferirValidade();
+}
+
+wxString ClassSefaz::LerUF(ClassDatabase& database, const wxString& empresa)
+{
+    const DataSet endereco = database.Execute("SELECT m.uf FROM pessoa_endereco e JOIN municipio m ON m.id = e.id_municipio "
+        "WHERE e.u_delete IS NULL AND e.id_pessoa = " + database.Escapar(empresa) + " ORDER BY e.padrao DESC, e.id LIMIT 1");
+    if (endereco.linhas.empty()) {
+        throw ERPException(L"A empresa está sem o município no endereço, e é o estado que diz qual é a Sefaz dela.");
+    }
+    return endereco.linhas[0][0];
 }
 
 int ClassSefaz::CodigoUF(void) const

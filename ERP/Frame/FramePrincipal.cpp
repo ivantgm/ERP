@@ -49,6 +49,7 @@
 #include "FrameFluxoCaixa.h"
 #include "FramePosicaoPessoa.h"
 #include "FrameResultadoPlano.h"
+#include "FrameInutilizacao.h"
 #include "FrameManifesto.h"
 #include "FrameCadastroProdutoLote.h"
 #include "FramePesquisaSaldoEstoque.h"
@@ -223,6 +224,7 @@ FramePrincipal::FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao
     Bind(wxEVT_MENU, &FramePrincipal::OnLancamentosAvulsos, this, ID_LancamentosAvulsos);
     Bind(wxEVT_MENU, &FramePrincipal::OnTransferenciasContas, this, ID_TransferenciasContas);
     Bind(wxEVT_MENU, &FramePrincipal::OnManifesto, this, ID_Manifesto);
+    Bind(wxEVT_MENU, &FramePrincipal::OnInutilizacao, this, ID_Inutilizacao);
     Bind(wxEVT_MENU, &FramePrincipal::OnNotasFiscais, this, ID_NotasFiscais);
     Bind(wxEVT_MENU, &FramePrincipal::OnSaldoEstoque, this, ID_SaldoEstoque);
     Bind(wxEVT_MENU, &FramePrincipal::OnMarcas, this, ID_Marcas);
@@ -306,7 +308,7 @@ void FramePrincipal::OnTrocarSessao(wxCommandEvent& event)
     // uma que esta editando, continua tudo como estava.
     const Usuario& usuario = dialogo.GetSessao().usuario;
     const auto fechar = [&](wxWindow* janela) {
-        return dynamic_cast<FrameCadastro*>(janela) || dynamic_cast<FrameManifesto*>(janela) ||
+        return dynamic_cast<FrameCadastro*>(janela) || dynamic_cast<FrameManifesto*>(janela) || dynamic_cast<FrameInutilizacao*>(janela) ||
             dynamic_cast<FrameBaixarTitulos*>(janela) || dynamic_cast<FrameExtratoConta*>(janela) ||
             dynamic_cast<FrameConciliacao*>(janela) || dynamic_cast<FrameConsulta*>(janela) || dynamic_cast<FramePosicaoPessoa*>(janela) ||
             (dynamic_cast<FrameTerminalSQL*>(janela) && !usuario.Pode("terminal_sql")) ||
@@ -546,6 +548,11 @@ void FramePrincipal::OnNotasFiscais(wxCommandEvent& event)
 void FramePrincipal::OnManifesto(wxCommandEvent& event)
 {
     AbrirCadastro<FrameManifesto>([this] { return new FrameManifesto(this, sessao.database); });
+}
+
+void FramePrincipal::OnInutilizacao(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameInutilizacao>([this] { return new FrameInutilizacao(this, sessao.database); });
 }
 
 void FramePrincipal::OnSaldoEstoque(wxCommandEvent& event)

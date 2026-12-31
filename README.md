@@ -20,7 +20,7 @@ ERP de código aberto para computador, feito em C++17 com [wxWidgets](https://ww
 - **Usuários:** permissões por grupo, com ajustes para cada usuário.
 - **Exclusão reversível:** os registros excluídos dos cadastros continuam no banco e podem ser restaurados.
 
-Ainda faltam na emissão de notas o ambiente de produção, a contingência da NF-e (SVC), as notas de devolução e complementar e a inutilização de números. Emitir uma nota não baixa o estoque nem lança no financeiro, e as notas recebidas não entram no estoque nem nas contas a pagar. O PIX é só uma forma de pagamento, sem integração com o banco.
+Ainda faltam na emissão de notas o ambiente de produção, a contingência da NF-e (SVC), as notas de devolução e complementar e o envio da inutilização de números à Sefaz. Emitir uma nota não baixa o estoque nem lança no financeiro, e as notas recebidas não entram no estoque nem nas contas a pagar. O PIX é só uma forma de pagamento, sem integração com o banco.
 
 ## Compilar
 

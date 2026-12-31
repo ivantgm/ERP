@@ -190,6 +190,7 @@ wxString ClassPovoar::Povoar(void)
     Lotes();
     Movimentos();
     NotasFiscais();
+    NumerosSemUso();
     Manifesto();
     ContasCorrentes();
     CentrosCusto();
@@ -853,6 +854,34 @@ void ClassPovoar::NotasFiscais(void)
         Somar("nota_fiscal_item", 2);
         Somar("nota_fiscal_volume");
         Somar("nota_fiscal_pagamento");
+    }
+}
+
+// ---- Numeros das notas sem uso
+
+// Os rascunhos ainda nao tem numero, entao nenhum destes esta em uma nota: a emissao pula os resolvidos, e os outros
+// aparecem na procura.
+void ClassPovoar::NumerosSemUso(void)
+{
+    ClassCadastro cadastro("inutilizacao", database);
+    for (size_t i = 0; i < QUANTIDADE; i++) {
+        long numero = 1;
+        for (const char* situacao : { "C", "F", "P" }) {
+            const long ultimo = numero + Entre(0, 2);
+            Json faixa = cadastro.Novo();
+            faixa["empresa"]["id"] = empresas[i];
+            faixa["modelo"] = 55;
+            faixa["ambiente"] = 2;
+            faixa["serie"] = 1;
+            faixa["primeiro"] = numero;
+            faixa["ultimo"] = ultimo;
+            faixa["situacao"] = situacao;
+            faixa["registrado"] = DiasAtras(0, 40);
+            faixa["justificativa"] = Um({ L"O gato pisou no teclado e pulou o número.", L"A nota saiu errada e ninguém quis assumir.",
+                L"Emitida no caderninho do sistema antigo.", L"O estagiário testou em horário comercial." }).utf8_string();
+            Incluir(cadastro, "nota_fiscal_inutilizacao", faixa);
+            numero = ultimo + 1;
+        }
     }
 }
 

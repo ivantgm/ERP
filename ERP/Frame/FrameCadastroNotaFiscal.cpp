@@ -1,5 +1,7 @@
 ﻿#include "FrameCadastroNotaFiscal.h"
 #include "ClassDocumentoNFe.h"
+#include "ClassInutilizacao.h"
+#include "ClassSefaz.h"
 #include "ClassUsuario.h"
 #include "FrameComunicacao.h"
 #include "FrameEmail.h"
@@ -392,10 +394,15 @@ void FrameCadastroNotaFiscal::AntesDeExcluir(const Json& registro)
     const wxString chave = Cadastro().Chave(registro);
     nota.ConferirExclusao(chave);
     const wxString numero = nota.NumeroSemUso(chave);
-    if (!numero.empty()) {
-        wxMessageBox(wxString::Format(L"Esta nota já tem o número %s, que vai ficar sem uso se ela for excluída. Em produção, a Sefaz da maioria "
-            L"dos estados precisa ser avisada dos números sem uso (inutilização), e o ERP ainda não faz isso.", numero), "Excluir", wxOK | wxICON_WARNING, this);
+    if (numero.empty()) {
+        return;
     }
+    const wxString uf = ClassSefaz::LerUF(*Database(), TextoDoJson(registro.at("empresa").at("id")));
+    const wxDateTime prazo = ClassInutilizacao::Prazo(TextoDoJson(registro.at("data_emissao")));
+    wxMessageBox(wxString::Format(L"Esta nota já tem o número %s, que vai ficar sem uso se ela for excluída.\n\n", numero) + (ClassInutilizacao::Dispensa(uf) ?
+        wxString(L"Depois de excluir, registre o motivo em Operações > Fiscais > Inutilização de números.") :
+        wxString::Format(L"Em produção, a Sefaz de %s precisa ser avisada%s. O ERP ainda não envia esse pedido, mas mostra o número em Operações > Fiscais > "
+            L"Inutilização de números.", uf, prazo.IsValid() ? L" até " + prazo.Format("%d/%m/%Y") : wxString())), "Excluir", wxOK | wxICON_WARNING, this);
 }
 
 void FrameCadastroNotaFiscal::AoExcluir(const Json& registro)

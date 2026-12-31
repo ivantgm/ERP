@@ -72,6 +72,7 @@ private:
     void OnLancamentosAvulsos(wxCommandEvent& event);
     void OnTransferenciasContas(wxCommandEvent& event);
     void OnManifesto(wxCommandEvent& event);
+    void OnInutilizacao(wxCommandEvent& event);
     void OnNotasFiscais(wxCommandEvent& event);
     void OnSaldoEstoque(wxCommandEvent& event);
     void OnMarcas(wxCommandEvent& event);

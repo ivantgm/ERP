@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "ClassCadastro.h"
+#include "ClassInutilizacao.h"
 #include "ClassSefaz.h"
 #include <string>
 
@@ -72,6 +73,7 @@ private:
     };
     Dados Ler(const wxString& nota) const;
     void ConferirEmpresa(const Dados& dados) const;
+    ClassInutilizacao::Numeracao DonaDoNumero(const Dados& dados) const; // sem a empresa, se ela mudou de CNPJ
     void Numerar(Dados& dados, const ClassSefaz& sefaz);
     std::string Preparar(Dados& dados, const ClassSefaz& sefaz); // devolve a NFe
     Resultado Enviar(const Dados& dados, ClassSefaz& sefaz, const std::string& nfe);

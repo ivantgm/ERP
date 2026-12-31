@@ -87,5 +87,6 @@ private:
     void ExtratosDoBanco(void);
     void Remanejamentos(void);
     void Manifesto(void); // notas recebidas, so com o resumo
+    void NumerosSemUso(void); // das notas
     void NotasFiscais(void); // rascunhos, com os impostos em parte dos itens
 };

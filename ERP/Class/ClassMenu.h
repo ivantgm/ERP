@@ -58,6 +58,7 @@ enum IdMenu
     ID_SaldoEstoque,
     ID_NotasFiscais,
     ID_Manifesto,
+    ID_Inutilizacao,
     ID_Produtos,
     ID_CEST,
     ID_IPI,

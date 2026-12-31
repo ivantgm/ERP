@@ -63,7 +63,7 @@ public:
     void ConferirExclusao(const wxString& id) const;
 
     // Ao excluir uma nota que ja pegou um numero, sem ser autorizada, ele volta para a empresa, se for o ultimo dela.
-    // Senao, fica sem uso, e a Sefaz da maioria dos estados precisa ser avisada (inutilizacao, que ainda nao existe).
+    // Senao, fica sem uso, e aparece na ClassInutilizacao.
     wxString NumeroSemUso(const wxString& id) const; // vazio se nenhum vai ficar
     void DevolverNumero(const wxString& id) const; // na transacao da exclusao
 

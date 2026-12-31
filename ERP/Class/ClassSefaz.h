@@ -33,6 +33,8 @@ public:
     bool Simulador(void) const { return !simulador.empty(); }
     const wxString& EnderecoSimulador(void) const { return simulador; } // vazio na Sefaz
     int CodigoUF(void) const; // do IBGE
+    // A do endereco da empresa. Lanca ERPException se ela estiver sem o municipio.
+    static wxString LerUF(ClassDatabase& database, const wxString& empresa);
     const ClassCertificado& Certificado(void) const { return *certificado; }
 
     struct Resposta

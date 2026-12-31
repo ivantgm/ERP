@@ -7,7 +7,8 @@ O manual já inclui tudo até 31/12/2026: os cadastros, o estoque, as notas fisc
 
 ## Mudanças
 
-Nada por enquanto.
+- **Inutilização de números** (31/12/2026): tela nova em Operações > Fiscais, com a permissão "Registrar os números de nota sem uso". O botão Números sem uso mostra os números da NF-e e da NFC-e que foram pulados ou ficaram de notas excluídas, com o prazo na Sefaz. Dá para registrar o motivo, em AC, BA e SP, ou dizer que foram usados em outro programa, em qualquer estado. O envio à Sefaz ainda não existe.
+- **Notas fiscais** (31/12/2026): o aviso ao excluir uma nota com número muda conforme o estado, e a nota que muda de modelo, de empresa ou de série pega outro número.
 
 ## Imagens
 

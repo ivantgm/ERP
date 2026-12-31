@@ -92,11 +92,13 @@ const std::vector<ItemMenu>& MenuDoSistema(void)
                 { "reabrir_conta", L"Reabrir período fechado", L"Permitir mudanças em um período já fechado na conciliação bancária", wxID_NONE, {}, false, true },
                 { "remanejar_contas", "Remanejar contas a pagar e a receber", L"Trocar contas em aberto por outras, com novos vencimentos, e desfazer a troca", wxID_NONE, {}, false, true } } },
             { "operacoes_fiscal", "F&iscais", wxEmptyString, wxID_NONE, {
+                { "inutilizacao", L"&Inutilização de números", L"Ver os números de nota que ficaram sem uso, e registrar o que aconteceu com eles", ID_Inutilizacao },
                 { "manifesto", L"&Manifesto do destinatário", L"Buscar na Sefaz as notas que outros emitiram para a sua empresa, manifestar e baixar o XML", ID_Manifesto },
                 { "notas_fiscais", "&Notas fiscais", L"Preencher as notas fiscais, NF-e e NFC-e, com os itens, o frete e o pagamento", ID_NotasFiscais },
                 { "impostos_nota", L"Mudar os impostos da nota à mão", L"Trocar, nos itens da nota, o CST ou um valor de imposto que o ERP calculou", wxID_NONE, {}, false, true },
                 { "emitir_nota", "Emitir as notas fiscais", L"Enviar as notas para a Sefaz autorizar", wxID_NONE, {}, false, true },
                 { "cancelar_nota", L"Cancelar as notas e fazer carta de correção", L"Registrar na Sefaz o cancelamento e a carta de correção das notas autorizadas", wxID_NONE, {}, false, true },
+                { "inutilizar_numeros", L"Registrar os números de nota sem uso", L"Guardar o motivo dos números que ficaram sem uso, ou desfazer o registro", wxID_NONE, {}, false, true },
                 { "manifestar_nota", "Manifestar as notas recebidas", L"Registrar na Sefaz a ciência, a confirmação, a operação não realizada e o desconhecimento", wxID_NONE, {}, false, true } } } } },
         { "ferramentas", "&Ferramentas", wxEmptyString, wxID_NONE, {
             { "experimentais", "&Experimentais", wxEmptyString, wxID_NONE, {

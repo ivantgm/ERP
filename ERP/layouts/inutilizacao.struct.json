@@ -1,0 +1,213 @@
+{
+    "versao": 1,
+    "caption": "Inutilização de números",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "nota_fiscal_inutilizacao"
+    },
+    "ordem": [
+        {
+            "campo": "id",
+            "decrescente": true
+        }
+    ],
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "modelo": {
+            "caption": "Modelo",
+            "tipo": "lista_fechada",
+            "editavel": false,
+            "opcoes": [
+                {
+                    "valor": "55",
+                    "caption": "NF-e"
+                },
+                {
+                    "valor": "65",
+                    "caption": "NFC-e"
+                }
+            ],
+            "banco": {
+                "coluna": "modelo"
+            }
+        },
+        "serie": {
+            "caption": "Série",
+            "tipo": "inteiro",
+            "editavel": false,
+            "banco": {
+                "coluna": "serie"
+            }
+        },
+        "primeiro": {
+            "caption": "Do número",
+            "tipo": "inteiro",
+            "editavel": false,
+            "banco": {
+                "coluna": "numero_inicial"
+            }
+        },
+        "ultimo": {
+            "caption": "Até o número",
+            "tipo": "inteiro",
+            "editavel": false,
+            "banco": {
+                "coluna": "numero_final"
+            }
+        },
+        "situacao": {
+            "caption": "Situação",
+            "hint": "Os números usados fora do ERP estão em uma nota de outro programa, ou já foram inutilizados nele.",
+            "tipo": "lista_fechada",
+            "editavel": false,
+            "nova_linha": true,
+            "opcoes": [
+                {
+                    "valor": "C",
+                    "caption": "Sem uso, no controle interno"
+                },
+                {
+                    "valor": "F",
+                    "caption": "Usado fora do ERP"
+                },
+                {
+                    "valor": "E",
+                    "caption": "Enviado, sem resposta"
+                },
+                {
+                    "valor": "H",
+                    "caption": "Inutilizado na Sefaz"
+                },
+                {
+                    "valor": "J",
+                    "caption": "Recusado pela Sefaz"
+                },
+                {
+                    "valor": "P",
+                    "caption": "Sem uso, falta resolver"
+                }
+            ],
+            "banco": {
+                "coluna": "situacao"
+            }
+        },
+        "registrado": {
+            "caption": "Registrado em",
+            "tipo": "data",
+            "editavel": false,
+            "banco": {
+                "coluna": "ts_registro"
+            }
+        },
+        "justificativa": {
+            "caption": "Motivo",
+            "tipo": "texto",
+            "editavel": false,
+            "nova_linha": true,
+            "linhas": 4,
+            "banco": {
+                "coluna": "justificativa"
+            }
+        },
+        "empresa": {
+            "caption": "Empresa",
+            "hint": "A empresa que emite as notas.",
+            "tipo": "objeto",
+            "editavel": false,
+            "nova_linha": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id_pessoa"
+                    }
+                },
+                "nome": {
+                    "caption": "Empresa",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "banco": {
+                        "coluna": "id_pessoa",
+                        "tabela": "pessoa",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_empresa",
+                "tabela": "empresa",
+                "chave": "id_pessoa",
+                "exibir": "id_pessoa"
+            },
+            "na_pesquisa": false
+        },
+        "uf": {
+            "caption": "Estado",
+            "hint": "O da empresa, quando os números foram registrados.",
+            "tipo": "texto",
+            "editavel": false,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "uf"
+            }
+        },
+        "ambiente": {
+            "caption": "Ambiente",
+            "tipo": "lista_fechada",
+            "editavel": false,
+            "na_pesquisa": false,
+            "opcoes": [
+                {
+                    "valor": "1",
+                    "caption": "Produção"
+                },
+                {
+                    "valor": "2",
+                    "caption": "Homologação"
+                }
+            ],
+            "banco": {
+                "coluna": "ambiente"
+            }
+        },
+        "cstat": {
+            "caption": "Retorno",
+            "hint": "Código da resposta da Sefaz, quando foi ela que recusou o número.",
+            "tipo": "inteiro",
+            "editavel": false,
+            "nova_linha": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "cstat"
+            }
+        },
+        "motivo": {
+            "caption": "Mensagem da Sefaz",
+            "tipo": "texto",
+            "editavel": false,
+            "largura": 60,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "motivo"
+            }
+        }
+    }
+}

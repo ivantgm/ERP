@@ -82,6 +82,7 @@
     <ClCompile Include="Class\ClassGrade.cpp" />
     <ClCompile Include="Class\ClassImagem.cpp" />
     <ClCompile Include="Class\ArquivoBanco.cpp" />
+    <ClCompile Include="Class\ClassInutilizacao.cpp" />
     <ClCompile Include="Class\ClassManifesto.cpp" />
     <ClCompile Include="Class\ClassMascara.cpp" />
     <ClCompile Include="Class\ClassMenu.cpp" />
@@ -160,6 +161,10 @@
     <ClCompile Include="Frame\FrameGrade.cpp" />
     <ClCompile Include="Frame\FrameJson.cpp" />
     <ClCompile Include="Frame\FrameLogin.cpp" />
+    <ClCompile Include="Frame\FrameDetalhes.cpp" />
+    <ClCompile Include="Frame\FrameInutilizacao.cpp" />
+    <ClCompile Include="Frame\FrameNumerosSemUso.cpp" />
+    <ClCompile Include="Frame\FrameRegistrarNumeros.cpp" />
     <ClCompile Include="Frame\FrameManifesto.cpp" />
     <ClCompile Include="Frame\FrameOrdenacao.cpp" />
     <ClCompile Include="Frame\FramePesquisa.cpp" />
@@ -236,6 +241,7 @@
     <ClInclude Include="Class\ClassGrade.h" />
     <ClInclude Include="Class\ClassImagem.h" />
     <ClInclude Include="Class\ArquivoBanco.h" />
+    <ClInclude Include="Class\ClassInutilizacao.h" />
     <ClInclude Include="Class\ClassManifesto.h" />
     <ClInclude Include="Class\ClassMascara.h" />
     <ClInclude Include="Class\ClassMenu.h" />
@@ -322,6 +328,10 @@
     <ClInclude Include="Frame\FrameGrade.h" />
     <ClInclude Include="Frame\FrameJson.h" />
     <ClInclude Include="Frame\FrameLogin.h" />
+    <ClInclude Include="Frame\FrameDetalhes.h" />
+    <ClInclude Include="Frame\FrameInutilizacao.h" />
+    <ClInclude Include="Frame\FrameNumerosSemUso.h" />
+    <ClInclude Include="Frame\FrameRegistrarNumeros.h" />
     <ClInclude Include="Frame\FrameManifesto.h" />
     <ClInclude Include="Frame\FrameOrdenacao.h" />
     <ClInclude Include="Frame\FramePesquisa.h" />
@@ -594,6 +604,12 @@
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\plano_contas.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\inutilizacao.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\inutilizacao.struct.json">
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\manifesto.json">

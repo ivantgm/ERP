@@ -49,6 +49,9 @@
     <ClCompile Include="Class\ArquivoBanco.cpp">
       <Filter>Class</Filter>
     </ClCompile>
+    <ClCompile Include="Class\ClassInutilizacao.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
     <ClCompile Include="Class\ClassManifesto.cpp">
       <Filter>Class</Filter>
     </ClCompile>
@@ -292,6 +295,18 @@
     <ClCompile Include="Frame\FrameLogin.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
+    <ClCompile Include="Frame\FrameDetalhes.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameInutilizacao.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameNumerosSemUso.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameRegistrarNumeros.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
     <ClCompile Include="Frame\FrameManifesto.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
@@ -505,6 +520,9 @@
       <Filter>Class</Filter>
     </ClInclude>
     <ClInclude Include="Class\ArquivoBanco.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassInutilizacao.h">
       <Filter>Class</Filter>
     </ClInclude>
     <ClInclude Include="Class\ClassManifesto.h">
@@ -772,6 +790,18 @@
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameLogin.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameDetalhes.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameInutilizacao.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameNumerosSemUso.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameRegistrarNumeros.h">
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameManifesto.h">

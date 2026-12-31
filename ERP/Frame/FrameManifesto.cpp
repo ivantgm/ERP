@@ -3,10 +3,10 @@
 #include "ClassRegistro.h"
 #include "ClassUsuario.h"
 #include "FrameComunicacao.h"
+#include "FrameDetalhes.h"
 #include "FrameEspera.h"
 #include "FrameImpressao.h"
 #include "FrameTexto.h"
-#include "PanelJson.h"
 #include "Util.h"
 #include <wx/dirdlg.h>
 #include <wx/filedlg.h>
@@ -18,33 +18,6 @@ enum { ID_Ciencia = wxID_HIGHEST + 1, ID_Confirmacao, ID_NaoRealizada, ID_Descon
 static const std::pair<const char*, const wchar_t*> FILTROS[] = { { "0", L"Sem manifestação" }, { ClassManifesto::CIENCIA, L"Com ciência" },
     { ClassManifesto::CONFIRMACAO, L"Confirmadas" }, { ClassManifesto::NAO_REALIZADA, L"Não realizadas" },
     { ClassManifesto::DESCONHECIMENTO, L"Desconhecidas" } };
-
-// Uma nota do manifesto, so para ver.
-class FrameManifestoNota : public FrameBasico<wxDialog>
-{
-public:
-    FrameManifestoNota(wxWindow* parent, const wxString& titulo, const PanelJson::Json& nota, const PanelJson::Json& estrutura, const wxString& registro)
-        : FrameBasico(parent, wxID_ANY, titulo, wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER | wxMAXIMIZE_BOX)
-    {
-        PanelJson::FuncoesLookup lookups; // a empresa aparece como nos cadastros, mas nada pode ser escolhido
-        lookups.ler = [](const PanelJson::Json&, const std::string&, const wxString&) { return PanelJson::Json(); };
-        lookups.pesquisar = [](wxWindow*, const PanelJson::Json&, const wxString&, bool, PanelJson::Json&) { return false; };
-        lookups.cadastrar = [](wxWindow*, const PanelJson::Json&, PanelJson::Json&) { return false; };
-        PanelJson* formulario = new PanelJson(this, titulo, nota, estrutura, lookups);
-        formulario->SetRegistro(registro);
-        formulario->PermitirEdicao(false);
-        wxButton* fechar = new wxButton(this, wxID_CANCEL, "&Fechar");
-        wxBoxSizer* botoes = new wxBoxSizer(wxHORIZONTAL);
-        botoes->AddStretchSpacer();
-        botoes->Add(fechar);
-        wxBoxSizer* principal = new wxBoxSizer(wxVERTICAL);
-        principal->Add(formulario, 1, wxEXPAND);
-        principal->Add(botoes, 0, wxEXPAND | wxALL, 10);
-        SetSizer(principal);
-        formulario->AjustarJanela(this, FromDIP(wxSize(40, 100)));
-        fechar->SetFocus();
-    }
-};
 
 FrameManifesto::FrameManifesto(wxWindow* parent, std::shared_ptr<ClassDatabase> database)
     : FramePesquisa(parent, "manifesto", database), empresas(ClassManifesto::Empresas(*database))
@@ -185,7 +158,7 @@ void FrameManifesto::Escolher(void)
     }
     try {
         const ClassCadastro::Json nota = Cadastro().Ler(Escolhida());
-        FrameManifestoNota(this, "NF-e " + TextoDoJson(nota.at("numero")) + " de " + TextoDoJson(nota.at("nome")), nota, Cadastro().Estrutura(),
+        FrameDetalhes(this, "NF-e " + TextoDoJson(nota.at("numero")) + " de " + TextoDoJson(nota.at("nome")), nota, Cadastro().Estrutura(),
             ClassRegistro::CaminhoUsuario(*Database()) + "\\Colunas\\FrameManifestoNota").ShowModal();
     }
     catch (const ERPException& e) {

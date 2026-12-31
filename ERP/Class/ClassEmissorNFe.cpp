@@ -1,5 +1,6 @@
 ﻿#include "ClassEmissorNFe.h"
 #include "ClassEventoNFe.h"
+#include "ClassInutilizacao.h"
 #include "ClassNFCe.h"
 #include "ClassNFe.h"
 #include "ClassNotaFiscal.h"
@@ -201,7 +202,8 @@ wxString ClassEmissorNFe::Resolver(const Dados& anterior, const Dados& nova)
 
 // ---- Antes do envio
 
-// Um numero so e novo se a nota ainda nao tem, ou se a empresa mudou a serie ou o ambiente.
+// Um numero so e novo se a nota ainda nao tem, se ela ou a empresa mudou a serie, o ambiente, o modelo ou quem emite, ou se o
+// numero ja foi resolvido como sem uso, como na nota que foi excluida e restaurada.
 void ClassEmissorNFe::Numerar(Dados& dados, const ClassSefaz& sefaz)
 {
     if (dados.chave.length() == 44 && dados.chave[34] == '9') { // o cliente ja tem uma impressa com ele
@@ -214,17 +216,30 @@ void ClassEmissorNFe::Numerar(Dados& dados, const ClassSefaz& sefaz)
         ", 1) WHERE id_pessoa = " + empresa);
     const DataSet da_empresa = database.Execute("SELECT " + da_serie + ", " + ultimo + " FROM empresa WHERE id_pessoa = " + empresa);
     const wxString serie = da_empresa.linhas.at(0)[0];
-    if (!dados.numero.empty() && dados.serie == serie && dados.ambiente == ambiente) {
-        return;
-    }
+    const ClassInutilizacao::Numeracao numeracao = { dados.empresa, dados.modelo, ambiente, serie };
     long numero = 0;
+    if (dados.numero.ToLong(&numero)) {
+        const ClassInutilizacao::Numeracao anterior = DonaDoNumero(dados);
+        if (anterior.empresa == dados.empresa && anterior.modelo == dados.modelo && dados.serie == serie && dados.ambiente == ambiente &&
+                !ClassInutilizacao::Resolvido(database, numeracao, numero)) {
+            return;
+        }
+        if (!anterior.empresa.empty()) {
+            ClassInutilizacao::Abandonar(database, anterior, numero, L"A nota passou a usar outro número, em outra série, ambiente, modelo ou empresa");
+        }
+        dados.numero.clear();
+    }
+    numero = 0;
     da_empresa.linhas[0][1].ToLong(&numero);
     const wxString desta_serie = "SELECT 1 FROM nota_fiscal WHERE id_empresa = " + empresa + " AND modelo = " + dados.modelo + " AND serie = " + serie +
         " AND ambiente = " + ambiente + " AND numero = ";
     do { // pula os que outras notas do ERP ja usaram, se alguem voltou o ultimo numero da empresa
         numero++;
+        while (const long ultimo_da_faixa = ClassInutilizacao::Resolvido(database, numeracao, numero)) {
+            numero = ultimo_da_faixa + 1;
+        }
     } while (!database.Execute(desta_serie + wxString::Format("%ld LIMIT 1", numero)).linhas.empty());
-    if (numero > 999999999) {
+    if (numero > ClassInutilizacao::MAIOR_NUMERO) {
         throw ERPException(L"Os números desta série acabaram. Mude a série na aba Emissão de notas do cadastro da empresa.");
     }
     database.Execute("UPDATE empresa SET " + ultimo + " = " + wxString::Format("%ld", numero) + " WHERE id_pessoa = " + empresa);
@@ -232,6 +247,22 @@ void ClassEmissorNFe::Numerar(Dados& dados, const ClassSefaz& sefaz)
     dados.serie = serie;
     dados.ambiente = ambiente;
     dados.chave.clear();
+}
+
+// A nota rejeitada pode ter mudado de modelo ou de empresa depois de pegar o numero: a chave diz de quem ele e.
+ClassInutilizacao::Numeracao ClassEmissorNFe::DonaDoNumero(const Dados& dados) const
+{
+    ClassInutilizacao::Numeracao dona = { dados.empresa, dados.modelo, dados.ambiente, dados.serie };
+    if (dados.chave.length() != 44) {
+        return dona;
+    }
+    dona.modelo = dados.chave.Mid(20, 2);
+    const wxString documento = dados.chave.Mid(6, 14); // o CPF tem tres zeros na frente
+    const DataSet empresas = database.Execute("SELECT e.id_pessoa FROM empresa e JOIN pessoa p ON p.id = e.id_pessoa WHERE p.cpf_cnpj IN (" +
+        database.Escapar(documento) + ", " + database.Escapar(documento.Mid(3)) + ") ORDER BY CASE WHEN e.id_pessoa = " + database.Escapar(dados.empresa) +
+        " THEN 0 ELSE 1 END LIMIT 1");
+    dona.empresa = empresas.linhas.empty() ? wxString() : empresas.linhas[0][0];
+    return dona;
 }
 
 std::string ClassEmissorNFe::Preparar(Dados& dados, const ClassSefaz& sefaz)
@@ -399,7 +430,13 @@ ClassEmissorNFe::Resultado ClassEmissorNFe::Autorizada(const Dados& dados, const
 
 ClassEmissorNFe::Resultado ClassEmissorNFe::Rejeitada(const Dados& dados, const ClassSefaz::Resposta& resposta, bool sem_numero)
 {
+    Transacao transacao(database);
+    long numero = 0;
+    if (sem_numero && dados.numero.ToLong(&numero)) {
+        ClassInutilizacao::JaUsado(database, { dados.empresa, dados.modelo, dados.ambiente, dados.serie }, numero, resposta.cstat, resposta.xmotivo);
+    }
     Mudar(dados, "J", resposta, sem_numero ? ", numero = NULL, chave = NULL" : "");
+    transacao.Confirmar();
     return { false, L"A Sefaz rejeitou a nota:\n\n" + resposta.Texto() + "\n\n" + (dados.SemSefaz() && !sem_numero ?
         L"Clique em Editar, acerte e emita de novo. O número e a data continuam os mesmos. O cliente já tem a nota impressa: não mude os valores, os impostos "
         L"nem quem comprou." : sem_numero ?
