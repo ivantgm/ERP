@@ -71,19 +71,21 @@ const std::vector<ItemMenu>& MenuDoSistema(void)
                 { "usuarios", L"&Usuários", L"Cadastrar os usuários, o grupo e as permissões de cada um", ID_Usuarios } } } } },
         // O que se faz no dia a dia, e nao os cadastros.
         { "operacoes", L"O&perações", wxEmptyString, wxID_NONE, {
+            { "operacoes_pagar", "Contas a &Pagar", wxEmptyString, wxID_NONE, {
+                { "contas_pagar", "Contas a &pagar", L"Lançar e consultar o que a empresa tem a pagar, em uma ou mais parcelas", ID_ContasPagar },
+                { "pagar_contas", "Pa&gar contas", L"Pagar uma ou várias contas, no total ou em parte", ID_PagarContas } } },
+            { "operacoes_receber", "Contas a &Receber", wxEmptyString, wxID_NONE, {
+                { "contas_receber", "Contas a &receber", L"Lançar e consultar o que a empresa tem a receber, em uma ou mais parcelas", ID_ContasReceber },
+                { "receber_contas", "Re&ceber contas", L"Receber uma ou várias contas, no total ou em parte", ID_ReceberContas } } },
             { "operacoes_estoque", "&Estoque", wxEmptyString, wxID_NONE, {
                 { "movimentos_estoque", "&Movimentos de estoque", L"Lançar as entradas, as saídas, as transferências entre locais e os ajustes do estoque", ID_MovimentosEstoque },
                 { "saldo_estoque", "&Saldo do estoque", L"Ver quanto há de cada produto, por local, lote e validade", ID_SaldoEstoque } } },
             { "operacoes_financeiro", "&Financeiro", wxEmptyString, wxID_NONE, {
                 { "conciliacao", L"&Conciliação bancária", L"Conferir os lançamentos com o extrato do banco, com o arquivo OFX ou à mão, e fechar o período", ID_Conciliacao },
-                { "contas_pagar", "Contas a &pagar", L"Lançar e consultar o que a empresa tem a pagar, em uma ou mais parcelas", ID_ContasPagar },
-                { "contas_receber", "Contas a &receber", L"Lançar e consultar o que a empresa tem a receber, em uma ou mais parcelas", ID_ContasReceber },
                 { "extrato_contas", "E&xtrato de contas", L"Ver o que entrou e saiu de cada conta do banco ou caixa, com o saldo", ID_ExtratoContas },
                 { "fluxo_caixa", "Fluxo de caixa pre&visto", L"Ver o saldo dos próximos dias, com o que há para receber e para pagar", ID_FluxoCaixa },
                 { "lancamentos_avulsos", L"&Lançamentos avulsos", L"Lançar o dinheiro que entrou ou saiu de uma conta sem ser de uma conta a pagar ou a receber", ID_LancamentosAvulsos },
-                { "pagar_contas", "Pa&gar contas", L"Pagar uma ou várias contas, no total ou em parte", ID_PagarContas },
                 { "posicao_pessoa", L"Posiçã&o por pessoa", L"Ver o que cada pessoa deve e tem a receber, e o que já foi pago", ID_PosicaoPessoa },
-                { "receber_contas", "R&eceber contas", L"Receber uma ou várias contas, no total ou em parte", ID_ReceberContas },
                 { "resultado_plano", "Re&sultado por plano de contas", L"Ver as receitas, os custos e as despesas de um período, por conta do plano", ID_ResultadoPlano },
                 { "transferencias_contas", L"&Transferências entre contas", L"Passar dinheiro de uma conta do banco ou caixa para outra", ID_TransferenciasContas },
                 { "estornar_baixa", "Estornar pagamentos e recebimentos", L"Desfazer o pagamento ou o recebimento de uma conta, que volta a ficar em aberto", wxID_NONE, {}, false, true },
