@@ -44,6 +44,7 @@ O manual já inclui tudo até 29/12/2026: o cadastro de produtos (etapas 1 a 4 e
   - Resultado por plano de contas: receitas, custos e despesas, pela data da baixa ou da emissão, com o rateio.
   - Plano de contas: o campo Entra no resultado. Já vem preenchido.
 - Pagar contas e Receber contas: o botão Remanejar troca as contas escolhidas por outras, com novos vencimentos, acréscimo ou desconto. Ver remanejamento mostra as antigas e as novas, e permite desfazer enquanto nenhuma nova foi paga. A permissão de remanejar começa desligada nos grupos que já existem.
+- Pesquisas: a pesquisa com o campo vazio também fica memorizada. Na próxima vez, a tela abre com o campo vazio.
 - Usuários e grupos de usuários: o botão direito na árvore de permissões tem as opções Desabilitar Tudo e Inverter. No usuário, só mudam os itens modificáveis.
 
 ## Imagens

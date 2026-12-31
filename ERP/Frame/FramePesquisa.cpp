@@ -114,7 +114,7 @@ int FramePesquisa::ShowModalTodos(void)
 {
     Preparar();
     m_cboFiltro->ChangeValue(wxEmptyString);
-    Pesquisar();
+    Procurar();
     return FrameBasico::ShowModal();
 }
 
@@ -182,8 +182,13 @@ void FramePesquisa::Ordenar(void)
 
 void FramePesquisa::MostrarRecentes(const std::vector<wxString>& recentes)
 {
-    m_cboFiltro->Set(recentes);
-    if (!recentes.empty()) {
+    // Se a ultima foi vazia, o campo fica vazio, sem uma linha em branco na lista.
+    const bool vazia = !recentes.empty() && recentes[0].empty();
+    m_cboFiltro->Set(std::vector<wxString>(recentes.begin() + (vazia ? 1 : 0), recentes.end()));
+    if (vazia) {
+        m_cboFiltro->ChangeValue(wxEmptyString);
+    }
+    else if (!recentes.empty()) {
         m_cboFiltro->SetSelection(0);
         m_cboFiltro->SelectAll();
     }
@@ -191,17 +196,20 @@ void FramePesquisa::MostrarRecentes(const std::vector<wxString>& recentes)
 
 void FramePesquisa::Pesquisar(void)
 {
+    try {
+        MostrarRecentes(ClassPesquisaRecente(*database, NomeClasse()).Guardar(m_cboFiltro->GetValue().Strip(wxString::both)));
+    }
+    catch (const ERPException& e) {
+        wxMessageBox(e.Mensagem(), "Erro", wxOK | wxICON_ERROR, this);
+    }
+    Procurar();
+}
+
+void FramePesquisa::Procurar(void)
+{
     procurado = m_cboFiltro->GetValue().Strip(wxString::both);
     pesquisou = true;
     ordem_atual = ordem;
-    if (!procurado.empty()) {
-        try {
-            MostrarRecentes(ClassPesquisaRecente(*database, NomeClasse()).Guardar(procurado));
-        }
-        catch (const ERPException& e) {
-            wxMessageBox(e.Mensagem(), "Erro", wxOK | wxICON_ERROR, this);
-        }
-    }
     IrPara(0);
 }
 
@@ -359,7 +367,7 @@ void FramePesquisa::Atualizar(void)
 {
     if (!pesquisou) {
         m_cboFiltro->ChangeValue(wxEmptyString);
-        Pesquisar();
+        Procurar();
     }
     else {
         const int linha = LinhaAtual();

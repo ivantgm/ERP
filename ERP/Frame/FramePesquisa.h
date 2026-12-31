@@ -122,6 +122,7 @@ private:
     DateTextCtrl* m_txtDe = nullptr; // de AdicionarPeriodo()
     DateTextCtrl* m_txtAte = nullptr;
 
+    void Procurar(void); // o que esta no campo, sem guardar nas ultimas pesquisas
     void MostrarRecentes(const std::vector<wxString>& recentes);
     void Pesquisar(void);
     void MudarPorPagina(void);
