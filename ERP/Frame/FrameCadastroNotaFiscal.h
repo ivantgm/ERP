@@ -28,6 +28,7 @@ protected:
 private:
     ClassNotaFiscal nota;
     bool muda_impostos = false; // a permissao
+    Json proxima; // a nota complementar que o Novo vai mostrar
     wxButton* m_btnEmitir;
     wxButton* m_btnDanfe;
     wxButton* m_btnEmail;
@@ -49,6 +50,7 @@ private:
     void Transmitir(void);
     void MostrarPendentes(void);
     void MostrarMais(void); // o menu com o que se usa menos
+    void Complementar(void);
     void SalvarXML(void);
     void MostrarDanfe(void);
     void MostrarEvento(ClassEventoNFe::Tipo tipo);

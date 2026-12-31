@@ -93,6 +93,7 @@
     <ClCompile Include="Class\ClassSQLite.cpp" />
     <ClCompile Include="Class\ClassSchemaNFe.cpp" />
     <ClCompile Include="Class\ClassCertificado.cpp" />
+    <ClCompile Include="Class\ClassComplemento.cpp" />
     <ClCompile Include="Class\ClassEmissorNFe.cpp" />
     <ClCompile Include="Class\ClassNFe.cpp" />
     <ClCompile Include="Class\ClassNFCe.cpp" />
@@ -154,6 +155,7 @@
     <ClCompile Include="Frame\FrameCadastroVendedor.cpp" />
     <ClCompile Include="Frame\FrameCalendario.cpp" />
     <ClCompile Include="Frame\FrameColunasGrid.cpp" />
+    <ClCompile Include="Frame\FrameComplemento.cpp" />
     <ClCompile Include="Frame\FrameConexao.cpp" />
     <ClCompile Include="Frame\FrameConfigBanco.cpp" />
     <ClCompile Include="Frame\FrameConversorNFe.cpp" />
@@ -252,6 +254,7 @@
     <ClInclude Include="Class\ClassSQLite.h" />
     <ClInclude Include="Class\ClassSchemaNFe.h" />
     <ClInclude Include="Class\ClassCertificado.h" />
+    <ClInclude Include="Class\ClassComplemento.h" />
     <ClInclude Include="Class\ClassEmissorNFe.h" />
     <ClInclude Include="Class\ClassNFe.h" />
     <ClInclude Include="Class\ClassNFCe.h" />
@@ -321,6 +324,7 @@
     <ClInclude Include="Frame\FrameCadastroVendedor.h" />
     <ClInclude Include="Frame\FrameCalendario.h" />
     <ClInclude Include="Frame\FrameColunasGrid.h" />
+    <ClInclude Include="Frame\FrameComplemento.h" />
     <ClInclude Include="Frame\FrameConexao.h" />
     <ClInclude Include="Frame\FrameConfigBanco.h" />
     <ClInclude Include="Frame\FrameConversorNFe.h" />

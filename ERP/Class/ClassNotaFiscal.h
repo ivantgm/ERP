@@ -36,7 +36,8 @@ public:
     // O cadastro da empresa diz que o preco de venda ja tem o IBS e a CBS.
     bool PrecoComImpostos(const wxString& empresa) const;
 
-    // Quantidade vezes o valor unitario, com 2 casas; null se faltar um dos dois.
+    // Quantidade vezes o valor unitario, com 2 casas; null se faltar um dos dois. Na nota complementar com a
+    // quantidade zerada, vale o total que a pessoa digitou.
     static Json TotalDoItem(const Json& quantidade, const Json& valor_unitario);
 
     // O total do item menos o desconto, mais frete, seguro e outras despesas, sem os impostos; null sem total.
@@ -80,5 +81,6 @@ private:
 
     // O valor unitario e o total, antes dos impostos. Precisa de impostos.SetNota().
     void PorPreco(Json& item) const;
-    void ConferirItem(const Json& item, const wxString& nome, const std::string& regime) const;
+    void ConferirDevolucao(const Json& nota) const; // finalidade 4
+    void ConferirItem(const Json& item, const wxString& nome, const std::string& regime, bool complementar) const;
 };

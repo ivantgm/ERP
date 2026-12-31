@@ -82,6 +82,9 @@
     <ClCompile Include="Class\ClassCertificado.cpp">
       <Filter>Class</Filter>
     </ClCompile>
+    <ClCompile Include="Class\ClassComplemento.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
     <ClCompile Include="Class\ClassEmissorNFe.cpp">
       <Filter>Class</Filter>
     </ClCompile>
@@ -272,6 +275,9 @@
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\FrameColunasGrid.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameComplemento.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\FrameConexao.cpp">
@@ -555,6 +561,9 @@
     <ClInclude Include="Class\ClassCertificado.h">
       <Filter>Class</Filter>
     </ClInclude>
+    <ClInclude Include="Class\ClassComplemento.h">
+      <Filter>Class</Filter>
+    </ClInclude>
     <ClInclude Include="Class\ClassEmissorNFe.h">
       <Filter>Class</Filter>
     </ClInclude>
@@ -769,6 +778,9 @@
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameColunasGrid.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameComplemento.h">
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameConexao.h">

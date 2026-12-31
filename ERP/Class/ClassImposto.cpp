@@ -74,6 +74,12 @@ void ClassImposto::PorAlterados(Json& item, const Alterados& alterados)
     item["alterados"] = texto;
 }
 
+// O que e um valor da operacao, e nao uma aliquota ou um codigo, pelo nome do campo na NF-e.
+static bool EhValor(const std::string& campo)
+{
+    return (campo[0] == 'v' || campo[0] == 'q') && campo != "vUnid" && campo != "vAliqProd";
+}
+
 // Os campos de um dos objetos do item, sem trocar os que a pessoa mudou.
 struct ClassImposto::Grupo
 {
@@ -124,6 +130,14 @@ struct ClassImposto::Grupo
         }
     }
 };
+
+void ClassImposto::Esvaziar(Json& item)
+{
+    const Alterados alterados = LerAlterados(item);
+    for (const char* grupo : GRUPOS) {
+        Grupo{ item.at(grupo), grupo, alterados }.Limpar();
+    }
+}
 
 struct ClassImposto::Conta
 {
@@ -180,11 +194,13 @@ wxString ClassImposto::NoPeriodo(void) const
 
 // Entre as que servem, a que tem mais condicoes preenchidas. No empate, vale primeiro o estado de destino,
 // depois o destinatario.
-ClassImposto::Linha ClassImposto::LerRegra(const Linha& produto)
+ClassImposto::Linha ClassImposto::LerRegra(const Linha& produto, bool avisar)
 {
     const wxString familia = produto.at("id_familia");
     if (familia.empty()) {
-        Avisar(wxString::Format(L"O produto \"%s\" está sem a família tributária, que tem as regras dos impostos.", produto.at("nome")));
+        if (avisar) {
+            Avisar(wxString::Format(L"O produto \"%s\" está sem a família tributária, que tem as regras dos impostos.", produto.at("nome")));
+        }
         return {};
     }
     const auto lookup = [](const char* campo, const char* tabela) {
@@ -209,7 +225,7 @@ ClassImposto::Linha ClassImposto::LerRegra(const Linha& produto)
         " ORDER BY CASE WHEN COALESCE(r.uf_origem, '') = '' THEN 0 ELSE 1 END + CASE WHEN COALESCE(r.uf_destino, '') = '' THEN 0 ELSE 1 END +"
         " CASE WHEN r.destinatario = 'T' THEN 0 ELSE 1 END DESC, CASE WHEN COALESCE(r.uf_destino, '') = '' THEN 1 ELSE 0 END,"
         " CASE WHEN r.destinatario = 'T' THEN 1 ELSE 0 END, r.id LIMIT 1");
-    if (regra.empty()) {
+    if (regra.empty() && avisar) {
         Avisar(wxString::Format(L"A família tributária \"%s\" não tem regra para %s, regime %s, de %s para %s, para %s, em %s. Os impostos de \"%s\" ficaram sem calcular.",
             produto.at("familia"), nome_natureza, regime == "S" ? "Simples" : "Normal", uf_origem, uf_destino,
             destinatario == "N" ? L"consumidor não contribuinte" : destinatario == "C" ? L"consumidor contribuinte" : L"revenda",
@@ -263,6 +279,27 @@ Decimal ClassImposto::Interestadual(const wxString& origem) const
 
 // ---- A nota
 
+ClassImposto::Linha ClassImposto::LerOriginal(const Json& nota)
+{
+    const auto referencias = nota.find("referencias");
+    if (referencias == nota.end() || referencias->size() != 1) {
+        return {};
+    }
+    const wxString chave = Texto(referencias->at(0), "chave");
+    if (chave.length() != 44) {
+        return {};
+    }
+    Linha original = Ler("SELECT id_natureza, data_emissao, modelo, presenca, mod_frete, entrega_outro, "
+        "CASE WHEN entrega_outro = 1 THEN entrega_id_municipio ELSE dest_id_municipio END AS id_municipio "
+        "FROM nota_fiscal WHERE u_delete IS NULL AND id_empresa = " + database.Escapar(empresa) + " AND chave = " + database.Escapar(chave) + " LIMIT 1");
+    da_original = !original.empty();
+    if (!da_original) { // de outro programa: a chave tem o mes dela
+        const wxString mes = "20" + chave.Mid(2, 2) + "-" + chave.Mid(4, 2) + "-01";
+        original["data_emissao"] = mes < emissao ? mes : emissao;
+    }
+    return original;
+}
+
 void ClassImposto::SetNota(const Json& nota)
 {
     const auto ler = [&](const char* caminho) {
@@ -271,6 +308,7 @@ void ClassImposto::SetNota(const Json& nota)
     };
     avisos.clear();
     pronta = false;
+    complementar = da_original = false;
     cobra = false;
     preco_com_ibs_cbs = false;
     empresa = ler("/empresa/id");
@@ -290,7 +328,16 @@ void ClassImposto::SetNota(const Json& nota)
     regime = Um(crt, { "1", "4" }) ? "S" : "N";
     sem_ibs_cbs_no_icms = da_empresa["icms_sem_ibs_cbs"] == "1";
 
-    Linha da_natureza = Ler("SELECT nome, tipo FROM natureza_operacao WHERE id = " + database.Escapar(natureza));
+    Linha da_natureza = Ler("SELECT nome, tipo, finalidade FROM natureza_operacao WHERE id = " + database.Escapar(natureza));
+    complementar = da_natureza["finalidade"] == "2";
+    Linha original = complementar ? LerOriginal(nota) : Linha();
+    if (!original.empty()) {
+        emissao = original["data_emissao"].Left(10);
+    }
+    if (da_original) {
+        natureza = original["id_natureza"];
+        da_natureza = Ler("SELECT nome, tipo FROM natureza_operacao WHERE id = " + database.Escapar(natureza));
+    }
     nome_natureza = da_natureza["nome"];
     compra_devolvida = da_natureza["tipo"] == "C";
 
@@ -306,11 +353,12 @@ void ClassImposto::SetNota(const Json& nota)
     // manda entregar, ou se o cliente e contribuinte, vale o estado dele (resposta a consulta 27837/2023, de SP).
     consumidor_final = ler("/consumidor_final") == "Sim";
     const wxString contribuinte = ler("/destinatario/indicador_ie");
-    const bool outro_local = ler("/entrega/outro") == "Sim";
-    const bool levou = ler("/presenca") == "1" && !outro_local && !Um(ler("/transporte/mod_frete"), { "0", "3" });
-    nfce = ler("/modelo") == "65";
+    const bool outro_local = da_original ? original["entrega_outro"] == "1" : ler("/entrega/outro") == "Sim";
+    const bool levou = (da_original ? original["presenca"] : ler("/presenca")) == "1" && !outro_local &&
+        !Um(da_original ? original["mod_frete"] : ler("/transporte/mod_frete"), { "0", "3" });
+    nfce = (da_original ? original["modelo"] : ler("/modelo")) == "65"; // as regras dela valem para a que a complementa
     const bool balcao = nfce || (levou && consumidor_final && contribuinte != "1");
-    const wxString destino = ler(outro_local ? "/entrega/municipio/id" : "/destinatario/municipio/id");
+    const wxString destino = da_original ? original["id_municipio"] : ler(outro_local ? "/entrega/municipio/id" : "/destinatario/municipio/id");
     if (!balcao && !destino.empty()) {
         municipio = destino;
         uf_destino = Ler("SELECT uf FROM municipio WHERE id = " + database.Escapar(destino))["uf"];
@@ -370,13 +418,31 @@ void ClassImposto::Calcular(Json& item)
     if (conta.produto.empty()) {
         return;
     }
-    conta.regra = LerRegra(conta.produto);
+    bool como_na_original = false;
+    if (da_original && !conta.Abrir("icms").Vazio(regime == "S" ? "csosn" : "cst")) {
+        como_na_original = true;
+        for (const char* grupo : GRUPOS) {
+            const Grupo aberto = conta.Abrir(grupo);
+            for (const auto& campo : aberto.campos.items()) {
+                if (!EhValor(campo.key()) && !aberto.Vazio(campo.key())) {
+                    conta.alterados.insert(grupo + ("." + campo.key()));
+                }
+            }
+        }
+        conta.alterados.erase(regime == "S" ? "icms.cst" : "icms.csosn");
+        if (!Texto(item.at("cfop"), "id").empty()) {
+            conta.alterados.insert("cfop");
+        }
+    }
+    conta.regra = LerRegra(conta.produto, !como_na_original);
     conta.quantidade = Numero(Texto(item, "quantidade"));
     conta.valor = Numero(Texto(item, "valor_total")) - Numero(Texto(item, "desconto")) + Numero(Texto(item, "frete")) +
         Numero(Texto(item, "seguro")) + Numero(Texto(item, "outras"));
 
-    item["id_regra"] = Inteiro(conta.Regra("id"));
-    item["mensagem"] = conta.Regra("mensagem").utf8_string();
+    if (!como_na_original) {
+        item["id_regra"] = Inteiro(conta.Regra("id"));
+        item["mensagem"] = conta.Regra("mensagem").utf8_string();
+    }
     if (!conta.Regra("id_cfop").empty() && conta.alterados.count("cfop") == 0) {
         item["cfop"] = { { "id", Inteiro(conta.Regra("id_cfop")) }, { "codigo", conta.Regra("cfop_codigo").utf8_string() },
             { "descricao", conta.Regra("cfop_descricao").utf8_string() } };

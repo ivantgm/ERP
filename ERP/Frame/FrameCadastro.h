@@ -66,6 +66,8 @@ protected:
     // mostrada. Para desligar em mais algum caso, use AoMudarModo().
     wxButton* AdicionarBotao(const wxString& rotulo, const wxArtID& icone, std::function<void(void)> funcao, bool sem_registro = false);
     void Abrir(const wxString& chave); // le do banco e mostra este registro
+    // O mesmo que o botao Novo.
+    void Incluir(void) { Iniciar(Modo::Novo); }
     // Le de novo no banco o registro da tela.
     void Recarregar(void) { Abrir(cadastro->Chave(dados)); }
 

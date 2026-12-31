@@ -1,9 +1,11 @@
 ﻿#include "FrameCadastroNotaFiscal.h"
+#include "ClassComplemento.h"
 #include "ClassDocumentoNFe.h"
 #include "ClassInutilizacao.h"
 #include "ClassRegistro.h"
 #include "ClassSefaz.h"
 #include "ClassUsuario.h"
+#include "FrameComplemento.h"
 #include "FrameComunicacao.h"
 #include "FrameEmail.h"
 #include "FrameEspera.h"
@@ -20,7 +22,7 @@ using Json = FrameCadastroNotaFiscal::Json;
 
 static const Json::json_pointer ITENS("/itens");
 
-enum { ID_Transmitir = wxID_HIGHEST + 1, ID_Conferir, ID_SemSefaz, ID_Corrigir, ID_Cancelar, ID_VerCarta, ID_VerCancelamento, ID_XML, ID_Comunicacao, ID_Numeros };
+enum { ID_Transmitir = wxID_HIGHEST + 1, ID_Conferir, ID_SemSefaz, ID_Corrigir, ID_Complementar, ID_Cancelar, ID_VerCarta, ID_VerCancelamento, ID_XML, ID_Comunicacao, ID_Numeros };
 
 static const char* const ENVELOPE[] = {
     "16 16 3 1", "  c None", ". c #4A5568", "# c #FFFFFF",
@@ -119,6 +121,11 @@ std::unique_ptr<FramePesquisa> FrameCadastroNotaFiscal::CriarPesquisa(void)
 
 void FrameCadastroNotaFiscal::AoIniciar(Json& registro)
 {
+    if (!proxima.is_null()) {
+        registro = std::move(proxima);
+        proxima = nullptr;
+        return;
+    }
     const DataSet dados = Database()->Execute("SELECT id_pessoa FROM empresa WHERE u_delete IS NULL LIMIT 2");
     if (dados.linhas.size() == 1) { // com uma so, nao ha o que escolher
         Cadastro().PorColuna(registro, { "id_empresa", dados.linhas[0][0] });
@@ -240,7 +247,7 @@ void FrameCadastroNotaFiscal::Recalcular(PanelJson& formulario, const Json::json
         Json::json_pointer("/cliente"), Json::json_pointer("/modelo"), Json::json_pointer("/data_emissao"), Json::json_pointer("/presenca"),
         Json::json_pointer("/consumidor_final"), Json::json_pointer("/destinatario/indicador_ie"),
         Json::json_pointer("/destinatario/municipio"), Json::json_pointer("/entrega/outro"), Json::json_pointer("/entrega/municipio"),
-        Json::json_pointer("/transporte/mod_frete") };
+        Json::json_pointer("/transporte/mod_frete"), Json::json_pointer("/referencias") };
     const auto da_nota = std::find_if(DA_NOTA.begin(), DA_NOTA.end(), [&](const auto& par) { return par.first == campo; });
     if (da_nota == DA_NOTA.end() && std::find(DOS_IMPOSTOS.begin(), DOS_IMPOSTOS.end(), campo) == DOS_IMPOSTOS.end()) {
         return;
@@ -321,6 +328,11 @@ void FrameCadastroNotaFiscal::AbrirItem(const Json::json_pointer& lista, PanelJs
             formulario.CallAfter([this, &formulario, campo] { AoSairDoImposto(formulario, campo); });
         }
     });
+    bool complementar = false; // so nela a pessoa digita o total, com a quantidade zerada
+    Tentar(formulario, [&] { complementar = ClassComplemento::EhComplementar(*Database(), Formulario()->LerTela()); });
+    if (!complementar) {
+        formulario.Bloquear(Json::json_pointer("/valor_total"));
+    }
     if (!muda_impostos && GetModo() != Modo::Consulta) {
         for (const char* grupo : { "icms", "ipi", "pis", "cofins", "reforma" }) {
             for (const auto& campo : item.at(grupo).items()) {
@@ -387,6 +399,10 @@ void FrameCadastroNotaFiscal::AoMudarItem(PanelJson& formulario, const Json::jso
             }
         }
         ClassImposto::PorAlterados(item, alterados);
+        const std::string nome = campo.back();
+        if (produto || nome == "cst" || nome == "csosn" || nome == "cclasstrib") { // as aliquotas eram dos outros
+            ClassImposto::Esvaziar(item);
+        }
         if (campo == Json::json_pointer("/valor_unitario")) { // vale o que foi digitado por ultimo
             item["preco_final"] = nullptr;
         }
@@ -394,7 +410,9 @@ void FrameCadastroNotaFiscal::AoMudarItem(PanelJson& formulario, const Json::jso
             item["valor_unitario"] = nullptr;
         }
         nota.CalcularItem(Formulario()->LerTela(), item);
-        item[campo] = digitado; // enquanto digita, o campo fica como esta
+        if (campo != Json::json_pointer("/valor_total") || Decimal::DoJson(item.at("quantidade")).Sinal() == 0) { // com quantidade, ele e calculado
+            item[campo] = digitado; // enquanto digita, o campo fica como esta
+        }
         PorNomesAlterados(item);
         formulario.PreencherTela(item);
         DestacarAlterados(formulario, item);
@@ -546,6 +564,7 @@ void FrameCadastroNotaFiscal::MostrarMais(void)
     menu.Append(ID_Conferir, wxString::Format(L"C&onferir as notas sem resposta (%zu)", duvidas))->Enable(emite && duvidas > 0);
     menu.AppendSeparator();
     menu.Append(ID_Corrigir, L"Fazer carta de &correção...")->Enable(pode && !nfce);
+    menu.Append(ID_Complementar, L"Fazer nota com&plementar...")->Enable(situacao == "A" && !ClassComplemento::EhComplementar(*Database(), Registro()));
     menu.Append(ID_Cancelar, "Cancelar a &nota...")->Enable(pode);
     menu.AppendSeparator();
     menu.Append(ID_VerCarta, L"&Ver a carta de correção")->Enable(tem(Tipo::Correcao));
@@ -558,6 +577,7 @@ void FrameCadastroNotaFiscal::MostrarMais(void)
     case ID_Transmitir: Transmitir(); break;
     case ID_Conferir: Conferir(); break;
     case ID_Corrigir: EnviarEvento(Tipo::Correcao); break;
+    case ID_Complementar: Complementar(); break;
     case ID_Cancelar: EnviarEvento(Tipo::Cancelamento); break;
     case ID_VerCarta: MostrarEvento(Tipo::Correcao); break;
     case ID_VerCancelamento: MostrarEvento(Tipo::Cancelamento); break;
@@ -692,6 +712,23 @@ void FrameCadastroNotaFiscal::Transmitir(void)
         MostrarPendentes();
     }
     wxMessageBox(resultado.mensagem, "Transmitir", wxOK | (resultado.autorizada ? wxICON_INFORMATION : wxICON_WARNING), this);
+}
+
+// A nota nova abre na tela para conferir, e so e gravada no Gravar.
+void FrameCadastroNotaFiscal::Complementar(void)
+{
+    const ClassComplemento complemento(*Database());
+    complemento.ConferirOriginal(Registro());
+    Json nova;
+    const bool criada = FrameComplemento(this, Registro(), ClassUsuario(*Database()).Pode("impostos_nota"),
+        [&](ClassComplemento::Tipo tipo, const std::vector<Decimal>& digitado) {
+            nova = complemento.Criar(Cadastro().Novo(), Registro(), tipo, digitado);
+        }).ShowModal() == wxID_OK;
+    if (criada) {
+        proxima = nova;
+        Incluir();
+        proxima = nullptr;
+    }
 }
 
 void FrameCadastroNotaFiscal::SalvarXML(void)

@@ -1,4 +1,5 @@
 ﻿#include "ClassNotaFiscal.h"
+#include "ClassComplemento.h"
 #include "Util.h"
 #include "Vigencia.h"
 #include <algorithm>
@@ -204,6 +205,10 @@ void ClassNotaFiscal::PorPreco(Json& item) const
         item["preco_final"] = nullptr;
     }
     item["preco_com_impostos"] = impostos.PrecoComImpostos() ? "S" : "";
+    if (impostos.Complementar() && !Texto(item, "quantidade").empty() && Numero(item, "quantidade") == 0) {
+        item["valor_total"] = Numero(item, "valor_total").Arredondar(2).Json();
+        return;
+    }
     item["valor_total"] = TotalDoItem(item.at("quantidade"), item.at("valor_unitario"));
 }
 
@@ -328,9 +333,10 @@ wxUniChar ClassNotaFiscal::DigitoDaChave(const wxString& chave)
 void ClassNotaFiscal::Conferir(const Json& nota) const
 {
     const std::string regime = Regime(Texto(nota.at("empresa"), "id"));
+    const bool complementar = ClassComplemento::EhComplementar(database, nota);
     int numero = 0;
     for (const Json& item : nota.at("itens")) {
-        ConferirItem(item, wxString::Format(L"No item %d (%s)", ++numero, Texto(item, "descricao")), regime);
+        ConferirItem(item, wxString::Format(L"No item %d (%s)", ++numero, Texto(item, "descricao")), regime, complementar);
     }
     const Json& totais = nota.at("totais");
     const Json& transporte = nota.at("transporte");
@@ -362,17 +368,53 @@ void ClassNotaFiscal::Conferir(const Json& nota) const
         throw CampoException(L"A nota de origem está nos itens e também na aba Referências, e a Sefaz aceita só um dos dois. Deixe em um lugar só.",
             "/referencias");
     }
+    if (complementar) {
+        ClassComplemento(database).Conferir(nota);
+    }
+    ConferirDevolucao(nota);
     const wxString emissao = Texto(nota, "data_emissao"), saida = Texto(nota, "data_saida");
     if (!saida.empty() && saida < emissao) { // em ISO, a ordem do texto e a das datas
         throw CampoException(L"A saída não pode ser antes da emissão.", "/data_saida");
     }
 }
 
-void ClassNotaFiscal::ConferirItem(const Json& item, const wxString& nome, const std::string& regime) const
+// O que a Sefaz exige de uma devolucao, e que da para saber antes.
+void ClassNotaFiscal::ConferirDevolucao(const Json& nota) const
+{
+    if (database.Execute("SELECT 1 FROM natureza_operacao WHERE finalidade = 4 AND id = " +
+            database.Escapar(Texto(nota.at("natureza"), "id"))).linhas.empty()) {
+        return;
+    }
+    const Json& referencias = nota.at("referencias");
+    if (referencias.size() > 1) { // rejeicao 255
+        throw CampoException(L"Na devolução, a aba Referências aceita só uma nota. Para devolver mercadorias de mais de uma, apague as chaves daqui e "
+            L"preencha a da nota de origem em cada item.", "/referencias");
+    }
+    int numero = 0;
+    for (const Json& item : nota.at("itens")) {
+        numero++;
+        const wxString cfop = Texto(item.at("cfop"), "codigo");
+        if (cfop != "5921" && cfop != "6921" && referencias.empty() && Texto(item, "ref_chave").empty()) { // rejeicao 321, que dispensa as embalagens
+            throw CampoException(wxString::Format(L"Falta a chave da nota de origem no item %d (%s). Na devolução, preencha a chave em todos os itens ou, "
+                L"se a nota de origem for uma só, na aba Referências.", numero, Texto(item, "descricao")), "/referencias");
+        }
+    }
+    for (const Json& pagamento : nota.at("pagamentos")) {
+        if (Texto(pagamento, "forma") != "90") { // rejeicao 871
+            throw CampoException(L"A devolução não tem pagamento na nota, e a Sefaz recusa outra forma. Apague o que está na aba Pagamento, ou escolha "
+                L"\"Sem pagamento\".", "/pagamentos");
+        }
+    }
+}
+
+void ClassNotaFiscal::ConferirItem(const Json& item, const wxString& nome, const std::string& regime, bool complementar) const
 {
     const auto falha = [&](const wxString& mensagem) { return CampoException(nome + ", " + mensagem, "/itens"); };
-    if (Numero(item, "quantidade").Sinal() <= 0) {
-        throw falha(L"a quantidade precisa ser maior que zero.");
+    if (Numero(item, "quantidade").Sinal() < (complementar ? 0 : 1)) {
+        throw falha(complementar ? L"a quantidade não pode ser menor que zero." : L"a quantidade precisa ser maior que zero.");
+    }
+    if (Numero(item, "valor_total") < 0) {
+        throw falha(L"o valor total não pode ser menor que zero.");
     }
     for (const auto& campo : std::initializer_list<std::pair<const char*, const wchar_t*>>{ { "preco_final", L"o preço com IBS e CBS" },
             { "valor_unitario", L"o valor unitário" }, { "desconto", L"o desconto" }, { "frete", L"o frete" }, { "seguro", L"o seguro" },

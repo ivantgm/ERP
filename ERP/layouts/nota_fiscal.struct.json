@@ -1452,9 +1452,9 @@
                 },
                 "valor_total": {
                     "caption": "Valor total",
-                    "hint": "Quantidade vezes o valor unitário, calculado pelo ERP.",
+                    "hint": "Quantidade vezes o valor unitário, calculado pelo ERP. Na nota complementar de preço, deixe a quantidade em zero e digite aqui só a diferença.",
                     "tipo": "decimal",
-                    "editavel": false,
+                    "editavel": true,
                     "soma": true,
                     "nfe": "det/prod/vProd",
                     "precisao": 2,
@@ -5749,7 +5749,7 @@
         },
         "referencias": {
             "caption": "Referências",
-            "hint": "Notas a que esta se refere, como a da venda, em uma devolução. Se a nota de origem estiver nos itens, deixe vazia.",
+            "hint": "Notas a que esta se refere, como a da venda, em uma devolução, ou a original, em uma complementar. Se a nota de origem estiver nos itens, deixe vazia.",
             "tipo": "lista",
             "campos": {
                 "id": {

@@ -19,6 +19,9 @@
 //
 // A empresa pode ter o IBS e a CBS dentro do preco de venda (preco_com_ibs_cbs). O preco fica entao em
 // "preco_final", no item, e o calculo os tira dali e acha o valor unitario da nota, que e sem eles.
+//
+// A nota complementar de uma que esta no ERP (ver ClassComplemento) usa a operacao e a data da original. O CST, as
+// aliquotas e o que mais nao for um valor ficam no item como vieram dela, e so os valores sao refeitos.
 class ClassImposto
 {
 public:
@@ -50,6 +53,10 @@ public:
     static std::string NomeDoCampo(const Json::json_pointer& campo); // "icms.pICMS"
     static Alterados LerAlterados(const Json& item);
     static void PorAlterados(Json& item, const Alterados& alterados);
+    // Tira do item os impostos que a pessoa nao mudou, para virem todos da regra: ele e de outro produto, ou mudou o CST.
+    static void Esvaziar(Json& item);
+
+    bool Complementar(void) const { return complementar; } // a nota de SetNota()
 
 private:
     using Linha = std::map<std::string, wxString>; // de uma consulta, pelo nome da coluna
@@ -71,6 +78,8 @@ private:
     bool consumidor_final = false;
     bool difal = false; // venda para nao contribuinte de outro estado
     bool compra_devolvida = false;
+    bool complementar = false;
+    bool da_original = false; // que esta no ERP
     bool sem_ibs_cbs_no_icms = false;
     bool preco_com_ibs_cbs = false;
     bool cobra = false;
@@ -79,7 +88,8 @@ private:
     void Avisar(const wxString& aviso);
     Linha Ler(const wxString& sql); // a primeira; vazia se nao houver
     wxString NoPeriodo(void) const; // condicao de vigencia
-    Linha LerRegra(const Linha& produto);
+    Linha LerRegra(const Linha& produto, bool avisar);
+    Linha LerOriginal(const Json& nota); // a que esta nota complementa; vazia se nao estiver no ERP
     Linha AliquotaDoEstado(const wxString& uf);
     Linha AliquotaIBSCBS(void);
     Linha DoSimples(const wxString& atividade);

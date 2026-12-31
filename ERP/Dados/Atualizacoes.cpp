@@ -2829,6 +2829,14 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
         { 3, L"Índice pelo número da nota",
             "CREATE INDEX nota_fiscal_numero ON nota_fiscal(id_empresa, modelo, ambiente, serie, numero)",
             { "CREATE INDEX nota_fiscal_numero ON nota_fiscal(id_empresa, modelo, ambiente, serie, numero)" } },
+        { 4, L"Naturezas da nota complementar",
+            "INSERT INTO natureza_operacao(nome, tipo, entrada_saida, finalidade, ativo) SELECT 'Complemento de nota', 'O', 'S', 2, 1 WHERE NOT EXISTS (SELECT 1 FROM natureza_operacao WHERE nome = 'Complemento de nota');"
+            "INSERT INTO natureza_operacao(nome, tipo, entrada_saida, finalidade, ativo) SELECT 'Complemento de nota de entrada', 'O', 'E', 2, 1 WHERE NOT EXISTS (SELECT 1 FROM natureza_operacao WHERE nome = 'Complemento de nota de entrada')",
+            { "INSERT INTO natureza_operacao(nome, tipo, entrada_saida, finalidade, ativo) SELECT 'Complemento de nota', 'O', 'S', 2, 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM natureza_operacao WHERE nome = 'Complemento de nota')",
+                "INSERT INTO natureza_operacao(nome, tipo, entrada_saida, finalidade, ativo) SELECT 'Complemento de nota de entrada', 'O', 'E', 2, 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM natureza_operacao WHERE nome = 'Complemento de nota de entrada')" } },
+        { 5, L"Natureza da devolução de compra",
+            L"INSERT INTO natureza_operacao(nome, tipo, entrada_saida, finalidade, ativo) SELECT 'Devolução de compra de mercadoria', 'C', 'S', 4, 1 WHERE NOT EXISTS (SELECT 1 FROM natureza_operacao WHERE nome = 'Devolução de compra de mercadoria')",
+            { L"INSERT INTO natureza_operacao(nome, tipo, entrada_saida, finalidade, ativo) SELECT 'Devolução de compra de mercadoria', 'C', 'S', 4, 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM natureza_operacao WHERE nome = 'Devolução de compra de mercadoria')" } },
     };
     return lista;
 }
