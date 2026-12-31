@@ -24,7 +24,7 @@
   <info>
     <title>MILIOGO:ERP</title>
     <subtitle>Manual do usuário</subtitle>
-    <date>29/12/2026</date>
+    <date>31/12/2026</date>
   </info>
 
   <!-- ============================================================ -->
@@ -61,6 +61,14 @@
           <row><entry morerows="2">Cadastros → Endereços</entry><entry>CEP</entry><entry><xref linkend="cep"/></entry></row>
           <row><entry>Estados (UF)</entry><entry><xref linkend="estados"/></entry></row>
           <row><entry>Municípios</entry><entry><xref linkend="municipios"/></entry></row>
+          <row><entry morerows="7">Cadastros → Financeiro</entry><entry>Bancos</entry><entry><xref linkend="outros-financeiro"/></entry></row>
+          <row><entry>Carteiras de cobrança</entry><entry><xref linkend="outros-financeiro"/></entry></row>
+          <row><entry>Centros de custo</entry><entry><xref linkend="outros-financeiro"/></entry></row>
+          <row><entry>Contas correntes</entry><entry><xref linkend="contas-correntes"/></entry></row>
+          <row><entry>Feriados</entry><entry><xref linkend="feriados"/></entry></row>
+          <row><entry>Formas de pagamento</entry><entry><xref linkend="formas-pagamento"/></entry></row>
+          <row><entry>Plano de contas</entry><entry><xref linkend="plano-contas"/></entry></row>
+          <row><entry>Regras do extrato</entry><entry><xref linkend="regras-extrato"/></entry></row>
           <row><entry morerows="11">Cadastros → Fiscal</entry><entry>Alíquotas de ICMS por estado</entry><entry><xref linkend="aliquotas-icms"/></entry></row>
           <row><entry>Alíquotas do IBS e da CBS</entry><entry><xref linkend="aliquotas-ibs-cbs"/></entry></row>
           <row><entry>CEST</entry><entry><xref linkend="cest"/></entry></row>
@@ -89,9 +97,21 @@
           <row><entry>Unidades</entry><entry><xref linkend="unidades"/></entry></row>
           <row><entry morerows="1">Cadastros → Usuários</entry><entry>Grupos de usuários</entry><entry><xref linkend="grupos"/></entry></row>
           <row><entry>Usuários</entry><entry><xref linkend="usuarios"/></entry></row>
+          <row><entry morerows="1">Operações → Contas a Pagar</entry><entry>Contas a pagar</entry><entry><xref linkend="titulos"/></entry></row>
+          <row><entry>Pagar contas</entry><entry><xref linkend="baixar"/></entry></row>
+          <row><entry morerows="1">Operações → Contas a Receber</entry><entry>Contas a receber</entry><entry><xref linkend="titulos"/></entry></row>
+          <row><entry>Receber contas</entry><entry><xref linkend="baixar"/></entry></row>
           <row><entry morerows="1">Operações → Estoque</entry><entry>Movimentos de estoque</entry><entry><xref linkend="movimentos-estoque"/></entry></row>
           <row><entry>Saldo do estoque</entry><entry><xref linkend="saldo-estoque"/></entry></row>
-          <row><entry>Operações</entry><entry>Notas fiscais</entry><entry><xref linkend="notas-fiscais"/></entry></row>
+          <row><entry morerows="6">Operações → Financeiro</entry><entry>Conciliação bancária</entry><entry><xref linkend="conciliacao"/></entry></row>
+          <row><entry>Extrato de contas</entry><entry><xref linkend="extrato-contas"/></entry></row>
+          <row><entry>Fluxo de caixa previsto</entry><entry><xref linkend="fluxo-caixa"/></entry></row>
+          <row><entry>Lançamentos avulsos</entry><entry><xref linkend="lancamentos-avulsos"/></entry></row>
+          <row><entry>Posição por pessoa</entry><entry><xref linkend="posicao-pessoa"/></entry></row>
+          <row><entry>Resultado por plano de contas</entry><entry><xref linkend="resultado-plano"/></entry></row>
+          <row><entry>Transferências entre contas</entry><entry><xref linkend="transferencias"/></entry></row>
+          <row><entry morerows="1">Operações → Fiscais</entry><entry>Manifesto do destinatário</entry><entry><xref linkend="manifesto"/></entry></row>
+          <row><entry>Notas fiscais</entry><entry><xref linkend="notas-fiscais"/></entry></row>
           <row><entry morerows="4">Ferramentas → Experimentais</entry><entry>Abrir Arquivo Json</entry><entry>Uso técnico (<xref linkend="abrir-json"/>)</entry></row>
           <row><entry>Abrir Cadastro Json</entry><entry>Uso técnico: testa uma tela de cadastro e não grava nada</entry></row>
           <row><entry>Conversor de Schemas NF-e</entry><entry>Uso técnico (<xref linkend="conversor-nfe"/>)</entry></row>
@@ -173,7 +193,7 @@
     </section>
 
     <section xml:id="localizar">
-      <title><anchor xml:id="FramePesquisa"/><anchor xml:id="FramePesquisaGrupoUsuario"/><anchor xml:id="FramePesquisaUsuario"/><anchor xml:id="FramePesquisaUF"/><anchor xml:id="FramePesquisaMunicipio"/><anchor xml:id="FramePesquisaCEP"/><anchor xml:id="FramePesquisaGrupo"/><anchor xml:id="FramePesquisaPessoa"/><anchor xml:id="FramePesquisaCliente"/><anchor xml:id="FramePesquisaEmpresa"/><anchor xml:id="FramePesquisaFornecedor"/><anchor xml:id="FramePesquisaTransportadora"/><anchor xml:id="FramePesquisaVendedor"/><anchor xml:id="FramePesquisaCFOP"/><anchor xml:id="FramePesquisaCNAE"/><anchor xml:id="FramePesquisaCategoria"/><anchor xml:id="FramePesquisaProdutoFamilia"/><anchor xml:id="FramePesquisaUnidade"/><anchor xml:id="FramePesquisaNCM"/><anchor xml:id="FramePesquisaNaturezaOperacao"/><anchor xml:id="FramePesquisaClassTrib"/><anchor xml:id="FramePesquisaClassTribIS"/><anchor xml:id="FramePesquisaAliquotaICMS"/><anchor xml:id="FramePesquisaAliquotaIBSCBS"/><anchor xml:id="FramePesquisaFamiliaTributaria"/><anchor xml:id="FramePesquisaCEST"/><anchor xml:id="FramePesquisaIPI"/><anchor xml:id="FramePesquisaLocalEstoque"/><anchor xml:id="FramePesquisaMarca"/><anchor xml:id="FramePesquisaMovimentoEstoque"/><anchor xml:id="FramePesquisaPisCofins"/><anchor xml:id="FramePesquisaProduto"/><anchor xml:id="FramePesquisaProdutoLote"/><anchor xml:id="FramePesquisaNotaFiscal"/>Localizar um registro</title>
+      <title><anchor xml:id="FramePesquisa"/><anchor xml:id="FramePesquisaGrupoUsuario"/><anchor xml:id="FramePesquisaUsuario"/><anchor xml:id="FramePesquisaUF"/><anchor xml:id="FramePesquisaMunicipio"/><anchor xml:id="FramePesquisaCEP"/><anchor xml:id="FramePesquisaGrupo"/><anchor xml:id="FramePesquisaPessoa"/><anchor xml:id="FramePesquisaCliente"/><anchor xml:id="FramePesquisaEmpresa"/><anchor xml:id="FramePesquisaFornecedor"/><anchor xml:id="FramePesquisaTransportadora"/><anchor xml:id="FramePesquisaVendedor"/><anchor xml:id="FramePesquisaCFOP"/><anchor xml:id="FramePesquisaCNAE"/><anchor xml:id="FramePesquisaCategoria"/><anchor xml:id="FramePesquisaProdutoFamilia"/><anchor xml:id="FramePesquisaUnidade"/><anchor xml:id="FramePesquisaNCM"/><anchor xml:id="FramePesquisaNaturezaOperacao"/><anchor xml:id="FramePesquisaClassTrib"/><anchor xml:id="FramePesquisaClassTribIS"/><anchor xml:id="FramePesquisaAliquotaICMS"/><anchor xml:id="FramePesquisaAliquotaIBSCBS"/><anchor xml:id="FramePesquisaFamiliaTributaria"/><anchor xml:id="FramePesquisaCEST"/><anchor xml:id="FramePesquisaIPI"/><anchor xml:id="FramePesquisaLocalEstoque"/><anchor xml:id="FramePesquisaMarca"/><anchor xml:id="FramePesquisaMovimentoEstoque"/><anchor xml:id="FramePesquisaPisCofins"/><anchor xml:id="FramePesquisaProduto"/><anchor xml:id="FramePesquisaProdutoLote"/><anchor xml:id="FramePesquisaNotaFiscal"/><anchor xml:id="FramePesquisaBanco"/><anchor xml:id="FramePesquisaCarteiraCobranca"/><anchor xml:id="FramePesquisaCentroCusto"/><anchor xml:id="FramePesquisaContaCorrente"/><anchor xml:id="FramePesquisaExtratoClassificacao"/><anchor xml:id="FramePesquisaFeriado"/><anchor xml:id="FramePesquisaFormaPagamento"/><anchor xml:id="FramePesquisaLancamentoAvulso"/><anchor xml:id="FramePesquisaPlanoContas"/><anchor xml:id="FramePesquisaTransferenciaConta"/>Localizar um registro</title>
       <para>Ao clicar em <guibutton>Localizar</guibutton>, abre a tela de pesquisa. Os registros só aparecem
         depois que você pesquisa.</para>
       <!-- IMAGEM: tela Pesquisa, com um resultado -->
@@ -198,7 +218,8 @@
       <variablelist>
         <varlistentry>
           <term>Repetir uma pesquisa</term>
-          <listitem><para>O ERP lembra das suas 10 últimas pesquisas em cada tela. A última já vem no campo: tecle
+          <listitem><para>O ERP lembra das suas 10 últimas pesquisas em cada tela. A última já vem no campo, mesmo que tenha sido com ele
+            vazio: tecle
             <keycap>Enter</keycap> para repetir ou digite outra por cima. Para ver as outras, clique na seta do campo ou
             use <keycap>↑</keycap> e <keycap>↓</keycap> antes de pesquisar. Elas ficam guardadas só neste
             computador.</para></listitem>
@@ -1682,8 +1703,8 @@
     </itemizedlist>
     <important><para>Por enquanto, o ERP só emite notas em homologação, o ambiente de testes da Sefaz. Elas não têm valor fiscal: não use
       em uma venda de verdade.</para></important>
-    <para>Emitir ou cancelar uma nota não mexe no estoque nem na conta corrente do cliente. Lance a saída da mercadoria em
-      <xref linkend="movimentos-estoque"/>.</para>
+    <para>Emitir ou cancelar uma nota não mexe no estoque nem no financeiro. Lance a saída da mercadoria em
+      <xref linkend="movimentos-estoque"/> e o valor a receber em <xref linkend="titulos"/>.</para>
 
     <section xml:id="nota-preparar">
       <title>Antes da primeira nota</title>
@@ -1705,7 +1726,7 @@
 
     <section xml:id="nota-preencher">
       <title><anchor xml:id="FrameCadastroNotaFiscal"/>Preencher uma nota</title>
-      <para>Abra em <menuchoice><guimenu>Operações</guimenu><guimenuitem>Notas fiscais</guimenuitem></menuchoice>. A tela funciona
+      <para>Abra em <menuchoice><guimenu>Operações</guimenu><guisubmenu>Fiscais</guisubmenu><guimenuitem>Notas fiscais</guimenuitem></menuchoice>. A tela funciona
         como os cadastros (<xref linkend="cadastros"/>). Enquanto não é emitida, a nota é um rascunho: você pode gravar, sair e
         continuar depois.</para>
       <figure>
@@ -1954,7 +1975,7 @@
         motivo.</para>
       <para>A nota sai em duas vias. Entregue uma ao cliente e guarde a outra. A nota ainda precisa ir para a Sefaz:</para>
       <procedure>
-        <step><para>Quando a conexão voltar, abra <menuchoice><guimenu>Operações</guimenu><guimenuitem>Notas fiscais</guimenuitem></menuchoice>. Uma faixa no alto da
+        <step><para>Quando a conexão voltar, abra <menuchoice><guimenu>Operações</guimenu><guisubmenu>Fiscais</guisubmenu><guimenuitem>Notas fiscais</guimenuitem></menuchoice>. Uma faixa no alto da
           tela diz quantas notas faltam.</para></step>
         <step><para>Clique em <guibutton>Transmitir agora</guibutton>. O ERP envia todas e mostra o resultado.</para></step>
         <step><para>Se a Sefaz recusar alguma, abra essa nota, acerte e emita de novo. Não mude os valores, os impostos nem quem comprou: o cliente já tem a nota
@@ -1973,6 +1994,509 @@
       <para><guimenuitem>Comunicação com a Sefaz</guimenuitem> mostra tudo o que foi enviado e recebido sobre a nota, com a data e a resposta. No dia a dia, você não
         precisa dela: serve para quem for ajudar a resolver um problema. No cadastro da empresa, o botão <guibutton>Comunicação</guibutton> mostra o mesmo, de todas as
         notas dela.</para>
+    </section>
+
+    <section xml:id="manifesto">
+      <title><anchor xml:id="FrameManifesto"/><anchor xml:id="FrameManifestoNota"/>Notas que emitiram para a sua empresa</title>
+      <para>Quando alguém emite uma NF-e com o CNPJ da sua empresa, a Sefaz guarda essa nota. Em
+        <menuchoice><guimenu>Operações</guimenu><guisubmenu>Fiscais</guisubmenu><guimenuitem>Manifesto do destinatário</guimenuitem></menuchoice>, você vê todas, responde à
+        Sefaz se reconhece a compra e baixa o arquivo XML. Por enquanto, também só em homologação, com notas de teste.</para>
+      <figure>
+        <title>As notas recebidas por uma empresa</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/manifesto.png" format="PNG"/></imageobject>
+          <textobject><phrase>Manifesto do destinatário, com os filtros em cima e uma tabela com o emitente, o valor e a manifestação de cada nota</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <procedure>
+        <step><para>Escolha a <guilabel>Empresa</guilabel>. Ela precisa ter o certificado digital guardado (<xref linkend="empresa-emissao"/>).</para></step>
+        <step><para>Clique em <guibutton>Buscar na Sefaz</guibutton>. Chegam as notas novas, os cancelamentos e as cartas de correção. Quando não há mais nada, a Sefaz só
+          aceita outra busca depois de uma hora, e a tela mostra o horário.</para></step>
+        <step><para>Selecione uma ou várias notas, clique em <guibutton>Manifestar</guibutton> e escolha a resposta.</para></step>
+      </procedure>
+      <table>
+        <title>As respostas à Sefaz</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Resposta</entry><entry>Quando usar</entry></row></thead>
+          <tbody>
+            <row><entry>Ciência da operação</entry><entry>Você sabe da nota, mas ainda não vai responder. Já libera o XML completo. Depois, ainda é preciso dar uma das outras
+              respostas.</entry></row>
+            <row><entry>Confirmação da operação</entry><entry>A mercadoria chegou. Depois disso, quem emitiu não consegue mais cancelar a nota.</entry></row>
+            <row><entry>Operação não realizada</entry><entry>A compra existiu, mas não se completou, como uma mercadoria recusada na entrega. Escreva o motivo, com 15 letras ou mais.</entry></row>
+            <row><entry>Desconhecimento da operação</entry><entry>A empresa não fez essa compra, e o CNPJ dela foi usado sem autorização.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Depois da resposta, o ERP baixa o XML completo e guarda. Se faltar algum, selecione a nota e clique em <guibutton>Baixar XML</guibutton>. Com o XML, você pode usar
+        <guibutton>DANFE</guibutton>, para ver e imprimir a nota, e <guibutton>Mais</guibutton> com <guimenuitem>Salvar XML...</guimenuitem>, para mandar ao
+        contador. <guibutton>Ver detalhes</guibutton> mostra os dados da nota e o histórico dela.</para>
+      <para>As notas recebidas ainda não entram sozinhas no estoque nem nas contas a pagar. Para manifestar, a pessoa precisa da permissão <guilabel>Manifestar as notas
+        recebidas</guilabel> (<xref linkend="permissoes"/>).</para>
+    </section>
+  </chapter>
+
+  <!-- ============================================================ -->
+  <chapter xml:id="financeiro">
+    <title>Financeiro: antes de começar</title>
+    <para>O financeiro controla o que a empresa tem a pagar e a receber e quanto há em cada conta do banco e no caixa. Quase tudo já vem
+      preenchido. Para começar, faça só isto:</para>
+    <procedure>
+      <step><para>Cadastre a sua empresa, se ainda não cadastrou (<xref linkend="empresas"/>).</para></step>
+      <step><para>Cadastre as suas contas no banco (<xref linkend="contas-correntes"/>). O dinheiro que fica na gaveta usa o
+        <literal>Caixa geral</literal>, que já vem pronto.</para></step>
+      <step><para>Lance o que você tem a pagar e a receber (<xref linkend="titulos"/>).</para></step>
+    </procedure>
+    <para>Os outros cadastros deste capítulo servem para organizar melhor. Você pode deixar para depois. Todos ficam em
+      <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Financeiro</guisubmenu></menuchoice> e funcionam como em
+      <xref linkend="cadastros"/>.</para>
+    <note><para>O financeiro ainda não conversa com as outras partes do ERP. Emitir uma nota fiscal não cria uma conta a receber. A aba
+      <guilabel>Conta corrente</guilabel> das pessoas é uma anotação separada: o que está nela não entra aqui.</para></note>
+
+    <section xml:id="contas-correntes">
+      <title><anchor xml:id="FrameCadastroContaCorrente"/>Contas correntes</title>
+      <para>São as contas no banco e os caixas. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Financeiro</guisubmenu><guimenuitem>Contas correntes</guimenuitem></menuchoice>.</para>
+      <figure>
+        <title>Uma conta no banco em edição</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/conta-corrente.png" format="PNG"/></imageobject>
+          <textobject><phrase>Cadastro de contas correntes, com o banco, a agência, a conta e o saldo inicial</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <table>
+        <title>Campos das contas correntes</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Nome</entry><entry>Como <literal>Caixa da loja</literal> ou <literal>Banco da empresa</literal>. Obrigatório e não pode ser igual ao de outra.</entry></row>
+            <row><entry>Tipo</entry><entry>Banco é uma conta em um banco ou em uma instituição de pagamento. Caixa é o dinheiro que fica com você. Transitória serve só para
+              acertos, e o saldo dela deve voltar a zero.</entry></row>
+            <row><entry>Ativa</entry><entry>Desmarque se a conta não é mais usada. Ela deixa de receber lançamentos, e os antigos continuam.</entry></row>
+            <row><entry>Banco, Agência, Conta</entry><entry>Só aparecem no tipo Banco. O banco e o número da conta são obrigatórios. Os dígitos têm campos separados.</entry></row>
+            <row><entry>Limite</entry><entry>Limite do cheque especial. Pode ficar vazio.</entry></row>
+            <row><entry>Saldo inicial, Dia do saldo inicial</entry><entry>Quanto havia na conta no começo do dia em que você passa a controlá-la. Se ela estava no negativo, digite o
+              sinal de menos. Se começa sem nada, deixe os dois vazios.</entry></row>
+            <row><entry>Empresas</entry><entry>As empresas que podem usar a conta. Com a lista vazia, todas podem.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>A conta não aceita lançamentos de antes do dia do saldo inicial, porque o saldo já inclui o que aconteceu até ali.</para>
+    </section>
+
+    <section xml:id="plano-contas">
+      <title><anchor xml:id="FrameCadastroPlanoContas"/><anchor xml:id="FrameArvorePlanoContas"/>Plano de contas</title>
+      <para>O plano de contas classifica o dinheiro: de onde ele vem e em que é gasto, como Venda de mercadorias ou Energia elétrica. Com ele, você vê depois em que
+        a empresa mais gasta (<xref linkend="resultado-plano"/>). Um plano completo já vem com o ERP, e você pode mudar. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Financeiro</guisubmenu><guimenuitem>Plano de contas</guimenuitem></menuchoice>.</para>
+      <para>As contas ficam uma dentro da outra. Clique em <guibutton>Árvore</guibutton> para ver todas assim: abra uma conta no sinal ao lado dela, e use dois cliques
+        para escolher.</para>
+      <figure>
+        <title>O plano de contas em árvore</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/plano-contas.png" format="PNG"/></imageobject>
+          <textobject><phrase>Janela com as contas do plano em árvore e os botões Selecionar e Cancelar</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <table>
+        <title>Campos do plano de contas</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Conta acima</entry><entry>A conta em que esta fica. Vazia, ela é do primeiro nível, como Receitas.</entry></row>
+            <row><entry>Número</entry><entry>Em uma conta nova, já vem o próximo quando você escolhe a conta acima. O ERP junta os dois e monta o
+              <guilabel>Código completo</guilabel>, como <literal>5.1.02.004</literal>.</entry></row>
+            <row><entry>Nome</entry><entry>Obrigatório.</entry></row>
+            <row><entry>Entra no resultado</entry><entry>Marcado nas receitas, nos custos e nas despesas. Vale o da conta do primeiro nível.</entry></row>
+            <row><entry>Usar na baixa para</entry><entry>Diz em que conta entram os juros, os descontos e as tarifas de quando você paga ou recebe. Já vem preenchido nas contas
+              certas; deixe vazio nas outras.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Nos lançamentos, escolha sempre uma conta sem outras abaixo dela. Uma conta que tem outras abaixo não pode ser excluída.</para>
+    </section>
+
+    <section xml:id="formas-pagamento">
+      <title><anchor xml:id="FrameCadastroFormaPagamento"/>Formas de pagamento</title>
+      <para>Já vêm Dinheiro, PIX, Cartão de crédito, Cartão de débito, Boleto, Transferência, Vale e Permuta. O PIX é só uma forma de pagamento: o ERP não gera a
+        cobrança nem confere no banco.</para>
+      <table>
+        <title>Campos das formas de pagamento</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Nome</entry><entry>Obrigatório e não pode ser igual ao de outra.</entry></row>
+            <row><entry>Ativa</entry><entry>Desmarque se a forma não é mais usada.</entry></row>
+            <row><entry>Código na NF-e</entry><entry>Como a forma aparece na nota fiscal. Obrigatório.</entry></row>
+            <row><entry>Dias para o crédito</entry><entry>Em quantos dias o dinheiro cai na conta, como 30 no cartão de crédito. Use 0 se cai na hora.</entry></row>
+            <row><entry>Conta corrente</entry><entry>A conta que o ERP sugere quando você usa esta forma. Pode ficar vazia.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+    </section>
+
+    <section xml:id="feriados">
+      <title><anchor xml:id="FrameCadastroFeriado"/>Feriados</title>
+      <para>Uma conta que vence em um fim de semana ou em um feriado pode ser paga no próximo dia útil. Por isso, o ERP precisa dos feriados. Os nacionais já vêm, e os
+        que mudam de data, como o Carnaval, vão até 2036. Inclua os do seu estado e da sua cidade em que os bancos não abrem.</para>
+      <para>Preencha a <guilabel>Data</guilabel> e o <guilabel>Nome</guilabel>. Marque <guilabel>Todo ano</guilabel> se o feriado cai sempre no mesmo dia e mês, como o
+        Natal.</para>
+    </section>
+
+    <section xml:id="outros-financeiro">
+      <title><anchor xml:id="FrameCadastroBanco"/><anchor xml:id="FrameCadastroCentroCusto"/><anchor xml:id="FrameCadastroCarteiraCobranca"/>Bancos, centros de custo e carteiras de cobrança</title>
+      <variablelist>
+        <varlistentry>
+          <term>Bancos</term>
+          <listitem><para>A lista dos bancos, com o número e o ISPB, que é o código do banco no Banco Central. Já vem preenchida. Só mexa nela se faltar
+            algum.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Centros de custo</term>
+          <listitem><para>As partes da empresa que gastam ou recebem, como Loja, Oficina ou Administração. Use se quiser saber quanto cada uma gasta. Já vem um,
+            chamado Geral.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Carteiras de cobrança</term>
+          <listitem><para>Separam as contas conforme quem cobra. Com <guilabel>Compõe o caixa</guilabel> marcado, o que é recebido entra no saldo da conta. Desmarque na
+            carteira em que o dinheiro não passa pela conta, como a de títulos já descontados no banco. Se você não usa isso, deixe como
+            está.</para></listitem>
+        </varlistentry>
+      </variablelist>
+    </section>
+  </chapter>
+
+  <!-- ============================================================ -->
+  <chapter xml:id="contas-pagar-receber">
+    <title>Contas a pagar e a receber</title>
+    <para>As contas a pagar ficam em <menuchoice><guimenu>Operações</guimenu><guisubmenu>Contas a Pagar</guisubmenu></menuchoice>, e as contas a receber, em
+      <menuchoice><guimenu>Operações</guimenu><guisubmenu>Contas a Receber</guisubmenu></menuchoice>. As telas são iguais: o que este capítulo diz sobre pagar vale também
+      para receber. Dar baixa em uma conta é dizer que ela foi paga ou recebida.</para>
+
+    <section xml:id="titulos">
+      <title><anchor xml:id="FrameCadastroContaPagar"/><anchor xml:id="FrameCadastroContaReceber"/>Lançar uma conta</title>
+      <figure>
+        <title>Uma conta a pagar em edição</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/conta-pagar.png" format="PNG"/></imageobject>
+          <textobject><phrase>Cadastro de contas a pagar, com o vencimento, o valor, o fornecedor e as abas Rateio e Ocorrências</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <procedure>
+        <title>Para lançar uma conta a pagar</title>
+        <step><para>Abra <menuchoice><guimenu>Operações</guimenu><guisubmenu>Contas a Pagar</guisubmenu><guimenuitem>Contas a pagar</guimenuitem></menuchoice> e clique em
+          <guibutton>Novo</guibutton>.</para></step>
+        <step><para>Preencha o <guilabel>Vencimento</guilabel>, o <guilabel>Valor</guilabel> e o <guilabel>Fornecedor</guilabel>. A <guilabel>Emissão</guilabel> já vem com
+          a data de hoje, e a <guilabel>Empresa</guilabel>, preenchida, se você só tem uma.</para></step>
+        <step><para>Se quiser, preencha o <guilabel>Histórico</guilabel>, como <literal>Aluguel de janeiro</literal>, e o
+          <guilabel>Plano de contas</guilabel>.</para></step>
+        <step><para>Clique em <guibutton>Gravar</guibutton>.</para></step>
+      </procedure>
+      <table>
+        <title>Campos das contas a pagar e a receber</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Vencimento</entry><entry>Com mais de uma parcela, é o da primeira. Obrigatório, e não pode ser antes da emissão.</entry></row>
+            <row><entry>Valor</entry><entry>Sempre positivo. Com mais de uma parcela, é o total. Obrigatório.</entry></row>
+            <row><entry>Parcelas</entry><entry>Em quantas parcelas a conta é dividida. Depois de gravada, não muda.</entry></row>
+            <row><entry>Emissão</entry><entry>Dia da compra, da venda ou da nota. Obrigatória.</entry></row>
+            <row><entry>Previsão</entry><entry>O ERP preenche ao gravar: é o vencimento ou, se ele cair em um fim de semana ou feriado, o próximo dia útil.</entry></row>
+            <row><entry>Pagamento ou Recebimento</entry><entry>O ERP preenche. Vazio, a conta está em aberto.</entry></row>
+            <row><entry>Fornecedor ou Cliente</entry><entry>Pode ser também outra pessoa do cadastro. Obrigatório.</entry></row>
+            <row><entry>Empresa</entry><entry>Qual das suas empresas paga ou recebe. Obrigatória.</entry></row>
+            <row><entry>Documento</entry><entry>Número da nota, da fatura ou do boleto.</entry></row>
+            <row><entry>Forma de pagamento, Conta corrente</entry><entry>Como você pretende pagar e de onde o dinheiro sai. Podem ficar vazios e ser escolhidos na hora.</entry></row>
+            <row><entry>Plano de contas</entry><entry>Classifica a despesa ou a receita. Veja <xref linkend="plano-contas"/>.</entry></row>
+            <row><entry>Centro de custo, Carteira de cobrança</entry><entry>Só se você usa. Veja <xref linkend="outros-financeiro"/>.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <variablelist>
+        <varlistentry>
+          <term>Aba Rateio</term>
+          <listitem><para>Divide a conta entre planos de contas e centros de custo, em percentual, como uma conta de luz que é 70% da loja e 30% do escritório. A soma precisa
+            ser 100%. Se a conta é de um só, deixe a aba vazia.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Aba Ocorrências</term>
+          <listitem><para>Guarda anotações com a data, como uma negociação com o fornecedor ou uma promessa do cliente.</para></listitem>
+        </varlistentry>
+      </variablelist>
+
+      <section xml:id="parcelas">
+        <title><anchor xml:id="FrameParcelas"/>Dividir em parcelas</title>
+        <para>Digite em <guilabel>Valor</guilabel> o total e em <guilabel>Parcelas</guilabel> a quantidade. Ao gravar, o ERP mostra os vencimentos e os valores para você
+          conferir.</para>
+        <figure>
+          <title>Conferindo as parcelas</title>
+          <mediaobject>
+            <imageobject><imagedata fileref="imagens/parcelas.png" format="PNG"/></imageobject>
+            <textobject><phrase>Janela com o vencimento e o valor de cada parcela e a soma embaixo</phrase></textobject>
+          </mediaobject>
+        </figure>
+        <para>Em <guilabel>Vencimentos</guilabel>, escolha se elas vencem todo mês, no mesmo dia, ou de tantos em tantos dias. Para mudar uma data ou um valor, digite em cima
+          dele. A soma precisa ser igual ao valor da conta. Depois, clique em <guibutton>Gravar</guibutton>.</para>
+        <para>Cada parcela vira uma conta separada. Mudar uma não muda as outras. Ao excluir uma, o ERP pergunta se você quer excluir só ela ou todas as que estão em
+          aberto.</para>
+      </section>
+
+      <section xml:id="titulos-localizar">
+        <title><anchor xml:id="FramePesquisaContaPagar"/><anchor xml:id="FramePesquisaContaReceber"/><anchor xml:id="FrameEscolherTitulos"/>Encontrar uma conta</title>
+        <para>O <guibutton>Localizar</guibutton> mostra as contas em aberto. Em <guilabel>Situação</guilabel>, você pode ver também as vencidas, as pagas ou todas. Em
+          <guilabel>Período do</guilabel>, escolha a data que quer usar (vencimento, pagamento ou emissão) e preencha <guilabel>De</guilabel> e
+          <guilabel>Até</guilabel>.</para>
+        <para>Uma conta que venceu no domingo só aparece como vencida depois da segunda-feira, porque ela ainda pode ser paga nesse dia.</para>
+      </section>
+    </section>
+
+    <section xml:id="baixar">
+      <title><anchor xml:id="FrameBaixa"/><anchor xml:id="FramePagarContas"/><anchor xml:id="FrameReceberContas"/>Pagar ou receber</title>
+      <para>Com a conta na tela do cadastro, clique em <guibutton>Pagar</guibutton> ou <guibutton>Receber</guibutton>. Para várias de uma vez, use
+        <menuchoice><guimenu>Operações</guimenu><guisubmenu>Contas a Pagar</guisubmenu><guimenuitem>Pagar contas</guimenuitem></menuchoice> ou
+        <menuchoice><guimenu>Operações</guimenu><guisubmenu>Contas a Receber</guisubmenu><guimenuitem>Receber contas</guimenuitem></menuchoice>.</para>
+      <procedure>
+        <title>Para pagar várias contas</title>
+        <step><para>Em <guilabel>Pagar contas</guilabel>, pesquise e selecione as contas: arraste o mouse por cima delas ou, se não estiverem juntas, segure
+          <keycap>Ctrl</keycap> e clique no número de cada linha, à esquerda.</para></step>
+        <step><para>Clique em <guibutton>Pagar</guibutton>.</para></step>
+        <step><para>Confira a <guilabel>Data do pagamento</guilabel>. Se houve juros, desconto ou tarifa do banco, digite na linha da conta.</para></step>
+        <step><para>Embaixo, escolha a <guilabel>Forma de pagamento</guilabel> e a <guilabel>Conta corrente</guilabel>. O ERP sugere o dia em que o dinheiro sai da conta, e
+          você pode mudar.</para></step>
+        <step><para>Clique em <guibutton>Gravar</guibutton>.</para></step>
+      </procedure>
+      <figure>
+        <title>Pagando duas contas de uma vez</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/pagar-contas.png" format="PNG"/></imageobject>
+          <textobject><phrase>Janela Pagar contas, com o valor, os juros, o desconto e a tarifa de cada conta e a forma de pagamento embaixo</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <variablelist>
+        <varlistentry>
+          <term>Pagar só uma parte</term>
+          <listitem><para>Digite em <guilabel>A pagar</guilabel> um valor menor. O resto continua em aberto. Quando você pagar mais do que o valor da conta, digite a diferença em
+            <guilabel>Juros</guilabel>.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Pagar de duas formas</term>
+          <listitem><para>Clique em <guibutton>Outra forma de pagamento</guibutton>. Digite o valor de uma, e o ERP calcula o que falta na outra.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Recebimento no cartão</term>
+          <listitem><para>O dinheiro demora para cair na conta. O ERP usa os dias da forma de pagamento para sugerir a data em <guilabel>Entra na conta em</guilabel>.</para></listitem>
+        </varlistentry>
+      </variablelist>
+    </section>
+
+    <section xml:id="estornar">
+      <title><anchor xml:id="FrameBaixasConta"/>Ver e desfazer um pagamento</title>
+      <para>O botão <guibutton>Baixas</guibutton>, no cadastro da conta e em Pagar contas, mostra os pagamentos dela. Se um foi lançado errado, selecione a linha e clique em
+        <guibutton>Estornar</guibutton>. O valor volta a ficar em aberto, e os juros, o desconto e a tarifa são excluídos.</para>
+      <para>Uma conta paga não pode ser alterada nem excluída. Estorne antes. O estorno só desfaz o lançamento no ERP: o dinheiro que já saiu do banco não
+        volta.</para>
+    </section>
+
+    <section xml:id="remanejar">
+      <title><anchor xml:id="FrameRemanejar"/><anchor xml:id="FrameRemanejamento"/>Remanejar: trocar contas por outras</title>
+      <para>Serve para renegociar. As contas em aberto são trocadas por outras, com novos vencimentos e, se for o caso, um acréscimo ou um desconto.</para>
+      <procedure>
+        <step><para>Em <guilabel>Pagar contas</guilabel> ou <guilabel>Receber contas</guilabel>, selecione as contas. Elas precisam ser da mesma pessoa e da mesma
+          empresa.</para></step>
+        <step><para>Clique em <guibutton>Remanejar</guibutton>.</para></step>
+        <step><para>Digite o <guilabel>Acréscimo</guilabel> ou o <guilabel>Desconto</guilabel>, se houver. Não dá para usar os dois.</para></step>
+        <step><para>Diga <guilabel>Quantas contas novas</guilabel> e o <guilabel>Primeiro vencimento</guilabel>, e clique em <guibutton>Remanejar</guibutton>. Com mais de uma,
+          aparecem as parcelas para você conferir.</para></step>
+      </procedure>
+      <figure>
+        <title>Trocando contas vencidas por três novas</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/remanejar.png" format="PNG"/></imageobject>
+          <textobject><phrase>Janela Remanejar contas, com as contas antigas em cima e os dados das novas embaixo</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <para>Para ver as contas antigas e as novas, use <guibutton>Ver remanejamento</guibutton>, na mesma tela, ou <guibutton>Remanejamento</guibutton>, no cadastro da conta.
+        Enquanto nenhuma das novas foi paga, dá para voltar atrás em <guibutton>Desfazer o remanejamento</guibutton>.</para>
+    </section>
+  </chapter>
+
+  <!-- ============================================================ -->
+  <chapter xml:id="caixa-bancos">
+    <title>Caixa e bancos</title>
+    <para>As telas deste capítulo ficam em <menuchoice><guimenu>Operações</guimenu><guisubmenu>Financeiro</guisubmenu></menuchoice>. Elas mostram quanto dinheiro há, de
+      onde ele veio e para onde foi. Você nunca digita o saldo: o ERP soma os lançamentos.</para>
+
+    <section xml:id="lancamentos-avulsos">
+      <title><anchor xml:id="FrameCadastroLancamentoAvulso"/>Lançamentos avulsos</title>
+      <para>Servem para o dinheiro que entrou ou saiu sem uma conta a pagar ou a receber, como a tarifa do banco, um rendimento ou um cafezinho pago com o dinheiro da
+        gaveta. É um cadastro comum (<xref linkend="cadastros"/>).</para>
+      <table>
+        <title>Campos dos lançamentos avulsos</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Data</entry><entry>Dia em que o dinheiro entrou ou saiu. Obrigatória.</entry></row>
+            <row><entry>Operação</entry><entry>Entrada soma no saldo, e saída diminui.</entry></row>
+            <row><entry>Valor</entry><entry>Sempre positivo. Obrigatório.</entry></row>
+            <row><entry>Conta corrente, Empresa</entry><entry>Onde o dinheiro entrou ou de onde saiu, e de qual das suas empresas é. Obrigatórias.</entry></row>
+            <row><entry>Pessoa, Forma de pagamento, Documento, Histórico</entry><entry>Podem ficar vazios, mas ajudam a lembrar depois do que se trata.</entry></row>
+            <row><entry>Plano de contas, Centro de custo, aba Rateio</entry><entry>Como nas contas a pagar. Veja <xref linkend="titulos"/>.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+    </section>
+
+    <section xml:id="transferencias">
+      <title><anchor xml:id="FrameCadastroTransferenciaConta"/>Transferências entre contas</title>
+      <para>Use quando o dinheiro passa de uma conta sua para outra, como o depósito do caixa no banco. Preencha a <guilabel>Data</guilabel>, o <guilabel>Valor</guilabel>, a
+        conta em <guilabel>Sai de</guilabel> e a conta em <guilabel>Entra em</guilabel>. Você lança uma vez só, e ela aparece nas duas contas.</para>
+      <para>Se o banco cobrou uma tarifa, lance a tarifa separada, em <xref linkend="lancamentos-avulsos"/>.</para>
+    </section>
+
+    <section xml:id="extrato-contas">
+      <title><anchor xml:id="FrameExtratoConta"/>Extrato de contas</title>
+      <para>Mostra o que entrou e saiu de uma conta e o saldo depois de cada lançamento. Escolha a <guilabel>Conta corrente</guilabel>, confira o período, que abre no mês atual,
+        e clique em <guibutton>Pesquisar</guibutton>. Em cima da tabela ficam o saldo anterior, as entradas, as saídas e o saldo final.</para>
+      <figure>
+        <title>O extrato de um mês</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/extrato.png" format="PNG"/></imageobject>
+          <textobject><phrase>Extrato de contas, com os totais em cima e as colunas Entrada, Saída e Saldo na tabela</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <para>O botão <guibutton>Abrir</guibutton> mostra o cadastro de onde veio o lançamento.</para>
+    </section>
+
+    <section xml:id="conciliacao">
+      <title><anchor xml:id="FrameConciliacao"/><anchor xml:id="FrameOpcaoData"/>Conciliação bancária</title>
+      <para>Conciliar é conferir se o que está no ERP é igual ao que está no banco. Assim você descobre o que esqueceu de lançar. Se você usa só o caixa, não precisa
+        desta tela.</para>
+      <para>No site do banco, baixe o extrato no formato OFX. Em alguns bancos, ele se chama Money. Depois, no ERP:</para>
+      <procedure>
+        <step><para>Em <menuchoice><guimenu>Operações</guimenu><guisubmenu>Financeiro</guisubmenu><guimenuitem>Conciliação bancária</guimenuitem></menuchoice>, escolha a
+          <guilabel>Conta corrente</guilabel>.</para></step>
+        <step><para>Clique em <guibutton>Importar OFX</guibutton> e escolha o arquivo. O mesmo arquivo pode ser importado de novo: as linhas não se repetem.</para></step>
+        <step><para>A tabela de cima mostra as linhas do banco, e a de baixo, os lançamentos do ERP. Na coluna <guilabel>Sugestão</guilabel>, aparece o lançamento que tem o
+          mesmo valor e uma data próxima.</para></step>
+        <step><para>Confira as sugestões e clique em <guibutton>Aceitar sugestões</guibutton>. Com uma linha só marcada, ele aceita todas as da tela. Para aceitar algumas,
+          selecione duas ou mais.</para></step>
+        <step><para>Resolva as linhas que sobraram, como explicado abaixo.</para></step>
+      </procedure>
+      <figure>
+        <title>Conciliando o extrato do banco</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/conciliacao.png" format="PNG"/></imageobject>
+          <textobject><phrase>Conciliação bancária, com as linhas do banco em cima, os lançamentos do sistema no meio e os saldos embaixo</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <table>
+        <title>O que fazer com uma linha do banco sem sugestão</title>
+        <tgroup cols="2">
+          <colspec colwidth="2*"/><colspec colwidth="3*"/>
+          <thead><row><entry>O que é a linha</entry><entry>O que usar</entry></row></thead>
+          <tbody>
+            <row><entry>Um lançamento que está na tabela de baixo</entry><entry>Selecione os dois e clique em <guibutton>Conciliar</guibutton>. Se o banco juntou vários em um valor
+              só, selecione todos embaixo: a soma precisa ser igual.</entry></row>
+            <row><entry>Uma conta que ainda está em aberto</entry><entry><guibutton>Baixar conta</guibutton></entry></row>
+            <row><entry>Uma tarifa, um rendimento ou outro valor sem conta</entry><entry><guibutton>Lançar avulso</guibutton></entry></row>
+            <row><entry>Dinheiro que foi ou veio de outra conta sua</entry><entry><guibutton>Transferência</guibutton></entry></row>
+            <row><entry>Algo que se repete e já tem uma regra</entry><entry><guibutton>Lançar pelas regras</guibutton>. Veja <xref linkend="regras-extrato"/>.</entry></row>
+            <row><entry>Algo que não é um lançamento, como o saldo do dia</entry><entry><guibutton>Mais</guibutton> e <guimenuitem>Ignorar estas linhas</guimenuitem></entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>O que você lança a partir de uma linha do banco já fica conciliado.</para>
+      <variablelist>
+        <varlistentry>
+          <term>Sem o arquivo do banco</term>
+          <listitem><para>Confira pelo aplicativo ou pelo extrato em papel. Selecione na tabela de baixo o que apareceu no banco e clique em <guibutton>Conciliar sem o
+            extrato</guibutton>.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Voltar atrás</term>
+          <listitem><para>Em <guilabel>Mostrar</guilabel>, escolha <literal>Conciliados</literal>, selecione o lançamento e clique em <guibutton>Desfazer a
+            conciliação</guibutton>. O que está conciliado não pode ser alterado nem excluído.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term>Fechar o período</term>
+          <listitem><para>Quando tudo conferir, preencha <guilabel>Até</guilabel> com o último dia e <guilabel>Saldo no banco</guilabel> com o saldo desse dia. Clique em
+            <guibutton>Fechar até esta data</guibutton>. Os lançamentos até esse dia ficam travados, para ninguém mudar por engano. Não podem sobrar linhas do banco sem
+            conciliar.</para>
+            <para>O botão <guibutton>Reabrir</guibutton> destrava, para quem tem a permissão (<xref linkend="permissoes"/>).</para></listitem>
+        </varlistentry>
+      </variablelist>
+    </section>
+
+    <section xml:id="regras-extrato">
+      <title><anchor xml:id="FrameCadastroExtratoClassificacao"/>Regras do extrato</title>
+      <para>Todo mês o banco cobra as mesmas tarifas. Uma regra diz ao ERP o que fazer com elas. Abra em
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Financeiro</guisubmenu><guimenuitem>Regras do extrato</guimenuitem></menuchoice>.</para>
+      <table>
+        <title>Campos das regras do extrato</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Texto no histórico</entry><entry>Um pedaço do que o banco escreve, como <literal>TARIFA</literal>, com 3 letras ou mais. Acentos e maiúsculas não fazem
+              diferença. Se duas regras servirem, vale a de texto maior.</entry></row>
+            <row><entry>Ignorar</entry><entry>Marque para o que não é um lançamento, como <literal>SALDO ANTERIOR</literal>. Deixe os outros campos vazios.</entry></row>
+            <row><entry>Plano de contas</entry><entry>Classifica o lançamento que a regra inclui. Obrigatório, se <guilabel>Ignorar</guilabel> estiver desmarcado.</entry></row>
+            <row><entry>Centro de custo, Forma de pagamento</entry><entry>Podem ficar vazios.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+    </section>
+
+    <section xml:id="fluxo-caixa">
+      <title><anchor xml:id="FrameFluxoCaixa"/>Fluxo de caixa previsto</title>
+      <para>Mostra se o dinheiro vai dar. O ERP parte do saldo de hoje, soma o que há para receber e tira o que há para pagar. Escolha até que dia e se quer somar por dia, semana ou
+        mês, e clique em <guibutton>Consultar</guibutton>. Se o saldo ficar negativo, um aviso mostra o dia.</para>
+      <figure>
+        <title>O fluxo de caixa dos próximos meses</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/fluxo-caixa.png" format="PNG"/></imageobject>
+          <textobject><phrase>Fluxo de caixa previsto, com o que há a receber, a pagar e o saldo previsto de cada dia</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <para>Com <guilabel>Contar as vencidas</guilabel> marcado, entra também o que já venceu e continua em aberto. Desmarque se você não espera receber essas
+        contas.</para>
+    </section>
+
+    <section xml:id="posicao-pessoa">
+      <title><anchor xml:id="FramePosicaoPessoa"/>Posição por pessoa</title>
+      <para>Mostra, para cada cliente ou fornecedor, o que está em aberto, vencido e a vencer, e o que foi recebido e pago no período. Em <guilabel>Mostrar</guilabel>, escolha
+        se quer só quem tem contas em aberto, só quem tem contas vencidas ou todas as pessoas com movimento. O período vale só para as colunas
+        <guilabel>Recebido</guilabel> e <guilabel>Pago</guilabel>.</para>
+    </section>
+
+    <section xml:id="resultado-plano">
+      <title><anchor xml:id="FrameResultadoPlano"/>Resultado por plano de contas</title>
+      <para>Mostra se a empresa ganhou ou perdeu dinheiro no período, com as receitas, os custos e as despesas separados por conta do plano.</para>
+      <figure>
+        <title>O resultado de um mês</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/resultado.png" format="PNG"/></imageobject>
+          <textobject><phrase>Resultado por plano de contas, com o valor de cada conta e a porcentagem das receitas</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <itemizedlist>
+        <listitem><para><guilabel>Pela data da</guilabel>: Baixa conta só o que já foi pago ou recebido. Emissão conta também o que está em aberto.</para></listitem>
+        <listitem><para><guilabel>Contas</guilabel>: Do resultado mostra as receitas, os custos e as despesas. Todas inclui as outras contas do plano.</para></listitem>
+        <listitem><para><guilabel>Níveis</guilabel>: escolha 1 para ver só os totais, ou mais para ver os detalhes.</para></listitem>
+      </itemizedlist>
+      <para>O que você não classificou aparece no fim, como <literal>Entradas sem plano de contas</literal> e <literal>Saídas sem plano de
+        contas</literal>. As transferências entre as suas contas não entram.</para>
+    </section>
+
+    <section xml:id="ver-lancamentos">
+      <title><anchor xml:id="FrameLancamentos"/>Ver o que forma um número</title>
+      <para>Nas três consultas, selecione uma linha e clique em <guibutton>Ver lançamentos</guibutton>, ou dê dois cliques nela. Aparecem todos os lançamentos somados ali. O
+        botão <guibutton>Abrir</guibutton> mostra o cadastro de cada um.</para>
     </section>
   </chapter>
 
@@ -1995,9 +2519,14 @@
         <listitem><para>Desabilitar um menu, ou um submenu, desabilita também todos os itens dele.</para></listitem>
         <listitem><para>O administrador pode usar tudo, seja qual for o grupo.</para></listitem>
       </itemizedlist>
-      <para>Em <guilabel>Operações</guilabel>, há três permissões que não são itens do menu, e sim o que a pessoa pode fazer nas notas fiscais:
-        <guilabel>Mudar os impostos da nota à mão</guilabel>, <guilabel>Emitir as notas fiscais</guilabel> e <guilabel>Cancelar as notas e fazer carta de
-        correção</guilabel>. Nos grupos que já existiam, elas começam desabilitadas.</para>
+      <para>Na árvore das permissões, em <guilabel>Operações</guilabel>, há também itens que não aparecem no menu. Eles dizem o que a pessoa pode fazer dentro das
+        telas:</para>
+      <itemizedlist>
+        <listitem><para>Em <guilabel>Financeiro</guilabel>: <guilabel>Estornar pagamentos e recebimentos</guilabel>, <guilabel>Reabrir período fechado</guilabel> e
+          <guilabel>Remanejar contas a pagar e a receber</guilabel>.</para></listitem>
+        <listitem><para>Em <guilabel>Fiscais</guilabel>: <guilabel>Mudar os impostos da nota à mão</guilabel>, <guilabel>Emitir as notas fiscais</guilabel>,
+          <guilabel>Cancelar as notas e fazer carta de correção</guilabel> e <guilabel>Manifestar as notas recebidas</guilabel>.</para></listitem>
+      </itemizedlist>
       <note><para>As mudanças valem a partir do próximo login de cada pessoa. Quem já está no ERP continua com as
         permissões que tinha ao entrar.</para></note>
     </section>
@@ -2021,6 +2550,9 @@
           sempre o grupo e não pode ser trocado no cadastro de um usuário.</para></step>
         <step><para>Repita para os outros itens e clique em <guibutton>Gravar</guibutton>.</para></step>
       </procedure>
+      <tip><para>Para mudar tudo de uma vez, clique com o botão direito na árvore. <guimenuitem>Desabilitar Tudo</guimenuitem> tira todas as permissões, e
+        <guimenuitem>Inverter</guimenuitem> troca o que está liberado pelo que não está. Para um grupo que usa só uma ou duas telas, desabilite tudo e depois marque o que
+        ele usa, com os menus em que essas telas ficam. No cadastro de usuários é igual, mas só mudam os itens que o grupo deixa.</para></tip>
       <para>A árvore mostra ao lado de cada item o que foi mudado, como <literal>(desabilitado)</literal> ou
         <literal>(não modificável)</literal>.</para>
       <note><para>Quando uma versão nova do ERP traz um item de menu novo, ele começa desabilitado nos grupos que já
@@ -2033,7 +2565,7 @@
       <para>Abra em <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Usuários</guisubmenu><guimenuitem>Usuários</guimenuitem></menuchoice>. Os
         botões estão explicados em <xref linkend="cadastros"/>.</para>
       <figure>
-        <title>Inclusão de um usuário, com uma permissão ajustada só para ele</title>
+        <title>Um usuário em edição, com uma permissão ajustada só para ele</title>
         <mediaobject>
           <imageobject><imagedata fileref="imagens/usuarios.png" format="PNG"/></imageobject>
           <textobject><phrase>Cadastro de usuários com os campos em cima, a árvore do menu à esquerda e as opções do
@@ -2353,7 +2885,7 @@
     <section xml:id="povoar-aleatorio">
       <title>Povoar Aleatório</title>
       <para>Em <menuchoice><guimenu>Ferramentas</guimenu><guisubmenu>Experimentais</guisubmenu><guimenuitem>Povoar Aleatório</guimenuitem></menuchoice>, o ERP inclui registros inventados para testar: ao menos cinco em cada
-        tabela, de clientes a produtos, com fotos, kits, lotes, movimentos de estoque e rascunhos de notas fiscais. Ficam de fora as tabelas que já vêm preenchidas, como NCM, municípios e unidades. Cada vez que
+        tabela, de clientes a produtos, com fotos, kits, lotes, movimentos de estoque, rascunhos de notas fiscais, notas recebidas e lançamentos do financeiro. Ficam de fora as tabelas que já vêm preenchidas, como NCM, municípios e unidades. Cada vez que
         você usa, entram outros.</para>
       <important><para>Use só em um banco de testes. O ERP não separa depois os inventados dos de verdade, e excluir é um por
         um.</para></important>
@@ -2520,11 +3052,42 @@
           <row><entry>Alt+D</entry><entry>DANFE</entry></row>
           <row><entry>Alt+I</entry><entry>E-mail</entry></row>
           <row><entry>Alt+S</entry><entry>Mais</entry></row>
+          <row><entry morerows="5">Manifesto do destinatário</entry><entry>Alt+B</entry><entry>Buscar na Sefaz</entry></row>
+          <row><entry>Alt+M</entry><entry>Manifestar</entry></row>
+          <row><entry>Alt+L</entry><entry>Baixar XML</entry></row>
+          <row><entry>Alt+D</entry><entry>DANFE</entry></row>
+          <row><entry>Alt+I</entry><entry>Mais</entry></row>
+          <row><entry>Alt+V</entry><entry>Ver detalhes</entry></row>
           <row><entry morerows="4">DANFE na tela</entry><entry>Alt+I</entry><entry>Imprimir</entry></row>
           <row><entry>Alt+S</entry><entry>Salvar PDF</entry></row>
           <row><entry>Alt+A e Alt+D</entry><entry>Aumentar e diminuir</entry></row>
           <row><entry>Alt+L</entry><entry>Largura da janela</entry></row>
           <row><entry>Alt+F ou Esc</entry><entry>Fechar</entry></row>
+          <row><entry morerows="2">Contas a pagar e Contas a receber</entry><entry>Alt+P ou Alt+R</entry><entry>Pagar ou Receber</entry></row>
+          <row><entry>Alt+B</entry><entry>Baixas</entry></row>
+          <row><entry>Alt+J</entry><entry>Remanejamento</entry></row>
+          <row><entry morerows="3">Pagar contas e Receber contas</entry><entry>Alt+G ou Alt+R</entry><entry>Pagar ou Receber as contas selecionadas</entry></row>
+          <row><entry>Alt+B</entry><entry>Baixas</entry></row>
+          <row><entry>Alt+M</entry><entry>Remanejar</entry></row>
+          <row><entry>Alt+J</entry><entry>Ver remanejamento</entry></row>
+          <row><entry morerows="2">Janela do pagamento</entry><entry>Alt+O</entry><entry>Outra forma de pagamento</entry></row>
+          <row><entry>Alt+G</entry><entry>Gravar</entry></row>
+          <row><entry>Esc, em um valor da tabela</entry><entry>Desistir do que foi digitado nele</entry></row>
+          <row><entry>Plano de contas</entry><entry>Alt+R</entry><entry>Árvore</entry></row>
+          <row><entry>Extrato de contas</entry><entry>Alt+B</entry><entry>Abrir</entry></row>
+          <row><entry morerows="1">Fluxo de caixa previsto e Resultado por plano de contas</entry><entry>Alt+N</entry><entry>Consultar</entry></row>
+          <row><entry>Alt+V</entry><entry>Ver lançamentos</entry></row>
+          <row><entry>Posição por pessoa</entry><entry>Alt+V</entry><entry>Ver lançamentos</entry></row>
+          <row><entry morerows="9">Conciliação bancária</entry><entry>Alt+I</entry><entry>Importar OFX</entry></row>
+          <row><entry>Alt+S</entry><entry>Aceitar sugestões</entry></row>
+          <row><entry>Alt+C</entry><entry>Conciliar</entry></row>
+          <row><entry>Alt+N</entry><entry>Baixar conta</entry></row>
+          <row><entry>Alt+V</entry><entry>Lançar avulso</entry></row>
+          <row><entry>Alt+F</entry><entry>Transferência</entry></row>
+          <row><entry>Alt+R</entry><entry>Lançar pelas regras</entry></row>
+          <row><entry>Alt+E</entry><entry>Conciliar sem o extrato</entry></row>
+          <row><entry>Alt+D</entry><entry>Desfazer a conciliação</entry></row>
+          <row><entry>Alt+Z</entry><entry>Atualizar</entry></row>
           <row><entry morerows="1">Certificado da empresa</entry><entry>Alt+H</entry><entry>Escolher o arquivo</entry></row>
           <row><entry>Alt+M</entry><entry>Remover</entry></row>
           <row><entry morerows="1">Estrutura Json</entry><entry>Alt+B</entry><entry>Subir o campo do lookup</entry></row>
@@ -2706,6 +3269,58 @@
       <varlistentry>
         <term>O servidor de e-mail não aceitou o usuário e a senha.</term>
         <listitem><para>Confira os dados na aba <guilabel>Envio de e-mail</guilabel> da empresa. O Gmail e outros pedem uma senha de app. Veja <xref linkend="empresa-email"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>A Sefaz só atende outra busca desta empresa a partir de ...</term>
+        <listitem><para>É uma regra da Sefaz: quando não há mais notas para entregar, ela pede uma hora de intervalo. Espere até o horário da mensagem. Se outro programa também busca as notas da empresa, ele conta no mesmo limite.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>O XML desta nota ainda não foi baixado.</term>
+        <listitem><para>Registre a ciência da operação, e o ERP baixa o XML. Veja <xref linkend="manifesto"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Esta conta foi paga em ... / Esta conta foi recebida em ...</term>
+        <listitem><para>Para alterar ou excluir, estorne antes, no botão <guibutton>Baixas</guibutton>. Veja <xref linkend="estornar"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>O valor passa do que está em aberto. O que for a mais vai em Juros.</term>
+        <listitem><para>Deixe em <guilabel>A pagar</guilabel> ou <guilabel>A receber</guilabel> só o valor da conta, e digite a diferença em <guilabel>Juros</guilabel>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>A soma do rateio tem de ser 100%.</term>
+        <listitem><para>Na aba <guilabel>Rateio</guilabel>, acerte os percentuais, ou exclua todas as linhas se a conta não é dividida.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>A conta corrente não pode ser usada por esta empresa.</term>
+        <listitem><para>No cadastro da conta corrente, inclua a empresa na lista, ou deixe a lista vazia para todas poderem usar. Veja <xref linkend="contas-correntes"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>A conta corrente começa em ..., e o saldo inicial dela já inclui o que aconteceu antes.</term>
+        <listitem><para>A data é de antes do dia do saldo inicial. Confira a data. Se precisar lançar dias anteriores, mude o saldo e o dia no cadastro da conta. Veja <xref linkend="contas-correntes"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Este lançamento está conciliado com o banco.</term>
+        <listitem><para>Desfaça antes a conciliação dele. Veja <xref linkend="conciliacao"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Este lançamento é de um período fechado.</term>
+        <listitem><para>Só dá para mudar depois de reabrir o período, na conciliação bancária. Isso pede uma permissão. Veja <xref linkend="conciliacao"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Este arquivo não é um OFX.</term>
+        <listitem><para>No site do banco, escolha o formato OFX ao baixar o extrato. Em alguns, ele se chama Money. Um PDF ou uma planilha não servem.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Há linhas do extrato sem conciliar.</term>
+        <listitem><para>Para fechar o período, concilie, lance ou ignore as linhas do banco que sobraram até esse dia. Veja <xref linkend="conciliacao"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>O saldo conciliado e o do banco precisam ser iguais para fechar.</term>
+        <listitem><para>Confira o saldo que você digitou. Se estiver certo, falta conciliar algum lançamento, ou um foi conciliado por engano.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>As contas remanejadas juntas precisam ser da mesma pessoa e da mesma empresa.</term>
+        <listitem><para>Selecione só as contas de uma pessoa e faça um remanejamento para cada uma. Veja <xref linkend="remanejar"/>.</para></listitem>
       </varlistentry>
       <varlistentry>
         <term>Preencha o campo em todos os itens da lista.</term>

@@ -14,10 +14,13 @@ ERP de código aberto para computador, feito em C++17 com [wxWidgets](https://ww
 - **Fiscal:** famílias tributárias e alíquotas de ICMS, IBS e CBS, com as tabelas de NCM, CEST, CFOP, CNAE, IPI e PIS/Cofins já preenchidas.
 - **Notas fiscais:** NF-e e NFC-e, com cálculo dos impostos, inclusive IBS, CBS e Imposto Seletivo, emissão na Sefaz e cancelamento. A NF-e tem carta de correção, e a NFC-e, contingência offline. O DANFE sai em A4 ou em bobina de 80 ou 58 mm, na impressora ou em PDF, e pode ir por e-mail com o XML.
 - **Notas recebidas:** busca na Sefaz as notas que outros emitiram para a sua empresa, registra a manifestação do destinatário e guarda o XML.
+- **Contas a pagar e a receber:** parcelas, rateio por plano de contas e centro de custo, baixa de uma ou várias contas, total ou parcial, com juros, desconto e tarifa, estorno e remanejamento.
+- **Caixa e bancos:** lançamentos avulsos, transferências, extrato com saldo e conciliação bancária, com a importação do arquivo OFX, regras para as tarifas e o fechamento do período.
+- **Consultas financeiras:** fluxo de caixa previsto, posição por pessoa e resultado por plano de contas.
 - **Usuários:** permissões por grupo, com ajustes para cada usuário.
 - **Exclusão reversível:** os registros excluídos dos cadastros continuam no banco e podem ser restaurados.
 
-Ainda faltam na emissão de notas o ambiente de produção, a contingência da NF-e (SVC), as notas de devolução e complementar e a inutilização de números. Emitir uma nota não baixa o estoque nem lança no financeiro.
+Ainda faltam na emissão de notas o ambiente de produção, a contingência da NF-e (SVC), as notas de devolução e complementar e a inutilização de números. Emitir uma nota não baixa o estoque nem lança no financeiro, e as notas recebidas não entram no estoque nem nas contas a pagar. O PIX é só uma forma de pagamento, sem integração com o banco.
 
 ## Compilar
 
@@ -56,7 +59,9 @@ O `config.db` (conexões e preferências) e o `erp.db` (dados) ficam ao lado do 
 
 Para usar o MySQL, crie um banco vazio e cadastre a conexão em **Configurações > Banco de dados**. O ERP cria as tabelas no primeiro acesso, depois de confirmar.
 
-Para emitir notas em homologação, preencha as abas Fiscal e Emissão de notas em **Cadastros > Pessoas > Empresas**, com o certificado digital A1 (arquivo PFX), e use o botão Testar Sefaz. As notas ficam em **Operações > Notas fiscais**.
+Para emitir notas em homologação, preencha as abas Fiscal e Emissão de notas em **Cadastros > Pessoas > Empresas**, com o certificado digital A1 (arquivo PFX), e use o botão Testar Sefaz. As notas ficam em **Operações > Fiscais > Notas fiscais**.
+
+Para usar o financeiro, cadastre a empresa e as contas em **Cadastros > Financeiro > Contas correntes**. O plano de contas, os bancos, as formas de pagamento e os feriados nacionais já vêm preenchidos.
 
 F1 abre a ajuda da tela. O manual está em [`manual/manual.html`](manual/manual.html).
 
@@ -64,7 +69,7 @@ F1 abre a ajuda da tela. O manual está em [`manual/manual.html`](manual/manual.
 
 | Pasta | Conteúdo |
 | --- | --- |
-| `ERP/Class` | Classes de apoio: bancos, cadastros, estoque, impostos, notas fiscais, usuários |
+| `ERP/Class` | Classes de apoio: bancos, cadastros, estoque, financeiro, impostos, notas fiscais, usuários |
 | `ERP/Ctrl` | Campos dos formulários e a tabela usada em todas as telas |
 | `ERP/Dados` | Atualizações do banco e tabelas oficiais |
 | `ERP/Frame` | Telas |
