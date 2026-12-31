@@ -1,6 +1,8 @@
 ﻿#include "ClassFinanceiro.h"
 #include "ClassException.h"
 #include "DateTextCtrl.h"
+#include "Util.h"
+#include <algorithm>
 
 static wxDateTime LerData(const wxString& texto)
 {
@@ -165,7 +167,350 @@ void ClassFinanceiro::ConferirEmAberto(const wxString& id) const
     const DataSet dados = database.Execute("SELECT tipo, data_pagto FROM movimento_financeiro WHERE data_pagto IS NOT NULL AND id = " + database.Escapar(id));
     if (!dados.linhas.empty()) {
         throw ERPException(wxString::Format(dados.linhas[0][0] == "R" ?
-            L"Esta conta foi recebida em %s, e não pode mais ser alterada nem excluída." :
-            L"Esta conta foi paga em %s, e não pode mais ser alterada nem excluída.", DateTextCtrl::DataParaTexto(LerData(dados.linhas[0][1]))));
+            L"Esta conta foi recebida em %s. Para alterar ou excluir, estorne antes, no botão Baixas." :
+            L"Esta conta foi paga em %s. Para alterar ou excluir, estorne antes, no botão Baixas.", DateTextCtrl::DataParaTexto(LerData(dados.linhas[0][1]))));
     }
+}
+
+Decimal ClassFinanceiro::LerValor(const wxString& texto)
+{
+    wxString numero = texto.Strip(wxString::both);
+    if (numero.empty()) {
+        return Decimal();
+    }
+    if (numero.Contains(",")) { // 1.234,56
+        numero.Replace(".", wxEmptyString);
+    }
+    Decimal valor;
+    if (!Decimal::Ler(numero, valor)) {
+        throw ERPException(wxString::Format(L"O valor \"%s\" não é um número.", texto));
+    }
+    if (valor.Sinal() < 0) {
+        throw ERPException(L"O valor não pode ser negativo.");
+    }
+    if (valor != valor.Arredondar(2)) {
+        throw ERPException(L"O valor pode ter até 2 casas depois da vírgula.");
+    }
+    return valor;
+}
+
+Decimal ClassFinanceiro::Total(const TituloBaixa& titulo, bool pagar)
+{
+    return titulo.valor + titulo.juros - titulo.desconto + (pagar ? titulo.tarifa : -titulo.tarifa);
+}
+
+wxString ClassFinanceiro::DataDoCredito(const wxString& data, int dias) const
+{
+    return dias > 0 ? ProximoDiaUtil((LerData(data) + wxDateSpan::Days(dias)).FormatISODate()) : data;
+}
+
+std::vector<ClassFinanceiro::Parte> ClassFinanceiro::Repartir(const TituloBaixa& titulo, bool pagar, std::vector<Decimal>& resta)
+{
+    static const Decimal CENTAVO = Decimal(1) / Decimal(100);
+    std::vector<Parte> partes;
+    size_t maior = 0;
+    Decimal falta = Total(titulo, pagar);
+    for (size_t i = 0; i < resta.size() && falta.Sinal() > 0; i++) {
+        if (resta[i].Sinal() <= 0) {
+            continue;
+        }
+        const Decimal dinheiro = resta[i] < falta ? resta[i] : falta;
+        resta[i] = resta[i] - dinheiro;
+        falta = falta - dinheiro;
+        partes.push_back({ i, dinheiro });
+        if (partes[maior].dinheiro < dinheiro) {
+            maior = partes.size() - 1;
+        }
+    }
+    // O desconto e a tarifa ficam na parte maior, e os juros tambem, se couberem: cada parte precisa
+    // pagar ao menos um centavo da conta.
+    Decimal juros = titulo.juros;
+    partes[maior].desconto = titulo.desconto;
+    partes[maior].tarifa = titulo.tarifa;
+    const auto valor = [pagar](const Parte& parte) {
+        return parte.dinheiro - parte.juros + parte.desconto + (pagar ? -parte.tarifa : parte.tarifa);
+    };
+    for (size_t i = 0; i < partes.size(); i++) {
+        Parte& parte = partes[i == 0 ? maior : i <= maior ? i - 1 : i];
+        const Decimal cabe = valor(parte) - CENTAVO;
+        parte.juros = cabe < juros ? cabe : juros;
+        juros = juros - parte.juros;
+        parte.valor = valor(parte);
+        if (parte.juros.Sinal() < 0) {
+            juros = Decimal(1); // nem a tarifa coube
+            break;
+        }
+    }
+    if (juros.Sinal() != 0) {
+        throw ERPException(wxString::Format(L"Não dá para dividir a conta %s entre estas formas de pagamento. Baixe em duas vezes.", titulo.id));
+    }
+    return partes;
+}
+
+void ClassFinanceiro::ConferirBaixa(const Baixa& baixa) const
+{
+    if (baixa.titulos.empty() || baixa.pagamentos.empty()) {
+        throw ERPException(L"Escolha as contas e a forma de pagamento.");
+    }
+    LerData(baixa.data);
+    Decimal contas, dinheiro;
+    for (const TituloBaixa& titulo : baixa.titulos) {
+        if (titulo.valor.Sinal() <= 0) {
+            throw ERPException(wxString::Format(L"Informe quanto da conta %s vai ser baixado.", titulo.id));
+        }
+        if (titulo.valor > titulo.aberto) {
+            throw ERPException(wxString::Format(L"O valor da conta %s passa do que está em aberto, que é %s. O que for a mais vai em Juros.",
+                titulo.id, FormatarNumero(titulo.aberto.Texto(2), 2)));
+        }
+        for (const Decimal* ajuste : { &titulo.juros, &titulo.desconto, &titulo.tarifa }) {
+            if (ajuste->Sinal() < 0) {
+                throw ERPException(L"O valor não pode ser negativo.");
+            }
+        }
+        const Decimal total = Total(titulo, baixa.pagar);
+        if (total.Sinal() <= 0) {
+            throw ERPException(wxString::Format(L"Na conta %s, o total precisa ser maior que zero.", titulo.id));
+        }
+        contas += total;
+    }
+    for (const Pagamento& pagamento : baixa.pagamentos) {
+        if (pagamento.forma.empty()) {
+            throw ERPException(L"Escolha a forma de pagamento.");
+        }
+        if (pagamento.conta.empty()) {
+            throw ERPException(baixa.pagar ? L"Escolha a conta corrente de onde o dinheiro sai." : L"Escolha a conta corrente em que o dinheiro entra.");
+        }
+        if (pagamento.valor.Sinal() <= 0) {
+            throw ERPException(L"O valor de cada forma de pagamento precisa ser maior que zero.");
+        }
+        if (LerData(pagamento.data) < LerData(baixa.data)) {
+            throw ERPException(baixa.pagar ? L"O dinheiro não pode sair da conta corrente antes do pagamento." :
+                L"O dinheiro não pode entrar na conta corrente antes do recebimento.");
+        }
+        dinheiro += pagamento.valor;
+    }
+    if (contas != dinheiro) {
+        throw ERPException(wxString::Format(L"O total das contas é %s, e o das formas de pagamento é %s. Acerte os valores.",
+            FormatarNumero(contas.Texto(2), 2), FormatarNumero(dinheiro.Texto(2), 2)));
+    }
+}
+
+std::vector<wxString> ClassFinanceiro::AvisosDaBaixa(const Baixa& baixa) const
+{
+    static const int MUITOS_DIAS = 60;
+    std::vector<wxString> avisos;
+    const wxDateTime data = LerData(baixa.data);
+    if (data > wxDateTime::Today()) {
+        avisos.push_back(baixa.pagar ? L"A data do pagamento ainda não chegou." : L"A data do recebimento ainda não chegou.");
+    }
+    int antes = 0, depois = 0;
+    for (const TituloBaixa& titulo : baixa.titulos) {
+        const DataSet dados = database.Execute("SELECT data_vencimento FROM movimento_financeiro WHERE data_vencimento IS NOT NULL AND id = " +
+            database.Escapar(titulo.id));
+        if (!dados.linhas.empty()) {
+            const wxDateTime vencimento = LerData(dados.linhas[0][0]);
+            antes += data < vencimento;
+            depois += data > vencimento + wxDateSpan::Days(MUITOS_DIAS);
+        }
+    }
+    const auto contas = [](int total) { return total == 1 ? wxString("1 conta") : wxString::Format("%d contas", total); };
+    if (antes > 0) {
+        avisos.push_back(wxString::Format(L"A data é antes do vencimento de %s.", contas(antes)));
+    }
+    if (depois > 0) {
+        avisos.push_back(wxString::Format(L"A data é mais de %d dias depois do vencimento de %s.", MUITOS_DIAS, contas(depois)));
+    }
+    return avisos;
+}
+
+void ClassFinanceiro::Baixar(const Baixa& baixa)
+{
+    ConferirBaixa(baixa);
+    wxString ids;
+    for (const TituloBaixa& titulo : baixa.titulos) {
+        ids += (ids.empty() ? "" : ", ") + database.Escapar(titulo.id);
+    }
+    const wxString tipo = baixa.pagar ? "P" : "R";
+    const auto texto = [this](const wxString& valor) { return valor.empty() ? wxString("NULL") : database.Escapar(valor); };
+    const wxString editado = "u_edit = " + SqlUsuario() + ", ts_edit = " + database.SqlAgora();
+
+    Transacao transacao(database);
+    // Antes de ler: prende os registros, para outra pessoa nao baixar os mesmos ao mesmo tempo.
+    database.Execute("UPDATE movimento_financeiro SET " + editado + " WHERE id IN (" + ids + ") AND data_pagto IS NULL AND u_delete IS NULL");
+    std::vector<Decimal> resta;
+    for (const Pagamento& pagamento : baixa.pagamentos) {
+        resta.push_back(pagamento.valor);
+    }
+    for (const TituloBaixa& titulo : baixa.titulos) {
+        const wxString id = database.Escapar(titulo.id);
+        const DataSet dados = database.Execute("SELECT valor, id_empresa FROM movimento_financeiro WHERE u_delete IS NULL AND data_pagto IS NULL AND tipo = " +
+            database.Escapar(tipo) + " AND id = " + id);
+        Decimal aberto;
+        if (dados.linhas.empty() || !Decimal::Ler(dados.linhas[0][0], aberto) || (baixa.pagar ? -aberto : aberto) != titulo.aberto) {
+            throw ERPException(wxString::Format(L"A conta %s mudou enquanto esta tela estava aberta. Feche e abra de novo.", titulo.id));
+        }
+        for (const Pagamento& pagamento : baixa.pagamentos) {
+            ConferirConta(pagamento.conta, dados.linhas[0][1], "");
+        }
+        const wxString raiz = database.Escapar(Raiz(titulo.id));
+        const bool toda = titulo.valor == titulo.aberto;
+        const auto sinal = [&](const Decimal& valor) { return baixa.pagar ? -valor : valor; };
+        const std::vector<Parte> partes = Repartir(titulo, baixa.pagar, resta);
+        for (size_t i = 0; i < partes.size(); i++) {
+            const Parte& parte = partes[i];
+            const Pagamento& pagamento = baixa.pagamentos[parte.pagamento];
+            wxString pago = titulo.id; // toda paga, a primeira parte e o proprio registro
+            if (!toda || i > 0) {
+                static const wxString IGUAIS = "tipo, data_emissao, data_vencimento, data_prevista, parcela, parcelas, id_primeira_parcela, "
+                    "id_empresa, id_pessoa, id_carteira, id_plano_contas, id_centro_custo, documento, historico, id_nota_fiscal";
+                database.Execute("INSERT INTO movimento_financeiro(" + IGUAIS + ", valor, id_parcial, u_insert, ts_insert) SELECT " + IGUAIS + ", 0, " +
+                    raiz + ", " + SqlUsuario() + ", " + database.SqlAgora() + " FROM movimento_financeiro WHERE id = " + id);
+                pago = wxString::Format("%lld", database.UltimoId());
+                database.Execute("INSERT INTO movimento_financeiro_rateio(id_movimento_financeiro, id_plano_contas, id_centro_custo, percentual, "
+                    "u_insert, ts_insert) SELECT " + pago + ", id_plano_contas, id_centro_custo, percentual, " + SqlUsuario() + ", " +
+                    database.SqlAgora() + " FROM movimento_financeiro_rateio WHERE u_delete IS NULL AND id_movimento_financeiro = " + id + " ORDER BY id");
+            }
+            database.Execute("UPDATE movimento_financeiro SET valor = " + sinal(parte.valor).Texto(2) + ", data_pagto = " + database.Escapar(pagamento.data) +
+                ", id_conta_corrente = " + database.Escapar(pagamento.conta) + ", id_forma_pagamento = " + database.Escapar(pagamento.forma) +
+                ", documento_pagto = " + texto(baixa.documento) + ", historico_pagto = " + texto(baixa.historico) + " WHERE id = " + database.Escapar(pago));
+            IncluirAjuste(pago, "J", sinal(parte.juros));
+            IncluirAjuste(pago, "D", -sinal(parte.desconto));
+            IncluirAjuste(pago, "F", -parte.tarifa);
+        }
+        if (!toda) {
+            database.Execute("UPDATE movimento_financeiro SET valor = " + sinal(titulo.aberto - titulo.valor).Texto(2) + " WHERE id = " + id);
+        }
+    }
+    transacao.Confirmar();
+}
+
+// A conta do plano marcada para isto, se nao tiver outras abaixo. Vazio se nao houver.
+wxString ClassFinanceiro::PlanoDoAjuste(const char* uso) const
+{
+    const DataSet dados = database.Execute("SELECT id FROM plano_contas WHERE u_delete IS NULL AND uso_baixa = " + database.Escapar(uso) +
+        " AND NOT EXISTS(SELECT 1 FROM plano_contas f WHERE f.u_delete IS NULL AND f.id_pai = plano_contas.id) ORDER BY id LIMIT 1");
+    return dados.linhas.empty() ? wxString() : dados.linhas[0][0];
+}
+
+void ClassFinanceiro::IncluirAjuste(const wxString& pagamento, const char* tipo, const Decimal& valor)
+{
+    if (valor.Sinal() == 0) {
+        return;
+    }
+    const wxString id = database.Escapar(pagamento);
+    const bool entra = valor.Sinal() > 0;
+    const wxString que(tipo);
+    const wxString plano = PlanoDoAjuste(que == "F" ? "TF" : que == "J" ? (entra ? "JR" : "JP") : (entra ? "DO" : "DC"));
+    const wxString nome = que == "F" ? "Tarifa" : que == "J" ? "Juros" : "Desconto";
+    // Sem conta para ele no plano, fica na da conta paga.
+    database.Execute("INSERT INTO movimento_financeiro(tipo, valor, data_emissao, data_vencimento, data_prevista, data_pagto, id_titulo, historico, "
+        "id_plano_contas, id_empresa, id_pessoa, id_conta_corrente, id_forma_pagamento, id_carteira, id_centro_custo, documento, documento_pagto, "
+        "historico_pagto, id_nota_fiscal, u_insert, ts_insert) SELECT " + database.Escapar(que) + ", " + valor.Texto(2) +
+        ", data_pagto, data_pagto, data_pagto, data_pagto, id, " + database.Escapar(nome + " da conta " + Raiz(pagamento)) + ", " +
+        (plano.empty() ? wxString("id_plano_contas") : plano) + ", id_empresa, id_pessoa, id_conta_corrente, id_forma_pagamento, id_carteira, "
+        "id_centro_custo, documento, documento_pagto, historico_pagto, id_nota_fiscal, " + SqlUsuario() + ", " + database.SqlAgora() +
+        " FROM movimento_financeiro WHERE id = " + id);
+    const wxString novo = wxString::Format("%lld", database.UltimoId());
+    database.Execute("INSERT INTO movimento_financeiro_rateio(id_movimento_financeiro, id_plano_contas, id_centro_custo, percentual, u_insert, "
+        "ts_insert) SELECT " + novo + ", " + (plano.empty() ? "id_plano_contas" : "NULL") + ", id_centro_custo, percentual, " + SqlUsuario() + ", " +
+        database.SqlAgora() + " FROM movimento_financeiro_rateio WHERE u_delete IS NULL AND id_movimento_financeiro = " + id + " ORDER BY id");
+}
+
+wxString ClassFinanceiro::Raiz(const wxString& id) const
+{
+    const DataSet dados = database.Execute("SELECT id_parcial FROM movimento_financeiro WHERE id_parcial IS NOT NULL AND id = " + database.Escapar(id));
+    return dados.linhas.empty() ? id : dados.linhas[0][0];
+}
+
+wxString ClassFinanceiro::Vigente(const wxString& id) const
+{
+    if (!database.Execute("SELECT 1 FROM movimento_financeiro WHERE u_delete IS NULL AND id = " + database.Escapar(id)).linhas.empty()) {
+        return id;
+    }
+    const wxString raiz = database.Escapar(Raiz(id));
+    const DataSet dados = database.Execute("SELECT id FROM movimento_financeiro WHERE u_delete IS NULL AND (id = " + raiz + " OR id_parcial = " + raiz +
+        ") ORDER BY CASE WHEN data_pagto IS NULL THEN 0 ELSE 1 END, id LIMIT 1");
+    return dados.linhas.empty() ? id : dados.linhas[0][0];
+}
+
+DataSet ClassFinanceiro::Pagamentos(const wxString& id) const
+{
+    const wxString raiz = database.Escapar(Raiz(id));
+    const auto ajuste = [](const char* tipo) {
+        return wxString::Format("(SELECT SUM(a.valor) FROM movimento_financeiro a WHERE a.u_delete IS NULL AND a.id_titulo = m.id AND a.tipo = '%s')", tipo);
+    };
+    DataSet dados = database.Execute("SELECT m.id, m.data_pagto, f.nome, c.nome, m.valor, " + ajuste("J") + ", " + ajuste("D") + ", " + ajuste("F") +
+        ", 0, m.documento_pagto, m.historico_pagto FROM movimento_financeiro m LEFT JOIN forma_pagamento f ON f.id = m.id_forma_pagamento "
+        "LEFT JOIN conta_corrente c ON c.id = m.id_conta_corrente WHERE m.u_delete IS NULL AND m.data_pagto IS NOT NULL AND (m.id = " + raiz +
+        " OR m.id_parcial = " + raiz + ") ORDER BY m.data_pagto, m.id");
+    const std::vector<std::pair<const char*, const wchar_t*>> colunas = { { "id", L"Código" }, { "data_pagto", L"Data" }, { "forma", L"Forma" },
+        { "conta", L"Conta corrente" }, { "valor", L"Valor da conta" }, { "juros", L"Juros" }, { "desconto", L"Desconto" }, { "tarifa", L"Tarifa" },
+        { "total", L"Total" }, { "documento", L"Documento" }, { "historico", L"Histórico" } };
+    enum { DATA = 1, VALOR = 4, TOTAL = 8 };
+    dados.colunas.resize(colunas.size());
+    for (size_t i = 0; i < colunas.size(); i++) {
+        dados.colunas[i].nome = colunas[i].first;
+        dados.colunas[i].titulo = colunas[i].second;
+        dados.colunas[i].numerica = i >= VALOR && i <= TOTAL;
+    }
+    for (auto& linha : dados.linhas) {
+        linha[DATA] = DateTextCtrl::DataParaTexto(LerData(linha[DATA]));
+        Decimal total;
+        for (size_t i = VALOR; i < TOTAL; i++) {
+            Decimal valor;
+            Decimal::Ler(linha[i], valor); // vazio e zero
+            total += valor;
+            linha[i] = valor.Sinal() == 0 ? wxString() : FormatarNumero((valor.Sinal() < 0 ? -valor : valor).Texto(2), 2);
+        }
+        linha[TOTAL] = FormatarNumero((total.Sinal() < 0 ? -total : total).Texto(2), 2);
+    }
+    return dados;
+}
+
+// Fica um so registro em aberto por conta, com a soma dos que estavam: a propria conta ou, se ela
+// esta paga, o mais antigo.
+void ClassFinanceiro::Juntar(const wxString& raiz)
+{
+    const wxString id = database.Escapar(raiz);
+    const DataSet dados = database.Execute("SELECT id, valor FROM movimento_financeiro WHERE u_delete IS NULL AND data_pagto IS NULL AND (id = " + id +
+        " OR id_parcial = " + id + ") ORDER BY id"); // a conta e sempre a de id menor
+    if (dados.linhas.size() < 2) {
+        return;
+    }
+    Decimal soma;
+    wxString outros;
+    for (size_t i = 0; i < dados.linhas.size(); i++) {
+        Decimal valor;
+        Decimal::Ler(dados.linhas[i][1], valor);
+        soma += valor;
+        if (i > 0) {
+            outros += (i > 1 ? ", " : "") + dados.linhas[i][0];
+        }
+    }
+    database.Execute("UPDATE movimento_financeiro SET valor = " + soma.Texto(2) + ", u_edit = " + SqlUsuario() + ", ts_edit = " + database.SqlAgora() +
+        " WHERE id = " + dados.linhas[0][0]);
+    database.Execute("UPDATE movimento_financeiro SET u_delete = " + SqlUsuario() + ", ts_delete = " + database.SqlAgora() + " WHERE id IN (" + outros + ")");
+}
+
+void ClassFinanceiro::Estornar(const std::vector<wxString>& ids)
+{
+    Transacao transacao(database);
+    for (const wxString& pagamento : ids) {
+        const wxString id = database.Escapar(pagamento);
+        const wxString editado = "u_edit = " + SqlUsuario() + ", ts_edit = " + database.SqlAgora();
+        database.Execute("UPDATE movimento_financeiro SET " + editado + " WHERE id = " + id); // prende o registro
+        if (database.Execute("SELECT 1 FROM movimento_financeiro WHERE u_delete IS NULL AND data_pagto IS NOT NULL AND tipo IN ('P', 'R') AND id = " +
+            id).linhas.empty()) {
+            throw ERPException(L"Esta baixa já foi estornada.");
+        }
+        if (!database.Execute("SELECT 1 FROM movimento_financeiro WHERE u_delete IS NULL AND data_conciliacao IS NOT NULL AND (id = " + id +
+            " OR id_titulo = " + id + ") LIMIT 1").linhas.empty()) {
+            throw ERPException(L"Esta baixa está conciliada com o banco. Desfaça antes a conciliação.");
+        }
+        database.Execute("UPDATE movimento_financeiro SET data_pagto = NULL, documento_pagto = NULL, historico_pagto = NULL WHERE id = " + id);
+        database.Execute("UPDATE movimento_financeiro SET u_delete = " + SqlUsuario() + ", ts_delete = " + database.SqlAgora() +
+            " WHERE u_delete IS NULL AND tipo IN ('J', 'D', 'F') AND id_titulo = " + id);
+        Juntar(Raiz(pagamento));
+    }
+    transacao.Confirmar();
 }

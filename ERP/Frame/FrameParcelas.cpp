@@ -105,16 +105,9 @@ void FrameParcelas::Mudar(int linha, int coluna, const wxString& texto)
         parcelas[linha].vencimento = data.FormatISODate();
         return;
     }
-    wxString numero = texto;
-    if (numero.Contains(",")) { // 1.234,56
-        numero.Replace(".", wxEmptyString);
-    }
-    Decimal novo;
-    if (!Decimal::Ler(numero, novo) || novo.Sinal() <= 0) {
+    const Decimal novo = ClassFinanceiro::LerValor(texto);
+    if (novo.Sinal() <= 0) {
         throw ERPException("O valor da parcela precisa ser maior que zero.");
-    }
-    if (novo != novo.Arredondar(2)) {
-        throw ERPException(L"O valor da parcela pode ter até 2 casas depois da vírgula.");
     }
     parcelas[linha].valor = novo;
 }

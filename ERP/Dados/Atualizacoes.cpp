@@ -2692,6 +2692,24 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    INDEX movimento_financeiro_ocorrencia_id_movimento_financeiro(id_movimento_financeiro)"
                 ") DEFAULT CHARSET = utf8mb4",
             } },
+        // Os indices sao das partes de uma conta, e dos juros, descontos e tarifas de um pagamento.
+        { 21, L"Baixa das contas a pagar e a receber",
+            "ALTER TABLE plano_contas ADD COLUMN uso_baixa VARCHAR(2);" // JP, JR, DC, DO ou TF: ver ClassFinanceiro::IncluirAjuste()
+            "UPDATE plano_contas SET uso_baixa = 'JP' WHERE u_delete IS NULL AND codigo = '5.1.04.002';"
+            "UPDATE plano_contas SET uso_baixa = 'JR' WHERE u_delete IS NULL AND codigo = '5.1.05.001';"
+            "UPDATE plano_contas SET uso_baixa = 'DC' WHERE u_delete IS NULL AND codigo = '5.1.04.005';"
+            "UPDATE plano_contas SET uso_baixa = 'DO' WHERE u_delete IS NULL AND codigo = '5.1.05.002';"
+            "UPDATE plano_contas SET uso_baixa = 'TF' WHERE u_delete IS NULL AND codigo = '5.1.04.003';"
+            "CREATE INDEX movimento_financeiro_id_parcial ON movimento_financeiro(id_parcial);"
+            "CREATE INDEX movimento_financeiro_id_titulo ON movimento_financeiro(id_titulo)",
+            { "ALTER TABLE plano_contas ADD COLUMN uso_baixa VARCHAR(2) NULL",
+                "UPDATE plano_contas SET uso_baixa = 'JP' WHERE u_delete IS NULL AND codigo = '5.1.04.002'",
+                "UPDATE plano_contas SET uso_baixa = 'JR' WHERE u_delete IS NULL AND codigo = '5.1.05.001'",
+                "UPDATE plano_contas SET uso_baixa = 'DC' WHERE u_delete IS NULL AND codigo = '5.1.04.005'",
+                "UPDATE plano_contas SET uso_baixa = 'DO' WHERE u_delete IS NULL AND codigo = '5.1.05.002'",
+                "UPDATE plano_contas SET uso_baixa = 'TF' WHERE u_delete IS NULL AND codigo = '5.1.04.003'",
+                "ALTER TABLE movimento_financeiro ADD INDEX movimento_financeiro_id_parcial(id_parcial), "
+                "ADD INDEX movimento_financeiro_id_titulo(id_titulo)" } },
     };
     return lista;
 }

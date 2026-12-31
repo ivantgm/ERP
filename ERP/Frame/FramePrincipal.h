@@ -61,6 +61,8 @@ private:
     void OnMovimentosEstoque(wxCommandEvent& event);
     void OnContasPagar(wxCommandEvent& event);
     void OnContasReceber(wxCommandEvent& event);
+    void OnPagarContas(wxCommandEvent& event);
+    void OnReceberContas(wxCommandEvent& event);
     void OnManifesto(wxCommandEvent& event);
     void OnNotasFiscais(wxCommandEvent& event);
     void OnSaldoEstoque(wxCommandEvent& event);

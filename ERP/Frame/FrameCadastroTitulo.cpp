@@ -1,4 +1,7 @@
 ﻿#include "FrameCadastroTitulo.h"
+#include "ClassUsuario.h"
+#include "FrameBaixa.h"
+#include "FrameBaixasConta.h"
 #include "FrameParcelas.h"
 #include "Util.h"
 #include <set>
@@ -11,6 +14,11 @@ static wxString Texto(const FrameCadastro::Json& registro, const char* campo)
 FrameCadastroTitulo::FrameCadastroTitulo(wxWindow* parent, const wxString& layout, const char* tipo, std::shared_ptr<ClassDatabase> database)
     : FrameCadastro(parent, layout, database), financeiro(*database), tipo(tipo)
 {
+    m_btnBaixar = AdicionarBotao(Pagar() ? "&Pagar..." : "&Receber...", wxART_TICK_MARK, [this] { Baixar(); });
+    if (!ClassUsuario(*database).Pode(Pagar() ? "pagar_contas" : "receber_contas")) {
+        m_btnBaixar->Hide();
+    }
+    AdicionarBotao("&Baixas...", wxART_LIST_VIEW, [this] { MostrarBaixas(); });
     SetSize(FromDIP(wxSize(960, 700)));
     CentreOnParent();
 }
@@ -47,6 +55,26 @@ void FrameCadastroTitulo::AoMudarModo(void)
 {
     if (GetModo() == Modo::Edicao) {
         Formulario()->Bloquear(Json::json_pointer("/parcelas"));
+    }
+    if (GetModo() == Modo::Consulta && TemRegistro() && !Texto(Registro(), "/data_pagto").empty()) {
+        m_btnBaixar->Disable();
+    }
+}
+
+void FrameCadastroTitulo::Baixar(void)
+{
+    if (FrameBaixa(this, Database(), Pagar(), { Texto(Registro(), "/id") }).ShowModal() == wxID_OK) {
+        Recarregar();
+    }
+}
+
+void FrameCadastroTitulo::MostrarBaixas(void)
+{
+    const wxString id = Texto(Registro(), "/id");
+    FrameBaixasConta frame(this, Database(), Pagar(), id);
+    frame.ShowModal();
+    if (frame.Estornou()) {
+        Abrir(financeiro.Vigente(id));
     }
 }
 

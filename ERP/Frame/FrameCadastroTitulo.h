@@ -27,6 +27,7 @@ private:
     ClassFinanceiro financeiro;
     const std::string tipo;
     std::vector<ClassFinanceiro::Parcela> parcelas; // da conta que esta sendo gravada, se for mais de uma
+    wxButton* m_btnBaixar;
     int excluir_outras = 0; // parcelas em aberto que saem junto
 
     bool Pagar(void) const { return tipo == "P"; }
@@ -35,4 +36,6 @@ private:
     void ConferirClassificacao(const Json& registro) const;
     void ConferirRateio(const Json& registro) const;
     void Parcelar(Json& registro);
+    void Baixar(void);
+    void MostrarBaixas(void);
 };

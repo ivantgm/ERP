@@ -10,7 +10,7 @@ FrameCadastroPlanoContas::FrameCadastroPlanoContas(wxWindow* parent, std::shared
     : FrameCadastro(parent, "plano_contas", database)
 {
     AdicionarBotao(L"Á&rvore", wxART_LIST_VIEW, [this] { MostrarArvore(); }, true);
-    SetSize(FromDIP(wxSize(680, 300)));
+    SetSize(FromDIP(wxSize(680, 340)));
     CentreOnParent();
 }
 
@@ -87,6 +87,7 @@ void FrameCadastroPlanoContas::AntesDeGravar(Json& registro)
         }
         codigo += ".";
     }
+    ConferirUso(registro);
     const wxString completo = Numerar(numero, pai, id);
     codigo += completo;
     if (codigo.length() > MAXIMO_CODIGO) {
@@ -94,6 +95,20 @@ void FrameCadastroPlanoContas::AntesDeGravar(Json& registro)
     }
     registro["numero"] = completo.utf8_string();
     registro["codigo"] = codigo.utf8_string();
+}
+
+void FrameCadastroPlanoContas::ConferirUso(const Json& registro)
+{
+    const wxString uso = TextoDoJson(registro.at("uso_baixa"));
+    if (uso.empty()) {
+        return;
+    }
+    const DataSet dados = Database()->Execute("SELECT codigo, nome FROM plano_contas WHERE u_delete IS NULL AND uso_baixa = " +
+        Database()->Escapar(uso) + " AND id <> " + Database()->Escapar(TextoDoJson(registro.at("id"))) + " LIMIT 1");
+    if (!dados.linhas.empty()) {
+        throw CampoException(wxString::Format(L"A conta \"%s %s\" já tem este uso na baixa. Tire o uso dela antes.", dados.linhas[0][0], dados.linhas[0][1]),
+            "/uso_baixa");
+    }
 }
 
 void FrameCadastroPlanoContas::AoGravar(const Json& registro)
@@ -127,6 +142,7 @@ void FrameCadastroPlanoContas::AntesDeExcluir(const Json& registro)
 
 void FrameCadastroPlanoContas::AntesDeRestaurar(const Json& registro)
 {
+    ConferirUso(registro);
     const wxString pai = TextoDoJson(registro.at("pai").at("id"));
     if (!pai.empty() && CodigoDe(pai).empty()) {
         throw ERPException(wxString::Format(L"Esta conta fica dentro de \"%s\", que também foi excluída. Restaure primeiro a de cima.",

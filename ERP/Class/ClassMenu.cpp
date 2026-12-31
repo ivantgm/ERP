@@ -75,7 +75,10 @@ const std::vector<ItemMenu>& MenuDoSistema(void)
                 { "saldo_estoque", "&Saldo do estoque", L"Ver quanto há de cada produto, por local, lote e validade", ID_SaldoEstoque } } },
             { "operacoes_financeiro", "&Financeiro", wxEmptyString, wxID_NONE, {
                 { "contas_pagar", "Contas a &pagar", L"Lançar e consultar o que a empresa tem a pagar, em uma ou mais parcelas", ID_ContasPagar },
-                { "contas_receber", "Contas a &receber", L"Lançar e consultar o que a empresa tem a receber, em uma ou mais parcelas", ID_ContasReceber } } },
+                { "contas_receber", "Contas a &receber", L"Lançar e consultar o que a empresa tem a receber, em uma ou mais parcelas", ID_ContasReceber },
+                { "pagar_contas", "Pa&gar contas", L"Pagar uma ou várias contas, no total ou em parte", ID_PagarContas },
+                { "receber_contas", "R&eceber contas", L"Receber uma ou várias contas, no total ou em parte", ID_ReceberContas },
+                { "estornar_baixa", "Estornar pagamentos e recebimentos", L"Desfazer o pagamento ou o recebimento de uma conta, que volta a ficar em aberto", wxID_NONE, {}, false, true } } },
             { "manifesto", L"&Manifesto do destinatário", L"Buscar na Sefaz as notas que outros emitiram para a sua empresa, manifestar e baixar o XML", ID_Manifesto },
             { "notas_fiscais", "&Notas fiscais", L"Preencher as notas fiscais, NF-e e NFC-e, com os itens, o frete e o pagamento", ID_NotasFiscais },
             { "impostos_nota", L"Mudar os impostos da nota à mão", L"Trocar, nos itens da nota, o CST ou um valor de imposto que o ERP calculou", wxID_NONE, {}, false, true },

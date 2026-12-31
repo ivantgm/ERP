@@ -184,6 +184,9 @@
     <ClCompile Include="Frame\FrameCadastroFeriado.cpp" />
     <ClCompile Include="Class\ClassFinanceiro.cpp" />
     <ClCompile Include="Frame\FrameParcelas.cpp" />
+    <ClCompile Include="Frame\FrameBaixarTitulos.cpp" />
+    <ClCompile Include="Frame\FrameBaixasConta.cpp" />
+    <ClCompile Include="Frame\FrameBaixa.cpp" />
     <ClCompile Include="Frame\FrameCadastroTitulo.cpp" />
     <ClCompile Include="Frame\FramePesquisaTitulo.cpp" />
     <ClCompile Include="Frame\FrameCadastroFormaPagamento.cpp" />
@@ -358,6 +361,9 @@
     <ClInclude Include="Frame\FramePesquisaFeriado.h" />
     <ClInclude Include="Class\ClassFinanceiro.h" />
     <ClInclude Include="Frame\FrameParcelas.h" />
+    <ClInclude Include="Frame\FrameBaixarTitulos.h" />
+    <ClInclude Include="Frame\FrameBaixasConta.h" />
+    <ClInclude Include="Frame\FrameBaixa.h" />
     <ClInclude Include="Frame\FrameCadastroTitulo.h" />
     <ClInclude Include="Frame\FramePesquisaTitulo.h" />
     <ClInclude Include="Frame\FrameCadastroContaPagar.h" />

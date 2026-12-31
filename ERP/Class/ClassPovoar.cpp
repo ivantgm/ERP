@@ -921,21 +921,32 @@ void ClassPovoar::ContasPagarReceber(void)
             }
             Json anotacao = cadastro.NovoItem(Json::json_pointer("/ocorrencias"));
             anotacao["data"] = DiasAtras(0, 5);
-            anotacao["texto"] = Um({ L"Prometeu para sexta. Não disse qual.", "O telefone toca e ninguém atende.", L"Pediu mais um prazinho." }).utf8_string();
+            anotacao["texto"] = Um({ L"Prometeu para sexta. Não disse qual.", L"O telefone toca e ninguém atende.", L"Pediu mais um prazinho." }).utf8_string();
             registro["ocorrencias"].push_back(anotacao);
             const int parcelas = i ? 1 : 3;
+            wxString id;
             cadastro.Incluir(registro, [&](const Json& gravado) {
+                id = cadastro.Chave(gravado);
                 if (parcelas > 1) {
                     std::vector<ClassFinanceiro::Parcela> divididas = ClassFinanceiro::Dividir(pagar ? -valor : valor, vencimento, parcelas, 0);
                     for (ClassFinanceiro::Parcela& parcela : divididas) {
                         parcela.valor = pagar ? -parcela.valor : parcela.valor;
                     }
-                    financeiro.IncluirParcelas(cadastro.Chave(gravado), divididas);
+                    financeiro.IncluirParcelas(id, divididas);
                 }
             });
             Somar("movimento_financeiro", parcelas);
             Somar("movimento_financeiro_rateio", parcelas * 2);
             Somar("movimento_financeiro_ocorrencia");
+            if (i == 1 || i == 2) { // uma paga toda, com juros, e outra pela metade
+                const Decimal aberto = pagar ? -valor : valor;
+                ClassFinanceiro::TituloBaixa titulo = { id, aberto, i == 1 ? aberto : (aberto / Decimal(2)).Arredondar(2) };
+                titulo.juros = Decimal(i == 1 ? 5 : 0);
+                const wxString hoje = wxDateTime::Today().FormatISODate();
+                financeiro.Baixar({ pagar, hoje, wxEmptyString, wxEmptyString, { titulo },
+                    { { "1", "1", hoje, ClassFinanceiro::Total(titulo, pagar) } } }); // Dinheiro, no Caixa geral
+                Somar("movimento_financeiro"); // os juros, ou a parte paga
+            }
         }
     }
 }

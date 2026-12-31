@@ -98,6 +98,38 @@
             "banco": {
                 "coluna": "nome"
             }
+        },
+        "uso_baixa": {
+            "caption": "Usar na baixa para",
+            "hint": "Ao pagar ou receber uma conta, o programa lança aqui os juros, os descontos ou as tarifas dela. Só uma conta do plano pode ter cada uso. Deixe vazio nas outras.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "na_pesquisa": false,
+            "opcoes": [
+                {
+                    "valor": "JP",
+                    "caption": "Juros pagos"
+                },
+                {
+                    "valor": "JR",
+                    "caption": "Juros recebidos"
+                },
+                {
+                    "valor": "DC",
+                    "caption": "Descontos concedidos"
+                },
+                {
+                    "valor": "DO",
+                    "caption": "Descontos obtidos"
+                },
+                {
+                    "valor": "TF",
+                    "caption": "Tarifas do banco"
+                }
+            ],
+            "banco": {
+                "coluna": "uso_baixa"
+            }
         }
     }
 }

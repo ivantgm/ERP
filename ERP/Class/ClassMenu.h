@@ -45,6 +45,8 @@ enum IdMenu
     ID_MovimentosEstoque,
     ID_ContasPagar,
     ID_ContasReceber,
+    ID_PagarContas,
+    ID_ReceberContas,
     ID_SaldoEstoque,
     ID_NotasFiscais,
     ID_Manifesto,

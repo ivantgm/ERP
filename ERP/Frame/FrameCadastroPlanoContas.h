@@ -18,6 +18,7 @@ protected:
 
 private:
     void MostrarArvore(void); // como o Localizar, com as contas em arvore
+    void ConferirUso(const Json& registro); // so uma conta tem cada uso na baixa
     // O codigo das que ficam abaixo desta, em todos os niveis, tambem das excluidas, que podem voltar.
     void AcertarAbaixo(const wxString& id, const wxString& codigo);
     // Codigo da conta, ou vazio se ela nao existir ou estiver excluida.

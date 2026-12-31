@@ -40,6 +40,7 @@
 #include "FrameCadastroMarca.h"
 #include "FrameCadastroMovimentoEstoque.h"
 #include "FrameCadastroNotaFiscal.h"
+#include "FrameBaixarTitulos.h"
 #include "FrameManifesto.h"
 #include "FrameCadastroProdutoLote.h"
 #include "FramePesquisaSaldoEstoque.h"
@@ -203,6 +204,8 @@ FramePrincipal::FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao
     Bind(wxEVT_MENU, &FramePrincipal::OnMovimentosEstoque, this, ID_MovimentosEstoque);
     Bind(wxEVT_MENU, &FramePrincipal::OnContasPagar, this, ID_ContasPagar);
     Bind(wxEVT_MENU, &FramePrincipal::OnContasReceber, this, ID_ContasReceber);
+    Bind(wxEVT_MENU, &FramePrincipal::OnPagarContas, this, ID_PagarContas);
+    Bind(wxEVT_MENU, &FramePrincipal::OnReceberContas, this, ID_ReceberContas);
     Bind(wxEVT_MENU, &FramePrincipal::OnManifesto, this, ID_Manifesto);
     Bind(wxEVT_MENU, &FramePrincipal::OnNotasFiscais, this, ID_NotasFiscais);
     Bind(wxEVT_MENU, &FramePrincipal::OnSaldoEstoque, this, ID_SaldoEstoque);
@@ -288,6 +291,7 @@ void FramePrincipal::OnTrocarSessao(wxCommandEvent& event)
     const Usuario& usuario = dialogo.GetSessao().usuario;
     const auto fechar = [&](wxWindow* janela) {
         return dynamic_cast<FrameCadastro*>(janela) || dynamic_cast<FrameManifesto*>(janela) ||
+            dynamic_cast<FrameBaixarTitulos*>(janela) ||
             (dynamic_cast<FrameTerminalSQL*>(janela) && !usuario.Pode("terminal_sql")) ||
             (dynamic_cast<FrameEstrutura*>(janela) && !usuario.Pode("estrutura_json")) ||
             (dynamic_cast<FrameConversorNFe*>(janela) && !usuario.Pode("conversor_nfe")) ||
@@ -465,6 +469,16 @@ void FramePrincipal::OnContasPagar(wxCommandEvent& event)
 void FramePrincipal::OnContasReceber(wxCommandEvent& event)
 {
     AbrirCadastro<FrameCadastroContaReceber>([this] { return new FrameCadastroContaReceber(this, sessao.database); });
+}
+
+void FramePrincipal::OnPagarContas(wxCommandEvent& event)
+{
+    AbrirCadastro<FramePagarContas>([this] { return new FramePagarContas(this, sessao.database); });
+}
+
+void FramePrincipal::OnReceberContas(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameReceberContas>([this] { return new FrameReceberContas(this, sessao.database); });
 }
 
 void FramePrincipal::OnNotasFiscais(wxCommandEvent& event)

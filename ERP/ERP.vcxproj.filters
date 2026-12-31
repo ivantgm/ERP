@@ -355,6 +355,15 @@
     <ClCompile Include="Frame\FrameParcelas.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
+    <ClCompile Include="Frame\FrameBaixarTitulos.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameBaixasConta.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameBaixa.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
     <ClCompile Include="Frame\FrameCadastroTitulo.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
@@ -871,6 +880,15 @@
       <Filter>Class</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameParcelas.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameBaixarTitulos.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameBaixasConta.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameBaixa.h">
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameCadastroTitulo.h">
