@@ -82,6 +82,7 @@ private:
     void Movimentos(void);
     void ContasCorrentes(void);
     void CentrosCusto(void);
+    void ContasPagarReceber(void);
     void Manifesto(void); // notas recebidas, so com o resumo
     void NotasFiscais(void); // rascunhos, com os impostos em parte dos itens
 };

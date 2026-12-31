@@ -73,6 +73,9 @@ const std::vector<ItemMenu>& MenuDoSistema(void)
             { "operacoes_estoque", "&Estoque", wxEmptyString, wxID_NONE, {
                 { "movimentos_estoque", "&Movimentos de estoque", L"Lançar as entradas, as saídas, as transferências entre locais e os ajustes do estoque", ID_MovimentosEstoque },
                 { "saldo_estoque", "&Saldo do estoque", L"Ver quanto há de cada produto, por local, lote e validade", ID_SaldoEstoque } } },
+            { "operacoes_financeiro", "&Financeiro", wxEmptyString, wxID_NONE, {
+                { "contas_pagar", "Contas a &pagar", L"Lançar e consultar o que a empresa tem a pagar, em uma ou mais parcelas", ID_ContasPagar },
+                { "contas_receber", "Contas a &receber", L"Lançar e consultar o que a empresa tem a receber, em uma ou mais parcelas", ID_ContasReceber } } },
             { "manifesto", L"&Manifesto do destinatário", L"Buscar na Sefaz as notas que outros emitiram para a sua empresa, manifestar e baixar o XML", ID_Manifesto },
             { "notas_fiscais", "&Notas fiscais", L"Preencher as notas fiscais, NF-e e NFC-e, com os itens, o frete e o pagamento", ID_NotasFiscais },
             { "impostos_nota", L"Mudar os impostos da nota à mão", L"Trocar, nos itens da nota, o CST ou um valor de imposto que o ERP calculou", wxID_NONE, {}, false, true },

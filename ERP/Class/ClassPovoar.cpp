@@ -1,5 +1,6 @@
 ﻿#include "ClassPovoar.h"
 #include "ClassEstoque.h"
+#include "ClassFinanceiro.h"
 #include "ClassImagem.h"
 #include "ClassMenu.h"
 #include "ClassNotaFiscal.h"
@@ -191,6 +192,7 @@ wxString ClassPovoar::Povoar(void)
     Manifesto();
     ContasCorrentes();
     CentrosCusto();
+    ContasPagarReceber();
 
     wxString resumo;
     for (const auto& total : totais) {
@@ -885,6 +887,56 @@ void ClassPovoar::CentrosCusto(void)
         Json registro = cadastro.Novo();
         registro["nome"] = Livre("centro_custo", "nome", nomes[i]).utf8_string();
         Incluir(cadastro, "centro_custo", registro);
+    }
+}
+
+// Umas ja venceram, outras nao. A primeira de cada tipo tem 3 parcelas, e todas tem rateio.
+void ClassPovoar::ContasPagarReceber(void)
+{
+    ClassFinanceiro financeiro(database);
+    const std::vector<std::pair<std::string, Textos>> tipos = {
+        { "P", { L"Aluguel do puxadinho", L"Conserto do ventilador", L"Café para o ano inteiro", "Multa por excesso de buzina", L"Mensalidade do clube dos boletos" } },
+        { "R", { "Venda no fiado", L"Aluguel do guarda-chuva", L"Conserto de bicicleta", L"Aula de samba", "Encomenda de coxinhas" } } };
+    for (const auto& tipo : tipos) {
+        const bool pagar = tipo.first == "P";
+        ClassCadastro cadastro(pagar ? "conta_pagar" : "conta_receber", database);
+        for (size_t i = 0; i < QUANTIDADE; i++) {
+            const Decimal valor = Decimal::DoJson(Valor(30, 3000)) * Decimal(pagar ? -1 : 1);
+            const wxString vencimento = i ? DiasAtras(-40, 20) : DiasAtras(-40, 0);
+            Json registro = cadastro.Novo();
+            registro["valor"] = valor.Json();
+            registro["data_emissao"] = DiasAtras(21, 60);
+            registro["data_vencimento"] = vencimento.utf8_string();
+            registro["data_prevista"] = financeiro.ProximoDiaUtil(vencimento).utf8_string();
+            registro["empresa"]["id"] = empresas[i];
+            registro["pessoa"]["id"] = pessoas[i].at("id");
+            registro["documento"] = Digitos(5).utf8_string();
+            registro["historico"] = tipo.second[i].utf8_string();
+            registro["forma_pagamento"]["id"] = Sortear("forma_pagamento");
+            for (const int percentual : { 60, 40 }) {
+                Json item = cadastro.NovoItem(Json::json_pointer("/rateio"));
+                item["centro_custo"]["id"] = Procurar("centro_custo", percentual == 60 ? "1 = 1" : "id > 1");
+                item["percentual"] = percentual;
+                registro["rateio"].push_back(item);
+            }
+            Json anotacao = cadastro.NovoItem(Json::json_pointer("/ocorrencias"));
+            anotacao["data"] = DiasAtras(0, 5);
+            anotacao["texto"] = Um({ L"Prometeu para sexta. Não disse qual.", "O telefone toca e ninguém atende.", L"Pediu mais um prazinho." }).utf8_string();
+            registro["ocorrencias"].push_back(anotacao);
+            const int parcelas = i ? 1 : 3;
+            cadastro.Incluir(registro, [&](const Json& gravado) {
+                if (parcelas > 1) {
+                    std::vector<ClassFinanceiro::Parcela> divididas = ClassFinanceiro::Dividir(pagar ? -valor : valor, vencimento, parcelas, 0);
+                    for (ClassFinanceiro::Parcela& parcela : divididas) {
+                        parcela.valor = pagar ? -parcela.valor : parcela.valor;
+                    }
+                    financeiro.IncluirParcelas(cadastro.Chave(gravado), divididas);
+                }
+            });
+            Somar("movimento_financeiro", parcelas);
+            Somar("movimento_financeiro_rateio", parcelas * 2);
+            Somar("movimento_financeiro_ocorrencia");
+        }
     }
 }
 

@@ -16,6 +16,8 @@
 #include "FrameCadastroClassTribIS.h"
 #include "FrameCadastroCliente.h"
 #include "FrameCadastroContaCorrente.h"
+#include "FrameCadastroContaPagar.h"
+#include "FrameCadastroContaReceber.h"
 #include "FrameCadastroEmpresa.h"
 #include "FrameCadastroFamiliaTributaria.h"
 #include "FrameCadastroFeriado.h"
@@ -199,6 +201,8 @@ FramePrincipal::FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao
     Bind(wxEVT_MENU, &FramePrincipal::OnLocaisEstoque, this, ID_LocaisEstoque);
     Bind(wxEVT_MENU, &FramePrincipal::OnLotes, this, ID_Lotes);
     Bind(wxEVT_MENU, &FramePrincipal::OnMovimentosEstoque, this, ID_MovimentosEstoque);
+    Bind(wxEVT_MENU, &FramePrincipal::OnContasPagar, this, ID_ContasPagar);
+    Bind(wxEVT_MENU, &FramePrincipal::OnContasReceber, this, ID_ContasReceber);
     Bind(wxEVT_MENU, &FramePrincipal::OnManifesto, this, ID_Manifesto);
     Bind(wxEVT_MENU, &FramePrincipal::OnNotasFiscais, this, ID_NotasFiscais);
     Bind(wxEVT_MENU, &FramePrincipal::OnSaldoEstoque, this, ID_SaldoEstoque);
@@ -451,6 +455,16 @@ void FramePrincipal::OnLotes(wxCommandEvent& event)
 void FramePrincipal::OnMovimentosEstoque(wxCommandEvent& event)
 {
     AbrirCadastro<FrameCadastroMovimentoEstoque>([this] { return new FrameCadastroMovimentoEstoque(this, sessao.database); });
+}
+
+void FramePrincipal::OnContasPagar(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroContaPagar>([this] { return new FrameCadastroContaPagar(this, sessao.database); });
+}
+
+void FramePrincipal::OnContasReceber(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroContaReceber>([this] { return new FrameCadastroContaReceber(this, sessao.database); });
 }
 
 void FramePrincipal::OnNotasFiscais(wxCommandEvent& event)

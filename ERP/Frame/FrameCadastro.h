@@ -83,6 +83,7 @@ protected:
     virtual void AoGravar(const Json& registro) {}
     // Antes de perguntar se quer mesmo excluir.
     virtual void AntesDeExcluir(const Json& registro) {}
+    virtual wxString PerguntaExcluir(const Json& registro) const;
     // Registro que acabou de ser excluido, como estava, ainda dentro da transacao.
     virtual void AoExcluir(const Json& registro) {}
     // Registro excluido, como estava, antes de voltar.

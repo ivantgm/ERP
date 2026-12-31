@@ -43,6 +43,8 @@ enum IdMenu
     ID_LocaisEstoque,
     ID_Lotes,
     ID_MovimentosEstoque,
+    ID_ContasPagar,
+    ID_ContasReceber,
     ID_SaldoEstoque,
     ID_NotasFiscais,
     ID_Manifesto,

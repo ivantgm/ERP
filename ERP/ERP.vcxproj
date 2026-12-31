@@ -182,6 +182,10 @@
     <ClCompile Include="Frame\FrameCadastroCentroCusto.cpp" />
     <ClCompile Include="Frame\FrameCadastroContaCorrente.cpp" />
     <ClCompile Include="Frame\FrameCadastroFeriado.cpp" />
+    <ClCompile Include="Class\ClassFinanceiro.cpp" />
+    <ClCompile Include="Frame\FrameParcelas.cpp" />
+    <ClCompile Include="Frame\FrameCadastroTitulo.cpp" />
+    <ClCompile Include="Frame\FramePesquisaTitulo.cpp" />
     <ClCompile Include="Frame\FrameCadastroFormaPagamento.cpp" />
     <ClCompile Include="Frame\FrameCadastroPlanoContas.cpp" />
     <ClCompile Include="Frame\FrameCadastroUnidade.cpp" />
@@ -352,6 +356,14 @@
     <ClInclude Include="Frame\FramePesquisaContaCorrente.h" />
     <ClInclude Include="Frame\FrameCadastroFeriado.h" />
     <ClInclude Include="Frame\FramePesquisaFeriado.h" />
+    <ClInclude Include="Class\ClassFinanceiro.h" />
+    <ClInclude Include="Frame\FrameParcelas.h" />
+    <ClInclude Include="Frame\FrameCadastroTitulo.h" />
+    <ClInclude Include="Frame\FramePesquisaTitulo.h" />
+    <ClInclude Include="Frame\FrameCadastroContaPagar.h" />
+    <ClInclude Include="Frame\FrameCadastroContaReceber.h" />
+    <ClInclude Include="Frame\FramePesquisaContaPagar.h" />
+    <ClInclude Include="Frame\FramePesquisaContaReceber.h" />
     <ClInclude Include="Frame\FrameCadastroFormaPagamento.h" />
     <ClInclude Include="Frame\FramePesquisaFormaPagamento.h" />
     <ClInclude Include="Frame\FrameCadastroPlanoContas.h" />
@@ -495,6 +507,18 @@
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\feriado.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\conta_pagar.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\conta_pagar.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\conta_receber.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\conta_receber.struct.json">
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\forma_pagamento.json">

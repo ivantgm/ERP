@@ -1,0 +1,64 @@
+{
+    "id": 1,
+    "data_vencimento": "2027-01-10",
+    "valor": 1250.5,
+    "parcela": 1,
+    "parcelas": 1,
+    "data_emissao": "2026-12-30",
+    "data_prevista": "2027-01-11",
+    "data_pagto": null,
+    "pessoa": {
+        "id": 1,
+        "nome": "Pessoa de exemplo"
+    },
+    "empresa": {
+        "id": 3,
+        "nome": "Empresa de exemplo"
+    },
+    "documento": "1234",
+    "historico": "Aluguel de janeiro",
+    "forma_pagamento": {
+        "id": 2,
+        "nome": "PIX"
+    },
+    "conta_corrente": {
+        "id": 1,
+        "nome": "Caixa geral"
+    },
+    "plano_contas": {
+        "id": 1,
+        "codigo": "5.1.02.004",
+        "nome": "Aluguel"
+    },
+    "centro_custo": {
+        "id": 1,
+        "nome": "Geral"
+    },
+    "carteira": {
+        "id": 1,
+        "nome": "Carteira"
+    },
+    "tipo": "P",
+    "rateio": [
+        {
+            "id": 1,
+            "plano_contas": {
+                "id": 1,
+                "codigo": "5.1.02.004",
+                "nome": "Aluguel"
+            },
+            "centro_custo": {
+                "id": 1,
+                "nome": "Geral"
+            },
+            "percentual": 100.5
+        }
+    ],
+    "ocorrencias": [
+        {
+            "id": 1,
+            "data": "2026-12-30",
+            "texto": "Pediu mais prazo."
+        }
+    ]
+}

@@ -57,6 +57,13 @@ private:
     bool aqui;
 };
 
+// A pessoa desistiu no meio de uma acao: a tela continua como estava, sem mensagem.
+class AcaoCanceladaException : public ERPException
+{
+public:
+    AcaoCanceladaException(void) : ERPException(L"Ação cancelada.") {}
+};
+
 // Falhas das classes de banco de dados.
 class DatabaseException : public ERPException
 {

@@ -79,6 +79,7 @@ public:
     {
         wxString coluna;
         wxString valor;
+        wxString operador; // vazio = "=". Pode ser ">=", "<=", "<", ">", ou "IS NULL" e "IS NOT NULL", sem o valor
     };
     void Filtrar(const Filtrado& filtrado) { filtrados = { filtrado }; } // vale para Pesquisar() e TemRegistros()
     void Filtrar(const std::vector<Filtrado>& filtrados) { this->filtrados = filtrados; } // so os que atendem a todos

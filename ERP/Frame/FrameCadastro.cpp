@@ -387,6 +387,9 @@ void FrameCadastro::Tentar(const std::function<void(void)>& acao)
             Tentar([&] { e.Aqui() ? Abrir(e.Chave()) : UsarOrigem(e.Chave()); });
         }
     }
+    catch (const AcaoCanceladaException&) {
+        // A pessoa ja sabe.
+    }
     catch (const CampoException& e) {
         wxMessageBox(e.Mensagem(), "Erro", wxOK | wxICON_ERROR, this);
         m_formulario->FocarCampo(Json::json_pointer(e.Campo()));
@@ -488,15 +491,19 @@ void FrameCadastro::Restaurar(const wxString& chave)
     SetDados(registro, true);
 }
 
+wxString FrameCadastro::PerguntaExcluir(const Json& registro) const
+{
+    return wxString::Format(L"Deseja excluir o registro %s?%s", cadastro->Descricao(registro), !cadastro->Herda() ? wxString() :
+        wxString::Format(L"\n\nEle sai só de %s, e continua em %s.", cadastro->Titulo(), cadastro->TituloOrigem()));
+}
+
 void FrameCadastro::Excluir(void)
 {
     if (!cadastro) {
         throw ERPException(L"Este cadastro é só um teste da tela e não usa o banco.");
     }
     AntesDeExcluir(dados);
-    if (wxMessageBox(wxString::Format(L"Deseja excluir o registro %s?%s", cadastro->Descricao(dados), !cadastro->Herda() ? wxString() :
-                wxString::Format(L"\n\nEle sai só de %s, e continua em %s.", cadastro->Titulo(), cadastro->TituloOrigem())),
-            L"Confirmação", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
+    if (wxMessageBox(PerguntaExcluir(dados), L"Confirmação", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
         return;
     }
     cadastro->Excluir(dados, [this](const Json& excluido) { AoExcluir(excluido); });
