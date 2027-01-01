@@ -8,7 +8,7 @@
 class FrameParcelas;
 
 // Entradas de compra (ver ClassCompra), digitadas a mao. Ela pode ser gravada incompleta, e so entra no estoque e no
-// contas a pagar quando for efetivada.
+// contas a pagar quando for efetivada (ver ClassEfetivacaoCompra).
 //
 // Os totais e o custo sao calculados enquanto a pessoa digita, no item e na compra.
 class FrameCadastroCompra : public FrameCadastro
@@ -25,6 +25,7 @@ protected:
     void AoGravar(const Json& registro) override;
     void Gravar(void) override;
     void AntesDeExcluir(const Json& registro) override;
+    void AoExcluir(const Json& registro) override;
     void AntesDeRestaurar(const Json& registro) override;
 
 private:
@@ -34,6 +35,11 @@ private:
     ClassCompra compra;
     std::vector<wxString> avisos; // o que nao impede de gravar, mostrado depois
     wxString plano_sugerido;
+    wxButton* m_btnEfetivar;
+    wxButton* m_btnEstornar;
+
+    void Efetivar(void);
+    void Estornar(void);
 
     void AoMudar(const Json::json_pointer& campo);
     void LerChave(void); // preenche o que esta dentro dela

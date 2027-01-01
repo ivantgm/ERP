@@ -1,4 +1,5 @@
 ﻿#include "FrameCadastroTitulo.h"
+#include "ClassEfetivacaoCompra.h"
 #include "ClassUsuario.h"
 #include "FrameBaixa.h"
 #include "FrameBaixasConta.h"
@@ -42,6 +43,11 @@ void FrameCadastroTitulo::AoMudarModo(void)
 {
     if (GetModo() == Modo::Edicao) {
         Formulario()->Bloquear(Json::json_pointer("/parcelas"));
+        if (!Texto(Registro(), "/id_compra").empty()) { // o vencimento, a forma e a classificacao continuam livres
+            for (const char* campo : { "/valor", "/pessoa", "/empresa", "/data_emissao" }) {
+                Formulario()->Bloquear(Json::json_pointer(campo));
+            }
+        }
     }
     if (GetModo() == Modo::Consulta && TemRegistro() && !Texto(Registro(), "/data_pagto").empty()) {
         m_btnBaixar->Disable();
@@ -143,6 +149,7 @@ void FrameCadastroTitulo::AntesDeExcluir(const Json& registro)
     excluir_outras = 0;
     const wxString id = Texto(registro, "/id");
     financeiro.ConferirEmAberto(id);
+    ClassEfetivacaoCompra::RecusarConta(*Database(), id, L"excluí-la");
     const int outras = financeiro.OutrasEmAberto(id);
     if (outras == 0) {
         return;

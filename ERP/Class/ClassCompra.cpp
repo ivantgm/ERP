@@ -261,9 +261,19 @@ void ClassCompra::ConferirSituacao(const wxString& id, const wxString& acao) con
 {
     const DataSet dados = database.Execute("SELECT situacao FROM compra WHERE id = " + database.Escapar(id));
     const wxString situacao = dados.linhas.empty() ? wxString("D") : dados.linhas[0][0];
+    if (situacao == "E" && acao == "efetivada") {
+        throw ERPException(L"Esta compra já foi efetivada.");
+    }
     if (situacao != "D") {
         throw ERPException(wxString::Format(L"Esta compra está %s, e não pode ser %s.", situacao == "C" ? wxString(L"em conferência") :
             situacao == "F" ? wxString("conferida") : wxString("efetivada"), acao));
+    }
+}
+
+void ClassCompra::ConferirAberta(const wxString& id) const
+{
+    if (!database.Execute("SELECT 1 FROM compra WHERE ts_efetivacao IS NOT NULL AND id = " + database.Escapar(id)).linhas.empty()) {
+        throw ERPException(L"Esta compra foi efetivada enquanto a tela estava aberta. Cancele e abra de novo.");
     }
 }
 
@@ -466,50 +476,92 @@ void ClassCompra::Conferir(const Json& compra) const
     ConferirRepetida(compra);
 }
 
-std::vector<wxString> ClassCompra::Avisos(const Json& compra) const
+ClassCompra::Controle ClassCompra::ControleDoProduto(const wxString& produto) const
 {
-    std::vector<wxString> avisos;
+    const DataSet dados = database.Execute("SELECT nao_controla_estoque, controle_lote FROM produto WHERE id = " + database.Escapar(produto));
+    return dados.linhas.empty() ? Controle{ true, "N" } : Controle{ dados.linhas[0][0] != "1", dados.linhas[0][1] };
+}
+
+void ClassCompra::PendenciasDosLotes(const Json& compra, std::vector<wxString>& pendencias) const
+{
     const Json& itens = compra.at("itens");
-    const Json& financeiro = compra.at("financeiro");
-    size_t sem_produto = 0;
+    std::map<wxString, std::pair<wxString, size_t>> validades; // de cada lote de um produto
     for (size_t i = 0; i < itens.size(); i++) {
         const Json& item = itens[i];
-        const wxString produto = Texto(item, "/produto/id");
+        const Json& lotes = item.at("lotes");
+        const wxString produto = Texto(item, "/produto/id"), controle = ControleDoProduto(produto).lote;
+        if (produto.empty() || controle == "N") {
+            continue;
+        }
+        Decimal soma;
+        bool incompleto = false;
+        for (const Json& lote : lotes) {
+            const wxString numero = Texto(lote, "/lote"), validade = Texto(lote, "/validade");
+            soma += Numero(lote, "/quantidade");
+            incompleto = incompleto || (controle == "V" ? validade : numero).empty();
+            const auto outro = validades.insert({ produto + "\n" + numero.Lower(), { validade, i } });
+            if (!numero.empty() && outro.first->second.first != validade) {
+                pendencias.push_back(NomeDoItem(item, i) + wxString::Format(L"o lote \"%s\" está com outra validade no item %zu.", numero, outro.first->second.second + 1));
+            }
+        }
+        if (lotes.empty() || soma != Numero(item, "/quantidade_estoque")) {
+            pendencias.push_back(NomeDoItem(item, i) + (lotes.empty() ? L"faltam os lotes, que este produto controla." : L"a soma dos lotes é menor que a quantidade no estoque."));
+        }
+        else if (incompleto) {
+            pendencias.push_back(NomeDoItem(item, i) + (controle == "V" ? L"falta a validade de um lote." : L"falta o número de um lote."));
+        }
+    }
+}
+
+std::vector<wxString> ClassCompra::Pendencias(const Json& compra) const
+{
+    std::vector<wxString> pendencias;
+    const Json& itens = compra.at("itens");
+    const Json& financeiro = compra.at("financeiro");
+    size_t sem_produto = 0, sem_local = 0;
+    for (size_t i = 0; i < itens.size(); i++) {
+        const wxString produto = Texto(itens[i], "/produto/id");
         if (produto.empty()) {
             sem_produto++;
             continue;
         }
-        const DataSet dados = database.Execute("SELECT controle_lote FROM produto WHERE id = " + database.Escapar(produto));
-        const wxString controle = dados.linhas.empty() ? wxString("N") : dados.linhas[0][0];
-        const Json& lotes = item.at("lotes");
-        Decimal soma;
-        bool incompleto = false;
-        for (const Json& lote : lotes) {
-            soma += Numero(lote, "/quantidade");
-            incompleto = incompleto || Texto(lote, controle == "V" ? "/validade" : "/lote").empty();
+        if (Numero(itens[i], "/quantidade_estoque").Sinal() <= 0) {
+            pendencias.push_back(NomeDoItem(itens[i], i) + L"a quantidade no estoque é zero. Confira a quantidade e o fator.");
         }
-        if (controle == "N") {
-            if (!lotes.empty()) {
-                avisos.push_back(NomeDoItem(item, i) + L"o produto está sem controle de lote, e os lotes ficam guardados só nesta compra.");
-            }
-        }
-        else if (lotes.empty() || soma != Numero(item, "/quantidade_estoque")) {
-            avisos.push_back(NomeDoItem(item, i) + (lotes.empty() ? L"faltam os lotes, que este produto controla." : L"a soma dos lotes é menor que a quantidade no estoque."));
-        }
-        else if (incompleto) {
-            avisos.push_back(NomeDoItem(item, i) + (controle == "V" ? L"falta a validade de um lote." : L"falta o número de um lote."));
-        }
+        sem_local += Texto(itens[i], "/local/id").empty() && Texto(compra, "/local/id").empty() && ControleDoProduto(produto).estoque;
+    }
+    if (itens.empty()) {
+        pendencias.push_back(L"Faltam os itens.");
     }
     if (sem_produto > 0) {
-        avisos.push_back(sem_produto == 1 ? wxString(L"Falta escolher o produto de 1 item.") : wxString::Format(L"Falta escolher o produto de %zu itens.", sem_produto));
+        pendencias.push_back(sem_produto == 1 ? wxString(L"Falta escolher o produto de 1 item.") : wxString::Format(L"Falta escolher o produto de %zu itens.", sem_produto));
     }
+    if (sem_local > 0) {
+        pendencias.push_back(L"Falta o local de estoque.");
+    }
+    PendenciasDosLotes(compra, pendencias);
+
     Decimal parcelas;
     for (const Json& parcela : financeiro.at("parcelas")) {
         parcelas += Numero(parcela, "/valor");
     }
     const Decimal total = Numero(compra, "/valores/v_total");
-    if (financeiro.at("gera_financeiro") == true && !financeiro.at("parcelas").empty() && parcelas != total) {
-        avisos.push_back(wxString::Format(L"As parcelas somam %s, e o total da nota é %s.", FormatarNumero(parcelas.Texto(2), 2), FormatarNumero(total.Texto(2), 2)));
+    if (financeiro.at("gera_financeiro") == true && parcelas != total) {
+        pendencias.push_back(financeiro.at("parcelas").empty() ? wxString(L"Faltam as parcelas do contas a pagar.") :
+            wxString::Format(L"As parcelas somam %s, e o total da nota é %s.", FormatarNumero(parcelas.Texto(2), 2), FormatarNumero(total.Texto(2), 2)));
+    }
+    return pendencias;
+}
+
+std::vector<wxString> ClassCompra::Avisos(const Json& compra) const
+{
+    std::vector<wxString> avisos;
+    const Json& itens = compra.at("itens");
+    for (size_t i = 0; i < itens.size(); i++) {
+        const wxString produto = Texto(itens[i], "/produto/id");
+        if (!produto.empty() && !itens[i].at("lotes").empty() && ControleDoProduto(produto).lote == "N") {
+            avisos.push_back(NomeDoItem(itens[i], i) + L"o produto está sem controle de lote, e os lotes ficam guardados só nesta compra.");
+        }
     }
     if (const std::optional<Chave> chave = LerChave(Texto(compra, "/chave"))) {
         const DataSet dados = database.Execute("SELECT cpf_cnpj FROM pessoa WHERE id = " + database.Escapar(Texto(compra, "/fornecedor/id")));

@@ -73,7 +73,9 @@ const std::vector<ItemMenu>& MenuDoSistema(void)
         // O que se faz no dia a dia, e nao os cadastros.
         { "operacoes", L"O&perações", wxEmptyString, wxID_NONE, {
             { "operacoes_compras", "&Compras", wxEmptyString, wxID_NONE, {
-                { "entrada_compra", "&Entrada de compra", L"Lançar o que a empresa comprou, com os itens, os lotes, o custo e as parcelas", ID_EntradaCompra } } },
+                { "entrada_compra", "&Entrada de compra", L"Lançar o que a empresa comprou, com os itens, os lotes, o custo e as parcelas", ID_EntradaCompra },
+                { "efetivar_compra", "Efetivar as compras", L"Dar entrada da compra no estoque e no contas a pagar, e atualizar o custo dos produtos", wxID_NONE, {}, false, true },
+                { "estornar_compra", "Estornar as compras", L"Desfazer a compra efetivada, que volta a ficar em digitação", wxID_NONE, {}, false, true } } },
             { "operacoes_pagar", "Contas a &Pagar", wxEmptyString, wxID_NONE, {
                 { "contas_pagar", "Contas a &pagar", L"Lançar e consultar o que a empresa tem a pagar, em uma ou mais parcelas", ID_ContasPagar },
                 { "pagar_contas", "Pa&gar contas", L"Pagar uma ou várias contas, no total ou em parte", ID_PagarContas } } },

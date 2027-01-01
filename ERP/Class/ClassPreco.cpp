@@ -19,6 +19,11 @@ static bool Iguais(const wxString& um, const wxString& outro)
     return tem_a == tem_b && a == b;
 }
 
+wxString ClassPreco::SqlUsuario(void) const
+{
+    return database.Usuario() > 0 ? wxString::Format("%lld", database.Usuario()) : wxString("NULL");
+}
+
 void ClassPreco::Registrar(const wxString& produto, const wxString& compra)
 {
     const wxString id = database.Escapar(produto);
@@ -28,17 +33,35 @@ void ClassPreco::Registrar(const wxString& produto, const wxString& compra)
     }
     const DataSet ultima = database.Execute("SELECT preco_custo, markup, preco_venda FROM produto_preco_historico WHERE u_delete IS NULL AND id_produto = " +
         id + " ORDER BY id DESC LIMIT 1");
-    bool mudou = ultima.linhas.empty();
+    bool mudou = ultima.linhas.empty() || !compra.empty();
     for (size_t i = 0; i < 3 && !mudou; i++) {
         mudou = !Iguais(atual.linhas[0][i], ultima.linhas[0][i]);
     }
     if (!mudou) {
         return;
     }
-    const wxString usuario = database.Usuario() > 0 ? wxString::Format("%lld", database.Usuario()) : wxString("NULL");
     database.Execute("INSERT INTO produto_preco_historico(id_produto, preco_custo, markup, preco_venda, origem, id_compra, u_insert, ts_insert) "
-        "SELECT id, preco_custo, markup, preco_venda, " + (compra.empty() ? wxString("'C', NULL") : "'E', " + database.Escapar(compra)) + ", " + usuario + ", " +
+        "SELECT id, preco_custo, markup, preco_venda, " + (compra.empty() ? wxString("'C', NULL") : "'E', " + database.Escapar(compra)) + ", " + SqlUsuario() + ", " +
         database.SqlAgora() + " FROM produto WHERE id = " + id);
+}
+
+bool ClassPreco::Desfazer(const wxString& produto, const wxString& compra)
+{
+    const wxString id = database.Escapar(produto), da_compra = "u_delete IS NULL AND id_produto = " + id + " AND id_compra = " + database.Escapar(compra);
+    const wxString ultima = "SELECT id_compra, preco_custo, markup, preco_venda FROM produto_preco_historico WHERE u_delete IS NULL AND id_produto = " + id +
+        " ORDER BY id DESC LIMIT 1";
+    const DataSet antes = database.Execute(ultima);
+    database.Execute("UPDATE produto_preco_historico SET u_delete = " + SqlUsuario() + ", ts_delete = " + database.SqlAgora() + " WHERE " + da_compra);
+    if (antes.linhas.empty() || antes.linhas[0][0] != compra) {
+        return false;
+    }
+    const DataSet anterior = database.Execute(ultima);
+    if (!anterior.linhas.empty()) {
+        const auto valor = [&](size_t coluna) { return anterior.linhas[0][coluna].empty() ? wxString("NULL") : anterior.linhas[0][coluna]; };
+        database.Execute("UPDATE produto SET preco_custo = " + valor(1) + ", markup = " + valor(2) + ", preco_venda = " + valor(3) + ", u_edit = " +
+            SqlUsuario() + ", ts_edit = " + database.SqlAgora() + " WHERE id = " + id);
+    }
+    return true;
 }
 
 DataSet ClassPreco::Historico(const wxString& produto) const

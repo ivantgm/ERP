@@ -1,5 +1,6 @@
 ﻿#include "ClassPovoar.h"
 #include "ClassCompra.h"
+#include "ClassEfetivacaoCompra.h"
 #include "ClassPreco.h"
 #include "ClassEstoque.h"
 #include "ClassConciliacao.h"
@@ -817,7 +818,8 @@ void ClassPovoar::Movimentos(void)
     }
 }
 
-// Uma de cada fornecedor: o primeiro item e um produto em caixas, o segundo tem lote e o terceiro so entra no valor.
+// Uma de cada fornecedor: o primeiro item e um produto em caixas, o segundo tem lote e o terceiro so entra no valor. Metade
+// fica efetivada.
 void ClassPovoar::Compras(void)
 {
     ClassCadastro cadastro("compra", database);
@@ -875,7 +877,15 @@ void ClassPovoar::Compras(void)
             registro["financeiro"]["parcelas"].push_back(item);
         }
         compra.Conferir(registro);
-        cadastro.Incluir(registro, [&](const Json& gravado) { compra.GravarLigacoes(gravado); });
+        const Json gravada = cadastro.Incluir(registro, [&](const Json& gravado) { compra.GravarLigacoes(gravado); });
+        if (i % 2 == 0) {
+            ClassEfetivacaoCompra efetivacao(database);
+            const ClassEfetivacaoCompra::Previa previa = efetivacao.Preparar(cadastro.Chave(gravada));
+            efetivacao.Efetivar(previa);
+            Somar("produto_estoque", previa.movimentos);
+            Somar("produto_lote");
+            Somar("movimento_financeiro", parcelas.size());
+        }
         Somar("compra");
         Somar("compra_item", 3);
         Somar("compra_parcela", parcelas.size());

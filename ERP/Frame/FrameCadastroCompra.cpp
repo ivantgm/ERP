@@ -1,9 +1,13 @@
 ﻿#include "FrameCadastroCompra.h"
+#include "ClassEfetivacaoCompra.h"
 #include "ClassNotaFiscal.h"
+#include "ClassUsuario.h"
 #include "DateTextCtrl.h"
+#include "FrameEfetivarCompra.h"
 #include "FrameParcelas.h"
 #include "FramePesquisaCompra.h"
 #include "Util.h"
+#include "Vigencia.h"
 #include <wx/wupdlock.h>
 
 using Json = FrameCadastroCompra::Json;
@@ -16,6 +20,10 @@ static const int CASAS_UNITARIO = 10; // como na nota
 FrameCadastroCompra::FrameCadastroCompra(wxWindow* parent, std::shared_ptr<ClassDatabase> database)
     : FrameCadastro(parent, "compra", database), compra(*database)
 {
+    m_btnEfetivar = AdicionarBotao("Efeti&var...", wxART_TICK_MARK, [this] { Efetivar(); });
+    m_btnEstornar = AdicionarBotao("E&stornar...", wxART_UNDO, [this] { Estornar(); });
+    m_btnEfetivar->Show(ClassUsuario(*database).Pode("efetivar_compra"));
+    m_btnEstornar->Show(ClassUsuario(*database).Pode("estornar_compra"));
     SetSize(FromDIP(wxSize(1000, 760)));
     CentreOnParent();
 }
@@ -86,6 +94,11 @@ void FrameCadastroCompra::AoMudarModo(void)
         [this](const Caminho& lista, PanelJson& item) { AbrirItem(lista, item); } });
     formulario->AoMudar([this](const Caminho& campo) { Tentar(this, [&] { AoMudar(campo); }); });
     formulario->AdicionarBotao(PARCELAS, "&Gerar parcelas", wxART_EXECUTABLE_FILE, [this] { GerarParcelas(); });
+    if (GetModo() == Modo::Consulta && TemRegistro()) {
+        const bool efetivada = Texto(Registro(), "/situacao") == "E";
+        m_btnEfetivar->Enable(!efetivada);
+        m_btnEstornar->Enable(efetivada);
+    }
 }
 
 void FrameCadastroCompra::AoMudar(const Caminho& campo)
@@ -404,14 +417,21 @@ void FrameCadastroCompra::AntesDeGravar(Json& registro)
             lote["lote"] = TextoDoJson(lote.at("lote")).Strip(wxString::both).utf8_string();
         }
     }
+    if (GetModo() == Modo::Edicao) {
+        compra.ConferirSituacao(Cadastro().Chave(registro), "alterada"); // outra pessoa pode te-la efetivado
+    }
     compra.Esquecer(); // as marcas da empresa podem ter mudado
     compra.Calcular(registro);
     compra.Conferir(registro);
-    avisos = compra.Avisos(registro);
+    avisos = compra.Pendencias(registro);
+    for (const wxString& aviso : compra.Avisos(registro)) {
+        avisos.push_back(aviso);
+    }
 }
 
 void FrameCadastroCompra::AoGravar(const Json& registro)
 {
+    compra.ConferirAberta(Cadastro().Chave(registro));
     compra.GravarLigacoes(registro);
 }
 
@@ -436,7 +456,62 @@ void FrameCadastroCompra::AntesDeExcluir(const Json& registro)
     compra.ConferirSituacao(Cadastro().Chave(registro), L"excluída");
 }
 
+void FrameCadastroCompra::AoExcluir(const Json& registro)
+{
+    compra.ConferirAberta(Cadastro().Chave(registro));
+}
+
 void FrameCadastroCompra::AntesDeRestaurar(const Json& registro)
 {
     compra.ConferirRepetida(registro, true);
+}
+
+// ---- Efetivar e estornar
+
+void FrameCadastroCompra::Efetivar(void)
+{
+    const wxString id = Cadastro().Chave(Registro());
+    ClassEfetivacaoCompra efetivacao(*Database());
+    ClassEfetivacaoCompra::Previa previa = efetivacao.Preparar(id);
+    if (!previa.conflitos.empty()) {
+        ClassEfetivacaoCompra::Escolhas escolhas;
+        for (const ClassEfetivacaoCompra::Conflito& conflito : previa.conflitos) {
+            const auto dia = [](const wxString& iso) { return DataNaTela(Json(iso.utf8_string())); };
+            wxMessageDialog pergunta(this, wxString::Format(L"O lote \"%s\" de \"%s\" já está no cadastro, com outra validade.\n\nNo cadastro: %s\nNesta compra: %s\n\n"
+                L"Qual é a certa? A escolhida fica no cadastro do lote.", conflito.lote, conflito.produto, dia(conflito.no_cadastro), dia(conflito.na_compra)),
+                "Efetivar", wxYES_NO | wxCANCEL | wxICON_QUESTION);
+            pergunta.SetYesNoCancelLabels("A do ca&dastro", "A desta co&mpra", "&Cancelar");
+            const int resposta = pergunta.ShowModal();
+            if (resposta == wxID_CANCEL) {
+                return;
+            }
+            escolhas[conflito.chave] = resposta == wxID_NO;
+        }
+        previa = efetivacao.Preparar(id, escolhas);
+    }
+    if (FrameEfetivarCompra(this, Database(), previa).ShowModal() != wxID_OK) {
+        return;
+    }
+    efetivacao.Efetivar(previa);
+    Recarregar();
+}
+
+void FrameCadastroCompra::Estornar(void)
+{
+    const wxString id = Cadastro().Chave(Registro());
+    ClassEfetivacaoCompra efetivacao(*Database());
+    const wxString quem = efetivacao.Quem(id);
+    if (wxMessageBox((quem.empty() ? wxString() : quem + "\n\n") + L"Deseja estornar esta compra?\n\nA mercadoria sai do estoque, as contas a pagar são excluídas e os preços dos "
+        L"produtos voltam aos de antes. A compra volta a ficar em digitação.", "Estornar", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
+        return;
+    }
+    const std::vector<wxString> restantes = efetivacao.Estornar(id);
+    Recarregar();
+    if (!restantes.empty()) {
+        wxString mensagem = "A compra foi estornada.";
+        for (const wxString& aviso : restantes) {
+            mensagem += "\n\n- " + aviso;
+        }
+        wxMessageBox(mensagem, L"Atenção", wxOK | wxICON_WARNING, this);
+    }
 }

@@ -41,9 +41,12 @@ public:
     void Conferir(const Json& compra) const;
     // "restaurando" nao se importa com outra que esteja excluida.
     void ConferirRepetida(const Json& compra, bool restaurando = false) const;
-    std::vector<wxString> Avisos(const Json& compra) const; // o que falta para efetivar, ou e estranho
+    std::vector<wxString> Pendencias(const Json& compra) const; // o que falta para efetivar
+    std::vector<wxString> Avisos(const Json& compra) const; // o que e estranho, mas nao impede
     // Lanca ERPException se ela, como esta no banco, nao estiver em digitacao. "acao" completa a mensagem, como "alterada".
     void ConferirSituacao(const wxString& id, const wxString& acao) const;
+    // Depois de gravar ou excluir, na mesma transacao: lanca ERPException se outra pessoa a efetivou enquanto isso.
+    void ConferirAberta(const wxString& id) const;
 
     struct Chave // o que ha dentro da chave de acesso
     {
@@ -76,6 +79,12 @@ public:
         wxString gtin;
         wxString ncm;
     };
+    struct Controle
+    {
+        bool estoque; // false se ele nao controla
+        wxString lote; // N sem, L por lote ou V por validade
+    };
+    Controle ControleDoProduto(const wxString& produto) const;
     std::optional<Produto> DadosDoProduto(const wxString& produto) const;
     // Quantas unidades do produto ha nesta unidade: 1 na dele e o da embalagem nas outras. Vazio se nao souber.
     wxString FatorDaUnidade(const wxString& produto, const wxString& unidade) const;
@@ -104,6 +113,7 @@ private:
     void ConferirNota(const Json& compra) const;
     void ConferirItem(const Json& item, const wxString& nome, const wxString& empresa) const;
     void ConferirLotes(const Json& item, const wxString& nome) const;
+    void PendenciasDosLotes(const Json& compra, std::vector<wxString>& pendencias) const;
     void ConferirLocal(const Json& local, const wxString& empresa, const wxString& onde, const std::string& campo) const;
     wxString SqlUsuario(void) const;
 };

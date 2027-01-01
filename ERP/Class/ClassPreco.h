@@ -18,11 +18,17 @@ public:
     static Decimal Markup(const Decimal& custo, const Decimal& venda); // com 4. Lanca ERPException se o custo for zero
 
     // Guarda os precos do produto, como estao no banco, se algum for diferente da ultima linha. "compra" e a
-    // entrada que mudou o custo; vazia, foi no cadastro.
+    // entrada que mudou o custo; vazia, foi no cadastro. A da compra e guardada mesmo se for igual: o estorno de outra,
+    // mais antiga, nao pode mudar o preco que esta confirmou.
     void Registrar(const wxString& produto, const wxString& compra = wxEmptyString);
+    // Tira a linha desta compra, estornada. Se era a ultima, o produto volta aos valores da anterior; se ha uma mais nova,
+    // ele fica como esta, e devolve false. Chame dentro da transacao.
+    bool Desfazer(const wxString& produto, const wxString& compra);
     // Da mais nova para a mais antiga.
     DataSet Historico(const wxString& produto) const;
 
 private:
     ClassDatabase& database;
+
+    wxString SqlUsuario(void) const;
 };

@@ -1,4 +1,5 @@
 ﻿#include "FrameCadastroMovimentoEstoque.h"
+#include "ClassEfetivacaoCompra.h"
 #include "FramePesquisaMovimentoEstoque.h"
 #include "Util.h"
 #include "Vigencia.h"
@@ -109,6 +110,7 @@ void FrameCadastroMovimentoEstoque::RecusarEntrada(const Json& registro, const w
 void FrameCadastroMovimentoEstoque::AntesDeEditar(const Json& registro)
 {
     RecusarEntrada(registro, "alterar");
+    ClassEfetivacaoCompra::RecusarMovimento(*Database(), Texto(registro, "/id"), L"mudá-lo");
 }
 
 void FrameCadastroMovimentoEstoque::AntesDeGravar(Json& registro)
@@ -242,6 +244,7 @@ void FrameCadastroMovimentoEstoque::AoGravar(const Json& registro)
 void FrameCadastroMovimentoEstoque::AntesDeExcluir(const Json& registro)
 {
     RecusarEntrada(registro, "excluir");
+    ClassEfetivacaoCompra::RecusarMovimento(*Database(), Texto(registro, "/id"), L"excluí-lo");
     estoque.Esquecer();
     GuardarSaldos(registro);
 }
