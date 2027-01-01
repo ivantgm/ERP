@@ -127,6 +127,9 @@
     <ClCompile Include="Frame\FrameComunicacao.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
+    <ClCompile Include="Frame\FrameContingencia.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
     <ClCompile Include="Frame\FrameEspera.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
@@ -607,6 +610,9 @@
       <Filter>Class</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameComunicacao.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameContingencia.h">
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameEspera.h">

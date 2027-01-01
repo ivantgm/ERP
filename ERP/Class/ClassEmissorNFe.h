@@ -13,8 +13,8 @@
 //   tentativa consulta a chave antes: a Sefaz pode ter autorizado e so a resposta ter se perdido;
 // - rejeitada, volta a poder ser mudada, e usa o mesmo numero na proxima vez.
 //
-// Sem a Sefaz, a NFC-e sai em contingencia offline: e assinada, impressa e entregue, fica em T, e e transmitida depois, ate o
-// primeiro dia util seguinte. Se a Sefaz recusar, ela vai para J, e e emitida de novo com o mesmo numero e a mesma data. A
+// Sem a Sefaz, a NFC-e sai em contingencia offline: e assinada, impressa e entregue, fica em T, e e transmitida depois, no
+// prazo do estado (ver ClassNFCe::Prazo). Se a Sefaz recusar, ela vai para J, e e emitida de novo com o mesmo numero e a mesma data. A
 // que ja tinha sido enviada, e ficou em E, continua la, e uma copia dela sai em contingencia (id_substituta). Transmitida a
 // copia, o ERP consulta a primeira e, se ela tiver sido autorizada, a cancela.
 //
@@ -56,6 +56,22 @@ public:
     // As que ficaram sem resposta e tem outra, ja autorizada, no lugar: falta saber se foram autorizadas ou falta cancelar.
     static std::vector<wxString> PorConferir(ClassDatabase& database);
     Resultado Conferir(void); // "autorizada" se nao sobrou nenhuma
+
+    // As NFC-e que ja estao com o cliente, e a Sefaz ainda nao autorizou: falta transmitir ou, se foi rejeitada, corrigir e
+    // emitir de novo. A que vence antes vem primeiro.
+    struct Contingencia
+    {
+        wxString id, nome, cliente, total, emitida;
+        wxDateTime prazo;
+        bool vencida = false, rejeitada = false;
+    };
+    static std::vector<Contingencia> EmContingencia(ClassDatabase& database);
+    struct Alerta
+    {
+        wxString texto; // vazio se nao houver nenhuma
+        bool vencida = false;
+    };
+    static Alerta Avisar(ClassDatabase& database);
 
     // As que falta transmitir, das mais antigas para as mais novas, e a transmissao de todas elas.
     static std::vector<wxString> Pendentes(ClassDatabase& database);

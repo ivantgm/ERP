@@ -15,6 +15,8 @@ class FrameCadastroNotaFiscal : public FrameCadastro
 public:
     FrameCadastroNotaFiscal(wxWindow* parent, std::shared_ptr<ClassDatabase> database);
 
+    void VerContingencia(void); // as notas que faltam, com o prazo. Lanca ERPException
+
 protected:
     std::unique_ptr<FramePesquisa> CriarPesquisa(void) override;
     void AoIniciar(Json& registro) override;
@@ -49,6 +51,7 @@ private:
     void Conferir(void);
     void Transmitir(void);
     void MostrarPendentes(void);
+    wxString PrazoAgora(void) const; // de uma NFC-e emitida agora em contingencia, no estado da empresa da nota
     void MostrarMais(void); // o menu com o que se usa menos
     void Complementar(void);
     void SalvarXML(void);

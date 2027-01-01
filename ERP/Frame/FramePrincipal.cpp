@@ -1,4 +1,5 @@
 ﻿#include "FramePrincipal.h"
+#include "ClassEmissorNFe.h"
 #include "ClassPovoar.h"
 #include "ClassMenu.h"
 #include "FrameCadastro.h"
@@ -251,6 +252,19 @@ FramePrincipal::FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao
     Bind(wxEVT_MENU, &FramePrincipal::OnAbout, this, wxID_ABOUT);
     Bind(wxEVT_CLOSE_WINDOW, &FramePrincipal::OnFecharJanela, this);
 
+    m_aviso = new wxInfoBar(this);
+    m_aviso->AddButton(wxID_VIEW_DETAILS, "Ver as notas");
+    m_aviso->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { VerContingencia(); }, wxID_VIEW_DETAILS);
+    wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
+    sizer->Add(m_aviso, 0, wxEXPAND);
+    SetSizer(sizer);
+    Bind(wxEVT_ACTIVATE, [this](wxActivateEvent& event) {
+        event.Skip();
+        if (event.GetActive()) {
+            CallAfter([this] { AvisarContingencia(); });
+        }
+    });
+
     SetSessao(sessao);
     Centre();
 }
@@ -274,6 +288,43 @@ void FramePrincipal::SetSessao(const Sessao& sessao)
         }
         else if (FrameEstrutura* estrutura = dynamic_cast<FrameEstrutura*>(janela)) {
             estrutura->SetDatabase(sessao.database);
+        }
+    }
+    AvisarContingencia();
+}
+
+void FramePrincipal::AvisarContingencia(void)
+{
+    ClassEmissorNFe::Alerta alerta;
+    try {
+        if (sessao.usuario.Pode("notas_fiscais") && sessao.usuario.Pode("emitir_nota")) {
+            alerta = ClassEmissorNFe::Avisar(*sessao.database);
+        }
+    }
+    catch (const ERPException& e) { // o resto do ERP continua funcionando
+        alerta.texto = L"Não foi possível conferir as notas em contingência. " + e.Mensagem();
+    }
+    if (!alerta.texto.empty()) {
+        m_aviso->ShowMessage(alerta.texto, alerta.vencida ? wxICON_ERROR : wxICON_WARNING);
+    }
+    else if (m_aviso->IsShown()) {
+        m_aviso->Dismiss();
+    }
+}
+
+void FramePrincipal::VerContingencia(void)
+{
+    AbrirCadastro<FrameCadastroNotaFiscal>([this] { return new FrameCadastroNotaFiscal(this, sessao.database); });
+    for (wxWindow* janela : GetChildren()) {
+        FrameCadastroNotaFiscal* notas = dynamic_cast<FrameCadastroNotaFiscal*>(janela);
+        if (notas && !notas->IsBeingDeleted()) {
+            try {
+                notas->VerContingencia();
+            }
+            catch (const ERPException& e) {
+                wxMessageBox(e.Mensagem(), "Erro", wxOK | wxICON_ERROR, notas);
+            }
+            return;
         }
     }
 }

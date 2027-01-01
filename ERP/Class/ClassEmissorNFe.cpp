@@ -7,6 +7,7 @@
 #include "ClassXmlNFe.h"
 #include "Util.h"
 #include <algorithm>
+#include <map>
 
 static const char* const NAMESPACE = "http://www.portalfiscal.inf.br/nfe";
 
@@ -214,6 +215,49 @@ wxString ClassEmissorNFe::Copiar(const Dados& dados)
         }
     });
     return nova;
+}
+
+std::vector<ClassEmissorNFe::Contingencia> ClassEmissorNFe::EmContingencia(ClassDatabase& database)
+{
+    std::vector<Contingencia> notas;
+    std::map<wxString, wxString> estados; // de cada empresa
+    for (const std::vector<wxString>& l : database.Execute("SELECT id, numero, dest_nome, v_total, ts_contingencia, situacao, id_empresa FROM nota_fiscal "
+            "WHERE u_delete IS NULL AND modelo = 65 AND forma_emissao = 9 AND ts_contingencia IS NOT NULL AND chave IS NOT NULL AND situacao IN ('T', 'J') ORDER BY id").linhas) {
+        const auto [estado, nova] = estados.insert({ l[6], wxString() });
+        if (nova) {
+            estado->second = ClassSefaz::LerUF(database, l[6]);
+        }
+        Contingencia nota = { l[0], "NFC-e " + l[1], l[2], l[3], l[4], ClassNFCe::Prazo(estado->second, l[4]) };
+        wxString fuso;
+        nota.vencida = nota.prazo < ClassNFe::Agora(estado->second, fuso);
+        nota.rejeitada = l[5] == "J";
+        notas.push_back(nota);
+    }
+    std::stable_sort(notas.begin(), notas.end(), [](const Contingencia& a, const Contingencia& b) { return a.prazo < b.prazo; });
+    return notas;
+}
+
+ClassEmissorNFe::Alerta ClassEmissorNFe::Avisar(ClassDatabase& database)
+{
+    const std::vector<Contingencia> notas = EmContingencia(database);
+    if (notas.empty()) {
+        return {};
+    }
+    const size_t vencidas = std::count_if(notas.begin(), notas.end(), [](const Contingencia& nota) { return nota.vencida; });
+    const size_t rejeitadas = std::count_if(notas.begin(), notas.end(), [](const Contingencia& nota) { return nota.rejeitada; });
+    const wxString prazo = ClassNFCe::PrazoNaTela(notas[0].prazo);
+    wxString texto = wxString::Format(L"Há %zu NFC-e em contingência sem a autorização da Sefaz. ", notas.size());
+    if (notas.size() == 1) {
+        texto += (vencidas ? L"O prazo venceu em " : L"O prazo vai até ") + prazo + ".";
+    }
+    else {
+        texto += vencidas == notas.size() ? wxString(L"O prazo de todas já venceu.") : vencidas ? wxString::Format(L"O prazo de %zu já venceu.", vencidas) :
+            L"O primeiro prazo vai até " + prazo + ".";
+    }
+    if (rejeitadas) {
+        texto += notas.size() == 1 ? wxString(L" Ela foi rejeitada.") : wxString::Format(rejeitadas == 1 ? L" %zu foi rejeitada." : L" %zu foram rejeitadas.", rejeitadas);
+    }
+    return { texto, vencidas > 0 };
 }
 
 std::vector<wxString> ClassEmissorNFe::Pendentes(ClassDatabase& database)

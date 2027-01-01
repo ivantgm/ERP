@@ -79,6 +79,36 @@ static wxString Reais(int valor)
     return wxString::Format("R$ %d.%03d,00", valor / 1000, valor % 1000);
 }
 
+// So os feriados nacionais contam. Os da tabela feriado sao os dos bancos, e tem dias, como o Carnaval, que a Sefaz pode nao
+// aceitar: com menos feriados, o prazo no maximo sai antes do que poderia.
+static bool DiaUtil(const wxDateTime& dia)
+{
+    static const wxString FERIADOS = "01-01 04-21 05-01 09-07 10-12 11-02 11-15 11-20 12-25";
+    return dia.GetWeekDay() != wxDateTime::Sat && dia.GetWeekDay() != wxDateTime::Sun && !FERIADOS.Contains(dia.Format("%m-%d"));
+}
+
+wxDateTime ClassNFCe::Prazo(const wxString& uf, const wxString& contingencia)
+{
+    wxDateTime prazo;
+    if (!prazo.ParseISOCombined(contingencia.Left(19), ' ')) {
+        throw ERPException(L"A nota não tem a data e a hora da contingência.");
+    }
+    // PE: www.sefaz.pe.gov.br, Contingencia da NFC-e. PR: sped.fazenda.pr.gov.br/NFCe/Pagina/Contingencia e NPF 100/2014, item 3.5.
+    // Nos outros, a regra nacional, do Ajuste SINIEF 19/2016. Consultado em 31/12/2026.
+    if (uf == "PE" || uf == "PR") {
+        return prazo + wxTimeSpan::Hours(24);
+    }
+    do {
+        prazo += wxDateSpan::Day();
+    } while (!DiaUtil(prazo));
+    return prazo.SetHour(23).SetMinute(59).SetSecond(59);
+}
+
+wxString ClassNFCe::PrazoNaTela(const wxDateTime& prazo)
+{
+    return prazo.Format(prazo.FormatISOTime() == "23:59:59" ? L"%d/%m/%Y" : L"%d/%m/%Y às %H:%M");
+}
+
 void ClassNFCe::Conferir(ClassDatabase& database, const Json& nota, const wxString& contingencia)
 {
     const DataSet natureza = database.Execute("SELECT finalidade, entrada_saida FROM natureza_operacao WHERE id = " +

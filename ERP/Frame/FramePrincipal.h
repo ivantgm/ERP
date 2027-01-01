@@ -5,6 +5,7 @@
 #include "FrameBasico.h"
 #include "PanelJson.h"
 #include <wx/wx.h>
+#include <wx/infobar.h>
 #include <functional>
 #include <memory>
 
@@ -20,6 +21,11 @@ private:
     // Passa a usar a sessao, inclusive nos terminais abertos, e libera no menu so o
     // que o usuario pode.
     void SetSessao(const Sessao& sessao);
+
+    // As NFC-e em contingencia que a Sefaz ainda nao autorizou: ao entrar e sempre que a janela volta para a frente.
+    wxInfoBar* m_aviso;
+    void AvisarContingencia(void);
+    void VerContingencia(void);
 
     // Pede um arquivo JSON e mostra a janela que "criar" montar com ele.
     using FuncaoCriar = std::function<wxFrame*(const wxString& arquivo, const PanelJson::Json& dados)>;

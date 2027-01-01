@@ -2,11 +2,14 @@
 #include "ClassComplemento.h"
 #include "ClassDocumentoNFe.h"
 #include "ClassInutilizacao.h"
+#include "ClassNFCe.h"
+#include "ClassNFe.h"
 #include "ClassRegistro.h"
 #include "ClassSefaz.h"
 #include "ClassUsuario.h"
 #include "FrameComplemento.h"
 #include "FrameComunicacao.h"
+#include "FrameContingencia.h"
 #include "FrameEmail.h"
 #include "FrameEspera.h"
 #include "FrameImpressao.h"
@@ -22,7 +25,7 @@ using Json = FrameCadastroNotaFiscal::Json;
 
 static const Json::json_pointer ITENS("/itens");
 
-enum { ID_Transmitir = wxID_HIGHEST + 1, ID_Conferir, ID_SemSefaz, ID_Corrigir, ID_Complementar, ID_Cancelar, ID_VerCarta, ID_VerCancelamento, ID_XML, ID_Comunicacao, ID_Numeros };
+enum { ID_Transmitir = wxID_HIGHEST + 1, ID_Conferir, ID_SemSefaz, ID_Corrigir, ID_Complementar, ID_Cancelar, ID_VerCarta, ID_VerCancelamento, ID_XML, ID_Comunicacao, ID_Numeros, ID_Contingencia };
 
 static const char* const ENVELOPE[] = {
     "16 16 3 1", "  c None", ". c #4A5568", "# c #FFFFFF",
@@ -53,14 +56,14 @@ FrameCadastroNotaFiscal::FrameCadastroNotaFiscal(wxWindow* parent, std::shared_p
     m_btnEmail->SetBitmap(wxBitmap(ENVELOPE)); // o wxWidgets nao tem um
     m_btnMais = AdicionarBotao("Mai&s", wxART_GO_DOWN, [this] { MostrarMais(); });
     m_aviso = new wxInfoBar(PainelCliente()->GetParent());
-    m_aviso->AddButton(ID_Transmitir, "Transmitir agora");
+    m_aviso->AddButton(ID_Contingencia, "Ver as notas");
     m_aviso->Bind(wxEVT_BUTTON, [this](wxCommandEvent& event) {
-        if (event.GetId() != ID_Transmitir) {
+        if (event.GetId() != ID_Contingencia) {
             event.Skip(); // o de fechar
             return;
         }
         try {
-            Transmitir();
+            VerContingencia();
         }
         catch (const ERPException& e) {
             wxMessageBox(e.Mensagem(), "Erro", wxOK | wxICON_ERROR, this);
@@ -508,11 +511,9 @@ void FrameCadastroNotaFiscal::AtualizarBotoes(void)
 
 void FrameCadastroNotaFiscal::MostrarPendentes(void)
 {
-    const size_t quantas = GetModo() == Modo::Consulta ? ClassEmissorNFe::Pendentes(*Database()).size() : 0;
-    if (quantas && ClassUsuario(*Database()).Pode("emitir_nota")) {
-        m_aviso->ShowMessage(quantas == 1 ? wxString(L"Há 1 NFC-e em contingência, que a Sefaz ainda não recebeu. O prazo é o primeiro dia útil depois da emissão.") :
-            wxString::Format(L"Há %zu NFC-e em contingência, que a Sefaz ainda não recebeu. O prazo é o primeiro dia útil depois da emissão.", quantas),
-            wxICON_WARNING);
+    const ClassEmissorNFe::Alerta alerta = GetModo() == Modo::Consulta ? ClassEmissorNFe::Avisar(*Database()) : ClassEmissorNFe::Alerta();
+    if (!alerta.texto.empty() && ClassUsuario(*Database()).Pode("emitir_nota")) {
+        m_aviso->ShowMessage(alerta.texto, alerta.vencida ? wxICON_ERROR : wxICON_WARNING);
     }
     else if (m_aviso->IsShown()) {
         m_aviso->Dismiss();
@@ -525,6 +526,30 @@ void FrameCadastroNotaFiscal::MostrarPendentes(void)
     }
     else if (m_avisoConferir->IsShown()) {
         m_avisoConferir->Dismiss();
+    }
+}
+
+wxString FrameCadastroNotaFiscal::PrazoAgora(void) const
+{
+    const wxString uf = ClassSefaz::LerUF(*Database(), TextoDoJson(Registro().at("empresa").at("id")));
+    wxString fuso;
+    return ClassNFCe::PrazoNaTela(ClassNFCe::Prazo(uf, ClassNFe::Agora(uf, fuso).FormatISOCombined(' ')));
+}
+
+void FrameCadastroNotaFiscal::VerContingencia(void)
+{
+    FrameContingencia dialogo(this, Database(), GetModo() == Modo::Consulta);
+    const int resposta = dialogo.ShowModal();
+    if (resposta == wxID_OPEN) {
+        Abrir(dialogo.Escolhida());
+    }
+    else if (GetModo() == Modo::Consulta) {
+        if (TemRegistro()) { // ela pode ter sido transmitida
+            Recarregar();
+        }
+        else {
+            MostrarPendentes();
+        }
     }
 }
 
@@ -560,6 +585,7 @@ void FrameCadastroNotaFiscal::MostrarMais(void)
     wxMenu menu;
     menu.Append(ID_SemSefaz, L"Emitir em con&tingência...")->Enable(emite && (situacao == "R" || situacao == "J" ||
         (situacao == "E" && forma != "6" && forma != "7")) && forma != "9");
+    menu.Append(ID_Contingencia, L"Ver as notas em cont&ingência...")->Enable(emite);
     menu.Append(ID_Transmitir, wxString::Format(L"T&ransmitir as notas em contingência (%zu)", pendentes))->Enable(emite && pendentes > 0);
     menu.Append(ID_Conferir, wxString::Format(L"C&onferir as notas sem resposta (%zu)", duvidas))->Enable(emite && duvidas > 0);
     menu.AppendSeparator();
@@ -574,6 +600,7 @@ void FrameCadastroNotaFiscal::MostrarMais(void)
     menu.Append(ID_Comunicacao, L"Com&unicação com a Sefaz");
     switch (GetPopupMenuSelectionFromUser(menu, ScreenToClient(m_btnMais->ClientToScreen(wxPoint(0, m_btnMais->GetSize().y))))) {
     case ID_SemSefaz: EmitirSemSefaz(); break;
+    case ID_Contingencia: VerContingencia(); break;
     case ID_Transmitir: Transmitir(); break;
     case ID_Conferir: Conferir(); break;
     case ID_Corrigir: EnviarEvento(Tipo::Correcao); break;
@@ -605,8 +632,8 @@ void FrameCadastroNotaFiscal::Emitir(void)
     const ClassEmissorNFe::Resultado resultado = ClassEmissorNFe(*Database(), Esperar(this, "Esperando a resposta da Sefaz...")).Emitir(chave);
     Recarregar();
     if (nfce && resultado.sem_sefaz && situacao != "T" && TextoDoJson(Registro().at("autorizacao").at("forma_emissao")) != "9") {
-        if (wxMessageBox(resultado.mensagem + L"\n\nEmitir em contingência? A nota é impressa e entregue ao cliente agora, e transmitida depois, até o primeiro "
-                L"dia útil seguinte.", "Emitir", wxYES_NO | wxICON_WARNING, this) == wxYES) {
+        if (wxMessageBox(resultado.mensagem + L"\n\nEmitir em contingência? A nota é impressa e entregue ao cliente agora, e transmitida depois. O prazo vai até " +
+                PrazoAgora() + ".", "Emitir", wxYES_NO | wxICON_WARNING, this) == wxYES) {
             SairSemSefaz(L"Sem resposta da Sefaz ao tentar emitir a nota");
         }
         return;
@@ -685,7 +712,7 @@ void FrameCadastroNotaFiscal::EmitirSemSefaz(void)
     }
     wxString motivo;
     FrameTexto(this, L"Emitir em contingência", L"Escreva o motivo, como a falta de internet na loja. Ele vai para a Sefaz.\n\nA nota é impressa e "
-        L"entregue ao cliente sem a autorização. Transmita até o primeiro dia útil depois da emissão, assim que a conexão voltar.",
+        L"entregue ao cliente sem a autorização. Transmita assim que a conexão voltar. O prazo vai até " + PrazoAgora() + ".",
         wxString(), L"&Emitir em contingência", 15, 255, [&](wxWindow*, const wxString& texto) {
             motivo = texto;
             return true;

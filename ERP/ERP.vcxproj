@@ -108,6 +108,7 @@
     <ClCompile Include="Class\ClassEmail.cpp" />
     <ClCompile Include="Class\ClassEventoNFe.cpp" />
     <ClCompile Include="Frame\FrameComunicacao.cpp" />
+    <ClCompile Include="Frame\FrameContingencia.cpp" />
     <ClCompile Include="Frame\FrameEspera.cpp" />
     <ClCompile Include="Frame\FrameEmail.cpp" />
     <ClCompile Include="Frame\FrameImpressao.cpp" />
@@ -270,6 +271,7 @@
     <ClInclude Include="Class\ClassEventoNFe.h" />
     <ClInclude Include="Class\IniciarCurl.h" />
     <ClInclude Include="Frame\FrameComunicacao.h" />
+    <ClInclude Include="Frame\FrameContingencia.h" />
     <ClInclude Include="Frame\FrameEspera.h" />
     <ClInclude Include="Frame\FrameEmail.h" />
     <ClInclude Include="Frame\FrameImpressao.h" />
