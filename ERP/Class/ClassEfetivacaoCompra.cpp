@@ -1,4 +1,5 @@
 ﻿#include "ClassEfetivacaoCompra.h"
+#include "ClassConferenciaCompra.h"
 #include "ClassEstoque.h"
 #include "ClassFinanceiro.h"
 #include "ClassPreco.h"
@@ -127,8 +128,15 @@ void ClassEfetivacaoCompra::PrepararPrecos(Previa& previa) const
             soma = somas.insert(somas.end(), Soma{ produto, Decimal(), Decimal() });
         }
         soma->valor += Numero(item, "/custo_unitario") * Numero(item, "/quantidade_estoque");
-        soma->quantidade += Numero(item, "/quantidade_estoque");
+        soma->quantidade += Numero(item, "/quantidade_estoque"); // o que faltou foi pago, e nao muda o custo
     }
+    const auto chegou = [&](const Soma& soma) {
+        const Json& itens = previa.entrada.at("itens");
+        return std::any_of(itens.begin(), itens.end(), [&](const Json& item) {
+            return Texto(item, "/produto/id") == soma.produto && Numero(item, "/quantidade_estoque").Sinal() > 0;
+        });
+    };
+    somas.erase(std::remove_if(somas.begin(), somas.end(), [&](const Soma& soma) { return !chegou(soma); }), somas.end());
     for (const Soma& soma : somas) {
         const DataSet dados = database.Execute("SELECT sku, nome, preco_custo, markup, preco_venda, ao_atualizar_custo FROM produto WHERE id = " +
             database.Escapar(soma.produto));
@@ -169,7 +177,11 @@ ClassEfetivacaoCompra::Previa ClassEfetivacaoCompra::Preparar(const wxString& id
     previa.compra = ClassCadastro("compra", database).Ler(id);
     previa.escolhas = escolhas;
     regras.Conferir(previa.compra);
-    const std::vector<wxString> pendencias = regras.Pendencias(previa.compra);
+    const ClassConferenciaCompra conferencia(database);
+    std::vector<wxString> da_conferencia;
+    const bool conferida = Texto(previa.compra, "/situacao") == "F";
+    previa.entrada = conferida ? conferencia.Entrada(previa.compra, da_conferencia) : previa.compra;
+    const std::vector<wxString> pendencias = regras.Pendencias(previa.compra, &previa.entrada);
     if (!pendencias.empty()) {
         wxString mensagem = L"Esta compra ainda não pode ser efetivada:";
         for (const wxString& pendencia : pendencias) {
@@ -178,9 +190,13 @@ ClassEfetivacaoCompra::Previa ClassEfetivacaoCompra::Preparar(const wxString& id
         throw ERPException(mensagem);
     }
     previa.avisos = regras.Avisos(previa.compra);
-    for (const Json& item : previa.compra.at("itens")) {
+    previa.avisos.insert(previa.avisos.end(), da_conferencia.begin(), da_conferencia.end());
+    if (!conferida && conferencia.QuantasLeituras(id) > 0) {
+        previa.avisos.push_back(L"A mercadoria desta compra foi contada, mas a contagem não vai ser usada: entra o que está na nota. Para usar, libere de novo para conferência.");
+    }
+    for (const Json& item : previa.entrada.at("itens")) {
         const ClassCompra::Controle controle = regras.ControleDoProduto(Texto(item, "/produto/id"));
-        if (!controle.estoque) {
+        if (!controle.estoque || Numero(item, "/quantidade_estoque").Sinal() <= 0) {
             continue;
         }
         previa.movimentos += controle.lote == "N" ? 1 : item.at("lotes").size();
@@ -202,10 +218,10 @@ void ClassEfetivacaoCompra::Efetivar(const Previa& previa)
     Transacao transacao(database);
     Prender(id);
     const Previa agora = Preparar(id, previa.escolhas);
-    if (!agora.conflitos.empty() || agora.compra != previa.compra || agora.movimentos != previa.movimentos || agora.precos != previa.precos) {
+    if (!agora.conflitos.empty() || agora.compra != previa.compra || agora.entrada != previa.entrada || agora.movimentos != previa.movimentos || agora.precos != previa.precos) {
         throw ERPException(L"A compra, um lote ou o preço de um produto mudou enquanto esta tela estava aberta. Clique em Efetivar de novo para conferir.");
     }
-    GravarEstoque(agora.compra, agora.escolhas);
+    GravarEstoque(agora);
     GravarContas(agora.compra);
     GravarPrecos(agora, id);
     database.Execute("UPDATE compra SET situacao = 'E', u_efetivacao = " + SqlUsuario() + ", ts_efetivacao = " + database.SqlAgora() + " WHERE id = " +
@@ -243,16 +259,19 @@ static std::vector<Decimal> ICMSST(const Json& item)
         unidade(cobrado ? "/impostos/v_icms" : "/impostos/icms_substituto"), unidade("/impostos/v_bc_fcp_st"), unidade("/impostos/v_fcp_st") };
 }
 
-void ClassEfetivacaoCompra::GravarEstoque(const Json& compra, const Escolhas& escolhas)
+void ClassEfetivacaoCompra::GravarEstoque(const Previa& agora)
 {
+    const Json& compra = agora.compra;
     const ClassCompra regras(database);
     const DataSet estado = database.Execute("SELECT m.uf FROM pessoa_endereco e JOIN municipio m ON m.id = e.id_municipio WHERE e.u_delete IS NULL AND e.id_pessoa = " +
         database.Escapar(Texto(compra, "/empresa/id")) + " ORDER BY e.padrao DESC, e.id LIMIT 1");
     const wxString uf = estado.linhas.empty() ? wxString() : estado.linhas[0][0];
-    for (const Json& item : compra.at("itens")) {
+    for (size_t i = 0; i < compra.at("itens").size(); i++) {
+        const Json& item = compra.at("itens")[i];
+        const Json& entra = agora.entrada.at("itens")[i];
         const wxString produto = Texto(item, "/produto/id"), local = Texto(item, "/local/id");
         const ClassCompra::Controle controle = regras.ControleDoProduto(produto);
-        if (!controle.estoque) {
+        if (!controle.estoque || Numero(entra, "/quantidade_estoque").Sinal() <= 0) {
             continue;
         }
         const std::vector<Decimal> st = ICMSST(item);
@@ -270,12 +289,12 @@ void ClassEfetivacaoCompra::GravarEstoque(const Json& compra, const Escolhas& es
                 custo + ", " + impostos + ", " + database.Escapar(Texto(item, "/id")) + ", " + SqlUsuario() + ", " + database.SqlAgora() + ")");
         };
         if (controle.lote == "N") {
-            lancar(wxString(), Numero(item, "/quantidade_estoque"));
+            lancar(wxString(), Numero(entra, "/quantidade_estoque"));
             continue;
         }
-        for (const Json& lote : item.at("lotes")) {
+        for (const Json& lote : entra.at("lotes")) {
             Previa previa; // os avisos ja foram mostrados
-            previa.escolhas = escolhas;
+            previa.escolhas = agora.escolhas;
             lancar(GravarLote(produto, lote, Resolver(produto, lote, wxString(), previa)), Numero(lote, "/quantidade"));
         }
     }
@@ -369,7 +388,7 @@ std::vector<wxString> ClassEfetivacaoCompra::Estornar(const wxString& id)
 {
     Transacao transacao(database);
     Prender(id);
-    const DataSet dados = database.Execute("SELECT situacao FROM compra WHERE u_delete IS NULL AND id = " + database.Escapar(id));
+    const DataSet dados = database.Execute("SELECT situacao, ts_conferencia FROM compra WHERE u_delete IS NULL AND id = " + database.Escapar(id));
     if (dados.linhas.empty() || dados.linhas[0][0] != "E") {
         throw ERPException(L"Esta compra não está efetivada.");
     }
@@ -378,7 +397,7 @@ std::vector<wxString> ClassEfetivacaoCompra::Estornar(const wxString& id)
     database.Execute("UPDATE movimento_financeiro SET u_delete = " + SqlUsuario() + ", ts_delete = " + database.SqlAgora() + " WHERE u_delete IS NULL AND id_compra = " +
         database.Escapar(id));
     const std::vector<wxString> avisos = VoltarPrecos(id);
-    database.Execute("UPDATE compra SET situacao = 'D', u_efetivacao = NULL, ts_efetivacao = NULL WHERE id = " + database.Escapar(id));
+    database.Execute(wxString("UPDATE compra SET situacao = ") + (dados.linhas[0][1].empty() ? "'D'" : "'F'") + ", u_efetivacao = NULL, ts_efetivacao = NULL WHERE id = " + database.Escapar(id));
     transacao.Confirmar();
     return avisos;
 }

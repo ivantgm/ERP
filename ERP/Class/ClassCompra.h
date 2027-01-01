@@ -41,11 +41,13 @@ public:
     void Conferir(const Json& compra) const;
     // "restaurando" nao se importa com outra que esteja excluida.
     void ConferirRepetida(const Json& compra, bool restaurando = false) const;
-    std::vector<wxString> Pendencias(const Json& compra) const; // o que falta para efetivar
+    // O que falta para efetivar. Com a entrada da conferencia (ver ClassConferenciaCompra), os lotes sao os dela.
+    std::vector<wxString> Pendencias(const Json& compra, const Json* entrada = nullptr) const;
     std::vector<wxString> Avisos(const Json& compra) const; // o que e estranho, mas nao impede
-    // Lanca ERPException se ela, como esta no banco, nao estiver em digitacao. "acao" completa a mensagem, como "alterada".
+    // Lanca ERPException se ela, como esta no banco, nao estiver em digitacao. "acao" completa a mensagem, como "alterada". Para
+    // ser "efetivada", ela tambem pode estar conferida.
     void ConferirSituacao(const wxString& id, const wxString& acao) const;
-    // Depois de gravar ou excluir, na mesma transacao: lanca ERPException se outra pessoa a efetivou enquanto isso.
+    // Depois de gravar ou excluir, na mesma transacao: lanca ERPException se outra pessoa a efetivou, ou a liberou para conferencia, enquanto isso.
     void ConferirAberta(const wxString& id) const;
 
     struct Chave // o que ha dentro da chave de acesso

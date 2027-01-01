@@ -11,7 +11,7 @@ ERP de código aberto para computador, feito em C++17 com [wxWidgets](https://ww
 - **Pessoas:** clientes, fornecedores, transportadoras, vendedores e empresas, com endereços, telefones, e-mails e conta corrente.
 - **Produtos:** categorias, marcas, famílias com variações (cor, tamanho), fotos, kits, composições e embalagens. Um gerador de grade cria todas as variações de uma vez.
 - **Estoque:** entradas, saídas, transferências e ajustes, por local, lote e validade.
-- **Compras:** entrada de compra pelo XML da nota do fornecedor ou digitada à mão, com os itens, os lotes, o custo de cada produto e as parcelas. Ao efetivar, ela alimenta o estoque, as contas a pagar e o preço dos produtos, e pode ser estornada.
+- **Compras:** entrada de compra pelo XML da nota do fornecedor ou digitada à mão, com os itens, os lotes, o custo de cada produto e as parcelas. A mercadoria pode ser conferida antes, com leitor de código de barras, sem ver a quantidade da nota, e o ERP mostra o que faltou, o que sobrou e o lote diferente. Ao efetivar, ela alimenta o estoque, as contas a pagar e o preço dos produtos, e pode ser estornada.
 - **Fiscal:** famílias tributárias e alíquotas de ICMS, IBS e CBS, com as tabelas de NCM, CEST, CFOP, CNAE, IPI e PIS/Cofins já preenchidas.
 - **Notas fiscais:** NF-e e NFC-e, com cálculo dos impostos, inclusive IBS, CBS e Imposto Seletivo, emissão na Sefaz, cancelamento e inutilização de números. A NF-e tem carta de correção e contingência pela SVC, e a NFC-e, contingência offline. O DANFE sai em A4 ou em bobina de 80 ou 58 mm, na impressora ou em PDF, e pode ir por e-mail com o XML.
 - **Notas recebidas:** busca na Sefaz as notas que outros emitiram para a sua empresa, registra a manifestação do destinatário e guarda o XML.

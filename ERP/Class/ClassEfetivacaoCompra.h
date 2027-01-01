@@ -6,7 +6,7 @@
 #include <vector>
 
 // Efetivar uma entrada de compra (ver ClassCompra) alimenta o estoque, o contas a pagar e os precos dos produtos, tudo
-// em uma transacao. Estornar desfaz, e a compra volta a ficar em digitacao.
+// em uma transacao. Estornar desfaz, e a compra volta a ficar em digitacao ou, se teve conferencia, conferida.
 //
 // O que foi gravado aponta para a compra: produto_estoque.id_compra_item, movimento_financeiro.id_compra e
 // produto_preco_historico.id_compra. Nas telas deles, nada disso pode ser excluido.
@@ -35,6 +35,7 @@ public:
     struct Previa // o que vai acontecer, para a pessoa conferir
     {
         Json compra;
+        Json entrada; // a mesma, com a quantidade no estoque e os lotes que entram: os da nota ou os da conferencia
         Escolhas escolhas;
         std::vector<Conflito> conflitos; // os que ainda nao tem escolha
         std::vector<Preco> precos;
@@ -73,7 +74,7 @@ private:
     Lote Resolver(const wxString& produto, const Json& lote, const wxString& nome, Previa& previa) const;
     wxString GravarLote(const wxString& produto, const Json& lote, const Lote& resolvido);
     void PrepararPrecos(Previa& previa) const;
-    void GravarEstoque(const Json& compra, const Escolhas& escolhas);
+    void GravarEstoque(const Previa& agora);
     void GravarContas(const Json& compra);
     void GravarPrecos(const Previa& previa, const wxString& id);
 

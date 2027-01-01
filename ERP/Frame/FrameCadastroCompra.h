@@ -10,7 +10,8 @@
 class FrameParcelas;
 
 // Entradas de compra (ver ClassCompra), digitadas a mao ou importadas do XML da nota (ver ClassImportadorCompra). Ela
-// pode ser gravada incompleta, e so entra no estoque e no contas a pagar quando for efetivada (ver ClassEfetivacaoCompra).
+// pode ser gravada incompleta, e so entra no estoque e no contas a pagar quando for efetivada (ver ClassEfetivacaoCompra). Antes, a
+// mercadoria pode ser conferida (ver ClassConferenciaCompra).
 //
 // Na importada, o que veio da nota fica so para consulta.
 //
@@ -42,9 +43,12 @@ private:
     std::unique_ptr<ClassImportadorCompra> nota; // da compra na tela, ao incluir ou alterar. Nulo se ela foi digitada
     Json importada; // com o que o proximo Novo comeca
     std::set<wxString> perguntados; // produtos em que a pessoa ja decidiu sobre o controle de lote
+    wxButton* m_btnConferencia;
     wxButton* m_btnEfetivar;
     wxButton* m_btnEstornar;
 
+    void Conferencia(void);
+    void Liberar(const wxString& id);
     void Efetivar(void);
     void Estornar(void);
 

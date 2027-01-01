@@ -394,6 +394,18 @@
     <ClCompile Include="Class\ClassEfetivacaoCompra.cpp">
       <Filter>Class</Filter>
     </ClCompile>
+    <ClCompile Include="Class\ClassConferenciaCompra.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameConferirCompra.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameDiferencasCompra.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FramePesquisaConferencia.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
     <ClCompile Include="Class\ClassImportadorCompra.cpp">
       <Filter>Class</Filter>
     </ClCompile>
@@ -1034,6 +1046,18 @@
     </ClInclude>
     <ClInclude Include="Class\ClassEfetivacaoCompra.h">
       <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassConferenciaCompra.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameConferirCompra.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameDiferencasCompra.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePesquisaConferencia.h">
+      <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Class\ClassImportadorCompra.h">
       <Filter>Class</Filter>

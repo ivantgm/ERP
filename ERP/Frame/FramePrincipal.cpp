@@ -55,6 +55,7 @@
 #include "FrameInutilizacao.h"
 #include "FrameManifesto.h"
 #include "FrameCadastroProdutoLote.h"
+#include "FramePesquisaConferencia.h"
 #include "FramePesquisaSaldoEstoque.h"
 #include "FrameCadastroUnidade.h"
 #include "FrameCadastroUsuario.h"
@@ -213,6 +214,7 @@ FramePrincipal::FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao
     Bind(wxEVT_MENU, &FramePrincipal::OnFamiliasProdutos, this, ID_FamiliasProdutos);
     Bind(wxEVT_MENU, &FramePrincipal::OnLocaisEstoque, this, ID_LocaisEstoque);
     Bind(wxEVT_MENU, &FramePrincipal::OnEntradaCompra, this, ID_EntradaCompra);
+    Bind(wxEVT_MENU, &FramePrincipal::OnConferenciaCompra, this, ID_ConferenciaCompra);
     Bind(wxEVT_MENU, &FramePrincipal::OnLotes, this, ID_Lotes);
     Bind(wxEVT_MENU, &FramePrincipal::OnMovimentosEstoque, this, ID_MovimentosEstoque);
     Bind(wxEVT_MENU, &FramePrincipal::OnContasPagar, this, ID_ContasPagar);
@@ -528,6 +530,16 @@ void FramePrincipal::OnLocaisEstoque(wxCommandEvent& event)
 void FramePrincipal::OnEntradaCompra(wxCommandEvent& event)
 {
     AbrirCadastro<FrameCadastroCompra>([this] { return new FrameCadastroCompra(this, sessao.database); });
+}
+
+void FramePrincipal::OnConferenciaCompra(wxCommandEvent& event)
+{
+    try {
+        FramePesquisaConferencia(this, sessao.database).ShowModalTodos();
+    }
+    catch (const ERPException& e) {
+        wxMessageBox(e.Mensagem(), L"Atenção", wxOK | wxICON_INFORMATION, this);
+    }
 }
 
 void FramePrincipal::OnLotes(wxCommandEvent& event)

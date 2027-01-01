@@ -264,16 +264,23 @@ void ClassCompra::ConferirSituacao(const wxString& id, const wxString& acao) con
     if (situacao == "E" && acao == "efetivada") {
         throw ERPException(L"Esta compra já foi efetivada.");
     }
+    if (situacao == "F" && acao == "efetivada") {
+        return;
+    }
+    if (situacao == "C" || situacao == "F") {
+        throw ERPException(wxString::Format(acao == "efetivada" ? L"Esta compra está %s, e não pode ser %s. Conclua a contagem, ou volte a compra para digitação no botão Conferência." :
+            L"Esta compra está %s, e não pode ser %s. Volte antes para digitação, no botão Conferência.",
+            situacao == "C" ? wxString(L"em conferência") : wxString("conferida"), acao));
+    }
     if (situacao != "D") {
-        throw ERPException(wxString::Format(L"Esta compra está %s, e não pode ser %s.", situacao == "C" ? wxString(L"em conferência") :
-            situacao == "F" ? wxString("conferida") : wxString("efetivada"), acao));
+        throw ERPException(wxString::Format(L"Esta compra está efetivada, e não pode ser %s.", acao));
     }
 }
 
 void ClassCompra::ConferirAberta(const wxString& id) const
 {
-    if (!database.Execute("SELECT 1 FROM compra WHERE ts_efetivacao IS NOT NULL AND id = " + database.Escapar(id)).linhas.empty()) {
-        throw ERPException(L"Esta compra foi efetivada enquanto a tela estava aberta. Cancele e abra de novo.");
+    if (!database.Execute("SELECT 1 FROM compra WHERE (ts_efetivacao IS NOT NULL OR ts_liberacao IS NOT NULL) AND id = " + database.Escapar(id)).linhas.empty()) {
+        throw ERPException(L"Esta compra foi efetivada, ou liberada para conferência, enquanto a tela estava aberta. Cancele e abra de novo.");
     }
 }
 
@@ -493,7 +500,7 @@ void ClassCompra::PendenciasDosLotes(const Json& compra, std::vector<wxString>& 
         const Json& item = itens[i];
         const Json& lotes = item.at("lotes");
         const wxString produto = Texto(item, "/produto/id"), controle = ControleDoProduto(produto).lote;
-        if (produto.empty() || controle == "N") {
+        if (produto.empty() || controle == "N" || Numero(item, "/quantidade_estoque").Sinal() <= 0) {
             continue;
         }
         Decimal soma;
@@ -518,7 +525,7 @@ void ClassCompra::PendenciasDosLotes(const Json& compra, std::vector<wxString>& 
     }
 }
 
-std::vector<wxString> ClassCompra::Pendencias(const Json& compra) const
+std::vector<wxString> ClassCompra::Pendencias(const Json& compra, const Json* entrada) const
 {
     std::vector<wxString> pendencias;
     const Json& itens = compra.at("itens");
@@ -544,7 +551,7 @@ std::vector<wxString> ClassCompra::Pendencias(const Json& compra) const
     if (sem_local > 0) {
         pendencias.push_back(L"Falta o local de estoque.");
     }
-    PendenciasDosLotes(compra, pendencias);
+    PendenciasDosLotes(entrada ? *entrada : compra, pendencias);
 
     Decimal parcelas;
     for (const Json& parcela : financeiro.at("parcelas")) {

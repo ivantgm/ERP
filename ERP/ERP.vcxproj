@@ -197,6 +197,10 @@
     <ClCompile Include="Class\ClassFinanceiro.cpp" />
     <ClCompile Include="Class\ClassParcelas.cpp" />
     <ClCompile Include="Class\ClassEfetivacaoCompra.cpp" />
+    <ClCompile Include="Class\ClassConferenciaCompra.cpp" />
+    <ClCompile Include="Frame\FrameConferirCompra.cpp" />
+    <ClCompile Include="Frame\FrameDiferencasCompra.cpp" />
+    <ClCompile Include="Frame\FramePesquisaConferencia.cpp" />
     <ClCompile Include="Class\ClassImportadorCompra.cpp" />
     <ClCompile Include="Frame\FrameCadastroCondicaoPagamento.cpp" />
     <ClCompile Include="Frame\FrameTestarParcelas.cpp" />
@@ -412,6 +416,10 @@
     <ClInclude Include="Class\ClassFinanceiro.h" />
     <ClInclude Include="Class\ClassParcelas.h" />
     <ClInclude Include="Class\ClassEfetivacaoCompra.h" />
+    <ClInclude Include="Class\ClassConferenciaCompra.h" />
+    <ClInclude Include="Frame\FrameConferirCompra.h" />
+    <ClInclude Include="Frame\FrameDiferencasCompra.h" />
+    <ClInclude Include="Frame\FramePesquisaConferencia.h" />
     <ClInclude Include="Class\ClassImportadorCompra.h" />
     <ClInclude Include="Frame\FrameCadastroCondicaoPagamento.h" />
     <ClInclude Include="Frame\FramePesquisaCondicaoPagamento.h" />

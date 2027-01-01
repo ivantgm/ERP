@@ -3293,6 +3293,43 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
         { 15, L"Sobra de centavos da condição de pagamento",
             "ALTER TABLE condicao_pagamento ADD COLUMN sobra CHAR(1) NOT NULL DEFAULT 'U'", // ver ClassParcelas
             { "ALTER TABLE condicao_pagamento ADD COLUMN sobra CHAR(1) NOT NULL DEFAULT 'U'" } },
+        { 16, L"Conferência de compras",
+            "ALTER TABLE compra ADD COLUMN u_liberacao INT;" // para conferencia
+            "ALTER TABLE compra ADD COLUMN ts_liberacao DATETIME;"
+            "CREATE TABLE compra_diferenca("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_compra INT NOT NULL,"
+            "    id_produto INT NOT NULL,"
+            "    descricao TEXT NOT NULL," // o que a pessoa viu ao resolver
+            "    quantidade_nota DOUBLE NOT NULL,"
+            "    quantidade_contada DOUBLE NOT NULL,"
+            "    solucao CHAR(1)," // C contagem, N nota, R contar de novo
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX compra_diferenca_id_compra ON compra_diferenca(id_compra)",
+            {
+                "ALTER TABLE compra ADD COLUMN u_liberacao INT NULL, ADD COLUMN ts_liberacao DATETIME NULL",
+                "CREATE TABLE IF NOT EXISTS compra_diferenca("
+                "    id INT AUTO_INCREMENT PRIMARY KEY,"
+                "    id_compra INT NOT NULL,"
+                "    id_produto INT NOT NULL,"
+                "    descricao TEXT NOT NULL,"
+                "    quantidade_nota DOUBLE NOT NULL,"
+                "    quantidade_contada DOUBLE NOT NULL,"
+                "    solucao CHAR(1) NULL,"
+                "    u_insert INT NULL,"
+                "    ts_insert DATETIME NULL,"
+                "    u_edit INT NULL,"
+                "    ts_edit DATETIME NULL,"
+                "    u_delete INT NULL,"
+                "    ts_delete DATETIME NULL,"
+                "    INDEX compra_diferenca_id_compra(id_compra)"
+                ") DEFAULT CHARSET = utf8mb4" } },
     };
     return lista;
 }

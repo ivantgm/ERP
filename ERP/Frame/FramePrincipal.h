@@ -64,6 +64,7 @@ private:
     void OnFamiliasProdutos(wxCommandEvent& event);
     void OnLocaisEstoque(wxCommandEvent& event);
     void OnEntradaCompra(wxCommandEvent& event);
+    void OnConferenciaCompra(wxCommandEvent& event);
     void OnLotes(wxCommandEvent& event);
     void OnMovimentosEstoque(wxCommandEvent& event);
     void OnContasPagar(wxCommandEvent& event);

@@ -1,4 +1,5 @@
 ﻿#include "FrameCadastroCompra.h"
+#include "ClassConferenciaCompra.h"
 #include "ClassEfetivacaoCompra.h"
 #include "ClassNotaFiscal.h"
 #include "ClassManifesto.h"
@@ -7,6 +8,7 @@
 #include "DateTextCtrl.h"
 #include "FrameCadastroFornecedor.h"
 #include "FrameCadastroProduto.h"
+#include "FrameDiferencasCompra.h"
 #include "FrameEfetivarCompra.h"
 #include "FrameParcelas.h"
 #include "FramePesquisaCompra.h"
@@ -21,6 +23,7 @@ using Caminho = Json::json_pointer;
 
 static const Caminho ITENS("/itens");
 static const Caminho PARCELAS("/financeiro/parcelas");
+static const wxString LIBERAR = L"Li&berar para conferência...";
 static const int CASAS_UNITARIO = 10; // como na nota
 static const size_t MAXIMO_XML = 10 * 1024 * 1024;
 
@@ -28,11 +31,12 @@ FrameCadastroCompra::FrameCadastroCompra(wxWindow* parent, std::shared_ptr<Class
     : FrameCadastro(parent, "compra", database), compra(*database)
 {
     AdicionarBotao("&Importar nota...", wxART_GO_DOWN, [this] { EscolherNota(); }, true);
+    m_btnConferencia = AdicionarBotao(LIBERAR, wxART_LIST_VIEW, [this] { Conferencia(); });
     m_btnEfetivar = AdicionarBotao("Efeti&var...", wxART_TICK_MARK, [this] { Efetivar(); });
     m_btnEstornar = AdicionarBotao("E&stornar...", wxART_UNDO, [this] { Estornar(); });
     m_btnEfetivar->Show(ClassUsuario(*database).Pode("efetivar_compra"));
     m_btnEstornar->Show(ClassUsuario(*database).Pode("estornar_compra"));
-    SetSize(FromDIP(wxSize(1000, 760)));
+    SetSize(FromDIP(wxSize(1100, 760)));
     CentreOnParent();
 }
 
@@ -115,9 +119,12 @@ void FrameCadastroCompra::AoMudarModo(void)
     }
     formulario->AdicionarBotao(PARCELAS, "&Gerar parcelas", wxART_EXECUTABLE_FILE, [this] { GerarParcelas(); });
     if (GetModo() == Modo::Consulta && TemRegistro()) {
-        const bool efetivada = Texto(Registro(), "/situacao") == "E";
-        m_btnEfetivar->Enable(!efetivada);
-        m_btnEstornar->Enable(efetivada);
+        const wxString situacao = Texto(Registro(), "/situacao");
+        m_btnEfetivar->Enable(situacao == "D" || situacao == "F");
+        m_btnEstornar->Enable(situacao == "E");
+        m_btnConferencia->SetLabel(situacao == "D" ? LIBERAR : wxString(L"C&onferência..."));
+        m_btnConferencia->Enable(situacao != "E" || !ClassConferenciaCompra(*Database()).Quem(Cadastro().Chave(Registro())).empty());
+        m_btnConferencia->GetParent()->Layout();
     }
 }
 
@@ -709,11 +716,71 @@ void FrameCadastroCompra::AntesDeRestaurar(const Json& registro)
     compra.ConferirRepetida(registro, true);
 }
 
+// ---- Conferencia
+
+void FrameCadastroCompra::Conferencia(void)
+{
+    const wxString id = Cadastro().Chave(Registro());
+    const DataSet dados = Database()->Execute("SELECT situacao FROM compra WHERE id = " + Database()->Escapar(id)); // pode ter mudado em outra tela
+    const wxString situacao = dados.linhas.empty() ? wxString() : dados.linhas[0][0];
+    ClassConferenciaCompra conferencia(*Database());
+    if (situacao == "D") {
+        Liberar(id);
+    }
+    else if (situacao == "C") {
+        const size_t leituras = conferencia.QuantasLeituras(id);
+        if (wxMessageBox(conferencia.Quem(id) + "\n" + (leituras == 0 ? wxString(L"Nada foi contado ainda.") : leituras == 1 ? wxString("Tem 1 leitura gravada.") :
+                wxString::Format("Tem %zu leituras gravadas.", leituras)) + L"\n\nA contagem é feita em Operações > Compras > Conferência de compras.\n\n"
+                L"Deseja tirar a compra da conferência e voltar para digitação? A contagem fica guardada.", L"Conferência",
+                wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) == wxYES) {
+            conferencia.Voltar(id);
+        }
+    }
+    else {
+        FrameDiferencasCompra(this, Database(), id, true).ShowModal();
+    }
+    Recarregar();
+}
+
+void FrameCadastroCompra::Liberar(const wxString& id)
+{
+    ClassConferenciaCompra conferencia(*Database());
+    const size_t leituras = conferencia.QuantasLeituras(id);
+    bool aproveitar = false;
+    if (leituras > 0) {
+        wxMessageDialog pergunta(this, wxString::Format(leituras == 1 ? L"Esta compra já tem %zu leitura, de uma conferência anterior.\n\nDeseja aproveitar?" :
+            L"Esta compra já tem %zu leituras, de uma conferência anterior.\n\nDeseja aproveitar?", leituras), L"Liberar para conferência", wxYES_NO | wxCANCEL | wxICON_QUESTION);
+        pergunta.SetYesNoCancelLabels("&Aproveitar", L"C&ontar do zero", "&Cancelar");
+        const int resposta = pergunta.ShowModal();
+        if (resposta == wxID_CANCEL) {
+            return;
+        }
+        aproveitar = resposta == wxID_YES;
+    }
+    else if (wxMessageBox(L"A compra vai aparecer em Operações > Compras > Conferência de compras, para alguém contar o que chegou. Até lá, ela não pode ser alterada nem efetivada.\n\n"
+            L"Deseja liberar?", L"Liberar para conferência", wxYES_NO | wxICON_QUESTION, this) != wxYES) {
+        return;
+    }
+    conferencia.Liberar(id, aproveitar);
+}
+
 // ---- Efetivar e estornar
 
 void FrameCadastroCompra::Efetivar(void)
 {
     const wxString id = Cadastro().Chave(Registro());
+    if (Texto(Registro(), "/situacao") == "F") {
+        FrameDiferencasCompra conferencia(this, Database(), id, true);
+        if (!conferencia.Resolvidas()) {
+            if (conferencia.ShowModal() == wxID_OK) {
+                Recarregar();
+                return;
+            }
+            if (!conferencia.Resolvidas()) {
+                return;
+            }
+        }
+    }
     ClassEfetivacaoCompra efetivacao(*Database());
     ClassEfetivacaoCompra::Previa previa = efetivacao.Preparar(id);
     if (!previa.conflitos.empty()) {
@@ -745,7 +812,7 @@ void FrameCadastroCompra::Estornar(void)
     ClassEfetivacaoCompra efetivacao(*Database());
     const wxString quem = efetivacao.Quem(id);
     if (wxMessageBox((quem.empty() ? wxString() : quem + "\n\n") + L"Deseja estornar esta compra?\n\nA mercadoria sai do estoque, as contas a pagar são excluídas e os preços dos "
-        L"produtos voltam aos de antes. A compra volta a ficar em digitação.", "Estornar", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
+        L"produtos voltam aos de antes. A compra volta a ficar " + (ClassConferenciaCompra(*Database()).Quem(id).empty() ? wxString(L"em digitação.") : wxString("conferida.")), "Estornar", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
         return;
     }
     const std::vector<wxString> restantes = efetivacao.Estornar(id);

@@ -1,5 +1,6 @@
 ﻿#include "ClassPovoar.h"
 #include "ClassCompra.h"
+#include "ClassConferenciaCompra.h"
 #include "ClassEfetivacaoCompra.h"
 #include "ClassPreco.h"
 #include "ClassEstoque.h"
@@ -878,7 +879,27 @@ void ClassPovoar::Compras(void)
         }
         compra.Conferir(registro);
         const Json gravada = cadastro.Incluir(registro, [&](const Json& gravado) { compra.GravarLigacoes(gravado); });
-        if (i % 2 == 0) {
+        if (i == 1 || i == QUANTIDADE - 1) { // uma conferida, com o que faltou, e uma no meio da contagem
+            ClassConferenciaCompra conferencia(database);
+            const wxString id = cadastro.Chave(gravada);
+            conferencia.Liberar(id, false);
+            const auto contar = [&](const Json& item, const wxString& numero, const wxString& validade, int a_menos) {
+                ClassConferenciaCompra::Leitura leitura;
+                leitura.produto = TextoDoJson(item.at("produto").at("id"));
+                leitura.codigo = leitura.produto;
+                leitura.lote = numero;
+                leitura.validade = validade;
+                leitura.quantidade = Decimal::DoJson(item.at("quantidade_estoque")) - Decimal(a_menos);
+                conferencia.Registrar(id, leitura);
+                Somar("compra_conferencia");
+            };
+            contar(gravada.at("itens")[0], wxString(), wxString(), 2);
+            if (i == 1) {
+                contar(gravada.at("itens")[1], TextoDoJson(lote.at("lote")), TextoDoJson(lote.at("validade")), 0);
+                Somar("compra_diferenca", conferencia.Concluir(id).size());
+            }
+        }
+        else if (i % 2 == 0) {
             ClassEfetivacaoCompra efetivacao(database);
             const ClassEfetivacaoCompra::Previa previa = efetivacao.Preparar(cadastro.Chave(gravada));
             efetivacao.Efetivar(previa);
