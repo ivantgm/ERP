@@ -124,7 +124,7 @@ wxString ClassRemanejamento::Remanejar(const Pedido& pedido)
         throw ERPException(L"Uma destas contas mudou enquanto esta tela estava aberta. Feche e abra de novo.");
     }
     Decimal soma;
-    for (const ClassFinanceiro::Parcela& parcela : pedido.parcelas) {
+    for (const ClassParcelas::Parcela& parcela : pedido.parcelas) {
         if (parcela.valor.Sinal() <= 0) {
             throw ERPException(L"O valor de cada conta nova precisa ser maior que zero.");
         }
@@ -171,9 +171,9 @@ wxString ClassRemanejamento::Remanejar(const Pedido& pedido)
                 ", " + SqlUsuario() + ", " + database.SqlAgora() + ")");
         }
     }
-    std::vector<ClassFinanceiro::Parcela> parcelas = pedido.parcelas;
+    std::vector<ClassParcelas::Parcela> parcelas = pedido.parcelas;
     if (antigas.pagar) {
-        for (ClassFinanceiro::Parcela& parcela : parcelas) {
+        for (ClassParcelas::Parcela& parcela : parcelas) {
             parcela.valor = -parcela.valor;
         }
     }

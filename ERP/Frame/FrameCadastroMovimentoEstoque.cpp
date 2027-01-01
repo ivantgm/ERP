@@ -131,13 +131,16 @@ void FrameCadastroMovimentoEstoque::AntesDeGravar(Json& registro)
 void FrameCadastroMovimentoEstoque::ConferirProduto(const Json& registro) const
 {
     const wxString produto = Texto(registro, "/produto/id"), lote = Texto(registro, "/lote/id");
-    const DataSet dados = Database()->Execute("SELECT tipo, controle_lote FROM produto WHERE id = " + Database()->Escapar(produto));
+    const DataSet dados = Database()->Execute("SELECT tipo, controle_lote, nao_controla_estoque FROM produto WHERE id = " + Database()->Escapar(produto));
     if (dados.linhas.empty()) {
         return; // quem avisa e o campo requerido
     }
     if (dados.linhas[0][0] == "K" || dados.linhas[0][0] == "C") {
         throw CampoException(L"O kit e o composto não têm estoque próprio: o saldo deles vem dos produtos que fazem parte. Lance o movimento nesses produtos.",
             "/produto");
+    }
+    if (dados.linhas[0][2] == "1") {
+        throw CampoException(L"Este produto está marcado como Não controla estoque, e não tem movimento. Desmarque no cadastro dele para controlar.", "/produto");
     }
     const bool com_lote = dados.linhas[0][1] != "N";
     if (com_lote && lote.empty()) {

@@ -1,0 +1,16 @@
+{
+    "id": 1,
+    "nome": "30/60/90 dias",
+    "ativo": true,
+    "tipo": "A",
+    "contagem": "C",
+    "sobra": "U",
+    "parcelas": [
+        {
+            "id": 1,
+            "posicao": 1,
+            "dias": 30,
+            "percentual": 33.33
+        }
+    ]
+}

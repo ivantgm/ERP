@@ -104,8 +104,8 @@ void FrameCadastroTitulo::Parcelar(Json& registro)
 {
     long quantidade = 1;
     const wxString digitado = Texto(registro, "/parcelas");
-    if (!digitado.empty() && (!digitado.ToLong(&quantidade) || quantidade < 1 || quantidade > ClassFinanceiro::MAXIMO_PARCELAS)) {
-        throw CampoException(wxString::Format(L"O número de parcelas precisa ser de 1 a %d.", +ClassFinanceiro::MAXIMO_PARCELAS), "/parcelas");
+    if (!digitado.empty() && (!digitado.ToLong(&quantidade) || quantidade < 1 || quantidade > ClassParcelas::MAXIMO)) {
+        throw CampoException(wxString::Format(L"O número de parcelas precisa ser de 1 a %d.", +ClassParcelas::MAXIMO), "/parcelas");
     }
     registro["parcelas"] = quantidade;
     registro["parcela"] = 1;
@@ -131,7 +131,7 @@ void FrameCadastroTitulo::AoGravar(const Json& registro)
         return;
     }
     if (Pagar()) {
-        for (ClassFinanceiro::Parcela& parcela : parcelas) {
+        for (ClassParcelas::Parcela& parcela : parcelas) {
             parcela.valor = -parcela.valor;
         }
     }

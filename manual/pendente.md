@@ -14,6 +14,11 @@ O manual já inclui tudo até 31/12/2026: os cadastros, o estoque, as notas fisc
 - **Devolução digitada à mão** (31/12/2026): já vem cadastrada também a natureza Devolução de compra de mercadoria. Ao gravar, o ERP exige a chave da nota de origem, em todos os itens ou uma só na aba Referências, e não aceita forma de pagamento, a não ser Sem pagamento.
 - **Prazo da NFC-e em contingência** (31/12/2026): o ERP mostra até quando cada NFC-e emitida sem a Sefaz precisa ser transmitida: 24 horas em PE e no PR, e o primeiro dia útil seguinte nos outros estados. O aviso aparece também na janela principal, ao entrar. Ver as notas (ou Mais > Ver as notas em contingência) abre a lista, com as vencidas em vermelho, de onde se transmite ou se abre a nota.
 - **Empresas** (31/12/2026): saiu o campo Forma de emissão, e o Testar Sefaz mostra se a contingência está ligada.
+- **Entrada de compra** (01/01/2027): tela nova em Operações > Compras, com a permissão de mesmo nome. Digite a nota (ou escolha Sem nota), os itens, os lotes, os valores e as parcelas. A chave de acesso preenche o documento, a série, o número e o fornecedor. O ERP divide o frete, o desconto e o resto entre os itens, calcula o custo de cada produto e avisa o que falta. Gerar parcelas divide o total, pela condição de pagamento escolhida ou pelo primeiro vencimento e a quantidade. A compra ainda não entra no estoque nem no contas a pagar.
+- **Condições de pagamento** (01/01/2027): tela nova em Cadastros > Financeiro, com a permissão de mesmo nome. Cada parcela tem os dias e, se quiser, o percentual, contados em dias corridos, fora o mês, fora a quinzena ou fora a semana. Sobra de centavos diz se eles ficam na última parcela, na primeira ou um em cada. Montar parcelas inclui várias de uma vez, e Testar mostra os vencimentos e os valores sem gravar. Já vêm À vista, 30, 30/60 e 30/60/90 dias.
+- **Produtos** (01/01/2027): na aba Preço, Markup (%) e Ao Atualizar Custo; botão Histórico de preços; marca Não controla estoque; aba Fornecedores, só para ver.
+- **Fornecedores** (01/01/2027): aba Produtos, com o código, a unidade e o fator que o fornecedor usa e o produto do ERP. A compra preenche sozinha.
+- **Empresas** (01/01/2027): aba Compras, com o que entra no custo dos produtos comprados.
 
 ## Imagens
 

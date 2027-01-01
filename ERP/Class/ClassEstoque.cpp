@@ -123,13 +123,14 @@ wxString ClassEstoque::SqlSaldos(Agrupar agrupar, bool zerados) const
         "FROM produto_estoque e LEFT JOIN produto_lote t ON t.id = e.id_lote WHERE e.u_delete IS NULL GROUP BY e.id_produto, e.id_local, e.id_lote";
     const wxString por_local = "SELECT s.id_produto, s.id_local, SUM(s.disponivel) AS disponivel FROM (" + por_lote + ") s GROUP BY s.id_produto, s.id_local";
     // O que cada kit e composto gasta, ja com os ingredientes dos compostos que estao no kit: o mesmo
-    // produto pode vir dos dois jeitos.
+    // produto pode vir dos dois jeitos. O que nao controla estoque nao limita.
     const wxString gastos = "SELECT i.id_produto, i.id_ingrediente AS id_item, i.quantidade FROM produto_composicao i "
-        "JOIN produto p ON p.id = i.id_produto AND p.tipo = 'C' WHERE i.u_delete IS NULL "
+        "JOIN produto p ON p.id = i.id_produto AND p.tipo = 'C' JOIN produto g ON g.id = i.id_ingrediente AND g.nao_controla_estoque = 0 WHERE i.u_delete IS NULL "
         "UNION ALL SELECT k.id_produto, k.id_componente, k.quantidade FROM produto_kit k JOIN produto p ON p.id = k.id_produto AND p.tipo = 'K' "
-        "JOIN produto c ON c.id = k.id_componente AND c.tipo <> 'C' WHERE k.u_delete IS NULL "
+        "JOIN produto c ON c.id = k.id_componente AND c.tipo <> 'C' AND c.nao_controla_estoque = 0 WHERE k.u_delete IS NULL "
         "UNION ALL SELECT k.id_produto, i.id_ingrediente, k.quantidade * i.quantidade FROM produto_kit k JOIN produto p ON p.id = k.id_produto AND p.tipo = 'K' "
-        "JOIN produto c ON c.id = k.id_componente AND c.tipo = 'C' JOIN produto_composicao i ON i.id_produto = c.id AND i.u_delete IS NULL WHERE k.u_delete IS NULL";
+        "JOIN produto c ON c.id = k.id_componente AND c.tipo = 'C' JOIN produto_composicao i ON i.id_produto = c.id AND i.u_delete IS NULL "
+        "JOIN produto g ON g.id = i.id_ingrediente AND g.nao_controla_estoque = 0 WHERE k.u_delete IS NULL";
     // Quantos dao para montar em cada local, pelo item que acaba primeiro.
     const wxString menor = "MIN(COALESCE(s.disponivel, 0) / g.quantidade)";
     const wxString montados = "SELECT g.id_produto, l.id AS id_local, CASE WHEN " + menor + " > 0 THEN " + database.SqlInteiro(menor + " + 0.000001") +
@@ -156,6 +157,6 @@ wxString ClassEstoque::SqlSaldos(Agrupar agrupar, bool zerados) const
     campos += ", ROUND(COALESCE(SUM(r.saldo), 0), 3) AS saldo, ROUND(COALESCE(SUM(r.disponivel), 0), 3) AS disponivel";
     campos += agrupar == Agrupar::Produto ? ", 0 AS id_local" : ", r.id_local AS id_local";
     campos += agrupar == Agrupar::Lote ? ", r.id_lote AS id_lote" : ", 0 AS id_lote";
-    return "SELECT " + campos + " FROM " + origem + " WHERE p.u_delete IS NULL GROUP BY " + grupo +
+    return "SELECT " + campos + " FROM " + origem + " WHERE p.u_delete IS NULL AND p.nao_controla_estoque = 0 GROUP BY " + grupo +
         wxString(zerados ? "" : " HAVING ABS(COALESCE(SUM(r.saldo), 0)) > 0.000001");
 }

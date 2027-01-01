@@ -81,8 +81,9 @@ void PanelJson::SetAba(int aba)
 
 PanelJson::~PanelJson(void)
 {
-    // Se a janela toda esta fechando, o wxWidgets fecha os itens junto com ela.
-    if (!wxGetTopLevelParent(this)->IsBeingDeleted()) {
+    // Se a janela toda esta fechando, o wxWidgets fecha os itens junto com ela. No Linux, ela ja nem existe aqui.
+    const wxWindow* janela = wxGetTopLevelParent(this);
+    if (janela && !janela->IsBeingDeleted()) {
         for (FrameJson* frame : ItensAbertos()) {
             frame->Destroy();
         }
@@ -403,6 +404,51 @@ void PanelJson::AtualizarItens(const Json::json_pointer& caminho, const Json& it
             alterado = true;
             MostrarTabela(i, item);
         }
+    }
+}
+
+void PanelJson::TrocarItens(const Json::json_pointer& caminho, const Json& itens)
+{
+    for (size_t i = 0; i < tabelas.size(); i++) {
+        Tabela& tabela = tabelas[i];
+        if (tabela.caminho != caminho) {
+            continue;
+        }
+        for (const int id : tabela.ids) {
+            const auto aberto = itens_abertos.find(id);
+            if (aberto != itens_abertos.end() && aberto->second) {
+                aberto->second->Destroy();
+            }
+        }
+        *tabela.lista = itens;
+        tabela.ids.clear();
+        for (size_t j = 0; j < itens.size(); j++) {
+            tabela.ids.push_back(proximo_id++);
+        }
+        AcertarPosicoes(tabela);
+        MostrarTabela(i, -1);
+        MudouLista(i);
+    }
+}
+
+void PanelJson::AdicionarBotao(const Json::json_pointer& caminho, const wxString& rotulo, const wxArtID& icone, std::function<void(void)> funcao)
+{
+    for (Tabela& tabela : tabelas) {
+        if (tabela.caminho != caminho) {
+            continue;
+        }
+        wxButton* botao = tabela.grid->AdicionarBotao(rotulo, icone, [this, funcao] {
+            CallAfter([this, funcao] { // depois que o botao devolver o foco para a tabela
+                try {
+                    funcao();
+                }
+                catch (const ERPException& e) {
+                    wxMessageBox(e.Mensagem(), "Erro", wxOK | wxICON_ERROR, this);
+                }
+            });
+        }, Grid::Painel::EmCima);
+        tabela.botoes.push_back(botao);
+        tabela.grid->MostrarBotao(botao, edicao);
     }
 }
 

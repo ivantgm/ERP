@@ -84,6 +84,8 @@ wxButton* Grid::AdicionarBotao(const wxString& rotulo, const wxArtID& icone, std
     sizer->Insert(sizer->GetItemCount() - (em_cima ? 0 : 2), botao, 0, (em_cima ? wxBOTTOM : wxTOP) | wxRIGHT | wxEXPAND, 4);
     if (em_cima) {
         m_painelCima->Show();
+        m_painelCima->Layout(); // com a tela ja montada, o botao novo ficaria no canto, atras dos outros
+        Janela()->Layout();
     }
     return botao;
 }

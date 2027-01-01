@@ -1,4 +1,5 @@
 ﻿#include "ClassGrade.h"
+#include "ClassPreco.h"
 #include "ClassUsuario.h"
 #include "Util.h"
 #include "Vigencia.h"
@@ -208,6 +209,16 @@ Json ClassGrade::NovoProduto(ClassCadastro& cadastro, const Comum& comum) const
     cadastro.PorColuna(registro, { "id_unidade", comum.unidade });
     cadastro.PorColuna(registro, { "controle_lote", comum.controle_lote });
     cadastro.PorColuna(registro, { "preco_venda", comum.preco_venda });
+    registro["fornecedores"] = Json::array(); // o codigo do fornecedor e de um produto so
+    Json& preco = registro.at("preco");
+    const Decimal custo = Decimal::DoJson(preco.at("preco_custo"));
+    Decimal venda;
+    if (!Decimal::Ler(comum.preco_venda, venda)) {
+        preco["markup"] = nullptr;
+    }
+    else if (custo > 0 && ClassPreco::Venda(custo, Decimal::DoJson(preco.at("markup"))) != venda) { // o preco mudou na grade
+        preco["markup"] = ClassPreco::Markup(custo, venda).Json();
+    }
     return registro;
 }
 
@@ -247,7 +258,7 @@ ClassGrade::Resultado ClassGrade::Criar(const std::vector<Item>& itens, const Co
                 (*atributo)["valor"] = (tem_unidade ? sem_unidade.Strip(wxString::both) : valor).utf8_string();
                 (*atributo)["unidade"] = tem_unidade ? unidade.utf8_string() : std::string();
             }
-            cadastro.Incluir(registro);
+            cadastro.Incluir(registro, [&](const Json& gravado) { ClassPreco(database).Registrar(TextoDoJson(gravado.at("id"))); });
             resultado.criados++;
         }
         catch (const ERPException& e) {

@@ -368,6 +368,16 @@
                 "coluna": "controle_lote"
             }
         },
+        "nao_controla_estoque": {
+            "caption": "Não controla estoque",
+            "hint": "Marque no que é comprado sem contar o estoque, como um material de limpeza. A compra dele entra só no valor e no contas a pagar. Só pode ser marcado sem saldo e sem controle de lote.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "nao_controla_estoque"
+            }
+        },
         "codigo_balanca": {
             "caption": "Código na balança",
             "hint": "Número do produto na balança. Só para o vendido por peso, na unidade KG. Não pode ser igual ao de outro.",
@@ -416,6 +426,17 @@
                         "coluna": "preco_custo"
                     }
                 },
+                "markup": {
+                    "caption": "Markup (%)",
+                    "hint": "Percentual sobre o custo. Custo de 10,00 com markup de 50% dá venda de 15,00. Digite o markup para calcular o preço de venda, ou o preço de venda para calcular o markup.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "markup"
+                    }
+                },
                 "preco_venda": {
                     "caption": "Preço de venda",
                     "hint": "Preço de uma unidade. No produto por peso, o do quilo. A aba Fiscal da empresa diz se ele já tem o IBS e a CBS.",
@@ -424,6 +445,33 @@
                     "precisao": 2,
                     "banco": {
                         "coluna": "preco_venda"
+                    }
+                },
+                "ao_atualizar_custo": {
+                    "caption": "Ao Atualizar Custo",
+                    "hint": "O que muda quando o preço de custo muda, aqui ou em uma compra. Atualizar Preço Venda mantém o markup, Atualizar Markup mantém o preço de venda, e Não Atualizar muda só o custo.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "requerido": true,
+                    "opcoes": [
+                        {
+                            "valor": "V",
+                            "caption": "Atualizar Preço Venda"
+                        },
+                        {
+                            "valor": "M",
+                            "caption": "Atualizar Markup"
+                        },
+                        {
+                            "valor": "N",
+                            "caption": "Não Atualizar"
+                        }
+                    ],
+                    "valor_inicial": "N",
+                    "largura": 26,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "ao_atualizar_custo"
                     }
                 },
                 "preco_tabelado": {
@@ -1163,6 +1211,100 @@
             "banco": {
                 "gravar": "tabela",
                 "tabela": "produto_embalagem",
+                "ligacao": "id_produto"
+            }
+        },
+        "fornecedores": {
+            "caption": "Fornecedores",
+            "hint": "De quem o produto é comprado, e o código que cada um usa. É só para ver: a compra inclui sozinha, e para corrigir use a aba Produtos do cadastro do fornecedor.",
+            "tipo": "lista",
+            "editavel": false,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "fornecedor": {
+                    "caption": "Fornecedor",
+                    "tipo": "objeto",
+                    "editavel": false,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id_pessoa"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Fornecedor",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "id_pessoa",
+                                "tabela": "pessoa",
+                                "chave": "id",
+                                "exibir": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_fornecedor",
+                        "tabela": "fornecedor",
+                        "chave": "id_pessoa",
+                        "exibir": "id_pessoa"
+                    }
+                },
+                "codigo": {
+                    "caption": "Código no fornecedor",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "codigo"
+                    }
+                },
+                "descricao": {
+                    "caption": "Descrição no fornecedor",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "descricao"
+                    }
+                },
+                "unidade": {
+                    "caption": "Unidade",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "unidade"
+                    }
+                },
+                "fator": {
+                    "caption": "Fator",
+                    "hint": "Quantas unidades do produto vêm em cada unidade do fornecedor.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "fator"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "fornecedor_produto",
                 "ligacao": "id_produto"
             }
         }

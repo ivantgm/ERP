@@ -1,0 +1,186 @@
+{
+    "versao": 1,
+    "caption": "Condições de pagamento",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "condicao_pagamento"
+    },
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "nome": {
+            "caption": "Nome",
+            "hint": "Nome da condição, como 30/60/90 dias. Não pode ser igual ao de outra.",
+            "tipo": "texto",
+            "editavel": true,
+            "requerido": true,
+            "unico": true,
+            "tamanho_maximo": 60,
+            "banco": {
+                "coluna": "nome"
+            }
+        },
+        "ativo": {
+            "caption": "Ativa",
+            "hint": "Desmarque se esta condição não é mais usada. O que já foi gerado com ela continua.",
+            "tipo": "sim_nao",
+            "editavel": true,
+            "valor_inicial": true,
+            "banco": {
+                "coluna": "ativo"
+            }
+        },
+        "tipo": {
+            "caption": "Usar em",
+            "hint": "Onde a condição pode ser escolhida.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "valor_inicial": "A",
+            "opcoes": [
+                {
+                    "valor": "A",
+                    "caption": "Compra e venda"
+                },
+                {
+                    "valor": "C",
+                    "caption": "Só compra"
+                },
+                {
+                    "valor": "V",
+                    "caption": "Só venda"
+                }
+            ],
+            "nova_linha": true,
+            "largura": 24,
+            "banco": {
+                "coluna": "tipo"
+            }
+        },
+        "contagem": {
+            "caption": "Contar os dias",
+            "hint": "De onde contam os dias de cada parcela. Dias corridos: do vencimento da anterior ou, na primeira, da data base. Fora o mês: do último dia do mês, e com 10 dias todas vencem no dia 10. Fora a quinzena: do dia 15 ou do último dia do mês. Fora a semana: na semana seguinte, no dia da semana digitado.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "valor_inicial": "C",
+            "opcoes": [
+                {
+                    "valor": "C",
+                    "caption": "Dias corridos"
+                },
+                {
+                    "valor": "M",
+                    "caption": "Fora o mês"
+                },
+                {
+                    "valor": "Q",
+                    "caption": "Fora a quinzena"
+                },
+                {
+                    "valor": "S",
+                    "caption": "Fora a semana"
+                }
+            ],
+            "largura": 24,
+            "banco": {
+                "coluna": "contagem"
+            }
+        },
+        "sobra": {
+            "caption": "Sobra de centavos",
+            "hint": "Onde ficam os centavos que sobram da divisão. 100,00 em 3 vezes: na última, 33,33, 33,33 e 33,34; na primeira, 33,34, 33,33 e 33,33. Com um em cada, 200,00 em 3 vezes são 66,67, 66,67 e 66,66.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "valor_inicial": "U",
+            "opcoes": [
+                {
+                    "valor": "U",
+                    "caption": "Na última parcela"
+                },
+                {
+                    "valor": "P",
+                    "caption": "Na primeira parcela"
+                },
+                {
+                    "valor": "D",
+                    "caption": "Um centavo em cada parcela"
+                }
+            ],
+            "largura": 30,
+            "banco": {
+                "coluna": "sobra"
+            }
+        },
+        "parcelas": {
+            "caption": "Parcelas",
+            "hint": "Uma linha para cada parcela. À vista é uma parcela com 0 dias. O botão Testar mostra os vencimentos e os valores.",
+            "tipo": "lista",
+            "posicao": "posicao",
+            "ordem": [
+                {
+                    "campo": "posicao"
+                },
+                {
+                    "campo": "id"
+                }
+            ],
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "posicao": {
+                    "caption": "Ordem",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "posicao"
+                    }
+                },
+                "dias": {
+                    "caption": "Dias",
+                    "hint": "Dias depois do vencimento da parcela anterior ou, na primeira, da data base: 30, 30 e 30 vencem em 30, 60 e 90 dias. Fora a semana, é o dia da semana: 1 domingo, 2 segunda, 3 terça, 4 quarta, 5 quinta, 6 sexta e 7 sábado.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "requerido": true,
+                    "banco": {
+                        "coluna": "dias"
+                    }
+                },
+                "percentual": {
+                    "caption": "Percentual",
+                    "hint": "Parte do valor nesta parcela. Preencha em todas, somando 100, ou deixe vazio em todas para dividir em partes iguais.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "soma": true,
+                    "banco": {
+                        "coluna": "percentual"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "condicao_pagamento_parcela",
+                "ligacao": "id_condicao_pagamento"
+            }
+        }
+    }
+}

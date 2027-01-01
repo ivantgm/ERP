@@ -2,6 +2,7 @@
 
 #include <wx/wx.h> // antes do json, porque configura os avisos do CRT
 #include <nlohmann/json.hpp>
+#include <wx/artprov.h>
 #include <wx/weakref.h>
 #include "JSONCtrl.h"
 #include <functional>
@@ -134,6 +135,11 @@ public:
     // Troca os valores dos itens de uma lista, sem incluir nem tirar nenhum, e sem chamar AoAlterar.
     // Para o que o programa calcula neles.
     void AtualizarItens(const Json::json_pointer& caminho, const Json& itens);
+    // Troca todos os itens de uma lista, e fecha os que estiverem abertos. Como se a pessoa tivesse mudado um por um.
+    void TrocarItens(const Json::json_pointer& caminho, const Json& itens);
+    // Botao a mais em cima da tabela de uma lista, que so aparece com a edicao liberada, como o Novo dela. A falha
+    // da funcao e mostrada.
+    void AdicionarBotao(const Json::json_pointer& caminho, const wxString& rotulo, const wxArtID& icone, std::function<void(void)> funcao);
     // Escolhe a opcao com este valor em um campo do tipo lista fechada, sem chamar AoAlterar.
     void EscolherOpcao(const Json::json_pointer& caminho, const Json& valor);
     // Texto apagado que aparece no campo enquanto ele esta vazio.

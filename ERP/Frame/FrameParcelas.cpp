@@ -14,6 +14,36 @@ FrameParcelas::FrameParcelas(wxWindow* parent, const Decimal& valor, const wxStr
     m_choIntervalo->SetSelection(0);
     m_spnDias = new wxSpinCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 1, 365, 30);
     m_spnDias->Disable();
+    wxBoxSizer* intervalo = new wxBoxSizer(wxHORIZONTAL);
+    intervalo->Add(new wxStaticText(this, wxID_ANY, "&Vencimentos:"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+    intervalo->Add(m_choIntervalo, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+    intervalo->Add(m_spnDias, 0, wxALIGN_CENTER_VERTICAL);
+    CriarTela(intervalo);
+    Dividir();
+
+    m_choIntervalo->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
+        m_spnDias->Enable(m_choIntervalo->GetSelection() == 1);
+        Dividir();
+    });
+    m_spnDias->Bind(wxEVT_SPINCTRL, [this](wxSpinEvent&) { Dividir(); });
+}
+
+FrameParcelas::FrameParcelas(wxWindow* parent, const Decimal& valor, const std::vector<ClassParcelas::Parcela>& parcelas, const wxString& origem)
+    : FrameBasico(parent, wxID_ANY, "Parcelas", wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
+    valor(valor), quantidade(static_cast<int>(parcelas.size())), parcelas(parcelas)
+{
+    wxStaticText* texto = new wxStaticText(this, wxID_ANY, wxEmptyString);
+    texto->SetLabelText(origem);
+    wxBoxSizer* topo = new wxBoxSizer(wxHORIZONTAL);
+    topo->Add(texto, 1);
+    CriarTela(topo);
+    for (int i = 0; i < quantidade; i++) {
+        Mostrar(i);
+    }
+}
+
+void FrameParcelas::CriarTela(wxSizer* topo)
+{
     m_grid = new wxGrid(this, wxID_ANY, wxDefaultPosition, FromDIP(wxSize(400, 300)));
     m_grid->CreateGrid(quantidade, 2);
     m_grid->SetColLabelValue(COL_VENCIMENTO, "Vencimento");
@@ -27,10 +57,6 @@ FrameParcelas::FrameParcelas(wxWindow* parent, const Decimal& valor, const wxStr
     }
     m_lblSoma = new wxStaticText(this, wxID_ANY, wxEmptyString);
 
-    wxBoxSizer* intervalo = new wxBoxSizer(wxHORIZONTAL);
-    intervalo->Add(new wxStaticText(this, wxID_ANY, "&Vencimentos:"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
-    intervalo->Add(m_choIntervalo, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
-    intervalo->Add(m_spnDias, 0, wxALIGN_CENTER_VERTICAL);
     wxButton* ok = new wxButton(this, wxID_OK, "&Gravar");
     ok->SetDefault();
     wxBoxSizer* botoes = new wxBoxSizer(wxHORIZONTAL);
@@ -38,21 +64,15 @@ FrameParcelas::FrameParcelas(wxWindow* parent, const Decimal& valor, const wxStr
     botoes->Add(ok);
     botoes->Add(new wxButton(this, wxID_CANCEL, "&Cancelar"), 0, wxLEFT, 8);
     wxBoxSizer* principal = new wxBoxSizer(wxVERTICAL);
-    principal->Add(intervalo, 0, wxEXPAND | wxALL, 10);
+    principal->Add(topo, 0, wxEXPAND | wxALL, 10);
     principal->Add(m_grid, 1, wxEXPAND | wxLEFT | wxRIGHT, 10);
     principal->Add(new wxStaticText(this, wxID_ANY, L"Para mudar um vencimento ou um valor, digite em cima dele."), 0, wxLEFT | wxRIGHT | wxTOP, 10);
     principal->Add(botoes, 0, wxEXPAND | wxALL, 10);
 
-    Dividir();
     SetSizerAndFit(principal);
     CentreOnParent();
     m_grid->SetFocus();
 
-    m_choIntervalo->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
-        m_spnDias->Enable(m_choIntervalo->GetSelection() == 1);
-        Dividir();
-    });
-    m_spnDias->Bind(wxEVT_SPINCTRL, [this](wxSpinEvent&) { Dividir(); });
     m_grid->Bind(wxEVT_GRID_CELL_CHANGING, &FrameParcelas::OnMudando, this);
     m_grid->Bind(wxEVT_GRID_CELL_CHANGED, [this](wxGridEvent& event) { Mostrar(event.GetRow()); }); // no formato da tela
     Bind(wxEVT_CHAR_HOOK, &FrameParcelas::OnTecla, this);
@@ -61,7 +81,7 @@ FrameParcelas::FrameParcelas(wxWindow* parent, const Decimal& valor, const wxStr
 
 void FrameParcelas::Dividir(void)
 {
-    parcelas = ClassFinanceiro::Dividir(valor, vencimento, quantidade, m_choIntervalo->GetSelection() == 1 ? m_spnDias->GetValue() : 0);
+    parcelas = ClassParcelas::Dividir(valor, vencimento, quantidade, m_choIntervalo->GetSelection() == 1 ? m_spnDias->GetValue() : 0);
     for (int i = 0; i < quantidade; i++) {
         Mostrar(i);
     }
@@ -79,7 +99,7 @@ void FrameParcelas::Mostrar(int linha)
 Decimal FrameParcelas::Soma(void) const
 {
     Decimal soma;
-    for (const ClassFinanceiro::Parcela& parcela : parcelas) {
+    for (const ClassParcelas::Parcela& parcela : parcelas) {
         soma += parcela.valor;
     }
     return soma;

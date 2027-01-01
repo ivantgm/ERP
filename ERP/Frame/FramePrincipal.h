@@ -63,6 +63,7 @@ private:
     void OnCategorias(wxCommandEvent& event);
     void OnFamiliasProdutos(wxCommandEvent& event);
     void OnLocaisEstoque(wxCommandEvent& event);
+    void OnEntradaCompra(wxCommandEvent& event);
     void OnLotes(wxCommandEvent& event);
     void OnMovimentosEstoque(wxCommandEvent& event);
     void OnContasPagar(wxCommandEvent& event);
@@ -93,6 +94,7 @@ private:
     void OnContasCorrentes(wxCommandEvent& event);
     void OnFeriados(wxCommandEvent& event);
     void OnFormasPagamento(wxCommandEvent& event);
+    void OnCondicoesPagamento(wxCommandEvent& event);
     void OnPlanoContas(wxCommandEvent& event);
     void OnPovoarAleatorio(wxCommandEvent& event);
     void OnConversorNFe(wxCommandEvent& event);

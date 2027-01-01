@@ -35,6 +35,8 @@ private:
     std::vector<Json> empresas;                       // para os locais de estoque
     std::vector<Json> com_lote, sem_lote;             // produtos, para o estoque
     std::vector<Json> locais, lotes;                  // e os lotes, na ordem de com_lote
+    std::vector<Json> fornecedores;                   // para as compras
+    Json sem_controle;                                // produto que nao controla estoque
 
     int Entre(int minimo, int maximo);
     double Valor(int minimo, int maximo); // com centavos
@@ -80,6 +82,9 @@ private:
     void Locais(void);
     void Lotes(void);
     void Movimentos(void);
+    void CondicoesPagamento(void);
+    void Compras(void); // em digitacao, com os produtos de cada fornecedor
+    Json IncluirProduto(ClassCadastro& cadastro, const Json& registro); // com a primeira linha do historico de precos
     void ContasCorrentes(void);
     void CentrosCusto(void);
     void ContasPagarReceber(void);

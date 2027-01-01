@@ -1,0 +1,1359 @@
+{
+    "versao": 1,
+    "caption": "Entrada de compra",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "compra"
+    },
+    "ordem": [
+        {
+            "campo": "data_entrada",
+            "decrescente": true
+        },
+        {
+            "campo": "id",
+            "decrescente": true
+        }
+    ],
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "situacao": {
+            "caption": "Situação",
+            "hint": "Em digitação, a compra pode ser alterada e excluída. Ela só entra no estoque e no contas a pagar quando for efetivada.",
+            "tipo": "lista_fechada",
+            "editavel": false,
+            "opcoes": [
+                {
+                    "valor": "D",
+                    "caption": "Em digitação"
+                },
+                {
+                    "valor": "C",
+                    "caption": "Em conferência"
+                },
+                {
+                    "valor": "F",
+                    "caption": "Conferida"
+                },
+                {
+                    "valor": "E",
+                    "caption": "Efetivada"
+                }
+            ],
+            "valor_inicial": "D",
+            "banco": {
+                "coluna": "situacao"
+            }
+        },
+        "modelo": {
+            "caption": "Documento",
+            "hint": "O que veio com a mercadoria. Escolha Sem nota para uma compra sem documento fiscal.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "requerido": true,
+            "opcoes": [
+                {
+                    "valor": "55",
+                    "caption": "NF-e"
+                },
+                {
+                    "valor": "65",
+                    "caption": "NFC-e"
+                },
+                {
+                    "valor": "01",
+                    "caption": "Nota em papel"
+                },
+                {
+                    "valor": "00",
+                    "caption": "Sem nota"
+                }
+            ],
+            "valor_inicial": "55",
+            "banco": {
+                "coluna": "modelo"
+            }
+        },
+        "serie": {
+            "caption": "Série",
+            "hint": "Série da nota.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 5,
+            "caixa": "upper",
+            "largura": 8,
+            "na_pesquisa": false,
+            "visivel_se": {
+                "modelo": [
+                    "55",
+                    "65",
+                    "01"
+                ]
+            },
+            "banco": {
+                "coluna": "serie"
+            }
+        },
+        "numero": {
+            "caption": "Número",
+            "hint": "Número da nota.",
+            "tipo": "inteiro",
+            "editavel": true,
+            "tamanho_maximo": 9,
+            "visivel_se": {
+                "modelo": [
+                    "55",
+                    "65",
+                    "01"
+                ]
+            },
+            "banco": {
+                "coluna": "numero"
+            }
+        },
+        "chave": {
+            "caption": "Chave de acesso",
+            "hint": "Os 44 caracteres embaixo do código de barras do DANFE. Ao digitar, o ERP preenche o documento, a série, o número e o fornecedor, se ele já tiver cadastro.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_minimo": 44,
+            "tamanho_maximo": 44,
+            "caixa": "upper",
+            "nova_linha": true,
+            "largura": 54,
+            "na_pesquisa": false,
+            "visivel_se": {
+                "modelo": [
+                    "55",
+                    "65"
+                ]
+            },
+            "banco": {
+                "coluna": "chave"
+            }
+        },
+        "data_emissao": {
+            "caption": "Emissão",
+            "hint": "Data da nota.",
+            "tipo": "data",
+            "editavel": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "data_emissao"
+            }
+        },
+        "data_entrada": {
+            "caption": "Entrada",
+            "hint": "Dia em que a mercadoria chegou. É a data do movimento no estoque.",
+            "tipo": "data",
+            "editavel": true,
+            "requerido": true,
+            "valor_inicial": "hoje",
+            "banco": {
+                "coluna": "data_entrada"
+            }
+        },
+        "empresa": {
+            "caption": "Empresa",
+            "hint": "A sua empresa que fez a compra. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "requerido": true,
+            "nova_linha": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id_pessoa"
+                    }
+                },
+                "nome": {
+                    "caption": "Empresa",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "id_pessoa",
+                        "tabela": "pessoa",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_empresa",
+                "tabela": "empresa",
+                "chave": "id_pessoa",
+                "exibir": "id_pessoa"
+            }
+        },
+        "fornecedor": {
+            "caption": "Fornecedor",
+            "hint": "De quem foi a compra. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "requerido": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id_pessoa"
+                    }
+                },
+                "nome": {
+                    "caption": "Fornecedor",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "id_pessoa",
+                        "tabela": "pessoa",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_fornecedor",
+                "tabela": "fornecedor",
+                "chave": "id_pessoa",
+                "exibir": "id_pessoa"
+            }
+        },
+        "local": {
+            "caption": "Local de estoque",
+            "hint": "Onde a mercadoria vai ficar. Um item pode ter outro local. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "nova_linha": true,
+            "largura": 48,
+            "filtro": {
+                "campo": "empresa",
+                "coluna": "id_empresa"
+            },
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "nome": {
+                    "caption": "Local de estoque",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_local",
+                "tabela": "local_estoque",
+                "chave": "id",
+                "exibir": "nome"
+            }
+        },
+        "observacao": {
+            "caption": "Observação",
+            "hint": "Anotação livre, só para você.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 500,
+            "largura": 48,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "observacao"
+            }
+        },
+        "rateados": {
+            "caption": "Valores divididos",
+            "tipo": "texto",
+            "editavel": false,
+            "oculto": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "rateados"
+            }
+        },
+        "id_manifesto": {
+            "caption": "Manifesto",
+            "tipo": "inteiro",
+            "editavel": false,
+            "oculto": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "id_manifesto"
+            }
+        },
+        "itens": {
+            "caption": "Itens",
+            "hint": "O que veio na nota, um em cada linha.",
+            "tipo": "lista",
+            "posicao": "posicao",
+            "ordem": [
+                {
+                    "campo": "posicao"
+                },
+                {
+                    "campo": "id"
+                }
+            ],
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "custo_digitado": {
+                    "caption": "Custo digitado",
+                    "tipo": "sim_nao",
+                    "editavel": false,
+                    "oculto": true,
+                    "banco": {
+                        "coluna": "custo_digitado"
+                    }
+                },
+                "mudou": {
+                    "caption": "Valores digitados",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "oculto": true
+                },
+                "posicao": {
+                    "caption": "Item",
+                    "hint": "Ordem na nota. Para mudar, use Subir e Descer na tabela.",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "posicao"
+                    }
+                },
+                "codigo_fornecedor": {
+                    "caption": "Código no fornecedor",
+                    "hint": "Código do produto na nota do fornecedor. Se ele já veio em outra compra, o ERP preenche o produto e o fator. Com ele preenchido, a ligação fica gravada para a próxima.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 60,
+                    "largura": 30,
+                    "banco": {
+                        "coluna": "codigo_fornecedor"
+                    }
+                },
+                "unidade": {
+                    "caption": "Unidade na nota",
+                    "hint": "Unidade que o fornecedor usou, como CX.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 6,
+                    "caixa": "upper",
+                    "largura": 14,
+                    "na_tabela": true,
+                    "banco": {
+                        "coluna": "unidade"
+                    }
+                },
+                "produto": {
+                    "caption": "Produto",
+                    "hint": "Produto do ERP. Digite o SKU ou parte da descrição. Pode ficar para depois, mas a compra só é efetivada com ele. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "sku": {
+                            "caption": "SKU",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 16,
+                            "banco": {
+                                "coluna": "sku"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Descrição",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        },
+                        "un": {
+                            "caption": "Unidade",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "leitura",
+                            "largura": 7,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id_unidade",
+                                "tabela": "unidade",
+                                "chave": "id",
+                                "exibir": "sigla"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_produto",
+                        "tabela": "produto",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "descricao": {
+                    "caption": "Descrição",
+                    "hint": "Como está na nota do fornecedor.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "requerido": true,
+                    "tamanho_maximo": 120,
+                    "nova_linha": true,
+                    "largura": 96,
+                    "banco": {
+                        "coluna": "descricao"
+                    }
+                },
+                "quantidade": {
+                    "caption": "Quantidade",
+                    "hint": "Quantidade da nota, na unidade dela.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "requerido": true,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "quantidade"
+                    }
+                },
+                "valor_unitario": {
+                    "caption": "Valor unitário",
+                    "hint": "Preço de cada unidade da nota. Pode ter mais de 2 casas. Digitando o valor total, ele é calculado.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "banco": {
+                        "coluna": "valor_unitario"
+                    }
+                },
+                "valor_total": {
+                    "caption": "Valor total",
+                    "hint": "Quantidade vezes o valor unitário, sem o desconto, o frete e os impostos.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "soma": true,
+                    "banco": {
+                        "coluna": "valor_total"
+                    }
+                },
+                "fator": {
+                    "caption": "Fator",
+                    "hint": "Quantas unidades do produto vêm em cada unidade da nota. Uma caixa com 12 unidades tem o fator 12.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "valor_inicial": 1,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "fator"
+                    }
+                },
+                "quantidade_estoque": {
+                    "caption": "Quantidade no estoque",
+                    "hint": "Quantidade da nota vezes o fator, na unidade do produto.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "quantidade_estoque"
+                    }
+                },
+                "local": {
+                    "caption": "Local de estoque",
+                    "hint": "Só se este item for para outro local. Vazio, vale o da compra. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "largura": 42,
+                    "filtro": {
+                        "campo": "empresa",
+                        "coluna": "id_empresa"
+                    },
+                    "na_tabela": false,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Local de estoque",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_local",
+                        "tabela": "local_estoque",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "desconto": {
+                    "caption": "Desconto",
+                    "hint": "Desconto deste item. Se o da nota for digitado na aba Valores, o ERP divide entre os itens.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "nova_linha": true,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "desconto"
+                    }
+                },
+                "frete": {
+                    "caption": "Frete",
+                    "hint": "Frete deste item, que está na nota.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "frete"
+                    }
+                },
+                "seguro": {
+                    "caption": "Seguro",
+                    "hint": "Seguro deste item.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "seguro"
+                    }
+                },
+                "outras": {
+                    "caption": "Outras despesas",
+                    "hint": "Outras despesas deste item.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "outras"
+                    }
+                },
+                "custo_unitario": {
+                    "caption": "Custo unitário",
+                    "hint": "Custo de cada unidade do produto, com o que está marcado na aba Compras do cadastro da empresa. Se você mudar, o ERP não calcula mais. Apague para voltar a calcular.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "custo_unitario"
+                    }
+                },
+                "atualiza_custo": {
+                    "caption": "Atualizar o preço de custo do produto",
+                    "hint": "Ao efetivar, este custo vira o preço de custo do produto. O valor inicial vem do cadastro da empresa.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "valor_inicial": true,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "atualiza_custo"
+                    }
+                },
+                "ncm": {
+                    "caption": "NCM",
+                    "hint": "NCM que está na nota.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "mascara": "9999.99.99",
+                    "largura": 14,
+                    "nova_linha": true,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "ncm"
+                    }
+                },
+                "cfop": {
+                    "caption": "CFOP",
+                    "hint": "CFOP que está na nota do fornecedor.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "mascara": "9.999",
+                    "largura": 10,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "cfop"
+                    }
+                },
+                "gtin": {
+                    "caption": "GTIN",
+                    "hint": "Código de barras que está na nota.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 14,
+                    "largura": 18,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "gtin"
+                    }
+                },
+                "info_adicional": {
+                    "caption": "Informação adicional",
+                    "hint": "O que está escrito embaixo do item na nota. Muitos fornecedores escrevem o lote aqui.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 500,
+                    "largura": 54,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "info_adicional"
+                    }
+                },
+                "lotes": {
+                    "caption": "Lotes",
+                    "hint": "Lote e validade que estão na nota ou na embalagem, com a quantidade de cada um na unidade do produto. A soma precisa ser igual à quantidade no estoque. O lote novo é cadastrado ao efetivar.",
+                    "tipo": "lista",
+                    "campos": {
+                        "lote": {
+                            "caption": "Lote",
+                            "hint": "Número do lote, como está na embalagem.",
+                            "tipo": "texto",
+                            "editavel": true,
+                            "tamanho_maximo": 20,
+                            "largura": 30
+                        },
+                        "fabricacao": {
+                            "caption": "Fabricação",
+                            "hint": "Data em que foi fabricado. Pode ficar vazio.",
+                            "tipo": "data",
+                            "editavel": true
+                        },
+                        "validade": {
+                            "caption": "Validade",
+                            "hint": "Último dia em que pode ser usado.",
+                            "tipo": "data",
+                            "editavel": true
+                        },
+                        "quantidade": {
+                            "caption": "Quantidade",
+                            "hint": "Quantidade deste lote, na unidade do produto.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "requerido": true,
+                            "nova_linha": true,
+                            "soma": true
+                        }
+                    },
+                    "banco": {
+                        "gravar": "blob",
+                        "coluna": "lotes"
+                    }
+                },
+                "impostos": {
+                    "caption": "Impostos",
+                    "hint": "Os impostos que estão na nota, para o custo e para uma devolução. Preencha o que houver.",
+                    "tipo": "objeto",
+                    "campos": {
+                        "cst_icms": {
+                            "caption": "CST ou CSOSN",
+                            "hint": "Código da situação do ICMS, como está na nota.",
+                            "tipo": "texto",
+                            "editavel": true,
+                            "tamanho_maximo": 3,
+                            "largura": 14,
+                            "banco": {
+                                "coluna": "cst_icms"
+                            }
+                        },
+                        "v_bc_icms": {
+                            "caption": "Base do ICMS",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "v_bc_icms"
+                            }
+                        },
+                        "p_icms": {
+                            "caption": "ICMS %",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "p_icms"
+                            }
+                        },
+                        "v_icms": {
+                            "caption": "Valor do ICMS",
+                            "hint": "Só diminui o custo se a empresa aproveita o crédito (aba Compras do cadastro dela).",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "v_icms"
+                            }
+                        },
+                        "v_bc_st": {
+                            "caption": "Base da ST",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "nova_linha": true,
+                            "banco": {
+                                "coluna": "v_bc_st"
+                            }
+                        },
+                        "p_st": {
+                            "caption": "ICMS ST %",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "p_st"
+                            }
+                        },
+                        "v_st": {
+                            "caption": "Valor do ICMS ST",
+                            "hint": "ICMS ST cobrado nesta nota, que soma no total.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "v_st"
+                            }
+                        },
+                        "v_bc_fcp_st": {
+                            "caption": "Base do FCP da ST",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "nova_linha": true,
+                            "banco": {
+                                "coluna": "v_bc_fcp_st"
+                            }
+                        },
+                        "v_fcp_st": {
+                            "caption": "Valor do FCP da ST",
+                            "hint": "Fundo de combate à pobreza da ST, que soma no total.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "v_fcp_st"
+                            }
+                        },
+                        "v_bc_st_ret": {
+                            "caption": "Base da ST retida antes",
+                            "hint": "Nas notas com CST 60 ou CSOSN 500. Já está no preço, e não soma no total.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "nova_linha": true,
+                            "banco": {
+                                "coluna": "v_bc_st_ret"
+                            }
+                        },
+                        "p_st_ret": {
+                            "caption": "ST retida antes %",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "p_st_ret"
+                            }
+                        },
+                        "v_st_ret": {
+                            "caption": "ST retida antes",
+                            "hint": "Já está no preço, e não soma no total.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "v_st_ret"
+                            }
+                        },
+                        "icms_substituto": {
+                            "caption": "ICMS do substituto",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "icms_substituto"
+                            }
+                        },
+                        "v_ipi": {
+                            "caption": "Valor do IPI",
+                            "hint": "Soma no total.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "nova_linha": true,
+                            "banco": {
+                                "coluna": "v_ipi"
+                            }
+                        },
+                        "v_pis": {
+                            "caption": "Valor do PIS",
+                            "hint": "Não soma no total. Só diminui o custo se a empresa aproveita o crédito.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "v_pis"
+                            }
+                        },
+                        "v_cofins": {
+                            "caption": "Valor da Cofins",
+                            "hint": "Não soma no total. Só diminui o custo se a empresa aproveita o crédito.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "v_cofins"
+                            }
+                        },
+                        "v_ibs": {
+                            "caption": "Valor do IBS",
+                            "hint": "Só se foi cobrado, somado no total da nota. Se a nota só informa o valor, deixe vazio.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "nova_linha": true,
+                            "banco": {
+                                "coluna": "v_ibs"
+                            }
+                        },
+                        "v_cbs": {
+                            "caption": "Valor da CBS",
+                            "hint": "Só se foi cobrada, somada no total da nota. Se a nota só informa o valor, deixe vazio.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "v_cbs"
+                            }
+                        },
+                        "v_is": {
+                            "caption": "Imposto Seletivo",
+                            "hint": "Só se foi cobrado, somado no total da nota.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "banco": {
+                                "coluna": "v_is"
+                            }
+                        }
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "compra_item",
+                "ligacao": "id_compra"
+            }
+        },
+        "valores": {
+            "caption": "Valores",
+            "hint": "Os totais da nota.",
+            "tipo": "objeto",
+            "campos": {
+                "v_produtos": {
+                    "caption": "Produtos",
+                    "hint": "Soma do valor total dos itens.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_produtos"
+                    }
+                },
+                "v_desconto": {
+                    "caption": "Desconto",
+                    "hint": "Desconto da nota. Se você digitar aqui, o ERP divide entre os itens. Se não, é a soma deles.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_desconto"
+                    }
+                },
+                "v_frete": {
+                    "caption": "Frete",
+                    "hint": "Frete cobrado na nota. Se você digitar aqui, o ERP divide entre os itens. Se não, é a soma deles.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_frete"
+                    }
+                },
+                "v_seguro": {
+                    "caption": "Seguro",
+                    "hint": "Seguro cobrado na nota. Se você digitar aqui, o ERP divide entre os itens. Se não, é a soma deles.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_seguro"
+                    }
+                },
+                "v_outras": {
+                    "caption": "Outras despesas",
+                    "hint": "Outras despesas cobradas na nota. Se você digitar aqui, o ERP divide entre os itens. Se não, é a soma deles.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "nova_linha": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_outras"
+                    }
+                },
+                "v_ipi": {
+                    "caption": "IPI",
+                    "hint": "IPI da nota. Se você digitar aqui, o ERP divide entre os itens. Se não, é a soma deles.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_ipi"
+                    }
+                },
+                "v_st": {
+                    "caption": "ICMS ST",
+                    "hint": "ICMS da substituição tributária, cobrado na nota. Se você digitar aqui, o ERP divide entre os itens. Se não, é a soma deles.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_st"
+                    }
+                },
+                "v_fcp_st": {
+                    "caption": "FCP da ST",
+                    "hint": "Fundo de combate à pobreza da ST. Se você digitar aqui, o ERP divide entre os itens. Se não, é a soma deles.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_fcp_st"
+                    }
+                },
+                "v_ibs": {
+                    "caption": "IBS",
+                    "hint": "Só se foi cobrado, somado no total. Se você digitar aqui, o ERP divide entre os itens. Se não, é a soma deles.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "nova_linha": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_ibs"
+                    }
+                },
+                "v_cbs": {
+                    "caption": "CBS",
+                    "hint": "Só se foi cobrada, somada no total. Se você digitar aqui, o ERP divide entre os itens. Se não, é a soma deles.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_cbs"
+                    }
+                },
+                "v_is": {
+                    "caption": "Imposto Seletivo",
+                    "hint": "Só se foi cobrado, somado no total. Se você digitar aqui, o ERP divide entre os itens. Se não, é a soma deles.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_is"
+                    }
+                },
+                "v_total": {
+                    "caption": "Total da nota",
+                    "hint": "Produtos menos o desconto, mais o resto. É o que se paga ao fornecedor, e precisa ser igual ao da nota.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "banco": {
+                        "coluna": "v_total"
+                    }
+                },
+                "frete_a_parte": {
+                    "caption": "Frete pago à parte",
+                    "hint": "Frete de outro documento, como o CT-e de uma transportadora. Não está no total: só entra no custo dos produtos. Lance a conta da transportadora no contas a pagar.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "nova_linha": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "frete_a_parte"
+                    }
+                }
+            }
+        },
+        "financeiro": {
+            "caption": "Financeiro",
+            "hint": "Como a compra vai ser paga. As contas a pagar são criadas ao efetivar, uma para cada parcela.",
+            "tipo": "objeto",
+            "campos": {
+                "gera_financeiro": {
+                    "caption": "Gera contas a pagar",
+                    "hint": "Desmarque no que não vai ser pago, como uma bonificação.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "valor_inicial": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "gera_financeiro"
+                    }
+                },
+                "forma_pagamento": {
+                    "caption": "Forma de pagamento",
+                    "hint": "Como vai ser paga. Pode ficar vazio. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "largura": 48,
+                    "visivel_se": {
+                        "gera_financeiro": [
+                            true
+                        ]
+                    },
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Forma de pagamento",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_forma_pagamento",
+                        "tabela": "forma_pagamento",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "condicao_pagamento": {
+                    "caption": "Condição de pagamento",
+                    "hint": "Para o botão Gerar parcelas: diz quantas são e quando vencem, a partir da emissão da nota ou, sem ela, da entrada. Pode ficar vazia, e então informe o primeiro vencimento e a quantidade. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "largura": 48,
+                    "visivel_se": {
+                        "gera_financeiro": [
+                            true
+                        ]
+                    },
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Condição de pagamento",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_condicao_pagamento",
+                        "tabela": "condicao_pagamento",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "plano_contas": {
+                    "caption": "Plano de contas",
+                    "hint": "Classificação da despesa. O ERP sugere a última usada com este fornecedor. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "largura": 48,
+                    "visivel_se": {
+                        "gera_financeiro": [
+                            true
+                        ]
+                    },
+                    "campos": {
+                        "id": {
+                            "caption": "Id",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "codigo": {
+                            "caption": "Código",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 14,
+                            "banco": {
+                                "coluna": "codigo"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Plano de contas",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_plano_contas",
+                        "tabela": "plano_contas",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "centro_custo": {
+                    "caption": "Centro de custo",
+                    "hint": "Parte da empresa que gastou. Pode ficar vazio. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "largura": 48,
+                    "visivel_se": {
+                        "gera_financeiro": [
+                            true
+                        ]
+                    },
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Centro de custo",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_centro_custo",
+                        "tabela": "centro_custo",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "primeiro_vencimento": {
+                    "caption": "Primeiro vencimento",
+                    "hint": "Para o botão Gerar parcelas, sem uma condição de pagamento.",
+                    "tipo": "data",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "visivel_se": {
+                        "gera_financeiro": [
+                            true
+                        ],
+                        "condicao_pagamento.id": [
+                            ""
+                        ]
+                    }
+                },
+                "quantidade_parcelas": {
+                    "caption": "Parcelas",
+                    "hint": "Em quantas vezes, para o botão Gerar parcelas, sem uma condição de pagamento.",
+                    "tipo": "inteiro",
+                    "editavel": true,
+                    "visivel_se": {
+                        "gera_financeiro": [
+                            true
+                        ],
+                        "condicao_pagamento.id": [
+                            ""
+                        ]
+                    }
+                },
+                "parcelas": {
+                    "caption": "Parcelas",
+                    "hint": "Vencimento e valor de cada parcela. A soma precisa ser igual ao total da nota. O botão Gerar parcelas divide o total.",
+                    "tipo": "lista",
+                    "ordem": [
+                        {
+                            "campo": "data_vencimento"
+                        },
+                        {
+                            "campo": "id"
+                        }
+                    ],
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "oculto": true,
+                            "chave_primaria": true,
+                            "auto_incremento": true,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "data_vencimento": {
+                            "caption": "Vencimento",
+                            "hint": "Dia em que a parcela vence.",
+                            "tipo": "data",
+                            "editavel": true,
+                            "requerido": true,
+                            "banco": {
+                                "coluna": "data_vencimento"
+                            }
+                        },
+                        "valor": {
+                            "caption": "Valor",
+                            "hint": "Valor da parcela.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "requerido": true,
+                            "soma": true,
+                            "banco": {
+                                "coluna": "valor"
+                            }
+                        },
+                        "numero": {
+                            "caption": "Duplicata",
+                            "hint": "Número da duplicata, se houver.",
+                            "tipo": "texto",
+                            "editavel": true,
+                            "tamanho_maximo": 60,
+                            "largura": 30,
+                            "banco": {
+                                "coluna": "numero"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "tabela",
+                        "tabela": "compra_parcela",
+                        "ligacao": "id_compra"
+                    }
+                }
+            }
+        }
+    }
+}

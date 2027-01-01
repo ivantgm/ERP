@@ -1,4 +1,6 @@
 ﻿#include "ClassPovoar.h"
+#include "ClassCompra.h"
+#include "ClassPreco.h"
 #include "ClassEstoque.h"
 #include "ClassConciliacao.h"
 #include "ClassImagem.h"
@@ -170,6 +172,7 @@ wxString ClassPovoar::Povoar(void)
     familias.clear();
     familias_tributarias.clear();
     grupos.clear();
+    fornecedores.clear();
     // Nesta ordem: uns usam os outros.
     Grupos();
     Usuarios();
@@ -189,6 +192,8 @@ wxString ClassPovoar::Povoar(void)
     Locais();
     Lotes();
     Movimentos();
+    CondicoesPagamento();
+    Compras();
     NotasFiscais();
     NumerosSemUso();
     Manifesto();
@@ -456,10 +461,21 @@ Json ClassPovoar::NovoProduto(ClassCadastro& cadastro, const wxString& nome, con
     registro["motivo_sem_gtin"] = "O"; // um GTIN inventado poderia ser o de um produto de verdade
     registro["codigo_barras"] = ("TESTE" + Digitos(8)).utf8_string();
     registro["controle_lote"] = "N";
-    registro["preco"]["preco_custo"] = Valor(1, 50);
-    registro["preco"]["preco_venda"] = Valor(51, 200);
+    const Decimal custo = Decimal::DoJson(Valor(1, 50)), markup = Decimal(Entre(20, 150));
+    registro["preco"]["preco_custo"] = custo.Json();
+    registro["preco"]["markup"] = markup.Json();
+    registro["preco"]["preco_venda"] = ClassPreco::Venda(custo, markup).Json();
+    registro["preco"]["ao_atualizar_custo"] = Um({ "V", "M", "N" }).utf8_string();
     registro["fiscal"]["familia_tributaria"]["id"] = familias_tributarias[Entre(0, static_cast<int>(familias_tributarias.size()) - 1)];
     return registro;
+}
+
+Json ClassPovoar::IncluirProduto(ClassCadastro& cadastro, const Json& registro)
+{
+    const Json gravado = cadastro.Incluir(registro, [&](const Json& novo) { ClassPreco(database).Registrar(cadastro.Chave(novo)); });
+    Somar("produto");
+    Somar("produto_preco_historico");
+    return gravado;
 }
 
 void ClassPovoar::Produtos(void)
@@ -506,7 +522,7 @@ void ClassPovoar::Produtos(void)
             foto["arquivo"] = Foto(TextoDoJson(registro["nome"]), posicao == 2);
             registro["fotos"].push_back(foto);
         }
-        const Json gravado = Incluir(cadastro, "produto", registro);
+        const Json gravado = IncluirProduto(cadastro, registro);
         sem_lote.push_back(gravado.at("id"));
         chaves.push_back(cadastro.Chave(gravado));
         Somar("produto_foto", 2);
@@ -519,9 +535,14 @@ void ClassPovoar::Produtos(void)
             wxString("Queijo que Range"), wxString(L"Açúcar da Vizinha") }) {
         Json registro = NovoProduto(cadastro, nome, "I", "KG");
         registro["controle_lote"] = "V"; // sao de comer
-        const Json gravado = Incluir(cadastro, "produto", registro);
+        const Json gravado = IncluirProduto(cadastro, registro);
         com_lote.push_back(gravado.at("id"));
         ingredientes.push_back(cadastro.Chave(gravado));
+    }
+    {
+        Json registro = NovoProduto(cadastro, Um({ L"Cafezinho das Visitas", L"Papel que Some da Impressora", L"Detergente Comunitário" }), "P", "UN");
+        registro["nao_controla_estoque"] = true;
+        sem_controle = IncluirProduto(cadastro, registro).at("id");
     }
     const Textos compostos = Embaralhar({ L"Caipirinha sem Álcool e sem Graça", "Pastel de Vento Premium", L"Suco de Nuvem", L"Pão de Queijo sem Queijo" });
     for (size_t i = 0; i < 3; i++) {
@@ -531,7 +552,7 @@ void ClassPovoar::Produtos(void)
             item["quantidade"] = Entre(1, 20) / 100.0;
             registro["composicao"].push_back(item);
         }
-        Incluir(cadastro, "produto", registro);
+        IncluirProduto(cadastro, registro);
         Somar("produto_composicao", 2);
     }
     const Textos kits = Embaralhar({ L"Kit Sobrevivência à Segunda-feira", "Kit Presente de Amigo Secreto", L"Kit Mudança às Pressas", "Kit Visita da Sogra" });
@@ -545,7 +566,7 @@ void ClassPovoar::Produtos(void)
             item["percentual_nota"] = j == 0 ? 60 : 40;
             registro["kit"].push_back(item);
         }
-        Incluir(cadastro, "produto", registro);
+        IncluirProduto(cadastro, registro);
         Somar("produto_kit", 2);
     }
 }
@@ -657,7 +678,7 @@ void ClassPovoar::Fornecedores(void)
         PreencherPessoa(cadastro, registro, nomes[i] + Um({ " Ltda", " S.A.", " e Filhos Ltda", " e Cunhados Ltda" }), nomes[i], true);
         registro["id_grupo"] = grupos[GRUPO_FORNECEDOR];
         registro["site"] = "www.example.com";
-        IncluirPessoa(cadastro, "fornecedor", registro);
+        fornecedores.push_back(IncluirPessoa(cadastro, "fornecedor", registro).at("id"));
     }
 }
 
@@ -796,6 +817,72 @@ void ClassPovoar::Movimentos(void)
     }
 }
 
+// Uma de cada fornecedor: o primeiro item e um produto em caixas, o segundo tem lote e o terceiro so entra no valor.
+void ClassPovoar::Compras(void)
+{
+    ClassCadastro cadastro("compra", database);
+    ClassCompra compra(database);
+    for (size_t i = 0; i < QUANTIDADE; i++) {
+        Json registro = cadastro.Novo();
+        registro["situacao"] = "D";
+        registro["modelo"] = i == 0 ? "00" : "01"; // sem a chave, que seria a de uma nota de verdade
+        if (i > 0) {
+            registro["serie"] = "1";
+            registro["numero"] = Entre(1000, 99999);
+        }
+        registro["empresa"]["id"] = empresas[i];
+        registro["fornecedor"]["id"] = fornecedores[i];
+        registro["data_emissao"] = DiasAtras(6, 15);
+        registro["data_entrada"] = DiasAtras(0, 5);
+        registro["local"]["id"] = locais[i];
+        registro["observacao"] = Um({ L"Veio com um bilhete de desculpas.", "O entregador pediu um copo d'água.", "Faltou a tampa de uma caixa." }).utf8_string();
+        const auto incluir = [&](const Json& produto, const char* unidade, int fator) {
+            Json item = cadastro.NovoItem(Json::json_pointer("/itens"));
+            const auto dados = compra.DadosDoProduto(TextoDoJson(produto));
+            item["posicao"] = registro["itens"].size() + 1;
+            item["codigo_fornecedor"] = Digitos(6).utf8_string();
+            item["unidade"] = unidade;
+            item["produto"]["id"] = produto;
+            item["descricao"] = dados->nome.Upper().utf8_string();
+            item["ncm"] = dados->ncm.utf8_string();
+            item["quantidade"] = Entre(1, 12);
+            item["valor_unitario"] = Valor(5, 90);
+            item["fator"] = fator;
+            item["atualiza_custo"] = true;
+            registro["itens"].push_back(item);
+            return registro["itens"].size() - 1;
+        };
+        incluir(sem_lote[i], "CX", 12);
+        const size_t com = incluir(com_lote[i], "KG", 1);
+        Json lote = { { "lote", ("LT" + Digitos(5)).utf8_string() }, { "fabricacao", DiasAtras(20, 40) }, { "validade", DiasAtras(-300, -60) },
+            { "quantidade", registro["itens"][com]["quantidade"] } };
+        registro["itens"][com]["lotes"].push_back(lote);
+        incluir(sem_controle, "UN", 1);
+        registro["valores"]["v_frete"] = Valor(10, 60);
+        ClassCompra::MudouNaNota(registro, Json::json_pointer("/valores/v_frete"));
+        compra.Calcular(registro);
+        registro["financeiro"]["gera_financeiro"] = true;
+        registro["financeiro"]["forma_pagamento"]["id"] = Sortear("forma_pagamento");
+        registro["financeiro"]["plano_contas"]["id"] = Procurar("plano_contas", "codigo = '4.2.02.001'");
+        const Json condicao = Sortear("condicao_pagamento");
+        registro["financeiro"]["condicao_pagamento"]["id"] = condicao;
+        const std::vector<ClassParcelas::Parcela> parcelas = ClassParcelas::Gerar(Decimal::DoJson(registro["valores"]["v_total"]), TextoDoJson(registro["data_emissao"]),
+            ClassParcelas::Ler(database, TextoDoJson(condicao)));
+        for (const ClassParcelas::Parcela& parcela : parcelas) {
+            Json item = cadastro.NovoItem(Json::json_pointer("/financeiro/parcelas"));
+            item["data_vencimento"] = parcela.vencimento.utf8_string();
+            item["valor"] = parcela.valor.Json();
+            registro["financeiro"]["parcelas"].push_back(item);
+        }
+        compra.Conferir(registro);
+        cadastro.Incluir(registro, [&](const Json& gravado) { compra.GravarLigacoes(gravado); });
+        Somar("compra");
+        Somar("compra_item", 3);
+        Somar("compra_parcela", parcelas.size());
+        Somar("fornecedor_produto", 3);
+    }
+}
+
 // ---- Notas fiscais
 
 void ClassPovoar::NotasFiscais(void)
@@ -910,6 +997,31 @@ void ClassPovoar::ContasCorrentes(void)
     }
 }
 
+// Uma de cada jeito de contar os dias, e uma com percentuais.
+void ClassPovoar::CondicoesPagamento(void)
+{
+    struct Nova { wxString nome; std::string contagem; std::vector<std::pair<int, int>> parcelas; }; // dias e percentual
+    const std::vector<Nova> novas = { { L"Metade agora, metade quando der", "C", { { 0, 50 }, { 45, 50 } } },
+        { L"Todo dia 10, sem choro", "M", { { 10, 0 }, { 10, 0 }, { 10, 0 } } }, { "Quinzena que vem eu acerto", "Q", { { 5, 0 } } },
+        { "Sexta-feira, depois do expediente", "S", { { 6, 0 } } }, { "Entrada magra e o resto depois", "C", { { 0, 10 }, { 30, 30 }, { 30, 60 } } } };
+    ClassCadastro cadastro("condicao_pagamento", database);
+    for (const Nova& nova : novas) {
+        Json registro = cadastro.Novo();
+        registro["nome"] = Livre("condicao_pagamento", "nome", nova.nome).utf8_string();
+        registro["contagem"] = nova.contagem;
+        for (const auto& [dias, percentual] : nova.parcelas) {
+            Json item = cadastro.NovoItem(Json::json_pointer("/parcelas"));
+            item["posicao"] = registro["parcelas"].size() + 1;
+            item["dias"] = dias;
+            item["percentual"] = percentual ? Json(percentual) : Json();
+            registro["parcelas"].push_back(item);
+        }
+        ClassParcelas::Conferir(ClassParcelas::DoRegistro(registro));
+        Incluir(cadastro, "condicao_pagamento", registro);
+        Somar("condicao_pagamento_parcela", nova.parcelas.size());
+    }
+}
+
 void ClassPovoar::CentrosCusto(void)
 {
     ClassCadastro cadastro("centro_custo", database);
@@ -962,8 +1074,8 @@ void ClassPovoar::ContasPagarReceber(void)
             cadastro.Incluir(registro, [&](const Json& gravado) {
                 id = cadastro.Chave(gravado);
                 if (parcelas > 1) {
-                    std::vector<ClassFinanceiro::Parcela> divididas = ClassFinanceiro::Dividir(pagar ? -valor : valor, vencimento, parcelas, 0);
-                    for (ClassFinanceiro::Parcela& parcela : divididas) {
+                    std::vector<ClassParcelas::Parcela> divididas = ClassParcelas::Dividir(pagar ? -valor : valor, vencimento, parcelas, 0);
+                    for (ClassParcelas::Parcela& parcela : divididas) {
                         parcela.valor = pagar ? -parcela.valor : parcela.valor;
                     }
                     financeiro.IncluirParcelas(id, divididas);
@@ -1057,7 +1169,7 @@ void ClassPovoar::Remanejamentos(void)
         pedido.aberto = remanejamento.Ler(pedido.ids).aberto;
         pedido.acrescimo = Decimal(5);
         pedido.historico = L"Trocada por duas depois de um cafezinho";
-        pedido.parcelas = ClassFinanceiro::Dividir(pedido.aberto + pedido.acrescimo, wxString((wxDateTime::Today() + wxDateSpan::Days(15)).FormatISODate()), 2, 0);
+        pedido.parcelas = ClassParcelas::Dividir(pedido.aberto + pedido.acrescimo, wxString((wxDateTime::Today() + wxDateSpan::Days(15)).FormatISODate()), 2, 0);
         remanejamento.Remanejar(pedido);
         Somar("movimento_financeiro", 2);
         Somar("movimento_financeiro_remanejado");

@@ -41,39 +41,19 @@ wxString ClassFinanceiro::VencimentoEmDia(void) const
     return dia.FormatISODate();
 }
 
-std::vector<ClassFinanceiro::Parcela> ClassFinanceiro::Dividir(const Decimal& valor, const wxString& vencimento, int quantidade, int dias)
-{
-    const Decimal centavo = Decimal(1) / Decimal(100);
-    if (quantidade < 1 || valor < centavo * Decimal(quantidade)) {
-        throw ERPException(L"O valor é pequeno demais para tantas parcelas.");
-    }
-    Decimal parte = (valor / Decimal(quantidade)).Arredondar(2);
-    if ((valor - parte * Decimal(quantidade - 1)).Sinal() <= 0) { // o arredondamento comeria a ultima
-        parte = parte - centavo;
-    }
-    const wxDateTime primeiro = LerData(vencimento);
-    std::vector<Parcela> parcelas;
-    for (int i = 0; i < quantidade; i++) {
-        // Sempre a partir do primeiro: dia 31, 28 e 31 de novo.
-        const wxDateTime dia = primeiro + (dias > 0 ? wxDateSpan::Days(dias * i) : wxDateSpan::Months(i));
-        parcelas.push_back({ dia.FormatISODate(), i + 1 < quantidade ? parte : valor - parte * Decimal(quantidade - 1) });
-    }
-    return parcelas;
-}
-
 wxString ClassFinanceiro::SqlUsuario(void) const
 {
     return database.Usuario() > 0 ? wxString::Format("%lld", database.Usuario()) : wxString("NULL");
 }
 
-void ClassFinanceiro::IncluirParcelas(const wxString& id, const std::vector<Parcela>& parcelas)
+void ClassFinanceiro::IncluirParcelas(const wxString& id, const std::vector<ClassParcelas::Parcela>& parcelas)
 {
     // O que muda de uma parcela para a outra; o resto e copiado.
     static const wxString IGUAIS = "tipo, data_emissao, id_empresa, id_pessoa, id_conta_corrente, id_forma_pagamento, id_carteira, "
-        "id_plano_contas, id_centro_custo, documento, historico, id_nota_fiscal";
+        "id_plano_contas, id_centro_custo, documento, historico, id_nota_fiscal, id_compra";
     const wxString titulo = database.Escapar(id);
     const auto valores = [&](size_t i) {
-        const Parcela& parcela = parcelas[i];
+        const ClassParcelas::Parcela& parcela = parcelas[i];
         return std::vector<wxString>{ parcela.valor.Texto(2), database.Escapar(parcela.vencimento),
             database.Escapar(ProximoDiaUtil(parcela.vencimento)), wxString::Format("%d", static_cast<int>(i + 1)),
             wxString::Format("%d", static_cast<int>(parcelas.size())), titulo };
@@ -364,7 +344,7 @@ void ClassFinanceiro::Baixar(const Baixa& baixa, const std::function<void(const 
             wxString pago = titulo.id; // toda paga, a primeira parte e o proprio registro
             if (!toda || i > 0) {
                 static const wxString IGUAIS = "tipo, data_emissao, data_vencimento, data_prevista, parcela, parcelas, id_primeira_parcela, "
-                    "id_empresa, id_pessoa, id_carteira, id_plano_contas, id_centro_custo, documento, historico, id_nota_fiscal";
+                    "id_empresa, id_pessoa, id_carteira, id_plano_contas, id_centro_custo, documento, historico, id_nota_fiscal, id_compra";
                 database.Execute("INSERT INTO movimento_financeiro(" + IGUAIS + ", valor, id_parcial, u_insert, ts_insert) SELECT " + IGUAIS + ", 0, " +
                     raiz + ", " + SqlUsuario() + ", " + database.SqlAgora() + " FROM movimento_financeiro WHERE id = " + id);
                 pago = wxString::Format("%lld", database.UltimoId());

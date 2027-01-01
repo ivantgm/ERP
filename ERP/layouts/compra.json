@@ -1,0 +1,135 @@
+{
+    "id": 1,
+    "situacao": "D",
+    "modelo": "55",
+    "serie": "1",
+    "numero": 1234,
+    "chave": "",
+    "data_emissao": "2027-01-01",
+    "data_entrada": "2027-01-01",
+    "empresa": {
+        "id": 1,
+        "nome": "Exemplo"
+    },
+    "fornecedor": {
+        "id": 1,
+        "nome": "Exemplo"
+    },
+    "local": {
+        "id": 1,
+        "nome": "Exemplo"
+    },
+    "observacao": "",
+    "rateados": "",
+    "id_manifesto": null,
+    "itens": [
+        {
+            "id": 1,
+            "custo_digitado": false,
+            "mudou": "",
+            "posicao": 1,
+            "codigo_fornecedor": "A-10",
+            "unidade": "CX",
+            "produto": {
+                "id": 1,
+                "sku": "Exemplo",
+                "nome": "Exemplo",
+                "un": "Exemplo"
+            },
+            "descricao": "CAMISETA AZ M CX 12",
+            "quantidade": 1.5,
+            "valor_unitario": 1.5,
+            "valor_total": 1.5,
+            "fator": 1.5,
+            "quantidade_estoque": 1.5,
+            "local": {
+                "id": 1,
+                "nome": "Exemplo"
+            },
+            "desconto": 1.5,
+            "frete": 1.5,
+            "seguro": 1.5,
+            "outras": 1.5,
+            "custo_unitario": 1.5,
+            "atualiza_custo": true,
+            "ncm": "61091000",
+            "cfop": "5102",
+            "gtin": "",
+            "info_adicional": "",
+            "lotes": [
+                {
+                    "lote": "LT001",
+                    "fabricacao": "2027-01-01",
+                    "validade": "2027-01-01",
+                    "quantidade": 1.5
+                }
+            ],
+            "impostos": {
+                "cst_icms": "102",
+                "v_bc_icms": 1.5,
+                "p_icms": 1.5,
+                "v_icms": 1.5,
+                "v_bc_st": 1.5,
+                "p_st": 1.5,
+                "v_st": 1.5,
+                "v_bc_fcp_st": 1.5,
+                "v_fcp_st": 1.5,
+                "v_bc_st_ret": 1.5,
+                "p_st_ret": 1.5,
+                "v_st_ret": 1.5,
+                "icms_substituto": 1.5,
+                "v_ipi": 1.5,
+                "v_pis": 1.5,
+                "v_cofins": 1.5,
+                "v_ibs": 1.5,
+                "v_cbs": 1.5,
+                "v_is": 1.5
+            }
+        }
+    ],
+    "valores": {
+        "v_produtos": 1.5,
+        "v_desconto": 1.5,
+        "v_frete": 1.5,
+        "v_seguro": 1.5,
+        "v_outras": 1.5,
+        "v_ipi": 1.5,
+        "v_st": 1.5,
+        "v_fcp_st": 1.5,
+        "v_ibs": 1.5,
+        "v_cbs": 1.5,
+        "v_is": 1.5,
+        "v_total": 1.5,
+        "frete_a_parte": 1.5
+    },
+    "financeiro": {
+        "gera_financeiro": true,
+        "forma_pagamento": {
+            "id": 1,
+            "nome": "Exemplo"
+        },
+        "condicao_pagamento": {
+            "id": 1,
+            "nome": "Exemplo"
+        },
+        "plano_contas": {
+            "id": 1,
+            "codigo": "Exemplo",
+            "nome": "Exemplo"
+        },
+        "centro_custo": {
+            "id": 1,
+            "nome": "Exemplo"
+        },
+        "primeiro_vencimento": "2027-01-01",
+        "quantidade_parcelas": 1,
+        "parcelas": [
+            {
+                "id": 1,
+                "data_vencimento": "2027-01-01",
+                "valor": 1.5,
+                "numero": "Exemplo"
+            }
+        ]
+    }
+}

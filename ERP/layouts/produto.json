@@ -28,12 +28,15 @@
     "motivo_sem_gtin": "",
     "codigo_barras": "",
     "controle_lote": "N",
+    "nao_controla_estoque": false,
     "codigo_balanca": null,
     "validade_balanca": null,
     "maior_18": false,
     "preco": {
         "preco_custo": 20.5,
+        "markup": 143.41,
         "preco_venda": 49.9,
+        "ao_atualizar_custo": "N",
         "preco_tabelado": false
     },
     "atributos": [
@@ -114,6 +117,19 @@
             "gtin": "",
             "codigo_barras": "",
             "ativo": true
+        }
+    ],
+    "fornecedores": [
+        {
+            "id": 1,
+            "fornecedor": {
+                "id": 1,
+                "nome": "Fornecedor"
+            },
+            "codigo": "A-10",
+            "descricao": "CAMISETA AZ M",
+            "unidade": "CX",
+            "fator": 12.5
         }
     ]
 }

@@ -11,6 +11,7 @@ ERP de código aberto para computador, feito em C++17 com [wxWidgets](https://ww
 - **Pessoas:** clientes, fornecedores, transportadoras, vendedores e empresas, com endereços, telefones, e-mails e conta corrente.
 - **Produtos:** categorias, marcas, famílias com variações (cor, tamanho), fotos, kits, composições e embalagens. Um gerador de grade cria todas as variações de uma vez.
 - **Estoque:** entradas, saídas, transferências e ajustes, por local, lote e validade.
+- **Compras:** entrada de compra digitada à mão, com os itens, os lotes, o custo de cada produto e as parcelas. Ainda não alimenta o estoque nem as contas a pagar.
 - **Fiscal:** famílias tributárias e alíquotas de ICMS, IBS e CBS, com as tabelas de NCM, CEST, CFOP, CNAE, IPI e PIS/Cofins já preenchidas.
 - **Notas fiscais:** NF-e e NFC-e, com cálculo dos impostos, inclusive IBS, CBS e Imposto Seletivo, emissão na Sefaz, cancelamento e inutilização de números. A NF-e tem carta de correção e contingência pela SVC, e a NFC-e, contingência offline. O DANFE sai em A4 ou em bobina de 80 ou 58 mm, na impressora ou em PDF, e pode ir por e-mail com o XML.
 - **Notas recebidas:** busca na Sefaz as notas que outros emitiram para a sua empresa, registra a manifestação do destinatário e guarda o XML.
@@ -61,7 +62,7 @@ Para usar o MySQL, crie um banco vazio e cadastre a conexão em **Configuraçõe
 
 Para emitir notas em homologação, preencha as abas Fiscal e Emissão de notas em **Cadastros > Pessoas > Empresas**, com o certificado digital A1 (arquivo PFX), e use o botão Testar Sefaz. As notas ficam em **Operações > Fiscais > Notas fiscais**.
 
-Para usar o financeiro, cadastre a empresa e as contas em **Cadastros > Financeiro > Contas correntes**. O plano de contas, os bancos, as formas de pagamento e os feriados nacionais já vêm preenchidos.
+Para usar o financeiro, cadastre a empresa e as contas em **Cadastros > Financeiro > Contas correntes**. O plano de contas, os bancos, as formas de pagamento, as condições de pagamento mais comuns e os feriados nacionais já vêm preenchidos.
 
 F1 abre a ajuda da tela. O manual está em [`manual/manual.html`](manual/manual.html).
 

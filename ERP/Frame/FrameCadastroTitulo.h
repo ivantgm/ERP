@@ -23,7 +23,7 @@ protected:
 
 private:
     const std::string tipo;
-    std::vector<ClassFinanceiro::Parcela> parcelas; // da conta que esta sendo gravada, se for mais de uma
+    std::vector<ClassParcelas::Parcela> parcelas; // da conta que esta sendo gravada, se for mais de uma
     wxButton* m_btnBaixar;
     int excluir_outras = 0; // parcelas em aberto que saem junto
 

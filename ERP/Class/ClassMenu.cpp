@@ -32,6 +32,7 @@ const std::vector<ItemMenu>& MenuDoSistema(void)
                 { "bancos", L"&Bancos", L"Cadastrar os bancos e as instituições de pagamento, com o número e o ISPB", ID_Bancos },
                 { "carteiras_cobranca", L"Carteiras de c&obrança", L"Cadastrar as carteiras e dizer quais entram no saldo das contas", ID_CarteirasCobranca },
                 { "centros_custo", L"Centros de c&usto", L"Cadastrar as partes da empresa que gastam e recebem", ID_CentrosCusto },
+                { "condicoes_pagamento", L"Con&dições de pagamento", L"Cadastrar as condições, como 30/60/90 dias, que geram as parcelas", ID_CondicoesPagamento },
                 { "contas_correntes", L"&Contas correntes", L"Cadastrar as contas nos bancos e os caixas", ID_ContasCorrentes },
                 { "feriados", L"&Feriados", L"Cadastrar os dias em que os bancos não abrem", ID_Feriados },
                 { "formas_pagamento", L"For&mas de pagamento", L"Cadastrar as formas, como PIX, dinheiro e cartão", ID_FormasPagamento },
@@ -71,6 +72,8 @@ const std::vector<ItemMenu>& MenuDoSistema(void)
                 { "usuarios", L"&Usuários", L"Cadastrar os usuários, o grupo e as permissões de cada um", ID_Usuarios } } } } },
         // O que se faz no dia a dia, e nao os cadastros.
         { "operacoes", L"O&perações", wxEmptyString, wxID_NONE, {
+            { "operacoes_compras", "&Compras", wxEmptyString, wxID_NONE, {
+                { "entrada_compra", "&Entrada de compra", L"Lançar o que a empresa comprou, com os itens, os lotes, o custo e as parcelas", ID_EntradaCompra } } },
             { "operacoes_pagar", "Contas a &Pagar", wxEmptyString, wxID_NONE, {
                 { "contas_pagar", "Contas a &pagar", L"Lançar e consultar o que a empresa tem a pagar, em uma ou mais parcelas", ID_ContasPagar },
                 { "pagar_contas", "Pa&gar contas", L"Pagar uma ou várias contas, no total ou em parte", ID_PagarContas } } },

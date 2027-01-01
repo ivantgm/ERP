@@ -636,6 +636,163 @@
                     }
                 }
             }
+        },
+        "compras": {
+            "caption": "Compras",
+            "hint": "O que entra no custo de cada produto comprado. O custo parte do valor dos produtos e é dividido pela quantidade que entra no estoque. Mudar aqui vale para as próximas compras.",
+            "tipo": "objeto",
+            "campos": {
+                "desconto": {
+                    "caption": "Tirar o desconto da nota",
+                    "hint": "Diminui o custo.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "largura": 48,
+                    "valor_inicial": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "compra_desconto"
+                    }
+                },
+                "frete": {
+                    "caption": "Somar o frete da nota",
+                    "hint": "Entra no custo do produto, na parte de cada item.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "largura": 48,
+                    "valor_inicial": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "compra_frete"
+                    }
+                },
+                "seguro": {
+                    "caption": "Somar o seguro",
+                    "hint": "Entra no custo do produto, na parte de cada item.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "largura": 48,
+                    "valor_inicial": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "compra_seguro"
+                    }
+                },
+                "outras": {
+                    "caption": "Somar as outras despesas",
+                    "hint": "Entra no custo do produto, na parte de cada item.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "largura": 48,
+                    "valor_inicial": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "compra_outras"
+                    }
+                },
+                "frete_a_parte": {
+                    "caption": "Somar o frete pago à parte",
+                    "hint": "O frete de outro documento, que não está na nota do fornecedor.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "largura": 48,
+                    "valor_inicial": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "compra_frete_a_parte"
+                    }
+                },
+                "ipi": {
+                    "caption": "Somar o IPI",
+                    "hint": "Desmarque se a empresa é uma indústria que aproveita o crédito do IPI.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "largura": 48,
+                    "valor_inicial": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "compra_ipi"
+                    }
+                },
+                "st": {
+                    "caption": "Somar o ICMS ST e o FCP ST",
+                    "hint": "Entra no custo do produto, na parte de cada item.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "largura": 48,
+                    "valor_inicial": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "compra_st"
+                    }
+                },
+                "is": {
+                    "caption": "Somar o Imposto Seletivo",
+                    "hint": "Entra no custo do produto, na parte de cada item.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "largura": 48,
+                    "valor_inicial": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "compra_is"
+                    }
+                },
+                "ibs_cbs": {
+                    "caption": "Somar o IBS e a CBS cobrados por fora",
+                    "hint": "No regime normal eles viram crédito, e o valor inicial é desmarcado.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "largura": 48,
+                    "valor_inicial": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "compra_ibs_cbs"
+                    }
+                },
+                "icms_credito": {
+                    "caption": "Tirar o ICMS que vira crédito",
+                    "hint": "Diminui o custo. É o normal no regime normal, e não no Simples.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "largura": 48,
+                    "valor_inicial": false,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "compra_icms_credito"
+                    }
+                },
+                "pis_cofins_credito": {
+                    "caption": "Tirar o PIS e a Cofins que viram crédito",
+                    "hint": "Diminui o custo. Marque se a empresa aproveita esse crédito. Na dúvida, pergunte ao contador.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "largura": 48,
+                    "valor_inicial": false,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "compra_pis_cofins_credito"
+                    }
+                },
+                "atualiza_custo": {
+                    "caption": "Atualizar o preço de custo do produto",
+                    "hint": "Ao efetivar a compra, o custo dela vira o preço de custo do produto. Em cada item da compra dá para mudar isso.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "largura": 48,
+                    "valor_inicial": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "compra_atualiza_custo"
+                    }
+                }
+            }
         }
     }
 }

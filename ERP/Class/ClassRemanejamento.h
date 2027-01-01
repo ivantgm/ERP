@@ -32,7 +32,7 @@ public:
         Decimal desconto;
         wxString documento;
         wxString historico;
-        std::vector<ClassFinanceiro::Parcela> parcelas; // valores positivos, com a soma de aberto + acrescimo - desconto
+        std::vector<ClassParcelas::Parcela> parcelas; // valores positivos, com a soma de aberto + acrescimo - desconto
     };
     // Devolve o id da primeira conta nova. Lanca ERPException.
     wxString Remanejar(const Pedido& pedido);

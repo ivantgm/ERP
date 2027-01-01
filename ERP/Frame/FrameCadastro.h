@@ -142,6 +142,10 @@ private:
     PanelJson::FuncoesLookup FuncoesLookup(void);
     // O "filtro" do lookup, com o valor que esta na tela. Lanca ERPException se ainda nao houver.
     ClassCadastro::Filtrado FiltroDoLookup(const Json& no);
+    // Um registro que existe, mas fica fora do filtro, precisa dizer isso: para a pessoa, ele so "nao existe". Lanca
+    // ERPException se o registro com esta chave, ou todos, se ela for vazia, estiverem fora.
+    void ConferirFiltro(const Json& no, const ClassCadastro::Filtrado& filtro, const wxString& chave) const;
+    Json ProcurarLookup(const Json& no, const std::string& campo, const wxString& codigo);
     bool PesquisarLookup(wxWindow* janela, const Json& no, const wxString& texto, bool mostrar, Json& valor);
     bool CadastrarLookup(wxWindow* janela, const Json& no, Json& valor);
     void MontarFormulario(const Json& dados);

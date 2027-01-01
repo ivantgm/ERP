@@ -17,12 +17,14 @@
 #include "FrameCadastroClassTribIS.h"
 #include "FrameCadastroCliente.h"
 #include "FrameCadastroContaCorrente.h"
+#include "FrameCadastroCompra.h"
 #include "FrameCadastroContaPagar.h"
 #include "FrameCadastroContaReceber.h"
 #include "FrameCadastroEmpresa.h"
 #include "FrameCadastroFamiliaTributaria.h"
 #include "FrameCadastroFeriado.h"
 #include "FrameCadastroExtratoClassificacao.h"
+#include "FrameCadastroCondicaoPagamento.h"
 #include "FrameCadastroFormaPagamento.h"
 #include "FrameCadastroFornecedor.h"
 #include "FrameCadastroGrupo.h"
@@ -210,6 +212,7 @@ FramePrincipal::FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao
     Bind(wxEVT_MENU, &FramePrincipal::OnCategorias, this, ID_Categorias);
     Bind(wxEVT_MENU, &FramePrincipal::OnFamiliasProdutos, this, ID_FamiliasProdutos);
     Bind(wxEVT_MENU, &FramePrincipal::OnLocaisEstoque, this, ID_LocaisEstoque);
+    Bind(wxEVT_MENU, &FramePrincipal::OnEntradaCompra, this, ID_EntradaCompra);
     Bind(wxEVT_MENU, &FramePrincipal::OnLotes, this, ID_Lotes);
     Bind(wxEVT_MENU, &FramePrincipal::OnMovimentosEstoque, this, ID_MovimentosEstoque);
     Bind(wxEVT_MENU, &FramePrincipal::OnContasPagar, this, ID_ContasPagar);
@@ -240,6 +243,7 @@ FramePrincipal::FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao
     Bind(wxEVT_MENU, &FramePrincipal::OnContasCorrentes, this, ID_ContasCorrentes);
     Bind(wxEVT_MENU, &FramePrincipal::OnFeriados, this, ID_Feriados);
     Bind(wxEVT_MENU, &FramePrincipal::OnFormasPagamento, this, ID_FormasPagamento);
+    Bind(wxEVT_MENU, &FramePrincipal::OnCondicoesPagamento, this, ID_CondicoesPagamento);
     Bind(wxEVT_MENU, &FramePrincipal::OnPlanoContas, this, ID_PlanoContas);
     Bind(wxEVT_MENU, &FramePrincipal::OnPovoarAleatorio, this, ID_PovoarAleatorio);
     Bind(wxEVT_MENU, &FramePrincipal::OnConversorNFe, this, ID_ConversorNFe);
@@ -521,6 +525,11 @@ void FramePrincipal::OnLocaisEstoque(wxCommandEvent& event)
     AbrirCadastro<FrameCadastroLocalEstoque>([this] { return new FrameCadastroLocalEstoque(this, sessao.database); });
 }
 
+void FramePrincipal::OnEntradaCompra(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroCompra>([this] { return new FrameCadastroCompra(this, sessao.database); });
+}
+
 void FramePrincipal::OnLotes(wxCommandEvent& event)
 {
     AbrirCadastro<FrameCadastroProdutoLote>([this] { return new FrameCadastroProdutoLote(this, sessao.database); });
@@ -682,6 +691,11 @@ void FramePrincipal::OnContasCorrentes(wxCommandEvent& event)
 void FramePrincipal::OnFeriados(wxCommandEvent& event)
 {
     AbrirCadastro<FrameCadastroFeriado>([this] { return new FrameCadastroFeriado(this, sessao.database); });
+}
+
+void FramePrincipal::OnCondicoesPagamento(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroCondicaoPagamento>([this] { return new FrameCadastroCondicaoPagamento(this, sessao.database); });
 }
 
 void FramePrincipal::OnFormasPagamento(wxCommandEvent& event)

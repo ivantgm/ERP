@@ -11,7 +11,9 @@
 #include "FrameCadastroCarteiraCobranca.h"
 #include "FrameCadastroCentroCusto.h"
 #include "FrameCadastroContaCorrente.h"
+#include "FrameCadastroCondicaoPagamento.h"
 #include "FrameCadastroFormaPagamento.h"
+#include "FrameCadastroFornecedor.h"
 #include "FrameCadastroPlanoContas.h"
 #include "FrameCadastroMunicipio.h"
 #include "FrameCadastroNCM.h"
@@ -35,7 +37,9 @@
 #include "FramePesquisaCarteiraCobranca.h"
 #include "FramePesquisaCentroCusto.h"
 #include "FramePesquisaContaCorrente.h"
+#include "FramePesquisaCondicaoPagamento.h"
 #include "FramePesquisaFormaPagamento.h"
+#include "FramePesquisaFornecedor.h"
 #include "FramePesquisaPlanoContas.h"
 #include "FramePesquisaMunicipio.h"
 #include "FramePesquisaNCM.h"
@@ -77,11 +81,13 @@ const CadastroLookup& ProcurarCadastroLookup(const wxString& tabela)
         Telas<FramePesquisaLocalEstoque, FrameCadastroLocalEstoque>("local_estoque", "locais_estoque"),
         Telas<FramePesquisaProdutoLote, FrameCadastroProdutoLote>("produto_lote", "lotes"),
         Telas<FramePesquisaFamiliaTributaria, FrameCadastroFamiliaTributaria>("familia_tributaria", "familias_tributarias"),
+        Telas<FramePesquisaFornecedor, FrameCadastroFornecedor>("fornecedor", "fornecedores"),
         Telas<FramePesquisaTransportadora, FrameCadastroTransportadora>("transportadora", "transportadoras"),
         Telas<FramePesquisaBanco, FrameCadastroBanco>("banco", "bancos"),
         Telas<FramePesquisaCarteiraCobranca, FrameCadastroCarteiraCobranca>("carteira_cobranca", "carteiras_cobranca"),
         Telas<FramePesquisaCentroCusto, FrameCadastroCentroCusto>("centro_custo", "centros_custo"),
         Telas<FramePesquisaContaCorrente, FrameCadastroContaCorrente>("conta_corrente", "contas_correntes"),
+        Telas<FramePesquisaCondicaoPagamento, FrameCadastroCondicaoPagamento>("condicao_pagamento", "condicoes_pagamento"),
         Telas<FramePesquisaFormaPagamento, FrameCadastroFormaPagamento>("forma_pagamento", "formas_pagamento"),
         Telas<FramePesquisaPlanoContas, FrameCadastroPlanoContas>("plano_contas", "plano_contas"),
     };

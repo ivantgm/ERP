@@ -22,7 +22,7 @@ FrameRemanejar::FrameRemanejar(wxWindow* parent, std::shared_ptr<ClassDatabase> 
     const auto valor = [this] { return new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, FromDIP(wxSize(120, -1)), wxTE_RIGHT); };
     m_txtAcrescimo = valor();
     m_txtDesconto = valor();
-    m_spnContas = new wxSpinCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 1, ClassFinanceiro::MAXIMO_PARCELAS, 1);
+    m_spnContas = new wxSpinCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 1, ClassParcelas::MAXIMO, 1);
     m_txtVencimento = new DateTextCtrl(this);
     m_txtDocumento = new wxTextCtrl(this, wxID_ANY);
     m_txtDocumento->SetMaxLength(40);

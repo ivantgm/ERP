@@ -13,19 +13,22 @@ class FrameParcelas : public FrameBasico<wxDialog>
 public:
     // Lanca ERPException se o valor nao der para tantas parcelas.
     FrameParcelas(wxWindow* parent, const Decimal& valor, const wxString& vencimento, int quantidade);
+    // Ja divididas por uma condicao de pagamento. "origem" diz qual.
+    FrameParcelas(wxWindow* parent, const Decimal& valor, const std::vector<ClassParcelas::Parcela>& parcelas, const wxString& origem);
 
-    const std::vector<ClassFinanceiro::Parcela>& Parcelas(void) const { return parcelas; } // depois do OK
+    const std::vector<ClassParcelas::Parcela>& Parcelas(void) const { return parcelas; } // depois do OK
 
 private:
     Decimal valor;
     wxString vencimento;
     int quantidade;
-    std::vector<ClassFinanceiro::Parcela> parcelas;
-    wxChoice* m_choIntervalo;
-    wxSpinCtrl* m_spnDias;
+    std::vector<ClassParcelas::Parcela> parcelas;
+    wxChoice* m_choIntervalo = nullptr; // so sem a condicao
+    wxSpinCtrl* m_spnDias = nullptr;
     wxGrid* m_grid;
     wxStaticText* m_lblSoma;
 
+    void CriarTela(wxSizer* topo);
     void Dividir(void);
     void Mostrar(int linha);
     void Somar(void);

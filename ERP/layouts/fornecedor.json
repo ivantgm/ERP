@@ -1,4 +1,19 @@
 {
     "id_grupo": 1,
-    "site": "www.exemplo.com.br"
+    "site": "www.exemplo.com.br",
+    "produtos": [
+        {
+            "id": 1,
+            "codigo": "A-10",
+            "unidade": "CX",
+            "fator": 12.5,
+            "descricao": "CAMISETA AZ M",
+            "produto": {
+                "id": 1,
+                "sku": "CAM-AZ-M",
+                "nome": "Camiseta básica azul M",
+                "un": "UN"
+            }
+        }
+    ]
 }

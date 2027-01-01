@@ -190,7 +190,14 @@
     <ClCompile Include="Frame\FrameCadastroCentroCusto.cpp" />
     <ClCompile Include="Frame\FrameCadastroContaCorrente.cpp" />
     <ClCompile Include="Frame\FrameCadastroFeriado.cpp" />
+    <ClCompile Include="Class\ClassCompra.cpp" />
+    <ClCompile Include="Class\ClassPreco.cpp" />
+    <ClCompile Include="Frame\FrameCadastroCompra.cpp" />
+    <ClCompile Include="Frame\FramePrecoHistorico.cpp" />
     <ClCompile Include="Class\ClassFinanceiro.cpp" />
+    <ClCompile Include="Class\ClassParcelas.cpp" />
+    <ClCompile Include="Frame\FrameCadastroCondicaoPagamento.cpp" />
+    <ClCompile Include="Frame\FrameTestarParcelas.cpp" />
     <ClCompile Include="Class\ClassConciliacao.cpp" />
     <ClCompile Include="Class\ClassRemanejamento.cpp" />
     <ClCompile Include="Class\ClassConsultaFinanceira.cpp" />
@@ -394,7 +401,17 @@
     <ClInclude Include="Frame\FramePesquisaContaCorrente.h" />
     <ClInclude Include="Frame\FrameCadastroFeriado.h" />
     <ClInclude Include="Frame\FramePesquisaFeriado.h" />
+    <ClInclude Include="Class\ClassCompra.h" />
+    <ClInclude Include="Class\ClassPreco.h" />
+    <ClInclude Include="Frame\FrameCadastroCompra.h" />
+    <ClInclude Include="Frame\FramePrecoHistorico.h" />
+    <ClInclude Include="Frame\FramePesquisaCompra.h" />
     <ClInclude Include="Class\ClassFinanceiro.h" />
+    <ClInclude Include="Class\ClassParcelas.h" />
+    <ClInclude Include="Frame\FrameCadastroCondicaoPagamento.h" />
+    <ClInclude Include="Frame\FramePesquisaCondicaoPagamento.h" />
+    <ClInclude Include="Frame\FrameMontarParcelas.h" />
+    <ClInclude Include="Frame\FrameTestarParcelas.h" />
     <ClInclude Include="Class\ClassConciliacao.h" />
     <ClInclude Include="Class\ClassRemanejamento.h" />
     <ClInclude Include="Class\ClassConsultaFinanceira.h" />
@@ -570,6 +587,12 @@
     <CopyFileToFolders Include="layouts\feriado.struct.json">
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\compra.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\compra.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\conta_pagar.json">
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
@@ -600,7 +623,13 @@
     <CopyFileToFolders Include="layouts\extrato_classificacao.struct.json">
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\condicao_pagamento.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\forma_pagamento.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\condicao_pagamento.struct.json">
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\forma_pagamento.struct.json">

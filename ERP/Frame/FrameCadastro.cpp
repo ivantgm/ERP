@@ -186,7 +186,7 @@ PanelJson::FuncoesLookup FrameCadastro::FuncoesLookup(void)
     }
     PanelJson::FuncoesLookup funcoes;
     funcoes.ler = [this](const Json& no, const std::string& campo, const wxString& codigo) {
-        return cadastro->ProcurarLookup(no, campo, codigo, FiltroDoLookup(no));
+        return ProcurarLookup(no, campo, codigo);
     };
     funcoes.pesquisar = [this](wxWindow* janela, const Json& no, const wxString& texto, bool mostrar, Json& valor) {
         return PesquisarLookup(janela, no, texto, mostrar, valor);
@@ -222,6 +222,55 @@ ClassCadastro::Filtrado FrameCadastro::FiltroDoLookup(const Json& no)
     return { wxString::FromUTF8(filtro->at("coluna").get<std::string>()), chave };
 }
 
+// O que a pessoa le em um campo lookup, como o nome.
+static wxString TextoDoLookup(const FrameCadastro::Json& no, const FrameCadastro::Json& valor)
+{
+    for (const auto& campo : no.at("campos").items()) {
+        if (campo.value().value("lookup", "") == "pesquisa") {
+            return TextoDoJson(valor.at(campo.key()));
+        }
+    }
+    return ClassCadastro::ChaveLookup(no, valor);
+}
+
+void FrameCadastro::ConferirFiltro(const Json& no, const ClassCadastro::Filtrado& filtro, const wxString& chave) const
+{
+    if (filtro.coluna.empty()) {
+        return;
+    }
+    const Json& banco = no.at("banco");
+    const auto nome = [&](const Json& texto) { return database->EscaparNome(wxString::FromUTF8(texto.get<std::string>())); };
+    if (!database->Execute("SELECT 1 FROM " + nome(banco.at("tabela")) + " WHERE " + database->EscaparNome(filtro.coluna) + " = " +
+            database->Escapar(filtro.valor) + (chave.empty() ? wxString(" AND u_delete IS NULL") : " AND " + nome(banco.at("chave")) + " = " +
+                database->Escapar(chave)) + " LIMIT 1").linhas.empty()) {
+        return;
+    }
+    const std::string campo = no.at("filtro").at("campo").get<std::string>();
+    const Json& outro = estrutura.at("campos").at(campo);
+    const wxString dono = TextoDoLookup(outro, cadastro->LerLookup(outro, filtro.valor)), titulo = TextoDoAtributo(no, "caption"),
+        do_campo = TextoDoAtributo(outro, "caption");
+    throw ERPException(chave.empty() ?
+        wxString::Format(L"%s: ainda não há nenhum cadastrado para \"%s\", que está no campo %s.\n\nCadastre com F2, ou mude o campo %s.", titulo, dono, do_campo, do_campo) :
+        wxString::Format(L"%s: \"%s\" existe, mas não é de \"%s\", que está no campo %s.\n\nEscolha outro, ou mude o campo %s.", titulo,
+            TextoDoLookup(no, cadastro->LerLookup(no, chave)), dono, do_campo, do_campo));
+}
+
+FrameCadastro::Json FrameCadastro::ProcurarLookup(const Json& no, const std::string& campo, const wxString& codigo)
+{
+    const ClassCadastro::Filtrado filtro = FiltroDoLookup(no);
+    const Json valor = cadastro->ProcurarLookup(no, campo, codigo);
+    if (filtro.coluna.empty()) {
+        return valor;
+    }
+    try {
+        return cadastro->ProcurarLookup(no, campo, codigo, filtro);
+    }
+    catch (const ERPException&) {
+        ConferirFiltro(no, filtro, ClassCadastro::ChaveLookup(no, valor));
+        throw;
+    }
+}
+
 bool FrameCadastro::CadastrarLookup(wxWindow* janela, const Json& no, Json& valor)
 {
     const CadastroLookup& telas = TelasDoLookup(no);
@@ -236,6 +285,7 @@ bool FrameCadastro::CadastrarLookup(wxWindow* janela, const Json& no, Json& valo
     if (chave.empty()) {
         return false;
     }
+    ConferirFiltro(no, filtro, chave); // no cadastro da para abrir qualquer um
     valor = cadastro->LerLookup(no, chave);
     return true;
 }
@@ -277,7 +327,9 @@ wxString FrameCadastro::ShowModalNovo(void)
 bool FrameCadastro::PesquisarLookup(wxWindow* janela, const Json& no, const wxString& texto, bool mostrar, Json& valor)
 {
     const std::unique_ptr<FramePesquisa> pesquisa = TelasDoLookup(no).pesquisa(janela, database);
-    pesquisa->Filtrar(FiltroDoLookup(no));
+    const ClassCadastro::Filtrado filtro = FiltroDoLookup(no);
+    ConferirFiltro(no, filtro, wxString());
+    pesquisa->Filtrar(filtro);
     if ((mostrar || !pesquisa->ProcurarUnico(texto)) && pesquisa->ShowModal(texto) != wxID_OK) {
         return false;
     }

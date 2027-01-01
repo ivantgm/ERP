@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "ClassDatabase.h"
+#include "ClassParcelas.h"
 #include "Decimal.h"
 #include <wx/datetime.h>
 #include <functional>
@@ -31,19 +32,9 @@ public:
     // Vencimento mais antigo que ainda pode ser pago hoje sem atraso: na segunda, o de sabado.
     wxString VencimentoEmDia(void) const;
 
-    struct Parcela
-    {
-        wxString vencimento;
-        Decimal valor;
-    };
-    static const int MAXIMO_PARCELAS = 360;
-    // Divide o valor em parcelas de centavos inteiros: a diferenca fica na ultima. O vencimento da
-    // primeira e o informado, e o das outras, de tantos em tantos dias ou, com 0, no mesmo dia dos
-    // meses seguintes. Lanca ERPException se nao der ao menos um centavo para cada.
-    static std::vector<Parcela> Dividir(const Decimal& valor, const wxString& vencimento, int quantidade, int dias);
     // O titulo ja gravado passa a ser a primeira destas parcelas, e as outras sao incluidas, iguais a
     // ele em tudo mais, tambem no rateio. Os valores ja vem com o sinal. Chame dentro da transacao.
-    void IncluirParcelas(const wxString& id, const std::vector<Parcela>& parcelas);
+    void IncluirParcelas(const wxString& id, const std::vector<ClassParcelas::Parcela>& parcelas);
 
     // As outras parcelas lancadas junto com este titulo que ainda estao em aberto.
     int OutrasEmAberto(const wxString& id) const;

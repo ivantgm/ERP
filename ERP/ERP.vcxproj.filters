@@ -373,8 +373,29 @@
     <ClCompile Include="Frame\FrameCadastroFeriado.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
+    <ClCompile Include="Class\ClassCompra.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassPreco.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCadastroCompra.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FramePrecoHistorico.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
     <ClCompile Include="Class\ClassFinanceiro.cpp">
       <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassParcelas.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCadastroCondicaoPagamento.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameTestarParcelas.cpp">
+      <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Class\ClassConciliacao.cpp">
       <Filter>Class</Filter>
@@ -981,8 +1002,38 @@
     <ClInclude Include="Frame\FramePesquisaFeriado.h">
       <Filter>Frame</Filter>
     </ClInclude>
+    <ClInclude Include="Class\ClassCompra.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassPreco.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameCadastroCompra.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePrecoHistorico.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePesquisaCompra.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
     <ClInclude Include="Class\ClassFinanceiro.h">
       <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassParcelas.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameCadastroCondicaoPagamento.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePesquisaCondicaoPagamento.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameMontarParcelas.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameTestarParcelas.h">
+      <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Class\ClassConciliacao.h">
       <Filter>Class</Filter>

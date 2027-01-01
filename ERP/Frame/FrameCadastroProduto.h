@@ -12,7 +12,9 @@ public:
 
 protected:
     std::unique_ptr<FramePesquisa> CriarPesquisa(void) override;
+    void AoMudarModo(void) override;
     void AntesDeGravar(Json& registro) override;
+    void AoGravar(const Json& registro) override;
     void Gravar(void) override;
     void AntesDeExcluir(const Json& registro) override;
     void AntesDeRestaurar(const Json& registro) override;
@@ -20,6 +22,10 @@ protected:
 private:
     std::vector<wxString> avisos; // o que nao impede de gravar, mostrado depois
 
+    // O custo, o markup e o preco de venda, conforme o que a pessoa digitou (ver ClassPreco).
+    void AcertarPrecos(const Json::json_pointer& campo);
+    void ConferirPrecos(const Json& registro);
+    void ConferirSemEstoque(const Json& registro) const; // "Nao controla estoque"
     void ConferirCodigos(Json& registro);
     void ConferirMedidas(const Json& registro) const;
     void ConferirAnuncio(const Json& registro) const;

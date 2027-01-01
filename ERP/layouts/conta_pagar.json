@@ -39,6 +39,7 @@
         "nome": "Carteira"
     },
     "tipo": "P",
+    "id_compra": null,
     "rateio": [
         {
             "id": 1,

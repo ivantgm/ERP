@@ -56,5 +56,19 @@
     },
     "logo": {
         "imagem": ""
+    },
+    "compras": {
+        "desconto": true,
+        "frete": true,
+        "seguro": true,
+        "outras": true,
+        "frete_a_parte": true,
+        "ipi": true,
+        "st": true,
+        "is": true,
+        "ibs_cbs": true,
+        "icms_credito": false,
+        "pis_cofins_credito": false,
+        "atualiza_custo": true
     }
 }

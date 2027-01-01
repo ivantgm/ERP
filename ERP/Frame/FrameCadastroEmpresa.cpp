@@ -27,7 +27,7 @@ FrameCadastroEmpresa::FrameCadastroEmpresa(wxWindow* parent, std::shared_ptr<Cla
     AdicionarBotao(L"Com&unicação", wxART_REPORT_VIEW, [this] {
         FrameComunicacao(this, Database(), Cadastro().Chave(Registro()), wxString()).ShowModal();
     });
-    SetSize(FromDIP(wxSize(920, 740))); // com todas as abas e sem a barra de rolagem
+    SetSize(FromDIP(wxSize(1040, 740))); // com todas as abas e sem a barra de rolagem
     CentreOnParent();
 }
 
@@ -44,6 +44,16 @@ void FrameCadastroEmpresa::AoMudarModo(void)
     if (GetModo() == Modo::Edicao && !TextoDoJson(Registro().at("email").at("servidor")).empty()) {
         Formulario()->SetTextoVazio(CAMPO_SENHA_EMAIL, L"(sem mudar)");
     }
+    Formulario()->AoMudar([this](const Json::json_pointer& campo) { // o formulario e refeito a cada registro
+        if (campo != CAMPO_CRT || GetModo() != Modo::Novo) {
+            return;
+        }
+        // No regime normal, o ICMS, o IBS e a CBS viram credito, e nao custo.
+        const wxString crt = TextoDoJson(Formulario()->LerTela().at(CAMPO_CRT));
+        const bool normal = crt == "2" || crt == "3";
+        Formulario()->Preencher(Json::json_pointer("/compras/ibs_cbs"), !normal);
+        Formulario()->Preencher(Json::json_pointer("/compras/icms_credito"), normal);
+    });
 }
 
 void FrameCadastroEmpresa::AntesDeGravar(Json& registro)

@@ -1,0 +1,109 @@
+﻿#pragma once
+
+#include "ClassCadastro.h"
+#include "Decimal.h"
+#include <optional>
+#include <string>
+#include <vector>
+
+// Entrada de compra, do layout "compra": as contas e as conferencias que nao dependem da tela.
+//
+// O desconto, o frete, os impostos e os outros valores existem na nota e em cada item. O que a pessoa digita na
+// nota fica com o nome em "rateados", e e dividido entre os itens; o que nao esta la e a soma deles.
+//
+// O custo de cada item parte do valor dos produtos, e as marcas compra_* da empresa dizem o que soma e o que
+// diminui. O que foi digitado (custo_digitado) nao e calculado.
+//
+// A tabela fornecedor_produto liga o codigo e a unidade que o fornecedor usa ao produto do ERP. id_fornecedor e o
+// codigo dele, igual a fornecedor.id_pessoa.
+class ClassCompra
+{
+public:
+    using Json = ClassCadastro::Json;
+
+    explicit ClassCompra(ClassDatabase& database) : database(database) {}
+
+    // Divide os valores da nota, soma os dos itens e calcula a quantidade no estoque e o custo de cada um.
+    void Calcular(Json& compra);
+    // O mesmo, mas so muda este item, que esta sendo digitado.
+    void CalcularItem(Json compra, Json& item);
+    // Le de novo as marcas da empresa.
+    void Esquecer(void) { empresa_lida.clear(); }
+
+    // A pessoa mudou um destes valores na nota, que passa a ser dividido, ou em um item, e a nota volta a ser a soma.
+    // Devolvem false, sem fazer nada, se for outro campo. O do item so vale para a nota no proximo Calcular(), depois
+    // de ele ser salvo na lista.
+    static bool MudouNaNota(Json& compra, const Json::json_pointer& campo);
+    static bool MudouNoItem(Json& item, const Json::json_pointer& campo);
+
+    // O que impede de gravar, mesmo ainda incompleta. Lanca CampoException ou, se a nota ja esta em uma compra
+    // excluida, ExcluidoException.
+    void Conferir(const Json& compra) const;
+    // "restaurando" nao se importa com outra que esteja excluida.
+    void ConferirRepetida(const Json& compra, bool restaurando = false) const;
+    std::vector<wxString> Avisos(const Json& compra) const; // o que falta para efetivar, ou e estranho
+    // Lanca ERPException se ela, como esta no banco, nao estiver em digitacao. "acao" completa a mensagem, como "alterada".
+    void ConferirSituacao(const wxString& id, const wxString& acao) const;
+
+    struct Chave // o que ha dentro da chave de acesso
+    {
+        wxString modelo;
+        wxString serie;
+        wxString numero;
+        wxString documento; // de quem emitiu, CNPJ ou CPF
+    };
+    static std::optional<Chave> LerChave(const wxString& chave); // vazio se ela nao for valida
+    wxString FornecedorDoDocumento(const wxString& documento) const; // vazio se nao houver um so
+
+    struct Ligacao
+    {
+        wxString produto;
+        wxString codigo;
+        wxString unidade;
+        wxString descricao;
+        wxString fator;
+    };
+    // O produto que o fornecedor chama por este codigo. Sem a unidade, so se ele tiver uma.
+    std::optional<Ligacao> DoCodigo(const wxString& fornecedor, const wxString& codigo, const wxString& unidade) const;
+    // Como o fornecedor chama este produto, se for de um jeito so.
+    std::optional<Ligacao> DoProduto(const wxString& fornecedor, const wxString& produto) const;
+    // O produto, ou a embalagem dele, com este codigo de barras, se for um so.
+    std::optional<Ligacao> DoGTIN(const wxString& gtin) const;
+    struct Produto
+    {
+        wxString nome;
+        wxString unidade;
+        wxString gtin;
+        wxString ncm;
+    };
+    std::optional<Produto> DadosDoProduto(const wxString& produto) const;
+    // Quantas unidades do produto ha nesta unidade: 1 na dele e o da embalagem nas outras. Vazio se nao souber.
+    wxString FatorDaUnidade(const wxString& produto, const wxString& unidade) const;
+    // Inclui ou acerta as ligacoes dos itens com o codigo do fornecedor. Chame dentro da transacao.
+    void GravarLigacoes(const Json& compra);
+
+    bool AtualizaCusto(const wxString& empresa) const; // a marca dela, para um item novo
+    // O unico local ativo da empresa, ou vazio.
+    wxString LocalUnico(const wxString& empresa) const;
+
+    // O plano de contas da ultima compra do fornecedor ou, sem ela, da ultima conta a pagar. Se nao houver, o das
+    // mercadorias para revenda.
+    wxString PlanoSugerido(const wxString& fornecedor) const;
+
+private:
+    struct Marcas // do cadastro da empresa
+    {
+        bool desconto, frete, seguro, outras, frete_a_parte, ipi, st, is, ibs_cbs, icms_credito, pis_cofins_credito;
+    };
+    ClassDatabase& database;
+    wxString empresa_lida;
+    Marcas marcas{};
+
+    void LerMarcas(const wxString& empresa);
+    Json Custo(const Json& item, const Decimal& frete_a_parte) const; // de cada unidade do produto
+    void ConferirNota(const Json& compra) const;
+    void ConferirItem(const Json& item, const wxString& nome, const wxString& empresa) const;
+    void ConferirLotes(const Json& item, const wxString& nome) const;
+    void ConferirLocal(const Json& local, const wxString& empresa, const wxString& onde, const std::string& campo) const;
+    wxString SqlUsuario(void) const;
+};

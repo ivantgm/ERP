@@ -1,5 +1,7 @@
 ﻿#include "FrameCadastroProduto.h"
 #include "ClassEstoque.h"
+#include "ClassPreco.h"
+#include "FramePrecoHistorico.h"
 #include "FramePesquisaProduto.h"
 #include "Util.h"
 #include "Vigencia.h"
@@ -10,10 +12,23 @@
 
 using Json = FrameCadastroProduto::Json;
 
+static const Json::json_pointer CAMPO_CUSTO("/preco/preco_custo");
+static const Json::json_pointer CAMPO_MARKUP("/preco/markup");
+static const Json::json_pointer CAMPO_VENDA("/preco/preco_venda");
+static const Json::json_pointer CAMPO_SEM_ESTOQUE("/nao_controla_estoque");
+
+static wxString Texto(const Json& registro, const char* campo)
+{
+    return TextoDoJson(registro.at(Json::json_pointer(campo))).Strip(wxString::both);
+}
+
 FrameCadastroProduto::FrameCadastroProduto(wxWindow* parent, std::shared_ptr<ClassDatabase> database)
     : FrameCadastro(parent, "produto", database)
 {
-    SetSize(FromDIP(wxSize(900, 720)));
+    AdicionarBotao(L"&Histórico de preços", wxART_REPORT_VIEW, [this] {
+        FramePrecoHistorico(this, Database(), Cadastro().Chave(Registro()), Texto(Registro(), "/sku")).ShowModal();
+    });
+    SetSize(FromDIP(wxSize(1040, 720)));
     CentreOnParent();
 }
 
@@ -28,11 +43,6 @@ static bool LerNumero(const Json& valor, double& numero)
     wxString texto = TextoDoJson(valor);
     texto.Replace(",", ".");
     return texto.ToCDouble(&numero);
-}
-
-static wxString Texto(const Json& registro, const char* campo)
-{
-    return TextoDoJson(registro.at(Json::json_pointer(campo))).Strip(wxString::both);
 }
 
 // Vazio pode. Senao, nao pode ser negativo, nem zero se nao aceitar.
@@ -60,14 +70,93 @@ static wxString ErroNoGTIN(const wxString& gtin)
         wxString(L"O GTIN está errado: o último número não confere com os outros.");
 }
 
+void FrameCadastroProduto::AoMudarModo(void)
+{
+    Formulario()->AoMudar([this](const Json::json_pointer& campo) { // o formulario e refeito a cada registro
+        if (campo == CAMPO_SEM_ESTOQUE && Formulario()->LerCampo(campo) == true) {
+            Formulario()->EscolherOpcao(Json::json_pointer("/controle_lote"), "N"); // sem estoque, nao ha lote
+        }
+        else if (campo == CAMPO_CUSTO || campo == CAMPO_MARKUP || campo == CAMPO_VENDA) {
+            AcertarPrecos(campo);
+        }
+    });
+}
+
+void FrameCadastroProduto::AcertarPrecos(const Json::json_pointer& campo)
+{
+    const Json tela = Formulario()->LerTela();
+    Decimal custo, markup, venda;
+    const bool tem_custo = Decimal::Ler(TextoDoJson(tela.at(CAMPO_CUSTO)), custo) && custo > 0;
+    const bool tem_markup = Decimal::Ler(TextoDoJson(tela.at(CAMPO_MARKUP)), markup);
+    const bool tem_venda = Decimal::Ler(TextoDoJson(tela.at(CAMPO_VENDA)), venda);
+    const wxString ao_atualizar = Texto(tela, "/preco/ao_atualizar_custo");
+    if (!tem_custo) {
+        return;
+    }
+    // Um produto novo ainda nao tem preco para proteger: o custo completa o que falta.
+    const bool completar = GetModo() == Modo::Novo && campo == CAMPO_CUSTO && tem_markup != tem_venda;
+    if (tem_markup && (campo == CAMPO_MARKUP || (campo == CAMPO_CUSTO && ao_atualizar == "V") || (completar && tem_markup))) {
+        Formulario()->Preencher(CAMPO_VENDA, ClassPreco::Venda(custo, markup).Json());
+    }
+    else if (tem_venda && (campo == CAMPO_VENDA || (campo == CAMPO_CUSTO && ao_atualizar == "M") || completar)) {
+        Formulario()->Preencher(CAMPO_MARKUP, ClassPreco::Markup(custo, venda).Json());
+    }
+}
+
+void FrameCadastroProduto::ConferirPrecos(const Json& registro)
+{
+    ConferirMinimo(registro, "/preco/preco_custo", L"Preço de custo", true);
+    ConferirMinimo(registro, "/preco/preco_venda", L"Preço de venda", true);
+    const Json& markup = registro.at(CAMPO_MARKUP);
+    if (!TextoDoJson(markup).empty() && !(Decimal::DoJson(markup) > Decimal(-100))) {
+        throw CampoException(L"O markup precisa ser maior que -100%. Com -100%, o preço de venda seria zero.", CAMPO_MARKUP.to_string());
+    }
+    const auto mudou = [&](const Json::json_pointer& campo) {
+        return GetModo() == Modo::Edicao && TextoDoJson(registro.at(campo)) != TextoDoJson(Registro().at(campo));
+    };
+    if (mudou(CAMPO_CUSTO) && TextoDoJson(markup).empty() && Texto(registro, "/preco/ao_atualizar_custo") == "V") {
+        avisos.push_back(L"O custo mudou e o preço de venda ficou igual, porque o markup está vazio.");
+    }
+    const Json& embalagens = registro.at("embalagens");
+    if (mudou(CAMPO_VENDA) && std::any_of(embalagens.begin(), embalagens.end(), [](const Json& item) {
+            return !TextoDoJson(item.at("preco_venda")).empty(); })) {
+        avisos.push_back(L"O preço de venda mudou, e o das embalagens que têm preço próprio ficou igual.");
+    }
+}
+
+void FrameCadastroProduto::ConferirSemEstoque(const Json& registro) const
+{
+    if (registro.at(CAMPO_SEM_ESTOQUE) != true) {
+        return;
+    }
+    const std::string campo = CAMPO_SEM_ESTOQUE.to_string();
+    const wxString tipo = Texto(registro, "/tipo");
+    if (tipo == "K" || tipo == "C") {
+        throw CampoException(L"O kit e o composto não têm estoque próprio. Marque Não controla estoque nos produtos que fazem parte.", campo);
+    }
+    if (Texto(registro, "/controle_lote") != "N") {
+        throw CampoException(L"O produto que não controla estoque também não tem controle de lote. Escolha Sem lote, ou desmarque Não controla estoque.", campo);
+    }
+    const wxString saldo = GetModo() == Modo::Edicao && Registro().at(CAMPO_SEM_ESTOQUE) != true ?
+        ClassEstoque(*Database()).OndeTemSaldo("produto", Texto(registro, "/id")) : wxString();
+    if (!saldo.empty()) {
+        throw CampoException(wxString::Format(L"Não controla estoque não pode ser marcado enquanto o produto tem estoque: %s.", saldo), campo);
+    }
+}
+
+void FrameCadastroProduto::AoGravar(const Json& registro)
+{
+    ClassPreco(*Database()).Registrar(Texto(registro, "/id"));
+}
+
 void FrameCadastroProduto::AntesDeGravar(Json& registro)
 {
     for (const char* campo : { "sku", "nome", "modelo" }) {
         registro[campo] = TextoDoJson(registro.at(campo)).Strip(wxString::both).utf8_string();
     }
     ConferirCodigos(registro);
-    ConferirMinimo(registro, "/preco/preco_custo", L"Preço de custo", true);
-    ConferirMinimo(registro, "/preco/preco_venda", L"Preço de venda", true);
+    ConferirPrecos(registro);
+    ConferirSemEstoque(registro);
     ConferirAtributos(registro);
     ConferirFamilia(registro, false);
     ConferirMedidas(registro);

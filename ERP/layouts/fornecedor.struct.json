@@ -35,6 +35,148 @@
             "banco": {
                 "coluna": "site"
             }
+        },
+        "produtos": {
+            "caption": "Produtos",
+            "hint": "O código, a descrição e a unidade que o fornecedor usa na nota, e o produto do ERP que é o mesmo. A compra preenche sozinha. Corrigir aqui não muda as compras já gravadas.",
+            "tipo": "lista",
+            "ordem": [
+                {
+                    "campo": "codigo"
+                },
+                {
+                    "campo": "unidade"
+                },
+                {
+                    "campo": "id"
+                }
+            ],
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "codigo": {
+                    "caption": "Código no fornecedor",
+                    "hint": "Código do produto na nota do fornecedor. O mesmo código, na mesma unidade, é de um produto só.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "requerido": true,
+                    "tamanho_maximo": 60,
+                    "largura": 32,
+                    "banco": {
+                        "coluna": "codigo"
+                    }
+                },
+                "unidade": {
+                    "caption": "Unidade",
+                    "hint": "Unidade que o fornecedor usa na nota, como CX.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 6,
+                    "caixa": "upper",
+                    "largura": 10,
+                    "banco": {
+                        "coluna": "unidade"
+                    }
+                },
+                "fator": {
+                    "caption": "Fator",
+                    "hint": "Quantas unidades do produto do ERP vêm em cada unidade do fornecedor. Uma caixa com 12 unidades tem o fator 12.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "requerido": true,
+                    "valor_inicial": 1,
+                    "banco": {
+                        "coluna": "fator"
+                    }
+                },
+                "descricao": {
+                    "caption": "Descrição no fornecedor",
+                    "hint": "Como o produto aparece na nota do fornecedor.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 120,
+                    "nova_linha": true,
+                    "largura": 96,
+                    "banco": {
+                        "coluna": "descricao"
+                    }
+                },
+                "produto": {
+                    "caption": "Produto",
+                    "hint": "Produto do ERP. Digite o SKU ou parte da descrição. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "requerido": true,
+                    "nova_linha": true,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "sku": {
+                            "caption": "SKU",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 16,
+                            "banco": {
+                                "coluna": "sku"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Descrição",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        },
+                        "un": {
+                            "caption": "Unidade",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "leitura",
+                            "largura": 7,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id_unidade",
+                                "tabela": "unidade",
+                                "chave": "id",
+                                "exibir": "sigla"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_produto",
+                        "tabela": "produto",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "fornecedor_produto",
+                "ligacao": "id_fornecedor"
+            }
         }
     }
 }
