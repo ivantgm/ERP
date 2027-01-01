@@ -18,6 +18,7 @@
 #include "FrameCadastroCliente.h"
 #include "FrameCadastroContaCorrente.h"
 #include "FrameCadastroCompra.h"
+#include "FrameCadastroDevolucaoCompra.h"
 #include "FrameCadastroContaPagar.h"
 #include "FrameCadastroContaReceber.h"
 #include "FrameCadastroEmpresa.h"
@@ -214,6 +215,7 @@ FramePrincipal::FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao
     Bind(wxEVT_MENU, &FramePrincipal::OnFamiliasProdutos, this, ID_FamiliasProdutos);
     Bind(wxEVT_MENU, &FramePrincipal::OnLocaisEstoque, this, ID_LocaisEstoque);
     Bind(wxEVT_MENU, &FramePrincipal::OnEntradaCompra, this, ID_EntradaCompra);
+    Bind(wxEVT_MENU, &FramePrincipal::OnDevolucaoCompra, this, ID_DevolucaoCompra);
     Bind(wxEVT_MENU, &FramePrincipal::OnConferenciaCompra, this, ID_ConferenciaCompra);
     Bind(wxEVT_MENU, &FramePrincipal::OnLotes, this, ID_Lotes);
     Bind(wxEVT_MENU, &FramePrincipal::OnMovimentosEstoque, this, ID_MovimentosEstoque);
@@ -538,6 +540,22 @@ void FramePrincipal::OnEntradaCompra(wxCommandEvent& event)
         FrameCadastroCompra* compras = dynamic_cast<FrameCadastroCompra*>(janela);
         if (compras && !compras->IsBeingDeleted()) {
             compras->DarEntrada(nota);
+            return;
+        }
+    }
+}
+
+void FramePrincipal::OnDevolucaoCompra(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroDevolucaoCompra>([this] { return new FrameCadastroDevolucaoCompra(this, sessao.database); });
+    const wxString compra = event.GetString(); // da entrada de compra, pelo Devolver da tela dela
+    if (compra.empty()) {
+        return;
+    }
+    for (wxWindow* janela : GetChildren()) {
+        FrameCadastroDevolucaoCompra* devolucoes = dynamic_cast<FrameCadastroDevolucaoCompra*>(janela);
+        if (devolucoes && !devolucoes->IsBeingDeleted()) {
+            devolucoes->Devolver(compra);
             return;
         }
     }

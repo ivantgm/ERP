@@ -84,6 +84,7 @@ private:
     void Movimentos(void);
     void CondicoesPagamento(void);
     void Compras(void); // em digitacao, com os produtos de cada fornecedor
+    void DevolucoesCompra(void); // das compras efetivadas
     Json IncluirProduto(ClassCadastro& cadastro, const Json& registro); // com a primeira linha do historico de precos
     void ContasCorrentes(void);
     void CentrosCusto(void);

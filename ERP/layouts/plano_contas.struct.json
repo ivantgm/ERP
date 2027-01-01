@@ -112,8 +112,8 @@
             }
         },
         "uso_baixa": {
-            "caption": "Usar na baixa para",
-            "hint": "Ao pagar ou receber uma conta, o programa lança aqui os juros, os descontos ou as tarifas dela. Só uma conta do plano pode ter cada uso. Deixe vazio nas outras.",
+            "caption": "Usar para",
+            "hint": "Ao pagar ou receber uma conta, o programa lança aqui os juros, os descontos ou as tarifas dela. Ao devolver uma compra, o que fica a receber do fornecedor. Só uma conta do plano pode ter cada uso. Deixe vazio nas outras.",
             "tipo": "lista_fechada",
             "editavel": true,
             "na_pesquisa": false,
@@ -137,6 +137,10 @@
                 {
                     "valor": "TF",
                     "caption": "Tarifas do banco"
+                },
+                {
+                    "valor": "DV",
+                    "caption": "Devoluções de compras"
                 }
             ],
             "banco": {

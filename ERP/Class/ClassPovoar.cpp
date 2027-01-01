@@ -1,6 +1,7 @@
 ﻿#include "ClassPovoar.h"
 #include "ClassCompra.h"
 #include "ClassConferenciaCompra.h"
+#include "ClassDevolucaoCompra.h"
 #include "ClassEfetivacaoCompra.h"
 #include "ClassPreco.h"
 #include "ClassEstoque.h"
@@ -196,6 +197,7 @@ wxString ClassPovoar::Povoar(void)
     Movimentos();
     CondicoesPagamento();
     Compras();
+    DevolucoesCompra();
     NotasFiscais();
     NumerosSemUso();
     Manifesto();
@@ -911,6 +913,42 @@ void ClassPovoar::Compras(void)
         Somar("compra_item", 3);
         Somar("compra_parcela", parcelas.size());
         Somar("fornecedor_produto", 3);
+    }
+}
+
+// Uma inteira, outra de uma parte, e o resto desta ainda em digitacao.
+void ClassPovoar::DevolucoesCompra(void)
+{
+    static const size_t TOTAL = 3;
+    ClassCadastro cadastro("devolucao_compra", database);
+    ClassDevolucaoCompra devolucao(database);
+    const DataSet compras = database.Execute("SELECT id FROM compra WHERE u_delete IS NULL AND situacao = 'E' ORDER BY id DESC LIMIT 2");
+    for (size_t i = 0; i < TOTAL && !compras.linhas.empty(); i++) {
+        Json registro = devolucao.Comecar(cadastro, compras.linhas[std::min(i, compras.linhas.size() - 1)][0]);
+        if (i != 1) {
+            devolucao.DevolverTudo(registro);
+        }
+        else {
+            Json& item = registro["itens"][0];
+            item["quantidade"] = 1;
+            devolucao.DividirLotes(item);
+            devolucao.Calcular(registro);
+        }
+        devolucao.Distribuir(registro);
+        registro["motivo"] = Um({ "Veio com defeito.", L"O fornecedor mandou a cor errada.", "Foi comprado a mais." }).utf8_string();
+        registro["financeiro"]["vencimento"] = DiasAtras(-40, -20);
+        devolucao.Enxugar(registro);
+        devolucao.Conferir(registro);
+        const Json gravada = cadastro.Incluir(registro);
+        Somar("devolucao_compra");
+        Somar("devolucao_compra_item", gravada.at("itens").size());
+        Somar("devolucao_compra_abatimento", gravada.at("financeiro").at("abatimentos").size());
+        if (i + 1 < TOTAL) {
+            const ClassDevolucaoCompra::Previa previa = devolucao.Preparar(cadastro.Chave(gravada));
+            devolucao.Efetivar(previa);
+            Somar("produto_estoque", previa.movimentos);
+            Somar("movimento_financeiro", Decimal::DoJson(previa.devolucao.at("financeiro").at("v_receber")).Sinal() > 0);
+        }
     }
 }
 

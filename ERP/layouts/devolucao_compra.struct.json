@@ -1,0 +1,941 @@
+{
+    "versao": 1,
+    "caption": "Devolução de compra",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "devolucao_compra"
+    },
+    "ordem": [
+        {
+            "campo": "data",
+            "decrescente": true
+        },
+        {
+            "campo": "id",
+            "decrescente": true
+        }
+    ],
+    "campos": {
+        "id": {
+            "caption": "Código",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            }
+        },
+        "situacao": {
+            "caption": "Situação",
+            "hint": "Em digitação, a devolução pode ser alterada e excluída. Ela só mexe no estoque e no financeiro quando for efetivada.",
+            "tipo": "lista_fechada",
+            "editavel": false,
+            "opcoes": [
+                {
+                    "valor": "D",
+                    "caption": "Em digitação"
+                },
+                {
+                    "valor": "E",
+                    "caption": "Efetivada"
+                }
+            ],
+            "valor_inicial": "D",
+            "banco": {
+                "coluna": "situacao"
+            }
+        },
+        "data": {
+            "caption": "Data",
+            "hint": "Dia em que a mercadoria sai. É a data do movimento de estoque.",
+            "tipo": "data",
+            "editavel": true,
+            "requerido": true,
+            "valor_inicial": "hoje",
+            "banco": {
+                "coluna": "data"
+            }
+        },
+        "empresa": {
+            "caption": "Empresa",
+            "hint": "Empresa que comprou, e que agora devolve. Vem da compra.",
+            "tipo": "objeto",
+            "editavel": false,
+            "requerido": true,
+            "nova_linha": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id_pessoa"
+                    }
+                },
+                "nome": {
+                    "caption": "Empresa",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "id_pessoa",
+                        "tabela": "pessoa",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_empresa",
+                "tabela": "empresa",
+                "chave": "id_pessoa",
+                "exibir": "id_pessoa"
+            }
+        },
+        "fornecedor": {
+            "caption": "Fornecedor",
+            "hint": "Quem vendeu, e que recebe a mercadoria de volta. Vem da compra.",
+            "tipo": "objeto",
+            "editavel": false,
+            "requerido": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id_pessoa"
+                    }
+                },
+                "nome": {
+                    "caption": "Fornecedor",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "id_pessoa",
+                        "tabela": "pessoa",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_fornecedor",
+                "tabela": "fornecedor",
+                "chave": "id_pessoa",
+                "exibir": "id_pessoa"
+            }
+        },
+        "motivo": {
+            "caption": "Motivo",
+            "hint": "Por que a mercadoria está voltando, como defeito, erro no pedido ou produto trocado.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 255,
+            "nova_linha": true,
+            "largura": 96,
+            "banco": {
+                "coluna": "motivo"
+            }
+        },
+        "itens": {
+            "caption": "Itens",
+            "hint": "Itens da compra que ainda podem voltar. Devolver tudo preenche a quantidade de todos, e dois cliques em um deles mudam só a dele. Os que ficam com zero não entram na devolução.",
+            "tipo": "lista",
+            "ordem": [
+                {
+                    "campo": "compra"
+                },
+                {
+                    "campo": "posicao"
+                },
+                {
+                    "campo": "id_compra_item"
+                }
+            ],
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "devolucao_compra_item",
+                "ligacao": "id_devolucao_compra"
+            },
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "id_compra_item": {
+                    "caption": "Item da compra",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "banco": {
+                        "coluna": "id_compra_item"
+                    }
+                },
+                "posicao": {
+                    "caption": "Item",
+                    "hint": "Posição do item na compra.",
+                    "tipo": "inteiro",
+                    "editavel": false
+                },
+                "compra": {
+                    "caption": "Compra",
+                    "hint": "Código da compra de que este item veio.",
+                    "tipo": "inteiro",
+                    "editavel": false
+                },
+                "nota": {
+                    "caption": "Nota",
+                    "hint": "Número da nota do fornecedor.",
+                    "tipo": "inteiro",
+                    "editavel": false
+                },
+                "produto": {
+                    "caption": "Produto",
+                    "hint": "Produto do item da compra.",
+                    "tipo": "objeto",
+                    "editavel": false,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "sku": {
+                            "caption": "SKU",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 16,
+                            "banco": {
+                                "coluna": "sku"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Descrição",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        },
+                        "un": {
+                            "caption": "Unidade",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "leitura",
+                            "largura": 7,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id_unidade",
+                                "tabela": "unidade",
+                                "chave": "id",
+                                "exibir": "sigla"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_produto",
+                        "tabela": "produto",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "quantidade_comprada": {
+                    "caption": "Entrou",
+                    "hint": "Quanto entrou no estoque na compra. Se ela foi conferida, pode ser diferente da nota.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "nova_linha": true
+                },
+                "devolvida": {
+                    "caption": "Já devolvida",
+                    "hint": "Quanto já voltou ao fornecedor em outras devoluções efetivadas.",
+                    "tipo": "decimal",
+                    "editavel": false
+                },
+                "quantidade": {
+                    "caption": "A devolver",
+                    "hint": "Quanto volta ao fornecedor, na unidade do produto no estoque. Se ele controla lote, a quantidade é dividida entre os lotes da aba Lotes, na ordem da lista.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "requerido": true,
+                    "banco": {
+                        "coluna": "quantidade"
+                    }
+                },
+                "local": {
+                    "caption": "Local de estoque",
+                    "hint": "De onde a mercadoria sai. Vem o da compra, e pode ser trocado por outro que tenha saldo. Ao trocar, os lotes são listados de novo.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "largura": 42,
+                    "filtro": {
+                        "campo": "empresa",
+                        "coluna": "id_empresa"
+                    },
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Local de estoque",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_local",
+                        "tabela": "local_estoque",
+                        "chave": "id",
+                        "exibir": "nome"
+                    },
+                    "nova_linha": true
+                },
+                "custo_unitario": {
+                    "caption": "Custo na compra",
+                    "hint": "Custo de cada unidade na compra, gravado na saída do estoque. Devolver não muda o custo nem o preço do produto.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "custo_unitario"
+                    }
+                },
+                "valor_total": {
+                    "caption": "Produtos",
+                    "hint": "A parte deste item na compra, pela quantidade devolvida. A última devolução fica com o que resta, e a soma de todas dá o valor da nota.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "valor_total"
+                    }
+                },
+                "desconto": {
+                    "caption": "Desconto",
+                    "hint": "A parte deste item na compra, pela quantidade devolvida. A última devolução fica com o que resta, e a soma de todas dá o valor da nota.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "desconto"
+                    }
+                },
+                "frete": {
+                    "caption": "Frete",
+                    "hint": "A parte deste item na compra, pela quantidade devolvida. A última devolução fica com o que resta, e a soma de todas dá o valor da nota.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "frete"
+                    }
+                },
+                "seguro": {
+                    "caption": "Seguro",
+                    "hint": "A parte deste item na compra, pela quantidade devolvida. A última devolução fica com o que resta, e a soma de todas dá o valor da nota.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "seguro"
+                    }
+                },
+                "outras": {
+                    "caption": "Outras despesas",
+                    "hint": "A parte deste item na compra, pela quantidade devolvida. A última devolução fica com o que resta, e a soma de todas dá o valor da nota.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "outras"
+                    }
+                },
+                "v_ipi": {
+                    "caption": "IPI",
+                    "hint": "A parte deste item na compra, pela quantidade devolvida. A última devolução fica com o que resta, e a soma de todas dá o valor da nota.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "v_ipi"
+                    }
+                },
+                "v_st": {
+                    "caption": "ICMS ST",
+                    "hint": "A parte deste item na compra, pela quantidade devolvida. A última devolução fica com o que resta, e a soma de todas dá o valor da nota.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "v_st"
+                    }
+                },
+                "v_fcp_st": {
+                    "caption": "FCP da ST",
+                    "hint": "A parte deste item na compra, pela quantidade devolvida. A última devolução fica com o que resta, e a soma de todas dá o valor da nota.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "v_fcp_st"
+                    }
+                },
+                "v_ibs": {
+                    "caption": "IBS",
+                    "hint": "A parte deste item na compra, pela quantidade devolvida. A última devolução fica com o que resta, e a soma de todas dá o valor da nota.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "v_ibs"
+                    }
+                },
+                "v_cbs": {
+                    "caption": "CBS",
+                    "hint": "A parte deste item na compra, pela quantidade devolvida. A última devolução fica com o que resta, e a soma de todas dá o valor da nota.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "v_cbs"
+                    }
+                },
+                "v_is": {
+                    "caption": "Imposto Seletivo",
+                    "hint": "A parte deste item na compra, pela quantidade devolvida. A última devolução fica com o que resta, e a soma de todas dá o valor da nota.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "v_is"
+                    }
+                },
+                "total": {
+                    "caption": "Valor",
+                    "hint": "Valor devolvido neste item: os produtos, menos o desconto, mais o frete, os impostos e o resto.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "soma": true,
+                    "banco": {
+                        "coluna": "total"
+                    }
+                },
+                "lotes": {
+                    "caption": "Lotes",
+                    "hint": "Lotes com saldo no local escolhido, com os da compra primeiro. Dois cliques em um deles mudam quanto sai dele, e a quantidade do item passa a ser a soma.",
+                    "tipo": "lista",
+                    "banco": {
+                        "gravar": "blob",
+                        "coluna": "lotes"
+                    },
+                    "campos": {
+                        "id_lote": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "oculto": true
+                        },
+                        "lote": {
+                            "caption": "Lote",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "largura": 30
+                        },
+                        "validade": {
+                            "caption": "Validade",
+                            "tipo": "data",
+                            "editavel": false
+                        },
+                        "saldo": {
+                            "caption": "Saldo",
+                            "hint": "Quanto há deste lote no local.",
+                            "tipo": "decimal",
+                            "editavel": false,
+                            "nova_linha": true
+                        },
+                        "quantidade": {
+                            "caption": "A devolver",
+                            "hint": "Quanto sai deste lote.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "requerido": true,
+                            "soma": true
+                        }
+                    }
+                }
+            }
+        },
+        "valores": {
+            "caption": "Valores",
+            "tipo": "objeto",
+            "campos": {
+                "v_produtos": {
+                    "caption": "Produtos",
+                    "hint": "Soma dos itens devolvidos.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_produtos"
+                    }
+                },
+                "v_desconto": {
+                    "caption": "Desconto",
+                    "hint": "Soma dos itens devolvidos.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_desconto"
+                    }
+                },
+                "v_frete": {
+                    "caption": "Frete",
+                    "hint": "Soma dos itens devolvidos.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_frete"
+                    }
+                },
+                "v_seguro": {
+                    "caption": "Seguro",
+                    "hint": "Soma dos itens devolvidos.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_seguro"
+                    }
+                },
+                "v_outras": {
+                    "caption": "Outras despesas",
+                    "hint": "Soma dos itens devolvidos.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "v_outras"
+                    }
+                },
+                "v_ipi": {
+                    "caption": "IPI",
+                    "hint": "Soma dos itens devolvidos.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_ipi"
+                    }
+                },
+                "v_st": {
+                    "caption": "ICMS ST",
+                    "hint": "Soma dos itens devolvidos.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_st"
+                    }
+                },
+                "v_fcp_st": {
+                    "caption": "FCP da ST",
+                    "hint": "Soma dos itens devolvidos.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_fcp_st"
+                    }
+                },
+                "v_ibs": {
+                    "caption": "IBS",
+                    "hint": "Soma dos itens devolvidos.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "v_ibs"
+                    }
+                },
+                "v_cbs": {
+                    "caption": "CBS",
+                    "hint": "Soma dos itens devolvidos.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_cbs"
+                    }
+                },
+                "v_is": {
+                    "caption": "Imposto Seletivo",
+                    "hint": "Soma dos itens devolvidos.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_is"
+                    }
+                },
+                "v_total": {
+                    "caption": "Total da devolução",
+                    "hint": "Quanto o fornecedor fica devendo pela mercadoria que volta.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "banco": {
+                        "coluna": "v_total"
+                    }
+                }
+            }
+        },
+        "financeiro": {
+            "caption": "Financeiro",
+            "tipo": "objeto",
+            "campos": {
+                "gera_financeiro": {
+                    "caption": "Acertar no financeiro",
+                    "hint": "Marcado, o valor da devolução é abatido das parcelas em aberto da compra, e o que passar vira uma conta a receber do fornecedor. Desmarque se o acerto for feito de outro jeito, como na troca da mercadoria.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "valor_inicial": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "gera_financeiro"
+                    }
+                },
+                "v_abatido": {
+                    "caption": "Abatido das parcelas",
+                    "hint": "Soma do que é abatido das parcelas da lista.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "nova_linha": true,
+                    "na_pesquisa": false,
+                    "visivel_se": {
+                        "gera_financeiro": [
+                            true
+                        ]
+                    },
+                    "banco": {
+                        "coluna": "v_abatido"
+                    }
+                },
+                "v_receber": {
+                    "caption": "Fica a receber",
+                    "hint": "O que não é abatido das parcelas. Vira uma conta a receber do fornecedor.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "visivel_se": {
+                        "gera_financeiro": [
+                            true
+                        ]
+                    },
+                    "banco": {
+                        "coluna": "v_receber"
+                    }
+                },
+                "vencimento": {
+                    "caption": "Vencimento",
+                    "hint": "Quando o fornecedor deve pagar o que fica a receber. Só é preciso se houver esse valor.",
+                    "tipo": "data",
+                    "editavel": true,
+                    "na_pesquisa": false,
+                    "visivel_se": {
+                        "gera_financeiro": [
+                            true
+                        ]
+                    },
+                    "banco": {
+                        "coluna": "vencimento"
+                    }
+                },
+                "forma_pagamento": {
+                    "caption": "Forma de pagamento",
+                    "hint": "Como o fornecedor deve pagar o que fica a receber. Pode ficar vazia.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "largura": 48,
+                    "visivel_se": {
+                        "gera_financeiro": [
+                            true
+                        ]
+                    },
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Forma de pagamento",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_forma_pagamento",
+                        "tabela": "forma_pagamento",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "plano_contas": {
+                    "caption": "Plano de contas",
+                    "hint": "Conta do plano em que entra o que fica a receber. Vem a que está marcada para devoluções de compras no plano de contas.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "largura": 48,
+                    "visivel_se": {
+                        "gera_financeiro": [
+                            true
+                        ]
+                    },
+                    "campos": {
+                        "id": {
+                            "caption": "Id",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "codigo": {
+                            "caption": "Código",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 14,
+                            "banco": {
+                                "coluna": "codigo"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Plano de contas",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_plano_contas",
+                        "tabela": "plano_contas",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "centro_custo": {
+                    "caption": "Centro de custo",
+                    "hint": "Centro de custo do que fica a receber. Pode ficar vazio.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "largura": 48,
+                    "visivel_se": {
+                        "gera_financeiro": [
+                            true
+                        ]
+                    },
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Centro de custo",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_centro_custo",
+                        "tabela": "centro_custo",
+                        "chave": "id",
+                        "exibir": "nome"
+                    },
+                    "nova_linha": true
+                },
+                "abatimentos": {
+                    "caption": "Parcelas em aberto",
+                    "hint": "Parcelas da compra que ainda não foram pagas. O programa abate primeiro a que vence antes. Dois cliques em uma delas mudam o valor, e Sugerir volta à sugestão.",
+                    "tipo": "lista",
+                    "ordem": [
+                        {
+                            "campo": "data_vencimento"
+                        },
+                        {
+                            "campo": "conta"
+                        }
+                    ],
+                    "banco": {
+                        "gravar": "tabela",
+                        "tabela": "devolucao_compra_abatimento",
+                        "ligacao": "id_devolucao_compra"
+                    },
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "oculto": true,
+                            "chave_primaria": true,
+                            "auto_incremento": true,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "conta": {
+                            "caption": "Conta",
+                            "hint": "Código da conta a pagar.",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "banco": {
+                                "coluna": "id_movimento_financeiro"
+                            }
+                        },
+                        "parcela": {
+                            "caption": "Parcela",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "largura": 14
+                        },
+                        "data_vencimento": {
+                            "caption": "Vencimento",
+                            "tipo": "data",
+                            "editavel": false
+                        },
+                        "em_aberto": {
+                            "caption": "Em aberto",
+                            "hint": "Quanto falta pagar. Na devolução efetivada, quanto faltava antes dela.",
+                            "tipo": "decimal",
+                            "editavel": false,
+                            "precisao": 2,
+                            "nova_linha": true,
+                            "soma": true,
+                            "banco": {
+                                "coluna": "em_aberto"
+                            }
+                        },
+                        "valor": {
+                            "caption": "Abater",
+                            "hint": "Quanto desta parcela deixa de ser pago. A que zerar sai do contas a pagar.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "precisao": 2,
+                            "requerido": true,
+                            "soma": true,
+                            "banco": {
+                                "coluna": "valor"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

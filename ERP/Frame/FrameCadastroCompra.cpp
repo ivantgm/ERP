@@ -3,6 +3,7 @@
 #include "ClassEfetivacaoCompra.h"
 #include "ClassNotaFiscal.h"
 #include "ClassManifesto.h"
+#include "ClassMenu.h"
 #include "ClassUsuario.h"
 #include "CadastrosLookup.h"
 #include "DateTextCtrl.h"
@@ -35,11 +36,13 @@ FrameCadastroCompra::FrameCadastroCompra(wxWindow* parent, std::shared_ptr<Class
     m_btnConferencia = AdicionarBotao(LIBERAR, wxART_LIST_VIEW, [this] { Conferencia(); });
     m_btnEfetivar = AdicionarBotao("Efeti&var...", wxART_TICK_MARK, [this] { Efetivar(); });
     m_btnEstornar = AdicionarBotao("E&stornar...", wxART_UNDO, [this] { Estornar(); });
+    m_btnDevolver = AdicionarBotao("Devolve&r...", wxART_GO_BACK, [this] { Devolver(); });
     m_btnEfetivar->Show(ClassUsuario(*database).Pode("efetivar_compra"));
     m_btnEstornar->Show(ClassUsuario(*database).Pode("estornar_compra"));
+    m_btnDevolver->Show(ClassUsuario(*database).Pode("devolucao_compra"));
     m_avisoNota = new wxInfoBar(PainelCliente()->GetParent());
     PainelCliente()->GetParent()->GetSizer()->Insert(1, m_avisoNota, 0, wxEXPAND);
-    SetSize(FromDIP(wxSize(1100, 760)));
+    SetSize(FromDIP(wxSize(1200, 760)));
     CentreOnParent();
 }
 
@@ -125,6 +128,7 @@ void FrameCadastroCompra::AoMudarModo(void)
         const wxString situacao = Texto(Registro(), "/situacao");
         m_btnEfetivar->Enable(situacao == "D" || situacao == "F");
         m_btnEstornar->Enable(situacao == "E");
+        m_btnDevolver->Enable(situacao == "E");
         m_btnConferencia->SetLabel(situacao == "D" ? LIBERAR : wxString(L"C&onferência..."));
         m_btnConferencia->Enable(situacao != "E" || !ClassConferenciaCompra(*Database()).Quem(Cadastro().Chave(Registro())).empty());
         m_btnConferencia->GetParent()->Layout();
@@ -871,6 +875,14 @@ void FrameCadastroCompra::Confirmar(const wxString& id)
             L"\n\nVocê pode confirmar depois em Operações > Fiscais > Manifesto do destinatário, no botão Manifestar.";
     }
     wxMessageBox(resultado.mensagem, L"Confirmação da operação", wxOK | (resultado.ok ? wxICON_INFORMATION : wxICON_WARNING), this);
+}
+
+// A tela Devolucao de compra abre, pela janela principal, com os itens desta.
+void FrameCadastroCompra::Devolver(void)
+{
+    wxCommandEvent abrir(wxEVT_MENU, ID_DevolucaoCompra);
+    abrir.SetString(Cadastro().Chave(Registro()));
+    GetParent()->GetEventHandler()->ProcessEvent(abrir);
 }
 
 void FrameCadastroCompra::Estornar(void)

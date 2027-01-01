@@ -48,7 +48,7 @@ public:
     void Efetivar(const Previa& previa);
 
     // Devolve o que nao voltou, como o preco de um produto que mudou depois. Lanca ERPException se uma parcela foi paga
-    // ou remanejada, ou se o estoque ficaria negativo.
+    // ou remanejada, se a compra tem uma devolucao efetivada, ou se o estoque ficaria negativo.
     std::vector<wxString> Estornar(const wxString& id);
     wxString Quem(const wxString& id) const; // quem efetivou e quando, para a mensagem
 

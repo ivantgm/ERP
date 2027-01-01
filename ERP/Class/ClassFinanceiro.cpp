@@ -50,7 +50,7 @@ void ClassFinanceiro::IncluirParcelas(const wxString& id, const std::vector<Clas
 {
     // O que muda de uma parcela para a outra; o resto e copiado.
     static const wxString IGUAIS = "tipo, data_emissao, id_empresa, id_pessoa, id_conta_corrente, id_forma_pagamento, id_carteira, "
-        "id_plano_contas, id_centro_custo, documento, historico, id_nota_fiscal, id_compra";
+        "id_plano_contas, id_centro_custo, documento, historico, id_nota_fiscal, id_compra, id_devolucao";
     const wxString titulo = database.Escapar(id);
     const auto valores = [&](size_t i) {
         const ClassParcelas::Parcela& parcela = parcelas[i];
@@ -344,7 +344,7 @@ void ClassFinanceiro::Baixar(const Baixa& baixa, const std::function<void(const 
             wxString pago = titulo.id; // toda paga, a primeira parte e o proprio registro
             if (!toda || i > 0) {
                 static const wxString IGUAIS = "tipo, data_emissao, data_vencimento, data_prevista, parcela, parcelas, id_primeira_parcela, "
-                    "id_empresa, id_pessoa, id_carteira, id_plano_contas, id_centro_custo, documento, historico, id_nota_fiscal, id_compra";
+                    "id_empresa, id_pessoa, id_carteira, id_plano_contas, id_centro_custo, documento, historico, id_nota_fiscal, id_compra, id_devolucao";
                 database.Execute("INSERT INTO movimento_financeiro(" + IGUAIS + ", valor, id_parcial, u_insert, ts_insert) SELECT " + IGUAIS + ", 0, " +
                     raiz + ", " + SqlUsuario() + ", " + database.SqlAgora() + " FROM movimento_financeiro WHERE id = " + id);
                 pago = wxString::Format("%lld", database.UltimoId());

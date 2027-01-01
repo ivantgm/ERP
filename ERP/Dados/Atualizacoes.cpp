@@ -78,6 +78,20 @@ static std::vector<wxString> DadosCondicoesPagamento(void)
     };
 }
 
+// A conta do plano em que entra o que fica a receber de uma devolucao (ver ClassFinanceiro::PlanoDoAjuste()). O numero e o
+// primeiro livre: a pessoa pode ter incluido outras contas ali.
+static std::vector<wxString> DadosDevolucaoCompra(void)
+{
+    std::vector<wxString> comandos;
+    for (int numero = 3; numero <= 30; numero++) {
+        const wxString texto = wxString::Format("%03d", numero);
+        comandos.push_back(L"INSERT INTO plano_contas(id_pai, numero, codigo, nome, uso_baixa, resultado) SELECT p.id, '" + texto + "', '4.2.02." + texto +
+            L"', 'Devoluções de compras de mercadorias', 'DV', p.resultado FROM plano_contas p WHERE p.codigo = '4.2.02' AND p.u_delete IS NULL "
+            "AND NOT EXISTS(SELECT 1 FROM plano_contas o WHERE o.codigo = '4.2.02." + texto + "' OR o.uso_baixa = 'DV')");
+    }
+    return comandos;
+}
+
 // Toda tabela tem u_insert e ts_insert (quem incluiu e quando), u_edit e ts_edit (ultima
 // alteracao) e u_delete e ts_delete (quem excluiu e quando), preenchidos pela
 // ClassCadastro. Campo de cadastro nao usa UNIQUE: quem confere se um valor se repete e
@@ -3330,6 +3344,181 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    ts_delete DATETIME NULL,"
                 "    INDEX compra_diferenca_id_compra(id_compra)"
                 ") DEFAULT CHARSET = utf8mb4" } },
+        { 17, L"Devolução de compra",
+            "CREATE TABLE devolucao_compra("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    situacao CHAR(1) NOT NULL DEFAULT 'D'," // D em digitacao, E efetivada
+            "    data DATE NOT NULL,"
+            "    id_empresa INT NOT NULL," // codigo, igual a empresa.id_pessoa
+            "    id_fornecedor INT NOT NULL," // codigo, igual a fornecedor.id_pessoa
+            "    motivo VARCHAR(255),"
+            "    id_nota_fiscal INT," // a de devolucao
+            "    v_produtos DOUBLE,"
+            "    v_desconto DOUBLE,"
+            "    v_frete DOUBLE,"
+            "    v_seguro DOUBLE,"
+            "    v_outras DOUBLE,"
+            "    v_ipi DOUBLE,"
+            "    v_st DOUBLE,"
+            "    v_fcp_st DOUBLE,"
+            "    v_ibs DOUBLE,"
+            "    v_cbs DOUBLE,"
+            "    v_is DOUBLE,"
+            "    v_total DOUBLE,"
+            "    gera_financeiro INT NOT NULL DEFAULT 1,"
+            "    v_abatido DOUBLE,"
+            "    v_receber DOUBLE,"
+            "    vencimento DATE," // da conta a receber
+            "    id_forma_pagamento INT,"
+            "    id_plano_contas INT,"
+            "    id_centro_custo INT,"
+            "    u_efetivacao INT,"
+            "    ts_efetivacao DATETIME,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE TABLE devolucao_compra_item("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_devolucao_compra INT NOT NULL,"
+            "    id_compra_item INT NOT NULL,"
+            "    id_produto INT NOT NULL,"
+            "    quantidade DOUBLE NOT NULL," // na unidade do estoque
+            "    id_local INT,"
+            "    lotes TEXT," // JSON
+            "    custo_unitario DOUBLE,"
+            "    valor_total DOUBLE,"
+            "    desconto DOUBLE,"
+            "    frete DOUBLE,"
+            "    seguro DOUBLE,"
+            "    outras DOUBLE,"
+            "    v_ipi DOUBLE,"
+            "    v_st DOUBLE,"
+            "    v_fcp_st DOUBLE,"
+            "    v_ibs DOUBLE,"
+            "    v_cbs DOUBLE,"
+            "    v_is DOUBLE,"
+            "    total DOUBLE," // dos valores acima
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX devolucao_compra_item_id_devolucao_compra ON devolucao_compra_item(id_devolucao_compra);"
+            "CREATE INDEX devolucao_compra_item_id_compra_item ON devolucao_compra_item(id_compra_item);"
+            "CREATE TABLE devolucao_compra_abatimento("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_devolucao_compra INT NOT NULL,"
+            "    id_movimento_financeiro INT NOT NULL,"
+            "    em_aberto DOUBLE," // antes de abater
+            "    valor DOUBLE NOT NULL,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX devolucao_compra_abatimento_id_devolucao_compra ON devolucao_compra_abatimento(id_devolucao_compra)",
+            {
+                "CREATE TABLE IF NOT EXISTS devolucao_compra("
+                "    id INT AUTO_INCREMENT PRIMARY KEY,"
+                "    situacao CHAR(1) NOT NULL DEFAULT 'D',"
+                "    data DATE NOT NULL,"
+                "    id_empresa INT NOT NULL,"
+                "    id_fornecedor INT NOT NULL,"
+                "    motivo VARCHAR(255) NULL,"
+                "    id_nota_fiscal INT NULL,"
+                "    v_produtos DOUBLE NULL,"
+                "    v_desconto DOUBLE NULL,"
+                "    v_frete DOUBLE NULL,"
+                "    v_seguro DOUBLE NULL,"
+                "    v_outras DOUBLE NULL,"
+                "    v_ipi DOUBLE NULL,"
+                "    v_st DOUBLE NULL,"
+                "    v_fcp_st DOUBLE NULL,"
+                "    v_ibs DOUBLE NULL,"
+                "    v_cbs DOUBLE NULL,"
+                "    v_is DOUBLE NULL,"
+                "    v_total DOUBLE NULL,"
+                "    gera_financeiro INT NOT NULL DEFAULT 1,"
+                "    v_abatido DOUBLE NULL,"
+                "    v_receber DOUBLE NULL,"
+                "    vencimento DATE NULL,"
+                "    id_forma_pagamento INT NULL,"
+                "    id_plano_contas INT NULL,"
+                "    id_centro_custo INT NULL,"
+                "    u_efetivacao INT NULL,"
+                "    ts_efetivacao DATETIME NULL,"
+                "    u_insert INT NULL,"
+                "    ts_insert DATETIME NULL,"
+                "    u_edit INT NULL,"
+                "    ts_edit DATETIME NULL,"
+                "    u_delete INT NULL,"
+                "    ts_delete DATETIME NULL"
+                ") DEFAULT CHARSET = utf8mb4",
+                "CREATE TABLE IF NOT EXISTS devolucao_compra_item("
+                "    id INT AUTO_INCREMENT PRIMARY KEY,"
+                "    id_devolucao_compra INT NOT NULL,"
+                "    id_compra_item INT NOT NULL,"
+                "    id_produto INT NOT NULL,"
+                "    quantidade DOUBLE NOT NULL,"
+                "    id_local INT NULL,"
+                "    lotes LONGTEXT NULL,"
+                "    custo_unitario DOUBLE NULL,"
+                "    valor_total DOUBLE NULL,"
+                "    desconto DOUBLE NULL,"
+                "    frete DOUBLE NULL,"
+                "    seguro DOUBLE NULL,"
+                "    outras DOUBLE NULL,"
+                "    v_ipi DOUBLE NULL,"
+                "    v_st DOUBLE NULL,"
+                "    v_fcp_st DOUBLE NULL,"
+                "    v_ibs DOUBLE NULL,"
+                "    v_cbs DOUBLE NULL,"
+                "    v_is DOUBLE NULL,"
+                "    total DOUBLE NULL,"
+                "    u_insert INT NULL,"
+                "    ts_insert DATETIME NULL,"
+                "    u_edit INT NULL,"
+                "    ts_edit DATETIME NULL,"
+                "    u_delete INT NULL,"
+                "    ts_delete DATETIME NULL,"
+                "    INDEX devolucao_compra_item_id_devolucao_compra(id_devolucao_compra),"
+                "    INDEX devolucao_compra_item_id_compra_item(id_compra_item)"
+                ") DEFAULT CHARSET = utf8mb4",
+                "CREATE TABLE IF NOT EXISTS devolucao_compra_abatimento("
+                "    id INT AUTO_INCREMENT PRIMARY KEY,"
+                "    id_devolucao_compra INT NOT NULL,"
+                "    id_movimento_financeiro INT NOT NULL,"
+                "    em_aberto DOUBLE NULL,"
+                "    valor DOUBLE NOT NULL,"
+                "    u_insert INT NULL,"
+                "    ts_insert DATETIME NULL,"
+                "    u_edit INT NULL,"
+                "    ts_edit DATETIME NULL,"
+                "    u_delete INT NULL,"
+                "    ts_delete DATETIME NULL,"
+                "    INDEX devolucao_compra_abatimento_id_devolucao_compra(id_devolucao_compra)"
+                ") DEFAULT CHARSET = utf8mb4",
+                "START TRANSACTION" // os dados, que nao podem repetir
+            },
+            DadosDevolucaoCompra },
+        { 18, L"Saída de estoque da devolução de compra",
+            "ALTER TABLE produto_estoque ADD COLUMN id_devolucao_item INT;" // devolucao_compra_item.id
+            "CREATE INDEX produto_estoque_id_devolucao_item ON produto_estoque(id_devolucao_item)",
+            { "ALTER TABLE produto_estoque ADD COLUMN id_devolucao_item INT NULL, "
+                "ADD INDEX produto_estoque_id_devolucao_item(id_devolucao_item)" } },
+        { 19, L"Conta a receber da devolução de compra",
+            "ALTER TABLE movimento_financeiro ADD COLUMN id_devolucao INT;" // devolucao_compra.id
+            "CREATE INDEX movimento_financeiro_id_devolucao ON movimento_financeiro(id_devolucao)",
+            { "ALTER TABLE movimento_financeiro ADD COLUMN id_devolucao INT NULL, "
+                "ADD INDEX movimento_financeiro_id_devolucao(id_devolucao)" } },
     };
     return lista;
 }

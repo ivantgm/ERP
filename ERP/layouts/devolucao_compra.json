@@ -1,0 +1,101 @@
+{
+    "id": 1,
+    "situacao": "D",
+    "data": "2027-01-01",
+    "empresa": {
+        "id": 1,
+        "nome": "Exemplo"
+    },
+    "fornecedor": {
+        "id": 1,
+        "nome": "Exemplo"
+    },
+    "motivo": "Exemplo",
+    "itens": [
+        {
+            "id": 1,
+            "id_compra_item": 1,
+            "posicao": 1,
+            "compra": 1,
+            "nota": 1,
+            "produto": {
+                "id": 1,
+                "sku": "Exemplo",
+                "nome": "Exemplo",
+                "un": "Exemplo"
+            },
+            "quantidade_comprada": 1.5,
+            "devolvida": 1.5,
+            "quantidade": 1.5,
+            "local": {
+                "id": 1,
+                "nome": "Exemplo"
+            },
+            "custo_unitario": 1.5,
+            "valor_total": 1.5,
+            "desconto": 1.5,
+            "frete": 1.5,
+            "seguro": 1.5,
+            "outras": 1.5,
+            "v_ipi": 1.5,
+            "v_st": 1.5,
+            "v_fcp_st": 1.5,
+            "v_ibs": 1.5,
+            "v_cbs": 1.5,
+            "v_is": 1.5,
+            "total": 1.5,
+            "lotes": [
+                {
+                    "id_lote": 1,
+                    "lote": "Exemplo",
+                    "validade": "2027-01-01",
+                    "saldo": 1.5,
+                    "quantidade": 1.5
+                }
+            ]
+        }
+    ],
+    "valores": {
+        "v_produtos": 1.5,
+        "v_desconto": 1.5,
+        "v_frete": 1.5,
+        "v_seguro": 1.5,
+        "v_outras": 1.5,
+        "v_ipi": 1.5,
+        "v_st": 1.5,
+        "v_fcp_st": 1.5,
+        "v_ibs": 1.5,
+        "v_cbs": 1.5,
+        "v_is": 1.5,
+        "v_total": 1.5
+    },
+    "financeiro": {
+        "gera_financeiro": true,
+        "v_abatido": 1.5,
+        "v_receber": 1.5,
+        "vencimento": "2027-01-01",
+        "forma_pagamento": {
+            "id": 1,
+            "nome": "Exemplo"
+        },
+        "plano_contas": {
+            "id": 1,
+            "codigo": "Exemplo",
+            "nome": "Exemplo"
+        },
+        "centro_custo": {
+            "id": 1,
+            "nome": "Exemplo"
+        },
+        "abatimentos": [
+            {
+                "id": 1,
+                "conta": 1,
+                "parcela": "Exemplo",
+                "data_vencimento": "2027-01-01",
+                "em_aberto": 1.5,
+                "valor": 1.5
+            }
+        ]
+    }
+}

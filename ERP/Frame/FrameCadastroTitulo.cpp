@@ -1,4 +1,5 @@
 ﻿#include "FrameCadastroTitulo.h"
+#include "ClassDevolucaoCompra.h"
 #include "ClassEfetivacaoCompra.h"
 #include "ClassUsuario.h"
 #include "FrameBaixa.h"
@@ -43,7 +44,7 @@ void FrameCadastroTitulo::AoMudarModo(void)
 {
     if (GetModo() == Modo::Edicao) {
         Formulario()->Bloquear(Json::json_pointer("/parcelas"));
-        if (!Texto(Registro(), "/id_compra").empty()) { // o vencimento, a forma e a classificacao continuam livres
+        if (!Texto(Registro(), "/id_compra").empty() || !Texto(Registro(), "/id_devolucao").empty()) { // o vencimento, a forma e a classificacao continuam livres
             for (const char* campo : { "/valor", "/pessoa", "/empresa", "/data_emissao" }) {
                 Formulario()->Bloquear(Json::json_pointer(campo));
             }
@@ -150,6 +151,7 @@ void FrameCadastroTitulo::AntesDeExcluir(const Json& registro)
     const wxString id = Texto(registro, "/id");
     financeiro.ConferirEmAberto(id);
     ClassEfetivacaoCompra::RecusarConta(*Database(), id, L"excluí-la");
+    ClassDevolucaoCompra::RecusarConta(*Database(), id, L"excluí-la");
     const int outras = financeiro.OutrasEmAberto(id);
     if (outras == 0) {
         return;

@@ -45,6 +45,7 @@ enum IdMenu
     ID_MovimentosEstoque,
     ID_EntradaCompra,
     ID_ConferenciaCompra,
+    ID_DevolucaoCompra,
     ID_ContasPagar,
     ID_ContasReceber,
     ID_PagarContas,

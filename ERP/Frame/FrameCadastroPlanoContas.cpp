@@ -145,7 +145,7 @@ void FrameCadastroPlanoContas::ConferirUso(const Json& registro)
     const DataSet dados = Database()->Execute("SELECT codigo, nome FROM plano_contas WHERE u_delete IS NULL AND uso_baixa = " +
         Database()->Escapar(uso) + " AND id <> " + Database()->Escapar(TextoDoJson(registro.at("id"))) + " LIMIT 1");
     if (!dados.linhas.empty()) {
-        throw CampoException(wxString::Format(L"A conta \"%s %s\" já tem este uso na baixa. Tire o uso dela antes.", dados.linhas[0][0], dados.linhas[0][1]),
+        throw CampoException(wxString::Format(L"A conta \"%s %s\" já tem este uso. Tire o uso dela antes.", dados.linhas[0][0], dados.linhas[0][1]),
             "/uso_baixa");
     }
 }

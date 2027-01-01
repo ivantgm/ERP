@@ -1,5 +1,6 @@
 ﻿#include "ClassEfetivacaoCompra.h"
 #include "ClassConferenciaCompra.h"
+#include "ClassDevolucaoCompra.h"
 #include "ClassEstoque.h"
 #include "ClassFinanceiro.h"
 #include "ClassManifesto.h"
@@ -397,6 +398,7 @@ std::vector<wxString> ClassEfetivacaoCompra::Estornar(const wxString& id)
     if (dados.linhas.empty() || dados.linhas[0][0] != "E") {
         throw ERPException(L"Esta compra não está efetivada.");
     }
+    ClassDevolucaoCompra::RecusarEstorno(database, id);
     ConferirContas(id);
     VoltarEstoque(id);
     database.Execute("UPDATE movimento_financeiro SET u_delete = " + SqlUsuario() + ", ts_delete = " + database.SqlAgora() + " WHERE u_delete IS NULL AND id_compra = " +

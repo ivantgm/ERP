@@ -193,10 +193,12 @@
     <ClCompile Include="Class\ClassCompra.cpp" />
     <ClCompile Include="Class\ClassPreco.cpp" />
     <ClCompile Include="Frame\FrameCadastroCompra.cpp" />
+    <ClCompile Include="Frame\FrameCadastroDevolucaoCompra.cpp" />
     <ClCompile Include="Frame\FramePrecoHistorico.cpp" />
     <ClCompile Include="Class\ClassFinanceiro.cpp" />
     <ClCompile Include="Class\ClassParcelas.cpp" />
     <ClCompile Include="Class\ClassEfetivacaoCompra.cpp" />
+    <ClCompile Include="Class\ClassDevolucaoCompra.cpp" />
     <ClCompile Include="Class\ClassConferenciaCompra.cpp" />
     <ClCompile Include="Frame\FrameConferirCompra.cpp" />
     <ClCompile Include="Frame\FrameDiferencasCompra.cpp" />
@@ -413,9 +415,12 @@
     <ClInclude Include="Frame\FrameCadastroCompra.h" />
     <ClInclude Include="Frame\FramePrecoHistorico.h" />
     <ClInclude Include="Frame\FramePesquisaCompra.h" />
+    <ClInclude Include="Frame\FrameCadastroDevolucaoCompra.h" />
+    <ClInclude Include="Frame\FramePesquisaDevolucaoCompra.h" />
     <ClInclude Include="Class\ClassFinanceiro.h" />
     <ClInclude Include="Class\ClassParcelas.h" />
     <ClInclude Include="Class\ClassEfetivacaoCompra.h" />
+    <ClInclude Include="Class\ClassDevolucaoCompra.h" />
     <ClInclude Include="Class\ClassConferenciaCompra.h" />
     <ClInclude Include="Frame\FrameConferirCompra.h" />
     <ClInclude Include="Frame\FrameDiferencasCompra.h" />
@@ -605,7 +610,13 @@
     <CopyFileToFolders Include="layouts\compra.json">
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\devolucao_compra.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\compra.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\devolucao_compra.struct.json">
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\conta_pagar.json">

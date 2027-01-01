@@ -1,0 +1,46 @@
+﻿#pragma once
+
+#include "ClassDevolucaoCompra.h"
+#include "FrameCadastro.h"
+
+// Devolucoes de compra (ver ClassDevolucaoCompra). O Novo pede a compra, e o botao Devolver da entrada de compra ja abre
+// com a dela. Os itens vem todos da compra, com zero, e a pessoa so diz quanto volta de cada um.
+//
+// Os valores e o abatimento das parcelas sao calculados enquanto a pessoa digita. O abatimento que ela mudar fica como
+// esta, ate o botao Sugerir.
+class FrameCadastroDevolucaoCompra : public FrameCadastro
+{
+public:
+    FrameCadastroDevolucaoCompra(wxWindow* parent, std::shared_ptr<ClassDatabase> database);
+
+    // Comeca a devolucao desta compra, ou abre a que ela ja tem em digitacao. Mostra as falhas.
+    void Devolver(const wxString& compra);
+
+protected:
+    std::unique_ptr<FramePesquisa> CriarPesquisa(void) override;
+    void AoLer(Json& registro) override;
+    void AoIniciar(Json& registro) override;
+    void AntesDeEditar(const Json& registro) override;
+    void AoMudarModo(void) override;
+    void AntesDeGravar(Json& registro) override;
+    void AoGravar(const Json& registro) override;
+    void AntesDeExcluir(const Json& registro) override;
+    void AoExcluir(const Json& registro) override;
+
+private:
+    ClassDevolucaoCompra devolucao;
+    Json pronta; // com o que o proximo Novo comeca
+    bool abatimento_digitado = false;
+    wxButton* m_btnEfetivar;
+    wxButton* m_btnDesfazer;
+
+    void EscolherCompra(void);
+    void Comecar(const wxString& compra);
+    void AoMudar(const Json::json_pointer& campo);
+    void Trocar(const std::function<void(Json&)>& acao); // muda os dados da tela, e mostra
+    void AbrirItem(const Json::json_pointer& lista, PanelJson& formulario);
+    void AoMudarItem(PanelJson& formulario, const Json::json_pointer& campo);
+    void Efetivar(void);
+    void Desfazer(void);
+    void Avisar(wxWindow* janela, const std::function<void(void)>& acao);
+};

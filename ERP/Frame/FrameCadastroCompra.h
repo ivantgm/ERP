@@ -51,12 +51,14 @@ private:
     wxButton* m_btnConferencia;
     wxButton* m_btnEfetivar;
     wxButton* m_btnEstornar;
+    wxButton* m_btnDevolver;
 
     void Conferencia(void);
     void Liberar(const wxString& id);
     void Efetivar(void);
     void Confirmar(const wxString& id); // a operacao, na Sefaz, depois de efetivar
     void Estornar(void);
+    void Devolver(void);
 
     // ---- Da nota importada
     struct LotesDoItem // como a nota, ou a pessoa, deixou, na conta deste fator
