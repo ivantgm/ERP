@@ -1,4 +1,5 @@
 ﻿#include "ClassImportadorCompra.h"
+#include "ClassManifesto.h"
 #include "ClassEstoque.h"
 #include "Util.h"
 #include "Vigencia.h"
@@ -267,9 +268,12 @@ void ClassImportadorCompra::Preencher(const ClassCadastro& cadastro, Json& compr
     cadastro.PorColuna(compra, { "id_fornecedor", fornecedor });
     cadastro.PorColuna(compra, { "id_local", regras.LocalUnico(empresa) });
     cadastro.PorColuna(compra, { "id_plano_contas", regras.PlanoSugerido(fornecedor) });
-    const DataSet manifesto = database.Execute("SELECT id FROM manifesto WHERE u_delete IS NULL AND id_empresa = " + database.Escapar(empresa) + " AND chave = " +
+    const DataSet manifesto = database.Execute("SELECT id, manifestacao FROM manifesto WHERE u_delete IS NULL AND id_empresa = " + database.Escapar(empresa) + " AND chave = " +
         database.Escapar(nota.chave) + " LIMIT 1");
     compra["id_manifesto"] = manifesto.linhas.empty() ? Json() : Json(std::stoll(manifesto.linhas[0][0].utf8_string()));
+    if (!manifesto.linhas.empty() && (manifesto.linhas[0][1] == ClassManifesto::NAO_REALIZADA || manifesto.linhas[0][1] == ClassManifesto::DESCONHECIMENTO)) {
+        avisos.push_back(L"Na Sefaz, a empresa registrou \"" + ClassManifesto::Nome(manifesto.linhas[0][1]) + L"\" para esta nota. Confira se ela deve mesmo entrar.");
+    }
 
     const bool atualiza_custo = regras.AtualizaCusto(empresa);
     for (size_t i = 0; i < nota.dets.size(); i++) {

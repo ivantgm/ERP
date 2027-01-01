@@ -10,6 +10,7 @@
 #include "FrameCadastroProduto.h"
 #include "FrameDiferencasCompra.h"
 #include "FrameEfetivarCompra.h"
+#include "FrameEspera.h"
 #include "FrameParcelas.h"
 #include "FramePesquisaCompra.h"
 #include "FramePesquisaNotaCompra.h"
@@ -36,6 +37,8 @@ FrameCadastroCompra::FrameCadastroCompra(wxWindow* parent, std::shared_ptr<Class
     m_btnEstornar = AdicionarBotao("E&stornar...", wxART_UNDO, [this] { Estornar(); });
     m_btnEfetivar->Show(ClassUsuario(*database).Pode("efetivar_compra"));
     m_btnEstornar->Show(ClassUsuario(*database).Pode("estornar_compra"));
+    m_avisoNota = new wxInfoBar(PainelCliente()->GetParent());
+    PainelCliente()->GetParent()->GetSizer()->Insert(1, m_avisoNota, 0, wxEXPAND);
     SetSize(FromDIP(wxSize(1100, 760)));
     CentreOnParent();
 }
@@ -125,6 +128,15 @@ void FrameCadastroCompra::AoMudarModo(void)
         m_btnConferencia->SetLabel(situacao == "D" ? LIBERAR : wxString(L"C&onferência..."));
         m_btnConferencia->Enable(situacao != "E" || !ClassConferenciaCompra(*Database()).Quem(Cadastro().Chave(Registro())).empty());
         m_btnConferencia->GetParent()->Layout();
+    }
+    const ClassManifesto::DaCompra da_sefaz = GetModo() != Modo::Novo && TemRegistro() ?
+        ClassManifesto::LerDaCompra(*Database(), Cadastro().Chave(Registro())) : ClassManifesto::DaCompra();
+    if (da_sefaz.cancelada) {
+        m_avisoNota->ShowMessage(da_sefaz.Aviso() + (Texto(Registro(), "/situacao") == "E" ? wxString(L" A compra já está efetivada: se a mercadoria não ficou, estorne.") :
+            wxString(L" Fale com ele antes de efetivar.")), wxICON_WARNING);
+    }
+    else if (m_avisoNota->IsShown()) {
+        m_avisoNota->Dismiss();
     }
 }
 
@@ -479,6 +491,23 @@ void FrameCadastroCompra::EscolherNota(void)
     }
 }
 
+void FrameCadastroCompra::DarEntrada(const wxString& id)
+{
+    FrameCadastro::Tentar([&] {
+        if (GetModo() != Modo::Consulta) {
+            throw ERPException(L"A tela Entrada de compra está com outra compra aberta para alterar. Grave ou cancele essa antes, e clique de novo em Dar entrada.");
+        }
+        const DataSet existente = Database()->Execute("SELECT c.id FROM manifesto m JOIN compra c ON c.chave = m.chave WHERE c.u_delete IS NULL AND m.id = " +
+            Database()->Escapar(id) + " ORDER BY c.id LIMIT 1");
+        if (!existente.linhas.empty()) {
+            Abrir(existente.linhas[0][0]);
+            wxMessageBox(L"Esta nota já tem entrada: é a compra " + existente.linhas[0][0] + L", que está na tela.", "Dar entrada", wxOK | wxICON_INFORMATION, this);
+            return;
+        }
+        Importar(ClassManifesto::LerXML(*Database(), id).xml);
+    });
+}
+
 void FrameCadastroCompra::Importar(const std::string& xml)
 {
     auto nova = std::make_unique<ClassImportadorCompra>(*Database(), xml);
@@ -804,6 +833,44 @@ void FrameCadastroCompra::Efetivar(void)
     }
     efetivacao.Efetivar(previa);
     Recarregar();
+    Confirmar(id);
+}
+
+// A compra ja esta gravada: o que falhar aqui nao a desfaz.
+void FrameCadastroCompra::Confirmar(const wxString& id)
+{
+    const ClassManifesto::DaCompra da_sefaz = ClassManifesto::LerDaCompra(*Database(), id);
+    if (!da_sefaz.confirmavel || !ClassUsuario(*Database()).Pode("manifestar_nota")) {
+        return;
+    }
+    wxString detalhes;
+    if (da_sefaz.manifestacao == ClassManifesto::NAO_REALIZADA || da_sefaz.manifestacao == ClassManifesto::DESCONHECIMENTO) {
+        detalhes += L"\n\nHoje ela está na Sefaz com \"" + ClassManifesto::Nome(da_sefaz.manifestacao) + L"\", e a confirmação fica no lugar.";
+    }
+    if (!da_sefaz.prazo.empty()) {
+        detalhes += (da_sefaz.prazo < wxDateTime::Today().FormatISODate() ? wxString(L"\n\nA Sefaz pode recusar: o prazo acabou em ") :
+            wxString(L"\n\nO prazo da Sefaz vai até ")) + DataNaTela(Json(da_sefaz.prazo.utf8_string())) + ".";
+    }
+    wxMessageDialog pergunta(this, L"A compra foi efetivada.\n\nDeseja confirmar a operação da " + da_sefaz.nome + L" na Sefaz agora?\n\nConfirme só se a mercadoria "
+        L"chegou. Depois disso, o fornecedor não consegue mais cancelar a nota, e estornar a compra não desfaz a confirmação." + detalhes,
+        L"Confirmação da operação", wxYES_NO | wxICON_QUESTION);
+    pergunta.SetYesNoLabels("&Confirmar", L"&Agora não");
+    if (pergunta.ShowModal() != wxID_YES) {
+        return;
+    }
+    ClassManifesto::Resultado resultado;
+    try {
+        const ClassSefaz::Executor esperar = [this](const std::function<void(void)>& tarefa) { FrameEspera::Esperar(this, "Esperando a resposta da Sefaz...", tarefa); };
+        resultado = ClassManifesto(*Database(), esperar).Manifestar({ da_sefaz.id }, ClassManifesto::CONFIRMACAO);
+    }
+    catch (const ERPException& e) {
+        resultado.mensagem = e.Mensagem();
+    }
+    if (!resultado.ok) {
+        resultado.mensagem = L"A compra está efetivada, mas a confirmação não foi registrada.\n\n" + resultado.mensagem +
+            L"\n\nVocê pode confirmar depois em Operações > Fiscais > Manifesto do destinatário, no botão Manifestar.";
+    }
+    wxMessageBox(resultado.mensagem, L"Confirmação da operação", wxOK | (resultado.ok ? wxICON_INFORMATION : wxICON_WARNING), this);
 }
 
 void FrameCadastroCompra::Estornar(void)

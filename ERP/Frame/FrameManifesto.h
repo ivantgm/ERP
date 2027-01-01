@@ -38,6 +38,8 @@ private:
     void EscolherManifestacao(void); // o menu com as quatro
     void Manifestar(const wxString& tipo);
     void BaixarXML(void);
+    void DarEntrada(void); // abre a Entrada de compra com a nota
+    bool BuscarXML(const wxString& nota, const wxString& manifestacao); // para a entrada. Falso se ele nao veio
     void MostrarDanfe(void);
     void MostrarMais(void);
     void SalvarXML(void);

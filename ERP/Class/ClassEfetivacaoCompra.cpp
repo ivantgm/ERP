@@ -2,6 +2,7 @@
 #include "ClassConferenciaCompra.h"
 #include "ClassEstoque.h"
 #include "ClassFinanceiro.h"
+#include "ClassManifesto.h"
 #include "ClassPreco.h"
 #include "ClassUsuario.h"
 #include "Util.h"
@@ -190,6 +191,10 @@ ClassEfetivacaoCompra::Previa ClassEfetivacaoCompra::Preparar(const wxString& id
         throw ERPException(mensagem);
     }
     previa.avisos = regras.Avisos(previa.compra);
+    const ClassManifesto::DaCompra nota = ClassManifesto::LerDaCompra(database, id);
+    if (nota.cancelada) {
+        previa.avisos.insert(previa.avisos.begin(), nota.Aviso() + L" Fale com ele antes de efetivar.");
+    }
     previa.avisos.insert(previa.avisos.end(), da_conferencia.begin(), da_conferencia.end());
     if (!conferida && conferencia.QuantasLeituras(id) > 0) {
         previa.avisos.push_back(L"A mercadoria desta compra foi contada, mas a contagem não vai ser usada: entra o que está na nota. Para usar, libere de novo para conferência.");

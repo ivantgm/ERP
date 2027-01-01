@@ -3,6 +3,7 @@
 #include "ClassXmlNFe.h"
 #include "LeitorNFe.h"
 #include "Util.h"
+#include "Vigencia.h"
 #include <wx/base64.h>
 #include <wx/log.h>
 #include <wx/mstream.h>
@@ -15,6 +16,7 @@ static const int DUPLICADO = 573;
 static const int BLOQUEADO = 656; // consumo indevido
 static const int NSU_MAIOR = 589; // o pedido passa do ultimo que ela tem
 static const int POR_HORA = 20;   // downloads pela chave
+static const int DIAS_PARA_MANIFESTAR = 90; // desde a autorizacao, conforme a NT 2020.001
 static const size_t MAXIMO_DOCUMENTO = 50 * 1024 * 1024;
 
 static bool Um(int codigo, std::initializer_list<int> opcoes)
@@ -141,6 +143,41 @@ ClassEmissorNFe::Arquivo ClassManifesto::LerXML(ClassDatabase& database, const w
     return { dados.linhas[0][0] + "-procNFe.xml", DeHexadecimal(dados.linhas[0][1]) };
 }
 
+ClassManifesto::DaCompra ClassManifesto::LerDaCompra(ClassDatabase& database, const wxString& compra)
+{
+    DaCompra nota;
+    const wxString da_compra = " ON m.chave = c.chave AND m.id_empresa = c.id_empresa AND m.u_delete IS NULL WHERE c.id = " + database.Escapar(compra);
+    const DataSet dados = database.Execute("SELECT m.id, m.numero, m.nome, m.papel, m.situacao, m.manifestacao, m.ts_autorizacao FROM compra c JOIN manifesto m" +
+        da_compra + " ORDER BY m.id LIMIT 1");
+    if (!dados.linhas.empty()) {
+        const std::vector<wxString>& l = dados.linhas[0];
+        nota.id = l[0];
+        nota.nome = "NF-e " + l[1] + " de " + l[2];
+        nota.manifestacao = l[5];
+        nota.confirmavel = l[3] == "D" && l[4] == "A" && l[5] != CONFIRMACAO;
+        nota.cancelada = l[4] == "C";
+        wxDateTime autorizada;
+        if (autorizada.ParseISODate(l[6].Left(10))) {
+            nota.prazo = (autorizada + wxDateSpan::Days(DIAS_PARA_MANIFESTAR)).FormatISODate();
+        }
+    }
+    // O evento pode ter vindo sem a nota, quando ela entrou por um arquivo.
+    const DataSet evento = database.Execute("SELECT m.ts_evento FROM compra c JOIN manifesto_evento m" + da_compra + " AND m.tipo IN " + CANCELAMENTOS +
+        " AND m.cstat IN " + REGISTRADOS + " ORDER BY m.id LIMIT 1");
+    if (!evento.linhas.empty()) {
+        nota.cancelada = true;
+        nota.confirmavel = false;
+        nota.cancelada_em = evento.linhas[0][0].Left(10);
+    }
+    return nota;
+}
+
+wxString ClassManifesto::DaCompra::Aviso(void) const
+{
+    return !cancelada ? wxString() : L"O fornecedor cancelou esta nota na Sefaz" +
+        (cancelada_em.empty() ? wxString(".") : " em " + DataNaTela(nlohmann::ordered_json(cancelada_em.utf8_string())) + ".");
+}
+
 wxString ClassManifesto::UltimaJustificativa(ClassDatabase& database, const wxString& nota)
 {
     const DataSet dados = database.Execute("SELECT texto FROM manifesto_evento WHERE tipo = '" + wxString(NAO_REALIZADA) +
@@ -202,7 +239,8 @@ ClassManifesto::Resultado ClassManifesto::Distribuir(const wxString& empresa)
     bool recomecou = false;
     const auto parou = [&](const wxString& motivo) {
         const wxString recebido = contagem.Texto();
-        return Resultado{ false, motivo + (recebido.empty() ? wxString() : L"\n\nAntes disso, " + recebido + L" A próxima busca continua de onde parou.") };
+        return Resultado{ false, motivo + (recebido.empty() ? wxString() : L"\n\nAntes disso, " + recebido + L" A próxima busca continua de onde parou.") +
+            contagem.Aviso() };
     };
     for (;;) {
         const ClassSefaz::Resposta resposta = sefaz.Distribuir(conexao.documento, "<distNSU><ultNSU>" +
@@ -254,7 +292,7 @@ ClassManifesto::Resultado ClassManifesto::Distribuir(const wxString& empresa)
         }
     }
     const wxString recebido = contagem.Texto();
-    return { true, recebido.empty() ? wxString(L"Não há notas novas na Sefaz.") : "A busca terminou: " + recebido };
+    return { true, recebido.empty() ? wxString(L"Não há notas novas na Sefaz.") : "A busca terminou: " + recebido + contagem.Aviso() };
 }
 
 wxString ClassManifesto::Contagem::Texto(void) const
@@ -275,6 +313,19 @@ wxString ClassManifesto::Contagem::Texto(void) const
         texto += (i == 0 ? "" : i + 1 == partes.size() ? " e " : ", ") + partes[i];
     }
     return texto.empty() ? texto : texto + ".";
+}
+
+wxString ClassManifesto::Contagem::Aviso(void) const
+{
+    static const size_t MAXIMO_COMPRAS = 10; // para a mensagem caber na tela
+    wxString texto;
+    for (size_t i = 0; i < compras.size() && i < MAXIMO_COMPRAS; i++) {
+        texto += "\n- " + compras[i];
+    }
+    if (compras.size() > MAXIMO_COMPRAS) {
+        texto += wxString::Format(L"\n- e mais %zu", compras.size() - MAXIMO_COMPRAS);
+    }
+    return texto.empty() ? texto : L"\n\nAtenção: o fornecedor cancelou a nota destas entradas de compra:" + texto;
 }
 
 // Cada um vem compactado (gzip) e em base64.
@@ -391,13 +442,16 @@ void ClassManifesto::Guardar(const Conexao& conexao, const Documento& documento,
     const wxString xml = Blob(documento.xml), nsu = documento.nsu ? wxString::Format("%lld", documento.nsu) : wxString("NULL");
     const wxString do_xml = nota.completa ? "xml = " + xml + ", tem_xml = 1, ts_download = " + database.SqlAgora() + ", papel = '" + nota.papel + "', " : wxString();
 
-    const DataSet existente = database.Execute("SELECT id, tem_xml FROM manifesto" + da_nota + " ORDER BY id LIMIT 1");
+    const DataSet existente = database.Execute("SELECT id, tem_xml, situacao FROM manifesto" + da_nota + " ORDER BY id LIMIT 1");
     if (!existente.linhas.empty()) {
         const bool falta = existente.linhas[0][1] != "1"; // o que ja foi baixado fica como esta
         database.Execute("UPDATE manifesto SET " + (falta ? do_xml : wxString()) + (nota.completa ? wxString() : "xml_resumo = COALESCE(xml_resumo, " + xml + "), ") +
             (situacao == "A" ? wxString() : "situacao = '" + situacao + "', ") + "nsu = COALESCE(" + nsu + ", nsu), " + ClassEmissorNFe::Edicao(database) +
             " WHERE id = " + existente.linhas[0][0]);
         contagem.completas += falta && nota.completa;
+        if (situacao == "C" && existente.linhas[0][2] != "C") {
+            AvisarCompra(conexao, nota.chave, contagem);
+        }
         return;
     }
     long serie = 0, numero = 0;
@@ -415,6 +469,17 @@ void ClassManifesto::Guardar(const Conexao& conexao, const Documento& documento,
     database.Execute("UPDATE manifesto_evento SET id_manifesto = " + id + da_nota + " AND id_manifesto IS NULL");
     contagem.novas++;
     contagem.completas += nota.completa;
+    if (situacao == "C" && !cancelada) { // senao, o aviso ja saiu com o evento
+        AvisarCompra(conexao, nota.chave, contagem);
+    }
+}
+
+void ClassManifesto::AvisarCompra(const Conexao& conexao, const wxString& chave, Contagem& contagem) const
+{
+    for (const std::vector<wxString>& linha : database.Execute("SELECT c.id, c.numero, p.nome, c.situacao FROM compra c LEFT JOIN pessoa p ON p.id = c.id_fornecedor "
+        "WHERE c.u_delete IS NULL AND c.id_empresa = " + conexao.empresa + " AND c.chave = " + database.Escapar(chave)).linhas) {
+        contagem.compras.push_back(wxString::Format(L"compra %s, nota %s de %s", linha[0], linha[1], linha[2]) + (linha[3] == "E" ? wxString(L", já efetivada") : wxString()));
+    }
 }
 
 void ClassManifesto::Guardar(const Conexao& conexao, const Documento& documento, const EventoLido& evento, Contagem& contagem)
@@ -440,6 +505,9 @@ void ClassManifesto::Guardar(const Conexao& conexao, const Documento& documento,
             OuNulo(database, evento.texto) + ", " + valor(evento.protocolo, 20) + ", " + valor(evento.cstat, 3) + ", " + valor(evento.motivo, 255) + ", " +
             xml + ", " + Usuario() + ", " + database.SqlAgora() + ")");
         (EhCancelamento(evento.tipo) && !nota.linhas.empty() ? contagem.canceladas : contagem.eventos)++;
+        if (EhCancelamento(evento.tipo) && (nota.linhas.empty() || nota.linhas[0][1] != "C")) {
+            AvisarCompra(conexao, evento.chave, contagem);
+        }
     }
     if (nota.linhas.empty()) {
         return;

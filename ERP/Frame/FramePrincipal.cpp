@@ -530,6 +530,17 @@ void FramePrincipal::OnLocaisEstoque(wxCommandEvent& event)
 void FramePrincipal::OnEntradaCompra(wxCommandEvent& event)
 {
     AbrirCadastro<FrameCadastroCompra>([this] { return new FrameCadastroCompra(this, sessao.database); });
+    const wxString nota = event.GetString(); // do manifesto, pelo Dar entrada da tela dele
+    if (nota.empty()) {
+        return;
+    }
+    for (wxWindow* janela : GetChildren()) {
+        FrameCadastroCompra* compras = dynamic_cast<FrameCadastroCompra*>(janela);
+        if (compras && !compras->IsBeingDeleted()) {
+            compras->DarEntrada(nota);
+            return;
+        }
+    }
 }
 
 void FramePrincipal::OnConferenciaCompra(wxCommandEvent& event)

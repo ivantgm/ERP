@@ -3,6 +3,7 @@
 #include "ClassCompra.h"
 #include "ClassImportadorCompra.h"
 #include "FrameCadastro.h"
+#include <wx/infobar.h>
 #include <map>
 #include <memory>
 #include <set>
@@ -20,6 +21,9 @@ class FrameCadastroCompra : public FrameCadastro
 {
 public:
     FrameCadastroCompra(wxWindow* parent, std::shared_ptr<ClassDatabase> database);
+
+    // Comeca a entrada desta nota do manifesto, ja com o XML, ou abre a que ela ja tem. Mostra as falhas.
+    void DarEntrada(const wxString& nota);
 
 protected:
     std::unique_ptr<FramePesquisa> CriarPesquisa(void) override;
@@ -43,6 +47,7 @@ private:
     std::unique_ptr<ClassImportadorCompra> nota; // da compra na tela, ao incluir ou alterar. Nulo se ela foi digitada
     Json importada; // com o que o proximo Novo comeca
     std::set<wxString> perguntados; // produtos em que a pessoa ja decidiu sobre o controle de lote
+    wxInfoBar* m_avisoNota; // foi cancelada pelo fornecedor
     wxButton* m_btnConferencia;
     wxButton* m_btnEfetivar;
     wxButton* m_btnEstornar;
@@ -50,6 +55,7 @@ private:
     void Conferencia(void);
     void Liberar(const wxString& id);
     void Efetivar(void);
+    void Confirmar(const wxString& id); // a operacao, na Sefaz, depois de efetivar
     void Estornar(void);
 
     // ---- Da nota importada

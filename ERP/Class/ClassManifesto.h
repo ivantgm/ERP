@@ -62,6 +62,19 @@ public:
 
     // O XML completo, para a entrada de compras. Lanca ERPException se ele ainda nao foi baixado.
     static ClassEmissorNFe::Arquivo LerXML(ClassDatabase& database, const wxString& nota);
+
+    struct DaCompra // a nota de uma entrada de compra, como esta na Sefaz
+    {
+        wxString id; // na tabela manifesto; vazio se a distribuicao nao a trouxe
+        wxString nome; // "NF-e 123 de Fornecedor"
+        wxString manifestacao;
+        bool confirmavel = false; // autorizada, para esta empresa e ainda sem a confirmacao
+        wxString prazo; // ultimo dia para se manifestar, em ISO. Vazio se nao der para saber
+        bool cancelada = false;
+        wxString cancelada_em; // em ISO. Vazio se nao der para saber
+        wxString Aviso(void) const; // so se foi cancelada
+    };
+    static DaCompra LerDaCompra(ClassDatabase& database, const wxString& compra);
     // A justificativa que ficou sem resposta ou foi recusada, para nao ter que digitar de novo.
     static wxString UltimaJustificativa(ClassDatabase& database, const wxString& nota);
 
@@ -97,7 +110,9 @@ private:
     struct Contagem
     {
         int novas = 0, completas = 0, canceladas = 0, eventos = 0, ignorados = 0;
+        std::vector<wxString> compras; // as que usaram uma nota agora cancelada
         wxString Texto(void) const;
+        wxString Aviso(void) const; // das compras
     };
     struct NotaLida;
     struct EventoLido;
@@ -106,6 +121,8 @@ private:
     void Guardar(const Conexao& conexao, const std::vector<Documento>& documentos, Contagem& contagem); // dentro de uma Transacao
     void Guardar(const Conexao& conexao, const Documento& documento, const NotaLida& nota, Contagem& contagem);
     void Guardar(const Conexao& conexao, const Documento& documento, const EventoLido& evento, Contagem& contagem);
+
+    void AvisarCompra(const Conexao& conexao, const wxString& chave, Contagem& contagem) const; // a nota foi cancelada
 
     struct Controle // de manifesto_nsu
     {

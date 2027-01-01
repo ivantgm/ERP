@@ -1,5 +1,6 @@
 ﻿#include "FrameManifesto.h"
 #include "ClassDanfe.h"
+#include "ClassMenu.h"
 #include "ClassRegistro.h"
 #include "ClassUsuario.h"
 #include "FrameComunicacao.h"
@@ -67,6 +68,9 @@ FrameManifesto::FrameManifesto(wxWindow* parent, std::shared_ptr<ClassDatabase> 
         m_btnManifestar->SetToolTip(L"Seu usuário não tem a permissão para manifestar notas.");
     }
     botao("Baixar XM&L", wxART_GO_DOWN, &FrameManifesto::BaixarXML);
+    wxButton* entrada = botao("Dar &entrada", wxART_NEW, &FrameManifesto::DarEntrada);
+    entrada->Enable(ClassUsuario(*database).Pode("entrada_compra"));
+    entrada->SetToolTip(entrada->IsEnabled() ? L"Abre a entrada de compra preenchida com esta nota." : L"Seu usuário não tem a permissão para a entrada de compra.");
     botao("&DANFE", wxART_PRINT, &FrameManifesto::MostrarDanfe);
     m_btnMais = botao("Ma&is...", wxART_LIST_VIEW, &FrameManifesto::MostrarMais);
 
@@ -231,6 +235,62 @@ void FrameManifesto::BaixarXML(void)
     const ClassManifesto::Resultado resultado = ClassManifesto(*Database(), Esperar(this)).Baixar(Escolhidas());
     Atualizar();
     wxMessageBox(resultado.mensagem, "Baixar XML", wxOK | (resultado.ok ? wxICON_INFORMATION : wxICON_WARNING), this);
+}
+
+void FrameManifesto::DarEntrada(void)
+{
+    if (Escolhidas().size() > 1) {
+        throw ERPException(L"Escolha uma nota só. Cada uma tem a sua entrada de compra.");
+    }
+    const wxString nota = Escolhidas().front();
+    const DataSet dados = Database()->Execute("SELECT m.papel, m.situacao, m.tem_xml, m.manifestacao, c.id FROM manifesto m LEFT JOIN compra c ON c.chave = m.chave AND "
+        "c.u_delete IS NULL WHERE m.u_delete IS NULL AND m.id = " + Database()->Escapar(nota));
+    if (dados.linhas.empty()) {
+        throw ERPException(L"A nota não foi encontrada no manifesto. Ela pode ter sido excluída.");
+    }
+    const std::vector<wxString>& l = dados.linhas[0];
+    if (l[4].empty()) { // a que ja tem entrada so abre
+        if (l[0] != "D") {
+            throw ERPException(L"A empresa não é a destinatária desta nota, e por isso ela não entra como compra.");
+        }
+        if (l[1] != "A") {
+            throw ERPException(l[1] == "C" ? L"O fornecedor cancelou esta nota, e ela não pode mais entrar como compra." :
+                L"A Sefaz denegou esta nota, e ela não pode entrar como compra.");
+        }
+        if (l[2] != "1" && !BuscarXML(nota, l[3])) {
+            return;
+        }
+    }
+    wxCommandEvent abrir(wxEVT_MENU, ID_EntradaCompra);
+    abrir.SetString(nota);
+    GetParent()->GetEventHandler()->ProcessEvent(abrir);
+}
+
+bool FrameManifesto::BuscarXML(const wxString& nota, const wxString& manifestacao)
+{
+    const bool ciencia = manifestacao == "0";
+    if (ciencia && !ClassUsuario(*Database()).Pode("manifestar_nota")) {
+        throw ERPException(L"O XML desta nota ainda não foi baixado. A Sefaz só libera depois da ciência da operação, e seu usuário não tem a permissão para manifestar notas.");
+    }
+    if (ciencia && wxMessageBox(L"O XML desta nota ainda não foi baixado, e é dele que a entrada de compra é preenchida.\n\nDeseja registrar a ciência da operação e baixar "
+            L"agora? Ela diz à Sefaz que a empresa sabe da nota, e não é a resposta final.", "Dar entrada", wxYES_NO | wxICON_QUESTION, this) != wxYES) {
+        return false;
+    }
+    ClassManifesto manifesto(*Database(), Esperar(this));
+    ClassManifesto::Resultado resultado;
+    try {
+        resultado = ciencia ? manifesto.Manifestar({ nota }, ClassManifesto::CIENCIA) : manifesto.Baixar({ nota });
+    }
+    catch (const ERPException&) { // a ciencia ja pode ter sido registrada
+        Atualizar();
+        throw;
+    }
+    Atualizar();
+    if (Database()->Execute("SELECT 1 FROM manifesto WHERE tem_xml = 1 AND id = " + Database()->Escapar(nota)).linhas.empty()) {
+        wxMessageBox(resultado.mensagem, "Dar entrada", wxOK | wxICON_WARNING, this);
+        return false;
+    }
+    return true;
 }
 
 void FrameManifesto::MostrarDanfe(void)

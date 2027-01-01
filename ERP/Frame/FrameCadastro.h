@@ -69,6 +69,8 @@ protected:
     // mostrada. Para desligar em mais algum caso, use AoMudarModo().
     wxButton* AdicionarBotao(const wxString& rotulo, const wxArtID& icone, std::function<void(void)> funcao, bool sem_registro = false);
     void Abrir(const wxString& chave); // le do banco e mostra este registro
+    // Executa e mostra as falhas, oferecendo restaurar, abrir ou usar um registro que ja existe.
+    void Tentar(const std::function<void(void)>& acao);
     // O mesmo que o botao Novo.
     void Incluir(void) { Iniciar(Modo::Novo); }
     // Le de novo no banco o registro da tela.
@@ -162,8 +164,6 @@ private:
     // Desfaz a exclusao e mostra o registro.
     void Restaurar(const wxString& chave);
     void Executar(void (FrameCadastro::* acao)(void));
-    // Executa e mostra as falhas, oferecendo restaurar, abrir ou usar um registro que ja existe.
-    void Tentar(const std::function<void(void)>& acao);
     bool Perguntar(const CampoException& e, const wxString& titulo, const wxString& pergunta);
 
     // ---- Cadastro que herda de outro: aproveita, em um novo, o registro de origem.
