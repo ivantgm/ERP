@@ -461,6 +461,9 @@ void ClassCompra::Conferir(const Json& compra) const
         throw CampoException(L"A compra não gera contas a pagar, mas tem parcelas. Exclua as parcelas, ou marque Gera contas a pagar.", "/financeiro/gera_financeiro");
     }
     for (const Json& parcela : financeiro.at("parcelas")) {
+        if (Texto(parcela, "/data_vencimento").empty()) {
+            throw CampoException(L"Preencha o vencimento de todas as parcelas.", "/financeiro/parcelas");
+        }
         if (!Texto(parcela, "/valor").empty() && Numero(parcela, "/valor").Sinal() <= 0) {
             throw CampoException(L"O valor de cada parcela precisa ser maior que zero.", "/financeiro/parcelas");
         }
@@ -505,7 +508,9 @@ void ClassCompra::PendenciasDosLotes(const Json& compra, std::vector<wxString>& 
             }
         }
         if (lotes.empty() || soma != Numero(item, "/quantidade_estoque")) {
-            pendencias.push_back(NomeDoItem(item, i) + (lotes.empty() ? L"faltam os lotes, que este produto controla." : L"a soma dos lotes é menor que a quantidade no estoque."));
+            const wxString observacao = Texto(item, "/info_adicional"); // ha fornecedor que so escreve o lote nela
+            pendencias.push_back(NomeDoItem(item, i) + (!lotes.empty() ? wxString(L"a soma dos lotes é menor que a quantidade no estoque.") :
+                L"faltam os lotes, que este produto controla." + (observacao.empty() ? wxString() : wxString::Format(L" A nota diz: \"%s\".", observacao))));
         }
         else if (incompleto) {
             pendencias.push_back(NomeDoItem(item, i) + (controle == "V" ? L"falta a validade de um lote." : L"falta o número de um lote."));

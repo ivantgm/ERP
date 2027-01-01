@@ -1,14 +1,18 @@
 ﻿#pragma once
 
 #include "ClassCompra.h"
+#include "ClassImportadorCompra.h"
 #include "FrameCadastro.h"
 #include <map>
 #include <memory>
+#include <set>
 
 class FrameParcelas;
 
-// Entradas de compra (ver ClassCompra), digitadas a mao. Ela pode ser gravada incompleta, e so entra no estoque e no
-// contas a pagar quando for efetivada (ver ClassEfetivacaoCompra).
+// Entradas de compra (ver ClassCompra), digitadas a mao ou importadas do XML da nota (ver ClassImportadorCompra). Ela
+// pode ser gravada incompleta, e so entra no estoque e no contas a pagar quando for efetivada (ver ClassEfetivacaoCompra).
+//
+// Na importada, o que veio da nota fica so para consulta.
 //
 // Os totais e o custo sao calculados enquanto a pessoa digita, no item e na compra.
 class FrameCadastroCompra : public FrameCadastro
@@ -35,11 +39,32 @@ private:
     ClassCompra compra;
     std::vector<wxString> avisos; // o que nao impede de gravar, mostrado depois
     wxString plano_sugerido;
+    std::unique_ptr<ClassImportadorCompra> nota; // da compra na tela, ao incluir ou alterar. Nulo se ela foi digitada
+    Json importada; // com o que o proximo Novo comeca
+    std::set<wxString> perguntados; // produtos em que a pessoa ja decidiu sobre o controle de lote
     wxButton* m_btnEfetivar;
     wxButton* m_btnEstornar;
 
     void Efetivar(void);
     void Estornar(void);
+
+    // ---- Da nota importada
+    struct LotesDoItem // como a nota, ou a pessoa, deixou, na conta deste fator
+    {
+        Json lotes;
+        Decimal fator;
+        bool trocando = false;
+    };
+    void EscolherNota(void); // do manifesto ou de um arquivo
+    void Importar(const std::string& xml);
+    wxString CadastrarFornecedor(const ClassImportadorCompra& importador); // vazio se a pessoa desistiu
+    void MostrarFaltas(void);
+    void Travar(PanelJson& formulario, const Json& estrutura, const std::set<std::string>& livres);
+    void TravarNota(void);
+    void CadastrarProduto(void);
+    void LigarControle(const Json& itens, wxWindow* janela);
+    void AcertarLotes(PanelJson& formulario, size_t indice, LotesDoItem& lotes, const Json::json_pointer& campo);
+    void ConferirAcesso(const wxString& tabela) const; // ao cadastro dela
 
     void AoMudar(const Json::json_pointer& campo);
     void LerChave(void); // preenche o que esta dentro dela

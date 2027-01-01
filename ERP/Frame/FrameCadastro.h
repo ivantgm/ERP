@@ -43,6 +43,9 @@ public:
     // lote incluido pelo campo de lote.
     void SetInicial(const ClassCadastro::Filtrado& inicial) { this->inicial = inicial; }
 
+    // Um registro novo ja comeca com o que esta funcao puser nele, como o fornecedor de uma nota importada.
+    void SetPreencher(std::function<void(Json&)> preencher) { this->preencher = std::move(preencher); }
+
 protected:
     std::shared_ptr<ClassDatabase> Database(void) const { return database; }
 
@@ -118,6 +121,7 @@ private:
     bool tem_registro;
     std::string campo_do_painel;
     ClassCadastro::Filtrado inicial;
+    std::function<void(Json&)> preencher;
     std::vector<std::pair<wxButton*, bool>> botoes; // de AdicionarBotao(), e se vale sem registro
     wxGUIEventLoop* laco = nullptr; // so em ShowModal()
     bool so_um = false; // em ShowModalNovo()

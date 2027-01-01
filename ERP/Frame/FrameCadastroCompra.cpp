@@ -1,13 +1,19 @@
 ﻿#include "FrameCadastroCompra.h"
 #include "ClassEfetivacaoCompra.h"
 #include "ClassNotaFiscal.h"
+#include "ClassManifesto.h"
 #include "ClassUsuario.h"
+#include "CadastrosLookup.h"
 #include "DateTextCtrl.h"
+#include "FrameCadastroFornecedor.h"
+#include "FrameCadastroProduto.h"
 #include "FrameEfetivarCompra.h"
 #include "FrameParcelas.h"
 #include "FramePesquisaCompra.h"
+#include "FramePesquisaNotaCompra.h"
 #include "Util.h"
 #include "Vigencia.h"
+#include <wx/filedlg.h>
 #include <wx/wupdlock.h>
 
 using Json = FrameCadastroCompra::Json;
@@ -16,10 +22,12 @@ using Caminho = Json::json_pointer;
 static const Caminho ITENS("/itens");
 static const Caminho PARCELAS("/financeiro/parcelas");
 static const int CASAS_UNITARIO = 10; // como na nota
+static const size_t MAXIMO_XML = 10 * 1024 * 1024;
 
 FrameCadastroCompra::FrameCadastroCompra(wxWindow* parent, std::shared_ptr<ClassDatabase> database)
     : FrameCadastro(parent, "compra", database), compra(*database)
 {
+    AdicionarBotao("&Importar nota...", wxART_GO_DOWN, [this] { EscolherNota(); }, true);
     m_btnEfetivar = AdicionarBotao("Efeti&var...", wxART_TICK_MARK, [this] { Efetivar(); });
     m_btnEstornar = AdicionarBotao("E&stornar...", wxART_UNDO, [this] { Estornar(); });
     m_btnEfetivar->Show(ClassUsuario(*database).Pode("efetivar_compra"));
@@ -71,6 +79,13 @@ Json FrameCadastroCompra::Lookup(const char* campo, const wxString& id, bool do_
 
 void FrameCadastroCompra::AoIniciar(Json& registro)
 {
+    perguntados.clear();
+    if (!importada.is_null()) {
+        registro = importada;
+        plano_sugerido.clear();
+        return;
+    }
+    nota.reset();
     const DataSet empresas = Database()->Execute("SELECT id_pessoa FROM empresa WHERE u_delete IS NULL LIMIT 2");
     if (empresas.linhas.size() == 1) { // com uma so, nao ha o que escolher
         Cadastro().PorColuna(registro, { "id_empresa", empresas.linhas[0][0] });
@@ -84,6 +99,8 @@ void FrameCadastroCompra::AntesDeEditar(const Json& registro)
 {
     compra.ConferirSituacao(Cadastro().Chave(registro), "alterada");
     plano_sugerido.clear(); // o que esta gravado foi escolhido
+    nota = ClassImportadorCompra::DaCompra(*Database(), Cadastro().Chave(registro));
+    perguntados.clear();
 }
 
 void FrameCadastroCompra::AoMudarModo(void)
@@ -93,6 +110,9 @@ void FrameCadastroCompra::AoMudarModo(void)
     formulario->SetFuncoesItem({ [this](const Caminho& lista, Json& item) { PrepararItem(lista, item); },
         [this](const Caminho& lista, PanelJson& item) { AbrirItem(lista, item); } });
     formulario->AoMudar([this](const Caminho& campo) { Tentar(this, [&] { AoMudar(campo); }); });
+    if (nota && GetModo() != Modo::Consulta) {
+        TravarNota();
+    }
     formulario->AdicionarBotao(PARCELAS, "&Gerar parcelas", wxART_EXECUTABLE_FILE, [this] { GerarParcelas(); });
     if (GetModo() == Modo::Consulta && TemRegistro()) {
         const bool efetivada = Texto(Registro(), "/situacao") == "E";
@@ -176,6 +196,9 @@ void FrameCadastroCompra::Recalcular(const Caminho& campo)
             return; // no meio da digitacao
         }
         ClassCompra::MudouNaNota(tela, campo);
+    }
+    if (nota && campo == ITENS) {
+        nota->CompletarIguais(Cadastro(), tela.at(ITENS));
     }
     compra.Calcular(tela);
     Formulario()->AtualizarItens(ITENS, tela.at("itens"));
@@ -272,6 +295,30 @@ void FrameCadastroCompra::AbrirItem(const Caminho& lista, PanelJson& formulario)
     }
     const auto preenchidos = std::make_shared<Preenchidos>();
     (*preenchidos)["/fator"] = 1; // o valor inicial
+    if (nota && GetModo() != Modo::Consulta) {
+        std::set<std::string> livres = { "/produto", "/fator", "/local", "/custo_unitario", "/atualiza_custo" };
+        if (!nota->Bate()) {
+            livres.insert({ "/valor_unitario", "/valor_total", "/desconto", "/frete", "/seguro", "/outras", "/impostos" });
+        }
+        Travar(formulario, Cadastro().Estrutura().at("campos").at("itens"), livres);
+        const Json item = formulario.LerTela();
+        const size_t indice = item.at("posicao").get<size_t>() - 1;
+        const auto lotes = std::make_shared<LotesDoItem>(LotesDoItem{ item.at("lotes"), Decimal::DoJson(item.at("fator")) });
+        formulario.AoMudar([this, &formulario, preenchidos, lotes, indice](const Caminho& campo) {
+            Tentar(&formulario, [&] {
+                const wxString produto = Texto(formulario.LerTela(), "/produto/id");
+                if (campo == Caminho("/produto") && !produto.empty()) { // o fator era do outro
+                    formulario.Preencher(Caminho("/fator"), nota->Fator(indice, produto).Json());
+                }
+                RecalcularItem(formulario, campo);
+                AcertarLotes(formulario, indice, *lotes, campo);
+                if (campo == Caminho("/produto")) {
+                    LigarControle(Json::array({ formulario.LerTela() }), &formulario);
+                }
+            });
+        });
+        return;
+    }
     formulario.AoMudar([this, &formulario, preenchidos](const Caminho& campo) {
         Tentar(&formulario, [&] { AoMudarItem(formulario, *preenchidos, campo); });
     });
@@ -398,6 +445,199 @@ void FrameCadastroCompra::RecalcularItem(PanelJson& formulario, const Caminho& c
     formulario.PreencherTela(item);
 }
 
+// ---- Nota importada
+
+void FrameCadastroCompra::EscolherNota(void)
+{
+    if (ClassUsuario(*Database()).Pode("manifesto")) {
+        wxMessageDialog pergunta(this, L"De onde vem a nota?\n\nO manifesto tem as notas que o ERP já baixou da Sefaz. O arquivo é o XML que o fornecedor mandou.",
+            "Importar nota", wxYES_NO | wxCANCEL | wxICON_QUESTION);
+        pergunta.SetYesNoCancelLabels("Do &manifesto", "De um &arquivo", "&Cancelar");
+        const int resposta = pergunta.ShowModal();
+        if (resposta == wxID_CANCEL) {
+            return;
+        }
+        if (resposta == wxID_YES) {
+            FramePesquisaNotaCompra pesquisa(this, Database());
+            if (pesquisa.ShowModal() == wxID_OK) {
+                Importar(ClassManifesto::LerXML(*Database(), pesquisa.Chave()).xml);
+            }
+            return;
+        }
+    }
+    wxFileDialog dialogo(this, L"Importar o XML da nota", wxEmptyString, wxEmptyString, "Arquivo XML (*.xml)|*.xml;*.XML|Todos os arquivos|*",
+        wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+    if (dialogo.ShowModal() == wxID_OK) {
+        Importar(DeHexadecimal(LerArquivoHex(dialogo.GetPath(), MAXIMO_XML)));
+    }
+}
+
+void FrameCadastroCompra::Importar(const std::string& xml)
+{
+    auto nova = std::make_unique<ClassImportadorCompra>(*Database(), xml);
+    nova->Conferir();
+    if (nova->Homologacao() && wxMessageBox(wxString::Format(L"A %s, foi emitida em homologação: é um teste, sem valor fiscal.\n\nDeseja importar mesmo assim?",
+            nova->Nome()), "Importar nota", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
+        return;
+    }
+    wxString fornecedor = nova->Fornecedor();
+    if (fornecedor.empty()) {
+        fornecedor = CadastrarFornecedor(*nova);
+        if (fornecedor.empty()) {
+            return;
+        }
+        nova->Conferir(); // ela pode estar digitada, sem a chave, em uma compra dele
+    }
+    compra.Esquecer();
+    Json pronta = Cadastro().Novo();
+    nova->Preencher(Cadastro(), pronta, fornecedor);
+    nota = std::move(nova);
+    importada = pronta;
+    Incluir();
+    importada = nullptr;
+    LigarControle(pronta.at(ITENS), this);
+    MostrarFaltas();
+}
+
+void FrameCadastroCompra::ConferirAcesso(const wxString& tabela) const
+{
+    if (!ClassUsuario(*Database()).Pode(ProcurarCadastroLookup(tabela).menu)) {
+        throw ERPException(wxString::Format(L"Seu usuário não tem acesso ao cadastro de %s, e este ainda não está cadastrado. Peça a quem tem.",
+            tabela == "produto" ? wxString("produtos") : wxString("fornecedores")));
+    }
+}
+
+wxString FrameCadastroCompra::CadastrarFornecedor(const ClassImportadorCompra& importador)
+{
+    ConferirAcesso("fornecedor");
+    if (wxMessageBox(wxString::Format(L"O fornecedor da %s, ainda não tem cadastro.\n\nDeseja cadastrar agora? A tela abre com os dados da nota, só para você conferir e gravar.",
+            importador.Nome()), "Importar nota", wxYES_NO | wxICON_QUESTION, this) != wxYES) {
+        return wxString();
+    }
+    FrameCadastroFornecedor* tela = new FrameCadastroFornecedor(this, Database());
+    tela->SetPreencher([&](Json& registro) { importador.PreencherFornecedor(registro); });
+    const wxString fornecedor = tela->ShowModalNovo();
+    if (!fornecedor.empty() && !importador.EhDoFornecedor(fornecedor)) {
+        throw ERPException(L"O fornecedor que você gravou não tem o CNPJ da nota. Importe de novo, e use os dados que já vêm preenchidos.");
+    }
+    return fornecedor;
+}
+
+void FrameCadastroCompra::MostrarFaltas(void)
+{
+    const Json tela = Formulario()->LerTela();
+    std::vector<wxString> faltas = nota->Avisos();
+    for (const wxString& falta : compra.Pendencias(tela)) {
+        faltas.push_back(falta);
+    }
+    if (faltas.empty()) {
+        return;
+    }
+    static const size_t MAXIMO = 12; // para a mensagem caber na tela
+    wxString mensagem = wxString::Format(L"A %s, está na tela. Confira e complete:", nota->Nome());
+    for (size_t i = 0; i < faltas.size() && i < MAXIMO; i++) {
+        mensagem += "\n\n- " + faltas[i];
+    }
+    if (faltas.size() > MAXIMO) {
+        mensagem += wxString::Format(L"\n\nE mais %zu avisos. Eles aparecem de novo ao gravar.", faltas.size() - MAXIMO);
+    }
+    wxMessageBox(mensagem, "Importar nota", wxOK | wxICON_INFORMATION, this);
+}
+
+// Trava todos os campos, menos os livres e o que esta dentro deles.
+void FrameCadastroCompra::Travar(PanelJson& formulario, const Json& estrutura, const std::set<std::string>& livres)
+{
+    const std::function<void(const Json&, const std::string&)> travar = [&](const Json& no, const std::string& pasta) {
+        for (const auto& campo : no.at("campos").items()) {
+            const std::string caminho = pasta + "/" + campo.key();
+            if (livres.count(caminho) > 0) {
+                continue;
+            }
+            formulario.Bloquear(Caminho(caminho));
+            if (campo.value().value("tipo", "") == "objeto" && !campo.value().contains("banco")) { // um grupo, e nao um lookup
+                travar(campo.value(), caminho);
+            }
+        }
+    };
+    travar(estrutura, "");
+}
+
+void FrameCadastroCompra::TravarNota(void)
+{
+    std::set<std::string> livres = { "/data_entrada", "/local", "/observacao", "/valores/frete_a_parte", "/financeiro" };
+    if (!nota->Bate()) {
+        livres.insert("/valores");
+    }
+    Travar(*Formulario(), Cadastro().Estrutura(), livres);
+    Formulario()->BloquearLista(ITENS);
+    Formulario()->AdicionarBotao(ITENS, "Cadastrar &produto", wxART_NEW, [this] { CadastrarProduto(); });
+}
+
+void FrameCadastroCompra::CadastrarProduto(void)
+{
+    const int indice = Formulario()->ItemAtual(ITENS);
+    if (indice < 0) {
+        return;
+    }
+    Json itens = Formulario()->LerTela().at(ITENS);
+    if (!Texto(itens[indice], "/produto/id").empty()) {
+        throw ERPException(L"Este item já tem o produto. Para trocar, use Editar.");
+    }
+    ConferirAcesso("produto");
+    FrameCadastroProduto* tela = new FrameCadastroProduto(this, Database());
+    tela->SetPreencher([&](Json& registro) { nota->PreencherProduto(registro, indice); });
+    const wxString produto = tela->ShowModalNovo();
+    if (!produto.empty()) {
+        nota->PorProduto(Cadastro(), itens[indice], indice, produto);
+        Formulario()->AtualizarItens(ITENS, itens);
+        Recalcular(ITENS);
+    }
+}
+
+void FrameCadastroCompra::LigarControle(const Json& itens, wxWindow* janela)
+{
+    std::vector<ClassImportadorCompra::SemControle> produtos;
+    wxString nomes;
+    for (const ClassImportadorCompra::SemControle& produto : nota->ProdutosSemControle(itens)) {
+        if (perguntados.insert(produto.produto).second) {
+            produtos.push_back(produto);
+            nomes += "\n- " + produto.nome;
+        }
+    }
+    if (produtos.empty() || !ClassUsuario(*Database()).Pode(ProcurarCadastroLookup("produto").menu)) {
+        return;
+    }
+    if (wxMessageBox((produtos.size() == 1 ? wxString(L"A nota traz o lote deste produto, mas ele está sem controle de lote no cadastro:") :
+            wxString(L"A nota traz o lote destes produtos, mas eles estão sem controle de lote no cadastro:")) + "\n" + nomes +
+            L"\n\nDeseja ligar o controle? O estoque passa a ser separado por lote. Sem ele, os lotes ficam guardados só nesta compra.",
+            "Controle de lote", wxYES_NO | wxICON_QUESTION, janela) == wxYES) {
+        nota->LigarControle(produtos);
+    }
+}
+
+// Os lotes ficam na unidade do produto, e mudam junto com o fator.
+void FrameCadastroCompra::AcertarLotes(PanelJson& formulario, size_t indice, LotesDoItem& lotes, const Caminho& campo)
+{
+    const Json tela = formulario.LerTela();
+    const Decimal fator = Decimal::DoJson(tela.at("fator"));
+    if (campo == Caminho("/lotes")) {
+        if (!lotes.trocando && fator > 0) { // a pessoa mexeu
+            lotes.lotes = tela.at("lotes");
+            lotes.fator = fator;
+        }
+        return;
+    }
+    if ((campo != Caminho("/fator") && campo != Caminho("/produto")) || fator.Sinal() <= 0) {
+        return;
+    }
+    const Json novos = nota->Lotes(indice, lotes.lotes, lotes.fator, fator);
+    if (novos != tela.at("lotes")) {
+        lotes.trocando = true;
+        formulario.TrocarItens(Caminho("/lotes"), novos);
+        lotes.trocando = false;
+    }
+}
+
 // ---- Gravar e excluir
 
 void FrameCadastroCompra::AntesDeGravar(Json& registro)
@@ -433,6 +673,9 @@ void FrameCadastroCompra::AoGravar(const Json& registro)
 {
     compra.ConferirAberta(Cadastro().Chave(registro));
     compra.GravarLigacoes(registro);
+    if (nota && GetModo() == Modo::Novo) {
+        nota->GravarXML(Cadastro().Chave(registro));
+    }
 }
 
 void FrameCadastroCompra::Gravar(void)

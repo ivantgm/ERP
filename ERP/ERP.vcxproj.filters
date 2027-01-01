@@ -394,6 +394,9 @@
     <ClCompile Include="Class\ClassEfetivacaoCompra.cpp">
       <Filter>Class</Filter>
     </ClCompile>
+    <ClCompile Include="Class\ClassImportadorCompra.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
     <ClCompile Include="Frame\FrameCadastroCondicaoPagamento.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
@@ -1032,6 +1035,9 @@
     <ClInclude Include="Class\ClassEfetivacaoCompra.h">
       <Filter>Class</Filter>
     </ClInclude>
+    <ClInclude Include="Class\ClassImportadorCompra.h">
+      <Filter>Class</Filter>
+    </ClInclude>
     <ClInclude Include="Frame\FrameCadastroCondicaoPagamento.h">
       <Filter>Frame</Filter>
     </ClInclude>
@@ -1045,6 +1051,9 @@
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameEfetivarCompra.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePesquisaNotaCompra.h">
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Class\ClassConciliacao.h">

@@ -28,6 +28,7 @@ static const int TAMANHO_MINIMO_CAMPO = 8;
 // de rolagem; o espaco que sobrar na janela continua sendo dela.
 static const int ALTURA_TABELA = 160;
 static const int ALTURA_TABELA_NA_ABA = 90;
+static const size_t BOTAO_EDITAR = 1; // a posicao dele em Tabela::botoes
 
 PanelJson::PanelJson(wxWindow* parent, const wxString& titulo, const Json& dados, const Json& estrutura,
     FuncoesLookup lookups)
@@ -467,6 +468,24 @@ void PanelJson::SetTextoVazio(const Json::json_pointer& caminho, const wxString&
     if (campo) {
         campo->controle->SetTextoVazio(texto);
     }
+}
+
+void PanelJson::BloquearLista(const Json::json_pointer& caminho)
+{
+    for (Tabela& tabela : tabelas) {
+        for (size_t i = tabela.botoes.size(); tabela.caminho == caminho && i-- > 0;) {
+            if (i != BOTAO_EDITAR) {
+                tabela.grid->MostrarBotao(tabela.botoes[i], false);
+                tabela.botoes.erase(tabela.botoes.begin() + i);
+            }
+        }
+    }
+}
+
+int PanelJson::ItemAtual(const Json::json_pointer& caminho) const
+{
+    const auto tabela = std::find_if(tabelas.begin(), tabelas.end(), [&](const Tabela& uma) { return uma.caminho == caminho; });
+    return tabela == tabelas.end() ? -1 : ItemDaLinha(*tabela, tabela->grid->GetGridCursorRow());
 }
 
 void PanelJson::Bloquear(const Json::json_pointer& caminho)

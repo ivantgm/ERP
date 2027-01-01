@@ -393,6 +393,9 @@ void FrameCadastro::SetModo(Modo modo)
         Json novo = cadastro->Novo();
         cadastro->PorColuna(novo, inicial);
         AoIniciar(novo);
+        if (preencher) {
+            preencher(novo);
+        }
         MontarFormulario(novo);
         m_formulario->SetAba(0);
     }

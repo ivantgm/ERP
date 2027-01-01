@@ -151,6 +151,9 @@ public:
 
     // Impede a digitacao neste campo, mesmo com a edicao liberada.
     void Bloquear(const Json::json_pointer& caminho);
+    // Tira os botoes que incluem, excluem e movem os itens desta lista. Editar continua. Chame antes de AdicionarBotao().
+    void BloquearLista(const Json::json_pointer& caminho);
+    int ItemAtual(const Json::json_pointer& caminho) const; // indice do item do cursor da lista, ou -1
     // Muda a cor do nome dos campos em que a funcao devolver true, e volta a dos outros.
     void Destacar(const std::function<bool(const Json::json_pointer&)>& destacado);
 
