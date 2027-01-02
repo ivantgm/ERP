@@ -52,7 +52,10 @@ static std::vector<wxString> DadosIniciais(void)
         wxString(L"INSERT INTO natureza_operacao(nome, tipo, entrada_saida, finalidade, ativo) VALUES"
             L"('Venda de mercadoria', 'V', 'S', 1, 1), "
             L"('Devolução de venda de mercadoria', 'D', 'E', 4, 1), "
-            L"('Transferência de mercadoria', 'T', 'S', 1, 1)"),
+            L"('Transferência de mercadoria', 'T', 'S', 1, 1), "
+            L"('Complemento de nota', 'O', 'S', 2, 1), "
+            L"('Complemento de nota de entrada', 'O', 'E', 2, 1), "
+            L"('Devolução de compra de mercadoria', 'C', 'S', 4, 1)"),
         // 2026: LC 214/2025, arts. 343 e 346. 2027: IBS do art. 344 e CBS do Informe Tecnico
         // 2026.002 v2.00. Em janeiro e fevereiro de 2027, a nota ja mostra as aliquotas de 2027, e a
         // cobranca so comeca em marco: decisao do STF de 21/12/2026, que ainda depende do plenario, e
@@ -62,32 +65,12 @@ static std::vector<wxString> DadosIniciais(void)
             "('2027-03-01', '2027-12-31', 0.05, 0.05, 10.4, 1)",
         SqlInserirClassTrib(),
         SqlInserirClassTribIS(),
-    };
-    for (const auto& outros : { SqlInserirNCM(), SqlInserirImpostos(), DadosFinanceiro() }) { // os impostos usam a ncm
-        comandos.insert(comandos.end(), outros.begin(), outros.end());
-    }
-    return comandos;
-}
-
-static std::vector<wxString> DadosCondicoesPagamento(void)
-{
-    return {
         wxString(L"INSERT INTO condicao_pagamento(id, nome) VALUES(1, 'À vista'), (2, '30 dias'), (3, '30/60 dias'), (4, '30/60/90 dias')"),
         "INSERT INTO condicao_pagamento_parcela(id_condicao_pagamento, posicao, dias) VALUES(1, 1, 0), (2, 1, 30), (3, 1, 30), (3, 2, 30), "
             "(4, 1, 30), (4, 2, 30), (4, 3, 30)",
     };
-}
-
-// A conta do plano em que entra o que fica a receber de uma devolucao (ver ClassFinanceiro::PlanoDoAjuste()). O numero e o
-// primeiro livre: a pessoa pode ter incluido outras contas ali.
-static std::vector<wxString> DadosDevolucaoCompra(void)
-{
-    std::vector<wxString> comandos;
-    for (int numero = 3; numero <= 30; numero++) {
-        const wxString texto = wxString::Format("%03d", numero);
-        comandos.push_back(L"INSERT INTO plano_contas(id_pai, numero, codigo, nome, uso_baixa, resultado) SELECT p.id, '" + texto + "', '4.2.02." + texto +
-            L"', 'Devoluções de compras de mercadorias', 'DV', p.resultado FROM plano_contas p WHERE p.codigo = '4.2.02' AND p.u_delete IS NULL "
-            "AND NOT EXISTS(SELECT 1 FROM plano_contas o WHERE o.codigo = '4.2.02." + texto + "' OR o.uso_baixa = 'DV')");
+    for (const auto& outros : { SqlInserirNCM(), SqlInserirImpostos(), DadosFinanceiro() }) { // os impostos usam a ncm
+        comandos.insert(comandos.end(), outros.begin(), outros.end());
     }
     return comandos;
 }
@@ -99,7 +82,7 @@ static std::vector<wxString> DadosDevolucaoCompra(void)
 const std::vector<Atualizacao>& AtualizacoesERP(void)
 {
     static const std::vector<Atualizacao> lista = {
-        { 1, L"Estrutura inicial de 31/12/2026",
+        { 1, L"Estrutura inicial de 02/01/2027",
             "CREATE TABLE grupo_usuario("
             "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
             "    descricao VARCHAR(100) NOT NULL,"
@@ -336,6 +319,19 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "    email_nome VARCHAR(100),"
             "    email_copia VARCHAR(255),"
             "    email_final TEXT,"
+            "    compra_desconto INT NOT NULL DEFAULT 1," // o que entra no custo da compra (ver ClassCompra)
+            "    compra_frete INT NOT NULL DEFAULT 1,"
+            "    compra_seguro INT NOT NULL DEFAULT 1,"
+            "    compra_outras INT NOT NULL DEFAULT 1,"
+            "    compra_frete_a_parte INT NOT NULL DEFAULT 1,"
+            "    compra_ipi INT NOT NULL DEFAULT 1,"
+            "    compra_st INT NOT NULL DEFAULT 1,"
+            "    compra_is INT NOT NULL DEFAULT 1,"
+            "    compra_ibs_cbs INT NOT NULL DEFAULT 1,"
+            "    compra_icms_credito INT NOT NULL DEFAULT 0,"
+            "    compra_pis_cofins_credito INT NOT NULL DEFAULT 0,"
+            "    compra_atualiza_custo INT NOT NULL DEFAULT 1," // o preco de custo do produto
+            "    devolucao_st CHAR(1)," // O = outras despesas, que e o padrao, S = campo proprio
             "    u_insert INT,"
             "    ts_insert DATETIME,"
             "    u_edit INT,"
@@ -704,11 +700,14 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "    motivo_sem_gtin CHAR(1)," // A artesanal, K kit, N nao registrado, O outro
             "    codigo_barras VARCHAR(30)," // fora do padrao GTIN
             "    controle_lote CHAR(1) NOT NULL," // V lote e validade, L so lote, N sem lote
+            "    nao_controla_estoque INT NOT NULL DEFAULT 0,"
             "    codigo_balanca INT,"
             "    validade_balanca INT," // em dias
             "    maior_18 INT NOT NULL DEFAULT 0,"
             "    preco_custo DOUBLE,"
+            "    markup DOUBLE," // percentual sobre o custo
             "    preco_venda DOUBLE,"
+            "    ao_atualizar_custo CHAR(1) NOT NULL DEFAULT 'N'," // V muda o preco de venda, M o markup, N nada
             "    preco_tabelado INT NOT NULL DEFAULT 0," // a venda nao aceita desconto nem acrescimo
             "    emb_altura INT," // em cm, do pacote fechado
             "    emb_largura INT,"
@@ -850,6 +849,8 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "    quantidade DOUBLE NOT NULL," // a saida e negativa
             "    custo_unitario DOUBLE,"
             "    id_transferencia INT," // na entrada de uma transferencia, o id da saida dela
+            "    id_compra_item INT,"
+            "    id_devolucao_item INT," // devolucao_compra_item.id
             "    st_uf VARCHAR(2)," // ICMS ST ja pago na compra, por unidade
             "    st_base DOUBLE,"
             "    st_aliquota DOUBLE,"
@@ -866,6 +867,8 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             ");"
             "CREATE INDEX produto_estoque_id_produto ON produto_estoque(id_produto);"
             "CREATE INDEX produto_estoque_id_transferencia ON produto_estoque(id_transferencia);"
+            "CREATE INDEX produto_estoque_id_compra_item ON produto_estoque(id_compra_item);"
+            "CREATE INDEX produto_estoque_id_devolucao_item ON produto_estoque(id_devolucao_item);"
             "CREATE TABLE nota_fiscal("
             "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
             "    modelo INT NOT NULL," // 55 NF-e, 65 NFC-e
@@ -962,6 +965,7 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "    ts_contingencia DATETIME," // a emissao dela, no fuso do estado
             "    motivo_contingencia VARCHAR(255),"
             "    id_substituta INT," // nota_fiscal.id: a em contingencia, no lugar desta, que ficou sem resposta
+            "    id_devolucao INT," // devolucao_compra.id
             "    u_insert INT,"
             "    ts_insert DATETIME,"
             "    u_edit INT,"
@@ -973,6 +977,7 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "CREATE INDEX nota_fiscal_id_pessoa ON nota_fiscal(id_pessoa);"
             "CREATE INDEX nota_fiscal_chave ON nota_fiscal(chave);"
             "CREATE INDEX nota_fiscal_id_substituta ON nota_fiscal(id_substituta);"
+            "CREATE INDEX nota_fiscal_numero ON nota_fiscal(id_empresa, modelo, ambiente, serie, numero);"
             "CREATE TABLE nota_fiscal_item("
             "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
             "    id_nota_fiscal INT NOT NULL,"
@@ -1021,6 +1026,7 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "    id_regra INT," // familia_tributaria_regra.id: a que foi usada
             "    ref_chave VARCHAR(44)," // nota de origem
             "    ref_item INT,"
+            "    id_devolucao_item INT," // devolucao_compra_item.id
             "    u_insert INT,"
             "    ts_insert DATETIME,"
             "    u_edit INT,"
@@ -1346,6 +1352,8 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "    id_transferencia INT," // na entrada de uma transferencia, o id da saida dela
             "    id_conta_destino INT," // so na saida de uma transferencia
             "    id_nota_fiscal INT,"
+            "    id_compra INT,"
+            "    id_devolucao INT," // devolucao_compra.id
             "    id_extrato_bancario INT," // linha do extrato que confirmou o lancamento
             "    u_insert INT,"
             "    ts_insert DATETIME,"
@@ -1363,6 +1371,8 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "CREATE INDEX movimento_financeiro_id_titulo ON movimento_financeiro(id_titulo);"
             "CREATE INDEX movimento_financeiro_id_transferencia ON movimento_financeiro(id_transferencia);"
             "CREATE INDEX movimento_financeiro_id_extrato_bancario ON movimento_financeiro(id_extrato_bancario);"
+            "CREATE INDEX movimento_financeiro_id_compra ON movimento_financeiro(id_compra);"
+            "CREATE INDEX movimento_financeiro_id_devolucao ON movimento_financeiro(id_devolucao);"
             "CREATE TABLE movimento_financeiro_rateio("
             "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
             "    id_movimento_financeiro INT NOT NULL,"
@@ -1446,7 +1456,326 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "    ts_delete DATETIME"
             ");"
             "CREATE INDEX movimento_financeiro_remanejado_id_antigo ON movimento_financeiro_remanejado(id_antigo);"
-            "CREATE INDEX movimento_financeiro_remanejado_id_novo ON movimento_financeiro_remanejado(id_novo);" +
+            "CREATE INDEX movimento_financeiro_remanejado_id_novo ON movimento_financeiro_remanejado(id_novo);"
+            "CREATE TABLE nota_fiscal_inutilizacao(" // uma linha por faixa, ver ClassInutilizacao
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_empresa INT NOT NULL," // empresa.id_pessoa
+            "    modelo INT NOT NULL," // 55 NF-e, 65 NFC-e
+            "    ambiente INT NOT NULL," // tpAmb
+            "    serie INT NOT NULL,"
+            "    uf CHAR(2)," // a do pedido ou do registro
+            "    ano INT," // do pedido a Sefaz, com 2 digitos
+            "    numero_inicial INT NOT NULL,"
+            "    numero_final INT NOT NULL,"
+            "    situacao CHAR(1) NOT NULL," // C controle interno, E enviado, F usado fora, H homologado, J recusado, P sem uso
+            "    justificativa VARCHAR(255),"
+            "    cstat INT,"
+            "    motivo VARCHAR(255)," // o que a Sefaz respondeu
+            "    protocolo VARCHAR(20),"
+            "    ts_registro DATETIME," // quando foi registrado aqui ou na Sefaz
+            "    xml BLOB," // do pedido, assinado e depois com o protocolo
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX nota_fiscal_inutilizacao_id_empresa ON nota_fiscal_inutilizacao(id_empresa);"
+            "CREATE TABLE compra("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    situacao CHAR(1) NOT NULL DEFAULT 'D'," // D em digitacao, C em conferencia, F conferida, E efetivada
+            "    id_empresa INT NOT NULL," // empresa.id_pessoa
+            "    id_fornecedor INT NOT NULL," // fornecedor.id_pessoa
+            "    modelo CHAR(2) NOT NULL," // 55 NF-e, 65 NFC-e, 01 nota em papel, 00 sem nota
+            "    serie VARCHAR(5),"
+            "    numero INT,"
+            "    chave VARCHAR(44),"
+            "    data_emissao DATE,"
+            "    data_entrada DATE NOT NULL,"
+            "    id_local INT," // dos itens que nao tem o deles
+            "    observacao VARCHAR(500),"
+            "    v_produtos DOUBLE,"
+            "    v_desconto DOUBLE,"
+            "    v_frete DOUBLE,"
+            "    v_seguro DOUBLE,"
+            "    v_outras DOUBLE,"
+            "    v_ipi DOUBLE,"
+            "    v_st DOUBLE,"
+            "    v_fcp_st DOUBLE,"
+            "    v_ibs DOUBLE," // so o que foi cobrado, como a CBS e o Seletivo
+            "    v_cbs DOUBLE,"
+            "    v_is DOUBLE,"
+            "    v_total DOUBLE,"
+            "    frete_a_parte DOUBLE," // de outro documento: so entra no custo
+            "    rateados VARCHAR(100)," // os valores digitados na nota, que sao divididos entre os itens
+            "    gera_financeiro INT NOT NULL DEFAULT 1,"
+            "    id_condicao_pagamento INT,"
+            "    id_forma_pagamento INT,"
+            "    id_plano_contas INT,"
+            "    id_centro_custo INT,"
+            "    id_manifesto INT,"
+            "    xml BLOB," // o arquivo importado
+            "    xml_devolucao BLOB," // da compra digitada: so com a coluna xml ela foi importada, ver ClassNotaDevolucao
+            "    u_liberacao INT," // para conferencia
+            "    ts_liberacao DATETIME,"
+            "    u_conferencia INT,"
+            "    ts_conferencia DATETIME,"
+            "    u_efetivacao INT,"
+            "    ts_efetivacao DATETIME,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX compra_id_fornecedor ON compra(id_fornecedor);"
+            "CREATE INDEX compra_chave ON compra(chave);"
+            "CREATE TABLE compra_item("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_compra INT NOT NULL,"
+            "    posicao INT,"
+            "    codigo_fornecedor VARCHAR(60)," // como na nota, ate o info_adicional
+            "    descricao VARCHAR(120) NOT NULL,"
+            "    gtin VARCHAR(14),"
+            "    ncm VARCHAR(8),"
+            "    cfop VARCHAR(4),"
+            "    unidade VARCHAR(6),"
+            "    quantidade DOUBLE NOT NULL,"
+            "    valor_unitario DOUBLE,"
+            "    valor_total DOUBLE,"
+            "    desconto DOUBLE,"
+            "    frete DOUBLE,"
+            "    seguro DOUBLE,"
+            "    outras DOUBLE,"
+            "    info_adicional VARCHAR(500),"
+            "    cst_icms VARCHAR(3)," // CST ou CSOSN
+            "    v_bc_icms DOUBLE,"
+            "    p_icms DOUBLE,"
+            "    v_icms DOUBLE,"
+            "    v_bc_st DOUBLE,"
+            "    p_st DOUBLE,"
+            "    v_st DOUBLE,"
+            "    v_bc_fcp_st DOUBLE,"
+            "    v_fcp_st DOUBLE,"
+            "    v_bc_st_ret DOUBLE," // ST paga antes, que ja esta no preco
+            "    p_st_ret DOUBLE,"
+            "    v_st_ret DOUBLE,"
+            "    icms_substituto DOUBLE,"
+            "    v_ipi DOUBLE,"
+            "    v_pis DOUBLE,"
+            "    v_cofins DOUBLE,"
+            "    v_ibs DOUBLE,"
+            "    v_cbs DOUBLE,"
+            "    v_is DOUBLE,"
+            "    id_produto INT,"
+            "    fator DOUBLE," // unidades do produto em cada unidade da nota
+            "    quantidade_estoque DOUBLE,"
+            "    id_local INT," // vazio = o da compra
+            "    custo_unitario DOUBLE,"
+            "    custo_digitado INT NOT NULL DEFAULT 0," // 1 = nao e calculado
+            "    atualiza_custo INT NOT NULL DEFAULT 1,"
+            "    lotes BLOB," // JSON com o lote, a fabricacao, a validade e a quantidade de cada um
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX compra_item_id_compra ON compra_item(id_compra);"
+            "CREATE INDEX compra_item_id_produto ON compra_item(id_produto);"
+            "CREATE TABLE compra_parcela("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_compra INT NOT NULL,"
+            "    numero VARCHAR(60)," // da duplicata
+            "    data_vencimento DATE NOT NULL,"
+            "    valor DOUBLE NOT NULL,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX compra_parcela_id_compra ON compra_parcela(id_compra);"
+            "CREATE TABLE compra_conferencia("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_compra INT NOT NULL," // uma linha por leitura
+            "    id_produto INT,"
+            "    codigo VARCHAR(60)," // o que foi lido
+            "    lote VARCHAR(20),"
+            "    fabricacao DATE,"
+            "    validade DATE,"
+            "    quantidade DOUBLE NOT NULL,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX compra_conferencia_id_compra ON compra_conferencia(id_compra);"
+            "CREATE TABLE fornecedor_produto("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_fornecedor INT NOT NULL," // fornecedor.id_pessoa
+            "    codigo VARCHAR(60) NOT NULL," // do fornecedor, como a descricao e a unidade
+            "    descricao VARCHAR(120),"
+            "    unidade VARCHAR(6),"
+            "    id_produto INT NOT NULL,"
+            "    fator DOUBLE NOT NULL DEFAULT 1,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX fornecedor_produto_id_fornecedor ON fornecedor_produto(id_fornecedor);"
+            "CREATE INDEX fornecedor_produto_id_produto ON fornecedor_produto(id_produto);"
+            "CREATE TABLE produto_preco_historico("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_produto INT NOT NULL,"
+            "    preco_custo DOUBLE," // os tres que passaram a valer
+            "    markup DOUBLE,"
+            "    preco_venda DOUBLE,"
+            "    origem CHAR(1) NOT NULL," // C cadastro, E entrada de compra
+            "    id_compra INT,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX produto_preco_historico_id_produto ON produto_preco_historico(id_produto);"
+            "CREATE INDEX produto_preco_historico_id_compra ON produto_preco_historico(id_compra);"
+            "CREATE TABLE condicao_pagamento("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    nome VARCHAR(60) NOT NULL,"
+            "    tipo CHAR(1) NOT NULL DEFAULT 'A'," // A compra e venda, C so compra, V so venda
+            "    contagem CHAR(1) NOT NULL DEFAULT 'C'," // ver ClassParcelas
+            "    sobra CHAR(1) NOT NULL DEFAULT 'U'," // dos centavos, ver ClassParcelas
+            "    ativo INT NOT NULL DEFAULT 1,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE TABLE condicao_pagamento_parcela("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_condicao_pagamento INT NOT NULL,"
+            "    posicao INT,"
+            "    dias INT NOT NULL," // do vencimento anterior, ou o dia da semana
+            "    percentual DOUBLE," // vazio em todas = partes iguais
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX condicao_pagamento_parcela_id_condicao_pagamento ON condicao_pagamento_parcela(id_condicao_pagamento);"
+            "CREATE TABLE compra_diferenca("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_compra INT NOT NULL,"
+            "    id_produto INT NOT NULL,"
+            "    descricao TEXT NOT NULL," // o que a pessoa viu ao resolver
+            "    quantidade_nota DOUBLE NOT NULL,"
+            "    quantidade_contada DOUBLE NOT NULL,"
+            "    solucao CHAR(1)," // C contagem, N nota, R contar de novo
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX compra_diferenca_id_compra ON compra_diferenca(id_compra);"
+            "CREATE TABLE devolucao_compra("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    situacao CHAR(1) NOT NULL DEFAULT 'D'," // D em digitacao, E efetivada
+            "    data DATE NOT NULL,"
+            "    id_empresa INT NOT NULL," // codigo, igual a empresa.id_pessoa
+            "    id_fornecedor INT NOT NULL," // codigo, igual a fornecedor.id_pessoa
+            "    motivo VARCHAR(255),"
+            "    id_nota_fiscal INT," // a de devolucao
+            "    v_produtos DOUBLE,"
+            "    v_desconto DOUBLE,"
+            "    v_frete DOUBLE,"
+            "    v_seguro DOUBLE,"
+            "    v_outras DOUBLE,"
+            "    v_ipi DOUBLE,"
+            "    v_st DOUBLE,"
+            "    v_fcp_st DOUBLE,"
+            "    v_ibs DOUBLE,"
+            "    v_cbs DOUBLE,"
+            "    v_is DOUBLE,"
+            "    v_total DOUBLE,"
+            "    gera_financeiro INT NOT NULL DEFAULT 1,"
+            "    v_abatido DOUBLE,"
+            "    v_receber DOUBLE,"
+            "    vencimento DATE," // da conta a receber
+            "    id_forma_pagamento INT,"
+            "    id_plano_contas INT,"
+            "    id_centro_custo INT,"
+            "    u_efetivacao INT,"
+            "    ts_efetivacao DATETIME,"
+            "    falha VARCHAR(500)," // o que impediu de acompanhar a nota fiscal
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE TABLE devolucao_compra_item("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_devolucao_compra INT NOT NULL,"
+            "    id_compra_item INT NOT NULL,"
+            "    id_produto INT NOT NULL,"
+            "    quantidade DOUBLE NOT NULL," // na unidade do estoque
+            "    id_local INT,"
+            "    lotes TEXT," // JSON
+            "    custo_unitario DOUBLE,"
+            "    valor_total DOUBLE,"
+            "    desconto DOUBLE,"
+            "    frete DOUBLE,"
+            "    seguro DOUBLE,"
+            "    outras DOUBLE,"
+            "    v_ipi DOUBLE,"
+            "    v_st DOUBLE,"
+            "    v_fcp_st DOUBLE,"
+            "    v_ibs DOUBLE,"
+            "    v_cbs DOUBLE,"
+            "    v_is DOUBLE,"
+            "    total DOUBLE," // dos valores acima
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX devolucao_compra_item_id_devolucao_compra ON devolucao_compra_item(id_devolucao_compra);"
+            "CREATE INDEX devolucao_compra_item_id_compra_item ON devolucao_compra_item(id_compra_item);"
+            "CREATE TABLE devolucao_compra_abatimento("
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_devolucao_compra INT NOT NULL,"
+            "    id_movimento_financeiro INT NOT NULL,"
+            "    em_aberto DOUBLE," // antes de abater
+            "    valor DOUBLE NOT NULL,"
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX devolucao_compra_abatimento_id_devolucao_compra ON devolucao_compra_abatimento(id_devolucao_compra);" +
             INSERIR_ADMINISTRADOR + "WHERE NOT EXISTS (SELECT 1 FROM usuario)",
             {
                 "CREATE TABLE IF NOT EXISTS grupo_usuario("
@@ -1684,6 +2013,19 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    email_nome VARCHAR(100) NULL,"
                 "    email_copia VARCHAR(255) NULL,"
                 "    email_final TEXT NULL,"
+                "    compra_desconto INT NOT NULL DEFAULT 1,"
+                "    compra_frete INT NOT NULL DEFAULT 1,"
+                "    compra_seguro INT NOT NULL DEFAULT 1,"
+                "    compra_outras INT NOT NULL DEFAULT 1,"
+                "    compra_frete_a_parte INT NOT NULL DEFAULT 1,"
+                "    compra_ipi INT NOT NULL DEFAULT 1,"
+                "    compra_st INT NOT NULL DEFAULT 1,"
+                "    compra_is INT NOT NULL DEFAULT 1,"
+                "    compra_ibs_cbs INT NOT NULL DEFAULT 1,"
+                "    compra_icms_credito INT NOT NULL DEFAULT 0,"
+                "    compra_pis_cofins_credito INT NOT NULL DEFAULT 0,"
+                "    compra_atualiza_custo INT NOT NULL DEFAULT 1,"
+                "    devolucao_st CHAR(1) NULL,"
                 "    u_insert INT NULL,"
                 "    ts_insert DATETIME NULL,"
                 "    u_edit INT NULL,"
@@ -2052,11 +2394,14 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    motivo_sem_gtin CHAR(1) NULL,"
                 "    codigo_barras VARCHAR(30) NULL,"
                 "    controle_lote CHAR(1) NOT NULL,"
+                "    nao_controla_estoque INT NOT NULL DEFAULT 0,"
                 "    codigo_balanca INT NULL,"
                 "    validade_balanca INT NULL,"
                 "    maior_18 INT NOT NULL DEFAULT 0,"
                 "    preco_custo DOUBLE NULL,"
+                "    markup DOUBLE NULL,"
                 "    preco_venda DOUBLE NULL,"
+                "    ao_atualizar_custo CHAR(1) NOT NULL DEFAULT 'N',"
                 "    preco_tabelado INT NOT NULL DEFAULT 0,"
                 "    emb_altura INT NULL,"
                 "    emb_largura INT NULL,"
@@ -2198,6 +2543,8 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    quantidade DOUBLE NOT NULL,"
                 "    custo_unitario DOUBLE NULL,"
                 "    id_transferencia INT NULL,"
+                "    id_compra_item INT NULL,"
+                "    id_devolucao_item INT NULL,"
                 "    st_uf VARCHAR(2) NULL,"
                 "    st_base DOUBLE NULL,"
                 "    st_aliquota DOUBLE NULL,"
@@ -2212,7 +2559,9 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    u_delete INT NULL,"
                 "    ts_delete DATETIME NULL,"
                 "    INDEX produto_estoque_id_produto(id_produto),"
-                "    INDEX produto_estoque_id_transferencia(id_transferencia)"
+                "    INDEX produto_estoque_id_transferencia(id_transferencia),"
+                "    INDEX produto_estoque_id_compra_item(id_compra_item),"
+                "    INDEX produto_estoque_id_devolucao_item(id_devolucao_item)"
                 ") DEFAULT CHARSET = utf8mb4",
                 "CREATE TABLE IF NOT EXISTS nota_fiscal("
                 "    id INT AUTO_INCREMENT PRIMARY KEY,"
@@ -2310,6 +2659,7 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    ts_contingencia DATETIME NULL,"
                 "    motivo_contingencia VARCHAR(255) NULL,"
                 "    id_substituta INT NULL,"
+                "    id_devolucao INT NULL,"
                 "    u_insert INT NULL,"
                 "    ts_insert DATETIME NULL,"
                 "    u_edit INT NULL,"
@@ -2319,7 +2669,8 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    INDEX nota_fiscal_id_empresa(id_empresa),"
                 "    INDEX nota_fiscal_id_pessoa(id_pessoa),"
                 "    INDEX nota_fiscal_chave(chave),"
-                "    INDEX nota_fiscal_id_substituta(id_substituta)"
+                "    INDEX nota_fiscal_id_substituta(id_substituta),"
+                "    INDEX nota_fiscal_numero(id_empresa, modelo, ambiente, serie, numero)"
                 ") DEFAULT CHARSET = utf8mb4",
                 "CREATE TABLE IF NOT EXISTS nota_fiscal_item("
                 "    id INT AUTO_INCREMENT PRIMARY KEY,"
@@ -2369,6 +2720,7 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    id_regra INT NULL,"
                 "    ref_chave VARCHAR(44) NULL,"
                 "    ref_item INT NULL,"
+                "    id_devolucao_item INT NULL,"
                 "    u_insert INT NULL,"
                 "    ts_insert DATETIME NULL,"
                 "    u_edit INT NULL,"
@@ -2692,6 +3044,8 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    id_transferencia INT NULL,"
                 "    id_conta_destino INT NULL,"
                 "    id_nota_fiscal INT NULL,"
+                "    id_compra INT NULL,"
+                "    id_devolucao INT NULL,"
                 "    id_extrato_bancario INT NULL,"
                 "    u_insert INT NULL,"
                 "    ts_insert DATETIME NULL,"
@@ -2707,7 +3061,9 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    INDEX movimento_financeiro_id_parcial(id_parcial),"
                 "    INDEX movimento_financeiro_id_titulo(id_titulo),"
                 "    INDEX movimento_financeiro_id_transferencia(id_transferencia),"
-                "    INDEX movimento_financeiro_id_extrato_bancario(id_extrato_bancario)"
+                "    INDEX movimento_financeiro_id_extrato_bancario(id_extrato_bancario),"
+                "    INDEX movimento_financeiro_id_compra(id_compra),"
+                "    INDEX movimento_financeiro_id_devolucao(id_devolucao)"
                 ") DEFAULT CHARSET = utf8mb4",
                 "CREATE TABLE IF NOT EXISTS movimento_financeiro_rateio("
                 "    id INT AUTO_INCREMENT PRIMARY KEY,"
@@ -2793,37 +3149,7 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    INDEX movimento_financeiro_remanejado_id_antigo(id_antigo),"
                 "    INDEX movimento_financeiro_remanejado_id_novo(id_novo)"
                 ") DEFAULT CHARSET = utf8mb4",
-                "START TRANSACTION",
-                INSERIR_ADMINISTRADOR + "FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM usuario)",
-            },
-            DadosIniciais },
-        { 2, L"Números das notas sem uso",
-            "CREATE TABLE nota_fiscal_inutilizacao(" // uma linha por faixa, ver ClassInutilizacao
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_empresa INT NOT NULL," // empresa.id_pessoa
-            "    modelo INT NOT NULL," // 55 NF-e, 65 NFC-e
-            "    ambiente INT NOT NULL," // tpAmb
-            "    serie INT NOT NULL,"
-            "    uf CHAR(2)," // a do pedido ou do registro
-            "    ano INT," // do pedido a Sefaz, com 2 digitos
-            "    numero_inicial INT NOT NULL,"
-            "    numero_final INT NOT NULL,"
-            "    situacao CHAR(1) NOT NULL," // C controle interno, E enviado, F usado fora, H homologado, J recusado, P sem uso
-            "    justificativa VARCHAR(255),"
-            "    cstat INT,"
-            "    motivo VARCHAR(255)," // o que a Sefaz respondeu
-            "    protocolo VARCHAR(20),"
-            "    ts_registro DATETIME," // quando foi registrado aqui ou na Sefaz
-            "    xml BLOB," // do pedido, assinado e depois com o protocolo
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX nota_fiscal_inutilizacao_id_empresa ON nota_fiscal_inutilizacao(id_empresa)",
-            { "CREATE TABLE IF NOT EXISTS nota_fiscal_inutilizacao("
+                "CREATE TABLE IF NOT EXISTS nota_fiscal_inutilizacao("
                 "    id INT AUTO_INCREMENT PRIMARY KEY,"
                 "    id_empresa INT NOT NULL,"
                 "    modelo INT NOT NULL,"
@@ -2847,186 +3173,7 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    u_delete INT NULL,"
                 "    ts_delete DATETIME NULL,"
                 "    INDEX nota_fiscal_inutilizacao_id_empresa(id_empresa)"
-                ") DEFAULT CHARSET = utf8mb4" } },
-        // Para a numeracao e a procura dos numeros sem uso. Separada, porque no MySQL ela nao pode repetir.
-        { 3, L"Índice pelo número da nota",
-            "CREATE INDEX nota_fiscal_numero ON nota_fiscal(id_empresa, modelo, ambiente, serie, numero)",
-            { "CREATE INDEX nota_fiscal_numero ON nota_fiscal(id_empresa, modelo, ambiente, serie, numero)" } },
-        { 4, L"Naturezas da nota complementar",
-            "INSERT INTO natureza_operacao(nome, tipo, entrada_saida, finalidade, ativo) SELECT 'Complemento de nota', 'O', 'S', 2, 1 WHERE NOT EXISTS (SELECT 1 FROM natureza_operacao WHERE nome = 'Complemento de nota');"
-            "INSERT INTO natureza_operacao(nome, tipo, entrada_saida, finalidade, ativo) SELECT 'Complemento de nota de entrada', 'O', 'E', 2, 1 WHERE NOT EXISTS (SELECT 1 FROM natureza_operacao WHERE nome = 'Complemento de nota de entrada')",
-            { "INSERT INTO natureza_operacao(nome, tipo, entrada_saida, finalidade, ativo) SELECT 'Complemento de nota', 'O', 'S', 2, 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM natureza_operacao WHERE nome = 'Complemento de nota')",
-                "INSERT INTO natureza_operacao(nome, tipo, entrada_saida, finalidade, ativo) SELECT 'Complemento de nota de entrada', 'O', 'E', 2, 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM natureza_operacao WHERE nome = 'Complemento de nota de entrada')" } },
-        { 5, L"Natureza da devolução de compra",
-            L"INSERT INTO natureza_operacao(nome, tipo, entrada_saida, finalidade, ativo) SELECT 'Devolução de compra de mercadoria', 'C', 'S', 4, 1 WHERE NOT EXISTS (SELECT 1 FROM natureza_operacao WHERE nome = 'Devolução de compra de mercadoria')",
-            { L"INSERT INTO natureza_operacao(nome, tipo, entrada_saida, finalidade, ativo) SELECT 'Devolução de compra de mercadoria', 'C', 'S', 4, 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM natureza_operacao WHERE nome = 'Devolução de compra de mercadoria')" } },
-        { 6, L"Entrada de compra",
-            "CREATE TABLE compra("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    situacao CHAR(1) NOT NULL DEFAULT 'D'," // D em digitacao, C em conferencia, F conferida, E efetivada
-            "    id_empresa INT NOT NULL," // empresa.id_pessoa
-            "    id_fornecedor INT NOT NULL," // fornecedor.id_pessoa
-            "    modelo CHAR(2) NOT NULL," // 55 NF-e, 65 NFC-e, 01 nota em papel, 00 sem nota
-            "    serie VARCHAR(5),"
-            "    numero INT,"
-            "    chave VARCHAR(44),"
-            "    data_emissao DATE,"
-            "    data_entrada DATE NOT NULL,"
-            "    id_local INT," // dos itens que nao tem o deles
-            "    observacao VARCHAR(500),"
-            "    v_produtos DOUBLE,"
-            "    v_desconto DOUBLE,"
-            "    v_frete DOUBLE,"
-            "    v_seguro DOUBLE,"
-            "    v_outras DOUBLE,"
-            "    v_ipi DOUBLE,"
-            "    v_st DOUBLE,"
-            "    v_fcp_st DOUBLE,"
-            "    v_ibs DOUBLE," // so o que foi cobrado, como a CBS e o Seletivo
-            "    v_cbs DOUBLE,"
-            "    v_is DOUBLE,"
-            "    v_total DOUBLE,"
-            "    frete_a_parte DOUBLE," // de outro documento: so entra no custo
-            "    rateados VARCHAR(100)," // os valores digitados na nota, que sao divididos entre os itens
-            "    gera_financeiro INT NOT NULL DEFAULT 1,"
-            "    id_forma_pagamento INT,"
-            "    id_plano_contas INT,"
-            "    id_centro_custo INT,"
-            "    id_manifesto INT,"
-            "    xml BLOB," // o arquivo importado
-            "    u_conferencia INT,"
-            "    ts_conferencia DATETIME,"
-            "    u_efetivacao INT,"
-            "    ts_efetivacao DATETIME,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX compra_id_fornecedor ON compra(id_fornecedor);"
-            "CREATE INDEX compra_chave ON compra(chave);"
-            "CREATE TABLE compra_item("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_compra INT NOT NULL,"
-            "    posicao INT,"
-            "    codigo_fornecedor VARCHAR(60)," // como na nota, ate o info_adicional
-            "    descricao VARCHAR(120) NOT NULL,"
-            "    gtin VARCHAR(14),"
-            "    ncm VARCHAR(8),"
-            "    cfop VARCHAR(4),"
-            "    unidade VARCHAR(6),"
-            "    quantidade DOUBLE NOT NULL,"
-            "    valor_unitario DOUBLE,"
-            "    valor_total DOUBLE,"
-            "    desconto DOUBLE,"
-            "    frete DOUBLE,"
-            "    seguro DOUBLE,"
-            "    outras DOUBLE,"
-            "    info_adicional VARCHAR(500),"
-            "    cst_icms VARCHAR(3)," // CST ou CSOSN
-            "    v_bc_icms DOUBLE,"
-            "    p_icms DOUBLE,"
-            "    v_icms DOUBLE,"
-            "    v_bc_st DOUBLE,"
-            "    p_st DOUBLE,"
-            "    v_st DOUBLE,"
-            "    v_bc_fcp_st DOUBLE,"
-            "    v_fcp_st DOUBLE,"
-            "    v_bc_st_ret DOUBLE," // ST paga antes, que ja esta no preco
-            "    p_st_ret DOUBLE,"
-            "    v_st_ret DOUBLE,"
-            "    icms_substituto DOUBLE,"
-            "    v_ipi DOUBLE,"
-            "    v_pis DOUBLE,"
-            "    v_cofins DOUBLE,"
-            "    v_ibs DOUBLE,"
-            "    v_cbs DOUBLE,"
-            "    v_is DOUBLE,"
-            "    id_produto INT,"
-            "    fator DOUBLE," // unidades do produto em cada unidade da nota
-            "    quantidade_estoque DOUBLE,"
-            "    id_local INT," // vazio = o da compra
-            "    custo_unitario DOUBLE,"
-            "    custo_digitado INT NOT NULL DEFAULT 0," // 1 = nao e calculado
-            "    atualiza_custo INT NOT NULL DEFAULT 1,"
-            "    lotes BLOB," // JSON com o lote, a fabricacao, a validade e a quantidade de cada um
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX compra_item_id_compra ON compra_item(id_compra);"
-            "CREATE INDEX compra_item_id_produto ON compra_item(id_produto);"
-            "CREATE TABLE compra_parcela("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_compra INT NOT NULL,"
-            "    numero VARCHAR(60)," // da duplicata
-            "    data_vencimento DATE NOT NULL,"
-            "    valor DOUBLE NOT NULL,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX compra_parcela_id_compra ON compra_parcela(id_compra);"
-            "CREATE TABLE compra_conferencia("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_compra INT NOT NULL," // uma linha por leitura
-            "    id_produto INT,"
-            "    codigo VARCHAR(60)," // o que foi lido
-            "    lote VARCHAR(20),"
-            "    fabricacao DATE,"
-            "    validade DATE,"
-            "    quantidade DOUBLE NOT NULL,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX compra_conferencia_id_compra ON compra_conferencia(id_compra);"
-            "CREATE TABLE fornecedor_produto("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_fornecedor INT NOT NULL," // fornecedor.id_pessoa
-            "    codigo VARCHAR(60) NOT NULL," // do fornecedor, como a descricao e a unidade
-            "    descricao VARCHAR(120),"
-            "    unidade VARCHAR(6),"
-            "    id_produto INT NOT NULL,"
-            "    fator DOUBLE NOT NULL DEFAULT 1,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX fornecedor_produto_id_fornecedor ON fornecedor_produto(id_fornecedor);"
-            "CREATE INDEX fornecedor_produto_id_produto ON fornecedor_produto(id_produto);"
-            "CREATE TABLE produto_preco_historico("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_produto INT NOT NULL,"
-            "    preco_custo DOUBLE," // os tres que passaram a valer
-            "    markup DOUBLE,"
-            "    preco_venda DOUBLE,"
-            "    origem CHAR(1) NOT NULL," // C cadastro, E entrada de compra
-            "    id_compra INT,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX produto_preco_historico_id_produto ON produto_preco_historico(id_produto);"
-            "CREATE INDEX produto_preco_historico_id_compra ON produto_preco_historico(id_compra)",
-            {
+                ") DEFAULT CHARSET = utf8mb4",
                 "CREATE TABLE IF NOT EXISTS compra("
                 "    id INT AUTO_INCREMENT PRIMARY KEY,"
                 "    situacao CHAR(1) NOT NULL DEFAULT 'D',"
@@ -3055,11 +3202,15 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    frete_a_parte DOUBLE NULL,"
                 "    rateados VARCHAR(100) NULL,"
                 "    gera_financeiro INT NOT NULL DEFAULT 1,"
+                "    id_condicao_pagamento INT NULL,"
                 "    id_forma_pagamento INT NULL,"
                 "    id_plano_contas INT NULL,"
                 "    id_centro_custo INT NULL,"
                 "    id_manifesto INT NULL,"
                 "    xml MEDIUMBLOB NULL,"
+                "    xml_devolucao MEDIUMBLOB NULL,"
+                "    u_liberacao INT NULL,"
+                "    ts_liberacao DATETIME NULL,"
                 "    u_conferencia INT NULL,"
                 "    ts_conferencia DATETIME NULL,"
                 "    u_efetivacao INT NULL,"
@@ -3191,91 +3342,13 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    ts_delete DATETIME NULL,"
                 "    INDEX produto_preco_historico_id_produto(id_produto),"
                 "    INDEX produto_preco_historico_id_compra(id_compra)"
-                ") DEFAULT CHARSET = utf8mb4"
-            } },
-        // No MySQL, o que nao pode repetir fica em uma atualizacao so dele: um comando para cada tabela.
-        { 7, L"Custo da compra em cada empresa",
-            "ALTER TABLE empresa ADD COLUMN compra_desconto INT NOT NULL DEFAULT 1;" // o que entra no custo da compra (ver ClassCompra)
-            "ALTER TABLE empresa ADD COLUMN compra_frete INT NOT NULL DEFAULT 1;"
-            "ALTER TABLE empresa ADD COLUMN compra_seguro INT NOT NULL DEFAULT 1;"
-            "ALTER TABLE empresa ADD COLUMN compra_outras INT NOT NULL DEFAULT 1;"
-            "ALTER TABLE empresa ADD COLUMN compra_frete_a_parte INT NOT NULL DEFAULT 1;"
-            "ALTER TABLE empresa ADD COLUMN compra_ipi INT NOT NULL DEFAULT 1;"
-            "ALTER TABLE empresa ADD COLUMN compra_st INT NOT NULL DEFAULT 1;"
-            "ALTER TABLE empresa ADD COLUMN compra_is INT NOT NULL DEFAULT 1;"
-            "ALTER TABLE empresa ADD COLUMN compra_ibs_cbs INT NOT NULL DEFAULT 1;"
-            "ALTER TABLE empresa ADD COLUMN compra_icms_credito INT NOT NULL DEFAULT 0;"
-            "ALTER TABLE empresa ADD COLUMN compra_pis_cofins_credito INT NOT NULL DEFAULT 0;"
-            "ALTER TABLE empresa ADD COLUMN compra_atualiza_custo INT NOT NULL DEFAULT 1", // o preco de custo do produto
-            { "ALTER TABLE empresa ADD COLUMN compra_desconto INT NOT NULL DEFAULT 1, "
-                "ADD COLUMN compra_frete INT NOT NULL DEFAULT 1, "
-                "ADD COLUMN compra_seguro INT NOT NULL DEFAULT 1, "
-                "ADD COLUMN compra_outras INT NOT NULL DEFAULT 1, "
-                "ADD COLUMN compra_frete_a_parte INT NOT NULL DEFAULT 1, "
-                "ADD COLUMN compra_ipi INT NOT NULL DEFAULT 1, "
-                "ADD COLUMN compra_st INT NOT NULL DEFAULT 1, "
-                "ADD COLUMN compra_is INT NOT NULL DEFAULT 1, "
-                "ADD COLUMN compra_ibs_cbs INT NOT NULL DEFAULT 1, "
-                "ADD COLUMN compra_icms_credito INT NOT NULL DEFAULT 0, "
-                "ADD COLUMN compra_pis_cofins_credito INT NOT NULL DEFAULT 0, "
-                "ADD COLUMN compra_atualiza_custo INT NOT NULL DEFAULT 1" } },
-        { 8, L"Créditos de impostos no regime normal",
-            "UPDATE empresa SET compra_ibs_cbs = 0, compra_icms_credito = 1 WHERE crt IN (2, 3)",
-            { "UPDATE empresa SET compra_ibs_cbs = 0, compra_icms_credito = 1 WHERE crt IN (2, 3)" } },
-        { 9, L"Markup e controle de estoque do produto",
-            "ALTER TABLE produto ADD COLUMN markup DOUBLE;" // percentual sobre o custo
-            "ALTER TABLE produto ADD COLUMN ao_atualizar_custo CHAR(1) NOT NULL DEFAULT 'N';" // V muda o preco de venda, M o markup, N nada
-            "ALTER TABLE produto ADD COLUMN nao_controla_estoque INT NOT NULL DEFAULT 0",
-            { "ALTER TABLE produto ADD COLUMN markup DOUBLE NULL, "
-                "ADD COLUMN ao_atualizar_custo CHAR(1) NOT NULL DEFAULT 'N', "
-                "ADD COLUMN nao_controla_estoque INT NOT NULL DEFAULT 0" } },
-        { 10, L"Primeira linha do histórico de preços",
-            "INSERT INTO produto_preco_historico(id_produto, preco_custo, markup, preco_venda, origem, ts_insert) SELECT id, preco_custo, markup, preco_venda, 'C', datetime('now', 'localtime') FROM produto WHERE NOT EXISTS (SELECT 1 FROM produto_preco_historico h WHERE h.id_produto = produto.id)",
-            { "INSERT INTO produto_preco_historico(id_produto, preco_custo, markup, preco_venda, origem, ts_insert) SELECT id, preco_custo, markup, preco_venda, 'C', NOW() FROM produto WHERE NOT EXISTS (SELECT 1 FROM produto_preco_historico h WHERE h.id_produto = produto.id)" } },
-        { 11, L"Compra no movimento de estoque",
-            "ALTER TABLE produto_estoque ADD COLUMN id_compra_item INT;"
-            "CREATE INDEX produto_estoque_id_compra_item ON produto_estoque(id_compra_item)",
-            { "ALTER TABLE produto_estoque ADD COLUMN id_compra_item INT NULL, "
-                "ADD INDEX produto_estoque_id_compra_item(id_compra_item)" } },
-        { 12, L"Compra no contas a pagar",
-            "ALTER TABLE movimento_financeiro ADD COLUMN id_compra INT;"
-            "CREATE INDEX movimento_financeiro_id_compra ON movimento_financeiro(id_compra)",
-            { "ALTER TABLE movimento_financeiro ADD COLUMN id_compra INT NULL, "
-                "ADD INDEX movimento_financeiro_id_compra(id_compra)" } },
-        { 13, L"Condições de pagamento",
-            "CREATE TABLE condicao_pagamento("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    nome VARCHAR(60) NOT NULL,"
-            "    tipo CHAR(1) NOT NULL DEFAULT 'A'," // A compra e venda, C so compra, V so venda
-            "    contagem CHAR(1) NOT NULL DEFAULT 'C'," // ver ClassParcelas
-            "    ativo INT NOT NULL DEFAULT 1,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE TABLE condicao_pagamento_parcela("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_condicao_pagamento INT NOT NULL,"
-            "    posicao INT,"
-            "    dias INT NOT NULL," // do vencimento anterior, ou o dia da semana
-            "    percentual DOUBLE," // vazio em todas = partes iguais
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX condicao_pagamento_parcela_id_condicao_pagamento ON condicao_pagamento_parcela(id_condicao_pagamento)",
-            {
+                ") DEFAULT CHARSET = utf8mb4",
                 "CREATE TABLE IF NOT EXISTS condicao_pagamento("
                 "    id INT AUTO_INCREMENT PRIMARY KEY,"
                 "    nome VARCHAR(60) NOT NULL,"
                 "    tipo CHAR(1) NOT NULL DEFAULT 'A',"
                 "    contagem CHAR(1) NOT NULL DEFAULT 'C',"
+                "    sobra CHAR(1) NOT NULL DEFAULT 'U',"
                 "    ativo INT NOT NULL DEFAULT 1,"
                 "    u_insert INT NULL,"
                 "    ts_insert DATETIME NULL,"
@@ -3298,36 +3371,6 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    ts_delete DATETIME NULL,"
                 "    INDEX condicao_pagamento_parcela_id_condicao_pagamento(id_condicao_pagamento)"
                 ") DEFAULT CHARSET = utf8mb4",
-                "START TRANSACTION" // os dados, que nao podem repetir
-            },
-            DadosCondicoesPagamento },
-        { 14, L"Condição de pagamento na compra",
-            "ALTER TABLE compra ADD COLUMN id_condicao_pagamento INT",
-            { "ALTER TABLE compra ADD COLUMN id_condicao_pagamento INT NULL" } },
-        { 15, L"Sobra de centavos da condição de pagamento",
-            "ALTER TABLE condicao_pagamento ADD COLUMN sobra CHAR(1) NOT NULL DEFAULT 'U'", // ver ClassParcelas
-            { "ALTER TABLE condicao_pagamento ADD COLUMN sobra CHAR(1) NOT NULL DEFAULT 'U'" } },
-        { 16, L"Conferência de compras",
-            "ALTER TABLE compra ADD COLUMN u_liberacao INT;" // para conferencia
-            "ALTER TABLE compra ADD COLUMN ts_liberacao DATETIME;"
-            "CREATE TABLE compra_diferenca("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_compra INT NOT NULL,"
-            "    id_produto INT NOT NULL,"
-            "    descricao TEXT NOT NULL," // o que a pessoa viu ao resolver
-            "    quantidade_nota DOUBLE NOT NULL,"
-            "    quantidade_contada DOUBLE NOT NULL,"
-            "    solucao CHAR(1)," // C contagem, N nota, R contar de novo
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX compra_diferenca_id_compra ON compra_diferenca(id_compra)",
-            {
-                "ALTER TABLE compra ADD COLUMN u_liberacao INT NULL, ADD COLUMN ts_liberacao DATETIME NULL",
                 "CREATE TABLE IF NOT EXISTS compra_diferenca("
                 "    id INT AUTO_INCREMENT PRIMARY KEY,"
                 "    id_compra INT NOT NULL,"
@@ -3343,89 +3386,7 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    u_delete INT NULL,"
                 "    ts_delete DATETIME NULL,"
                 "    INDEX compra_diferenca_id_compra(id_compra)"
-                ") DEFAULT CHARSET = utf8mb4" } },
-        { 17, L"Devolução de compra",
-            "CREATE TABLE devolucao_compra("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    situacao CHAR(1) NOT NULL DEFAULT 'D'," // D em digitacao, E efetivada
-            "    data DATE NOT NULL,"
-            "    id_empresa INT NOT NULL," // codigo, igual a empresa.id_pessoa
-            "    id_fornecedor INT NOT NULL," // codigo, igual a fornecedor.id_pessoa
-            "    motivo VARCHAR(255),"
-            "    id_nota_fiscal INT," // a de devolucao
-            "    v_produtos DOUBLE,"
-            "    v_desconto DOUBLE,"
-            "    v_frete DOUBLE,"
-            "    v_seguro DOUBLE,"
-            "    v_outras DOUBLE,"
-            "    v_ipi DOUBLE,"
-            "    v_st DOUBLE,"
-            "    v_fcp_st DOUBLE,"
-            "    v_ibs DOUBLE,"
-            "    v_cbs DOUBLE,"
-            "    v_is DOUBLE,"
-            "    v_total DOUBLE,"
-            "    gera_financeiro INT NOT NULL DEFAULT 1,"
-            "    v_abatido DOUBLE,"
-            "    v_receber DOUBLE,"
-            "    vencimento DATE," // da conta a receber
-            "    id_forma_pagamento INT,"
-            "    id_plano_contas INT,"
-            "    id_centro_custo INT,"
-            "    u_efetivacao INT,"
-            "    ts_efetivacao DATETIME,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE TABLE devolucao_compra_item("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_devolucao_compra INT NOT NULL,"
-            "    id_compra_item INT NOT NULL,"
-            "    id_produto INT NOT NULL,"
-            "    quantidade DOUBLE NOT NULL," // na unidade do estoque
-            "    id_local INT,"
-            "    lotes TEXT," // JSON
-            "    custo_unitario DOUBLE,"
-            "    valor_total DOUBLE,"
-            "    desconto DOUBLE,"
-            "    frete DOUBLE,"
-            "    seguro DOUBLE,"
-            "    outras DOUBLE,"
-            "    v_ipi DOUBLE,"
-            "    v_st DOUBLE,"
-            "    v_fcp_st DOUBLE,"
-            "    v_ibs DOUBLE,"
-            "    v_cbs DOUBLE,"
-            "    v_is DOUBLE,"
-            "    total DOUBLE," // dos valores acima
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX devolucao_compra_item_id_devolucao_compra ON devolucao_compra_item(id_devolucao_compra);"
-            "CREATE INDEX devolucao_compra_item_id_compra_item ON devolucao_compra_item(id_compra_item);"
-            "CREATE TABLE devolucao_compra_abatimento("
-            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
-            "    id_devolucao_compra INT NOT NULL,"
-            "    id_movimento_financeiro INT NOT NULL,"
-            "    em_aberto DOUBLE," // antes de abater
-            "    valor DOUBLE NOT NULL,"
-            "    u_insert INT,"
-            "    ts_insert DATETIME,"
-            "    u_edit INT,"
-            "    ts_edit DATETIME,"
-            "    u_delete INT,"
-            "    ts_delete DATETIME"
-            ");"
-            "CREATE INDEX devolucao_compra_abatimento_id_devolucao_compra ON devolucao_compra_abatimento(id_devolucao_compra)",
-            {
+                ") DEFAULT CHARSET = utf8mb4",
                 "CREATE TABLE IF NOT EXISTS devolucao_compra("
                 "    id INT AUTO_INCREMENT PRIMARY KEY,"
                 "    situacao CHAR(1) NOT NULL DEFAULT 'D',"
@@ -3455,6 +3416,7 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    id_centro_custo INT NULL,"
                 "    u_efetivacao INT NULL,"
                 "    ts_efetivacao DATETIME NULL,"
+                "    falha VARCHAR(500) NULL,"
                 "    u_insert INT NULL,"
                 "    ts_insert DATETIME NULL,"
                 "    u_edit INT NULL,"
@@ -3506,34 +3468,10 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    ts_delete DATETIME NULL,"
                 "    INDEX devolucao_compra_abatimento_id_devolucao_compra(id_devolucao_compra)"
                 ") DEFAULT CHARSET = utf8mb4",
-                "START TRANSACTION" // os dados, que nao podem repetir
+                "START TRANSACTION",
+                INSERIR_ADMINISTRADOR + "FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM usuario)",
             },
-            DadosDevolucaoCompra },
-        { 18, L"Saída de estoque da devolução de compra",
-            "ALTER TABLE produto_estoque ADD COLUMN id_devolucao_item INT;" // devolucao_compra_item.id
-            "CREATE INDEX produto_estoque_id_devolucao_item ON produto_estoque(id_devolucao_item)",
-            { "ALTER TABLE produto_estoque ADD COLUMN id_devolucao_item INT NULL, "
-                "ADD INDEX produto_estoque_id_devolucao_item(id_devolucao_item)" } },
-        { 19, L"Conta a receber da devolução de compra",
-            "ALTER TABLE movimento_financeiro ADD COLUMN id_devolucao INT;" // devolucao_compra.id
-            "CREATE INDEX movimento_financeiro_id_devolucao ON movimento_financeiro(id_devolucao)",
-            { "ALTER TABLE movimento_financeiro ADD COLUMN id_devolucao INT NULL, "
-                "ADD INDEX movimento_financeiro_id_devolucao(id_devolucao)" } },
-        { 20, L"Pendência da devolução de compra",
-            "ALTER TABLE devolucao_compra ADD COLUMN falha VARCHAR(500)", // o que impediu de acompanhar a nota fiscal
-            { "ALTER TABLE devolucao_compra ADD COLUMN falha VARCHAR(500) NULL" } },
-        { 21, L"Devolução na nota fiscal",
-            "ALTER TABLE nota_fiscal ADD COLUMN id_devolucao INT", // devolucao_compra.id
-            { "ALTER TABLE nota_fiscal ADD COLUMN id_devolucao INT NULL" } },
-        { 22, L"Devolução no item da nota fiscal",
-            "ALTER TABLE nota_fiscal_item ADD COLUMN id_devolucao_item INT", // devolucao_compra_item.id
-            { "ALTER TABLE nota_fiscal_item ADD COLUMN id_devolucao_item INT NULL" } },
-        { 23, L"ICMS ST na nota de devolução",
-            "ALTER TABLE empresa ADD COLUMN devolucao_st CHAR(1)", // O = outras despesas, que e o padrao, S = campo proprio
-            { "ALTER TABLE empresa ADD COLUMN devolucao_st CHAR(1) NULL" } },
-        { 24, L"XML da compra digitada, para a devolução",
-            "ALTER TABLE compra ADD COLUMN xml_devolucao BLOB", // so com a coluna xml a compra foi importada: ver ClassNotaDevolucao
-            { "ALTER TABLE compra ADD COLUMN xml_devolucao MEDIUMBLOB NULL" } },
+            DadosIniciais },
     };
     return lista;
 }

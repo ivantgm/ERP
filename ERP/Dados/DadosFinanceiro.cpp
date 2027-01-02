@@ -651,6 +651,7 @@ static const ItemConta CONTAS[] = {
     { "4.2.02", L"Mercadorias" },
     { "4.2.02.001", L"Custo das mercadorias para revenda" },
     { "4.2.02.002", L"Fretes e carretos das mercadorias para revenda" },
+    { "4.2.02.003", L"Devoluções de compras de mercadorias" },
     { "4.3", L"Custo de serviços" },
     { "4.3.01", L"Insumos" },
     { "4.3.01.001", L"Custo dos insumos na prestação de serviços" },
@@ -735,6 +736,7 @@ static wxString SqlInserirPlanoContas(void)
 {
     static const std::map<wxString, wxString> USO_BAIXA = { // ver ClassFinanceiro::IncluirAjuste()
         { "5.1.04.002", "JP" }, { "5.1.05.001", "JR" }, { "5.1.04.005", "DC" }, { "5.1.05.002", "DO" }, { "5.1.04.003", "TF" },
+        { "4.2.02.003", "DV" },
     };
     wxString valores;
     std::map<wxString, int> ids;
