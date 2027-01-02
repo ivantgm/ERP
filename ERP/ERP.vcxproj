@@ -203,6 +203,7 @@
     <ClCompile Include="Class\ClassDevolucaoCompra.cpp" />
     <ClCompile Include="Class\ClassRateio.cpp" />
     <ClCompile Include="Class\ClassPedidoCompra.cpp" />
+    <ClCompile Include="Class\ClassGradePedido.cpp" />
     <ClCompile Include="Class\ClassAdiantamento.cpp" />
     <ClCompile Include="Class\ClassRecebimentoPedido.cpp" />
     <ClCompile Include="Class\ClassControlePedido.cpp" />
@@ -212,6 +213,7 @@
     <ClCompile Include="Frame\FramePesquisaPedidoCompra.cpp" />
     <ClCompile Include="Frame\FramePesquisaEntregaPendente.cpp" />
     <ClCompile Include="Frame\FrameAnexosPedido.cpp" />
+    <ClCompile Include="Frame\FrameGradePedido.cpp" />
     <ClCompile Include="Frame\FrameAdiantamentosPedido.cpp" />
     <ClCompile Include="Frame\FramePedidosPrevistos.cpp" />
     <ClCompile Include="Frame\FrameLigarPedido.cpp" />
@@ -446,6 +448,7 @@
     <ClInclude Include="Class\ClassDevolucaoCompra.h" />
     <ClInclude Include="Class\ClassRateio.h" />
     <ClInclude Include="Class\ClassPedidoCompra.h" />
+    <ClInclude Include="Class\ClassGradePedido.h" />
     <ClInclude Include="Class\ClassAdiantamento.h" />
     <ClInclude Include="Class\ClassRecebimentoPedido.h" />
     <ClInclude Include="Class\ClassControlePedido.h" />
@@ -456,6 +459,7 @@
     <ClInclude Include="Frame\FramePesquisaEntregaPendente.h" />
     <ClInclude Include="Frame\Envelope.h" />
     <ClInclude Include="Frame\FrameAnexosPedido.h" />
+    <ClInclude Include="Frame\FrameGradePedido.h" />
     <ClInclude Include="Frame\FrameAdiantamentosPedido.h" />
     <ClInclude Include="Frame\FramePedidosPrevistos.h" />
     <ClInclude Include="Frame\FrameLigarPedido.h" />

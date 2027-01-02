@@ -31,18 +31,31 @@ void LookupChoice::Mudar(size_t indice)
     }
 }
 
+size_t LookupChoice::Incluir(const wxString& chave, const wxString& nome)
+{
+    const size_t indice = std::find(chaves.begin(), chaves.end(), chave) - chaves.begin();
+    if (indice == chaves.size()) {
+        chaves.push_back(chave);
+        Insert(nome, static_cast<unsigned int>(indice)); // antes do "Escolher..."
+    }
+    return indice;
+}
+
+void LookupChoice::Selecionar(const wxString& chave)
+{
+    const size_t indice = std::find(chaves.begin(), chaves.end(), chave) - chaves.begin();
+    if (indice < chaves.size()) {
+        Mudar(indice);
+    }
+}
+
 void LookupChoice::Escolher(void)
 {
     size_t indice = atual; // se a pessoa desistir
     try {
         const std::unique_ptr<FramePesquisa> pesquisa = ProcurarCadastroLookup(tabela).pesquisa(wxGetTopLevelParent(this), database);
         if (pesquisa->ShowModal() == wxID_OK) {
-            const wxString nome = TextoDoJson(pesquisa->LerEscolhido().at("nome"));
-            indice = std::find(chaves.begin(), chaves.end(), pesquisa->Chave()) - chaves.begin();
-            if (indice == chaves.size()) {
-                chaves.push_back(pesquisa->Chave());
-                Insert(nome, static_cast<unsigned int>(indice)); // antes do "Escolher..."
-            }
+            indice = Incluir(pesquisa->Chave(), TextoDoJson(pesquisa->LerEscolhido().at("nome")));
         }
     }
     catch (const ERPException& e) {

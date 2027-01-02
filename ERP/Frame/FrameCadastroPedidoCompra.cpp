@@ -10,6 +10,7 @@
 #include "FrameEmail.h"
 #include "FrameEntradasPedido.h"
 #include "FrameEspera.h"
+#include "FrameGradePedido.h"
 #include "FrameHistoricoPedido.h"
 #include "FrameImpressao.h"
 #include "FramePesquisaPedidoCompra.h"
@@ -87,6 +88,7 @@ void FrameCadastroPedidoCompra::AoMudarModo(void)
                 LigarItem(item);
             }
         } });
+    formulario->AdicionarBotao(ITENS, "Grade de pr&odutos...", wxART_REPORT_VIEW, [this] { Grade(); });
     formulario->AoMudar([this](const Caminho& campo) { Tentar(this, [&] { AoMudar(campo); }); });
     if (GetModo() == Modo::Edicao && TextoDoJson(Registro().at("situacao")) != "D") {
         formulario->Bloquear(Caminho("/empresa")); // com outro fornecedor, e outro pedido
@@ -203,6 +205,16 @@ void FrameCadastroPedidoCompra::AntesDeExcluir(const Json& registro)
 }
 
 // ---- Os botoes
+
+void FrameCadastroPedidoCompra::Grade(void)
+{
+    const Json tela = Formulario()->LerTela();
+    const int item = Formulario()->ItemAtual(ITENS);
+    FrameGradePedido janela(this, Database(), Cadastro(), tela, item < 0 ? wxString() : TextoDoJson(tela.at("itens").at(item).at(Caminho("/produto/id"))));
+    if (janela.ShowModal() == wxID_OK && janela.Itens() != tela.at("itens")) {
+        Formulario()->TrocarItens(ITENS, janela.Itens());
+    }
+}
 
 void FrameCadastroPedidoCompra::Duplicar(void)
 {

@@ -412,6 +412,9 @@
     <ClCompile Include="Class\ClassPedidoCompra.cpp">
       <Filter>Class</Filter>
     </ClCompile>
+    <ClCompile Include="Class\ClassGradePedido.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
     <ClCompile Include="Class\ClassAdiantamento.cpp">
       <Filter>Class</Filter>
     </ClCompile>
@@ -437,6 +440,9 @@
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\FrameAnexosPedido.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameGradePedido.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\FrameAdiantamentosPedido.cpp">
@@ -1137,6 +1143,9 @@
     <ClInclude Include="Class\ClassPedidoCompra.h">
       <Filter>Class</Filter>
     </ClInclude>
+    <ClInclude Include="Class\ClassGradePedido.h">
+      <Filter>Class</Filter>
+    </ClInclude>
     <ClInclude Include="Class\ClassAdiantamento.h">
       <Filter>Class</Filter>
     </ClInclude>
@@ -1165,6 +1174,9 @@
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameAnexosPedido.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameGradePedido.h">
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameAdiantamentosPedido.h">

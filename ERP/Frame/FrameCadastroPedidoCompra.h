@@ -10,6 +10,8 @@
 // Os totais e as parcelas previstas sao calculados enquanto a pessoa digita. O botao Duplicar comeca outro com os mesmos
 // itens, e o Anexos guarda os arquivos dele (ver FrameAnexosPedido).
 //
+// O botao Grade de produtos, em cima dos itens, digita as quantidades por cor e tamanho (ver FrameGradePedido).
+//
 // Imprimir e E-mail usam o ClassDocumentoPedido. O que acontece depois do envio fica no botao Mais (ver ClassControlePedido).
 // Mais > Adiantamento lanca o sinal pago ao fornecedor (ver ClassAdiantamento).
 // Gerar entrada comeca, na tela da entrada de compra, uma com o que falta chegar (ver ClassRecebimentoPedido).
@@ -43,6 +45,7 @@ private:
     void AoMudar(const Json::json_pointer& campo);
     void Recalcular(const Json::json_pointer& campo);
     void Prever(void); // as parcelas
+    void Grade(void); // digita as quantidades dos produtos de uma familia
     void Duplicar(void);
     void Anexos(void);
     void ContarAnexos(void); // no botao

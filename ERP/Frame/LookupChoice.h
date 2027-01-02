@@ -15,6 +15,9 @@ public:
     LookupChoice(wxWindow* parent, std::shared_ptr<ClassDatabase> database, const wxString& tabela, const wxString& todos, std::function<void(void)> ao_mudar);
 
     const wxString& Chave(void) const { return chaves[atual]; } // vazia = todos
+    // Poe um na lista sem ser pelo "Escolher...", e sem escolher, se ele ainda nao estiver. Devolve o indice dele.
+    size_t Incluir(const wxString& chave, const wxString& nome);
+    void Selecionar(const wxString& chave); // um que ja esta na lista, ou vazia
 
 private:
     std::shared_ptr<ClassDatabase> database;
