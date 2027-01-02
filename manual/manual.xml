@@ -24,7 +24,7 @@
   <info>
     <title>MILIOGO:ERP</title>
     <subtitle>Manual do usuário</subtitle>
-    <date>31/12/2026</date>
+    <date>02/01/2027</date>
   </info>
 
   <!-- ============================================================ -->
@@ -61,9 +61,10 @@
           <row><entry morerows="2">Cadastros → Endereços</entry><entry>CEP</entry><entry><xref linkend="cep"/></entry></row>
           <row><entry>Estados (UF)</entry><entry><xref linkend="estados"/></entry></row>
           <row><entry>Municípios</entry><entry><xref linkend="municipios"/></entry></row>
-          <row><entry morerows="7">Cadastros → Financeiro</entry><entry>Bancos</entry><entry><xref linkend="outros-financeiro"/></entry></row>
+          <row><entry morerows="8">Cadastros → Financeiro</entry><entry>Bancos</entry><entry><xref linkend="outros-financeiro"/></entry></row>
           <row><entry>Carteiras de cobrança</entry><entry><xref linkend="outros-financeiro"/></entry></row>
           <row><entry>Centros de custo</entry><entry><xref linkend="outros-financeiro"/></entry></row>
+          <row><entry>Condições de pagamento</entry><entry><xref linkend="condicoes-pagamento"/></entry></row>
           <row><entry>Contas correntes</entry><entry><xref linkend="contas-correntes"/></entry></row>
           <row><entry>Feriados</entry><entry><xref linkend="feriados"/></entry></row>
           <row><entry>Formas de pagamento</entry><entry><xref linkend="formas-pagamento"/></entry></row>
@@ -97,6 +98,9 @@
           <row><entry>Unidades</entry><entry><xref linkend="unidades"/></entry></row>
           <row><entry morerows="1">Cadastros → Usuários</entry><entry>Grupos de usuários</entry><entry><xref linkend="grupos"/></entry></row>
           <row><entry>Usuários</entry><entry><xref linkend="usuarios"/></entry></row>
+          <row><entry morerows="2">Operações → Compras</entry><entry>Entrada de compra</entry><entry><xref linkend="compras"/></entry></row>
+          <row><entry>Conferência de compras</entry><entry><xref linkend="conferencia-compra"/></entry></row>
+          <row><entry>Devolução de compra</entry><entry><xref linkend="devolucao-compra"/></entry></row>
           <row><entry morerows="1">Operações → Contas a Pagar</entry><entry>Contas a pagar</entry><entry><xref linkend="titulos"/></entry></row>
           <row><entry>Pagar contas</entry><entry><xref linkend="baixar"/></entry></row>
           <row><entry morerows="1">Operações → Contas a Receber</entry><entry>Contas a receber</entry><entry><xref linkend="titulos"/></entry></row>
@@ -110,7 +114,8 @@
           <row><entry>Posição por pessoa</entry><entry><xref linkend="posicao-pessoa"/></entry></row>
           <row><entry>Resultado por plano de contas</entry><entry><xref linkend="resultado-plano"/></entry></row>
           <row><entry>Transferências entre contas</entry><entry><xref linkend="transferencias"/></entry></row>
-          <row><entry morerows="1">Operações → Fiscais</entry><entry>Manifesto do destinatário</entry><entry><xref linkend="manifesto"/></entry></row>
+          <row><entry morerows="2">Operações → Fiscais</entry><entry>Inutilização de números</entry><entry><xref linkend="inutilizacao"/></entry></row>
+          <row><entry>Manifesto do destinatário</entry><entry><xref linkend="manifesto"/></entry></row>
           <row><entry>Notas fiscais</entry><entry><xref linkend="notas-fiscais"/></entry></row>
           <row><entry morerows="4">Ferramentas → Experimentais</entry><entry>Abrir Arquivo Json</entry><entry>Uso técnico (<xref linkend="abrir-json"/>)</entry></row>
           <row><entry>Abrir Cadastro Json</entry><entry>Uso técnico: testa uma tela de cadastro e não grava nada</entry></row>
@@ -125,6 +130,8 @@
       </tgroup>
     </table>
     <para>A barra de baixo mostra o usuário que entrou e o banco de dados em uso.</para>
+    <para>Se houver notas do consumidor esperando a Sefaz, uma faixa aparece no alto, com o prazo. Veja
+      <xref linkend="nfce-contingencia"/>.</para>
 
     <section xml:id="sobre">
       <title><anchor xml:id="FrameSobre"/>Sobre o programa</title>
@@ -193,7 +200,7 @@
     </section>
 
     <section xml:id="localizar">
-      <title><anchor xml:id="FramePesquisa"/><anchor xml:id="FramePesquisaGrupoUsuario"/><anchor xml:id="FramePesquisaUsuario"/><anchor xml:id="FramePesquisaUF"/><anchor xml:id="FramePesquisaMunicipio"/><anchor xml:id="FramePesquisaCEP"/><anchor xml:id="FramePesquisaGrupo"/><anchor xml:id="FramePesquisaPessoa"/><anchor xml:id="FramePesquisaCliente"/><anchor xml:id="FramePesquisaEmpresa"/><anchor xml:id="FramePesquisaFornecedor"/><anchor xml:id="FramePesquisaTransportadora"/><anchor xml:id="FramePesquisaVendedor"/><anchor xml:id="FramePesquisaCFOP"/><anchor xml:id="FramePesquisaCNAE"/><anchor xml:id="FramePesquisaCategoria"/><anchor xml:id="FramePesquisaProdutoFamilia"/><anchor xml:id="FramePesquisaUnidade"/><anchor xml:id="FramePesquisaNCM"/><anchor xml:id="FramePesquisaNaturezaOperacao"/><anchor xml:id="FramePesquisaClassTrib"/><anchor xml:id="FramePesquisaClassTribIS"/><anchor xml:id="FramePesquisaAliquotaICMS"/><anchor xml:id="FramePesquisaAliquotaIBSCBS"/><anchor xml:id="FramePesquisaFamiliaTributaria"/><anchor xml:id="FramePesquisaCEST"/><anchor xml:id="FramePesquisaIPI"/><anchor xml:id="FramePesquisaLocalEstoque"/><anchor xml:id="FramePesquisaMarca"/><anchor xml:id="FramePesquisaMovimentoEstoque"/><anchor xml:id="FramePesquisaPisCofins"/><anchor xml:id="FramePesquisaProduto"/><anchor xml:id="FramePesquisaProdutoLote"/><anchor xml:id="FramePesquisaNotaFiscal"/><anchor xml:id="FramePesquisaBanco"/><anchor xml:id="FramePesquisaCarteiraCobranca"/><anchor xml:id="FramePesquisaCentroCusto"/><anchor xml:id="FramePesquisaContaCorrente"/><anchor xml:id="FramePesquisaExtratoClassificacao"/><anchor xml:id="FramePesquisaFeriado"/><anchor xml:id="FramePesquisaFormaPagamento"/><anchor xml:id="FramePesquisaLancamentoAvulso"/><anchor xml:id="FramePesquisaPlanoContas"/><anchor xml:id="FramePesquisaTransferenciaConta"/>Localizar um registro</title>
+      <title><anchor xml:id="FramePesquisa"/><anchor xml:id="FramePesquisaGrupoUsuario"/><anchor xml:id="FramePesquisaUsuario"/><anchor xml:id="FramePesquisaUF"/><anchor xml:id="FramePesquisaMunicipio"/><anchor xml:id="FramePesquisaCEP"/><anchor xml:id="FramePesquisaGrupo"/><anchor xml:id="FramePesquisaPessoa"/><anchor xml:id="FramePesquisaCliente"/><anchor xml:id="FramePesquisaEmpresa"/><anchor xml:id="FramePesquisaFornecedor"/><anchor xml:id="FramePesquisaTransportadora"/><anchor xml:id="FramePesquisaVendedor"/><anchor xml:id="FramePesquisaCFOP"/><anchor xml:id="FramePesquisaCNAE"/><anchor xml:id="FramePesquisaCategoria"/><anchor xml:id="FramePesquisaProdutoFamilia"/><anchor xml:id="FramePesquisaUnidade"/><anchor xml:id="FramePesquisaNCM"/><anchor xml:id="FramePesquisaNaturezaOperacao"/><anchor xml:id="FramePesquisaClassTrib"/><anchor xml:id="FramePesquisaClassTribIS"/><anchor xml:id="FramePesquisaAliquotaICMS"/><anchor xml:id="FramePesquisaAliquotaIBSCBS"/><anchor xml:id="FramePesquisaFamiliaTributaria"/><anchor xml:id="FramePesquisaCEST"/><anchor xml:id="FramePesquisaIPI"/><anchor xml:id="FramePesquisaLocalEstoque"/><anchor xml:id="FramePesquisaMarca"/><anchor xml:id="FramePesquisaMovimentoEstoque"/><anchor xml:id="FramePesquisaPisCofins"/><anchor xml:id="FramePesquisaProduto"/><anchor xml:id="FramePesquisaProdutoLote"/><anchor xml:id="FramePesquisaNotaFiscal"/><anchor xml:id="FramePesquisaBanco"/><anchor xml:id="FramePesquisaCarteiraCobranca"/><anchor xml:id="FramePesquisaCentroCusto"/><anchor xml:id="FramePesquisaContaCorrente"/><anchor xml:id="FramePesquisaExtratoClassificacao"/><anchor xml:id="FramePesquisaFeriado"/><anchor xml:id="FramePesquisaFormaPagamento"/><anchor xml:id="FramePesquisaLancamentoAvulso"/><anchor xml:id="FramePesquisaPlanoContas"/><anchor xml:id="FramePesquisaTransferenciaConta"/><anchor xml:id="FramePesquisaCompra"/><anchor xml:id="FramePesquisaDevolucaoCompra"/><anchor xml:id="FramePesquisaCondicaoPagamento"/>Localizar um registro</title>
       <para>Ao clicar em <guibutton>Localizar</guibutton>, abre a tela de pesquisa. Os registros só aparecem
         depois que você pesquisa.</para>
       <!-- IMAGEM: tela Pesquisa, com um resultado -->
@@ -736,7 +743,7 @@
         <title>Inclusão de uma empresa</title>
         <mediaobject>
           <imageobject><imagedata fileref="imagens/empresa-cadastro.png" format="PNG"/></imageobject>
-          <textobject><phrase>Cadastro de empresas, com os campos em cima, as abas Endereços, Telefones, E-mails, Conta corrente, Fiscal, Emissão de notas, Envio de e-mail e Logotipo e o botão
+          <textobject><phrase>Cadastro de empresas, com os campos em cima, as abas Endereços, Telefones, E-mails, Conta corrente, Fiscal, Emissão de notas, Envio de e-mail, Logotipo e Compras e o botão
             Buscar em Pessoas embaixo, à esquerda</phrase></textobject>
         </mediaobject>
       </figure>
@@ -794,8 +801,6 @@
             <row><entry>Série NF-e, Série NFC-e</entry><entry>Série das notas, de 0 a 999.</entry></row>
             <row><entry>Homologação</entry><entry>Marque para usar o ambiente de testes da Sefaz, em que as notas não têm valor. Por enquanto, o ERP só emite com este campo
               marcado. Serve para a NF-e e para a NFC-e.</entry></row>
-            <row><entry>Forma de emissão</entry><entry>Deixe em <literal>Normal</literal>. <literal>SVC-AN</literal> e <literal>SVC-RS</literal> são para
-              quando o sistema da Sefaz do estado está fora do ar, e o ERP ainda não emite com elas.</entry></row>
             <row><entry>Papel da NFC-e</entry><entry>Largura da bobina da impressora do caixa: 80 ou 58 mm.</entry></row>
             <row><entry>Senha do certificado</entry><entry>Senha que veio com o certificado digital. Ela não aparece depois de gravada.</entry></row>
             <row><entry>Certificado (PFX)</entry><entry>Arquivo do certificado digital A1 da empresa, que termina em <filename>.pfx</filename> ou
@@ -812,7 +817,7 @@
         <step><para>Clique em <guibutton>Gravar</guibutton>. O ERP confere se a senha é a do certificado, e avisa se ele está vencido ou é de outro CNPJ. Depois
           disso, a tela mostra só <literal>Arquivo gravado</literal> e o tamanho.</para></step>
         <step><para>Clique em <guibutton>Testar Sefaz</guibutton>, para saber se está tudo pronto para emitir. O teste não envia nenhuma
-          nota.</para></step>
+          nota. Ele mostra também se a contingência da NF-e está ligada (<xref linkend="nfe-contingencia"/>): desligada é o normal.</para></step>
       </procedure>
       <para>Quando receber um certificado novo, escolha o arquivo novo e digite a senha dele. Se você deixar a senha em branco ao
         editar, continua valendo a que já estava gravada. <guibutton>Remover</guibutton> tira o arquivo e, ao gravar, também a
@@ -847,6 +852,31 @@
       <para>Na aba <guilabel>Logotipo</guilabel>, escolha a imagem da empresa que sai no DANFE, em JPG ou PNG.</para>
     </section>
 
+    <section xml:id="empresa-compras">
+      <title>A aba Compras da empresa</title>
+      <para>Aqui você diz o que entra no custo dos produtos comprados (<xref linkend="compras"/>). As opções mais comuns já vêm marcadas. Em caso de dúvida, pergunte ao seu
+        contador.</para>
+      <table>
+        <title>Campos da aba Compras</title>
+        <tgroup cols="2">
+          <colspec colwidth="2*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>O que faz</entry></row></thead>
+          <tbody>
+            <row><entry>Tirar o desconto da nota</entry><entry>O desconto diminui o custo.</entry></row>
+            <row><entry>Somar o frete da nota, o seguro, as outras despesas, o IPI, o ICMS ST e o Imposto Seletivo</entry><entry>Cada um entra no custo, na parte de cada
+              produto.</entry></row>
+            <row><entry>Somar o frete pago à parte</entry><entry>O frete de uma transportadora, que não está na nota do fornecedor.</entry></row>
+            <row><entry>Somar o IBS e a CBS cobrados por fora</entry><entry>Normalmente marcado no Simples e desmarcado no Regime Normal.</entry></row>
+            <row><entry>Tirar o ICMS que vira crédito, Tirar o PIS e a Cofins que viram crédito</entry><entry>Só para a empresa que aproveita esses créditos.</entry></row>
+            <row><entry>Atualizar o preço de custo do produto</entry><entry>Ao efetivar a compra, o custo dela vai para o cadastro do produto. Em cada item dá para mudar.</entry></row>
+            <row><entry>ICMS ST na nota de devolução</entry><entry>Onde esse imposto vai na nota que devolve a mercadoria (<xref linkend="nota-devolucao-compra"/>). Confirme com o
+              contador o que o seu estado pede.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Mudar aqui vale para as próximas compras. As que já foram efetivadas ficam como estão.</para>
+    </section>
+
     <section xml:id="fornecedores">
       <title><anchor xml:id="FrameCadastroFornecedor"/>Fornecedores</title>
       <para>Cadastre aqui as pessoas e empresas de quem você compra. Abra em
@@ -861,6 +891,8 @@
             <row><entry>Grupo</entry><entry>Escolha na lista. Só aparecem os grupos com Fornecedor marcado
               (<xref linkend="grupos-cadastros"/>).</entry></row>
             <row><entry>Site</entry><entry>Endereço na internet, como <literal>www.exemplo.com.br</literal>.</entry></row>
+            <row><entry>Aba Produtos</entry><entry>O código e a unidade que este fornecedor usa na nota e qual é o seu produto. A entrada de compra preenche sozinha: você só
+              mexe aqui para corrigir. Veja <xref linkend="compra-itens"/>.</entry></row>
           </tbody>
         </tgroup>
       </table>
@@ -868,7 +900,7 @@
         <title>Um fornecedor em edição</title>
         <mediaobject>
           <imageobject><imagedata fileref="imagens/fornecedor.png" format="PNG"/></imageobject>
-          <textobject><phrase>Cadastro de fornecedores, com os campos Grupo e Site</phrase></textobject>
+          <textobject><phrase>Cadastro de fornecedores, com os campos Grupo e Site e as abas embaixo, a última com os produtos</phrase></textobject>
         </mediaobject>
       </figure>
       <para>Se a pessoa ou empresa já estiver cadastrada, não digite tudo de novo: veja
@@ -1192,7 +1224,7 @@
 
     <section xml:id="naturezas">
       <title><anchor xml:id="FrameCadastroNaturezaOperacao"/>Naturezas de operação</title>
-      <para>Dizem o que cada nota é: uma venda, uma devolução, uma transferência. O ERP já vem com três. Abra em
+      <para>Dizem o que cada nota é: uma venda, uma devolução, uma transferência. O ERP já vem com seis, que servem para quase tudo. Abra em
         <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Fiscal</guisubmenu><guimenuitem>Naturezas de operação</guimenuitem></menuchoice>.</para>
       <table>
         <title>Campos das naturezas de operação</title>
@@ -1203,7 +1235,7 @@
             <row><entry>Nome</entry><entry>Texto que sai na nota, como <literal>Venda de mercadoria</literal>. Obrigatório e não pode ser igual ao de outra.</entry></row>
             <row><entry>Tipo</entry><entry>O que a operação é. Remessa serve também para bonificação e brinde.</entry></row>
             <row><entry>Entrada ou saída</entry><entry>Saída é a nota da mercadoria que sai da empresa. Entrada, a da que chega, como na devolução de uma venda.</entry></row>
-            <row><entry>Finalidade</entry><entry>Quase sempre é Normal. As devoluções usam Devolução.</entry></row>
+            <row><entry>Finalidade</entry><entry>Quase sempre é Normal. As devoluções usam Devolução, e a nota que completa outra, Complementar.</entry></row>
             <row><entry>Ativo</entry><entry>Desmarque se ela não é mais usada.</entry></row>
           </tbody>
         </tgroup>
@@ -1409,7 +1441,7 @@
       <para>Para gravar, bastam o SKU, o nome, o tipo, a unidade, a condição e o controle de lote, e os quatro últimos, menos a unidade, já vêm
         preenchidos. O resto você pode completar depois. A venda ainda não existe.</para>
       <figure>
-        <title>Um produto em edição, com os atributos que a família pede</title>
+        <title>Um produto em edição, na aba Preço</title>
         <mediaobject>
           <imageobject><imagedata fileref="imagens/produto.png" format="PNG"/></imageobject>
           <textobject><phrase>Cadastro de produtos, com os dados principais em cima e as abas embaixo</phrase></textobject>
@@ -1437,6 +1469,8 @@
             <row><entry>Controle de lote</entry><entry>O que é pedido no estoque: lote e validade, só o lote, ou nada. Uma camiseta pode ficar sem lote. Veja <xref linkend="lotes"/>.</entry></row>
             <row><entry>Código na balança, Validade na etiqueta</entry><entry>Só para o produto vendido por peso, com a unidade KG.</entry></row>
             <row><entry>Só para maiores de 18</entry><entry>Para bebidas alcoólicas e cigarros.</entry></row>
+            <row><entry>Não controla estoque</entry><entry>Marque no que é comprado sem contar o estoque, como material de limpeza. A compra dele vai só para as contas a pagar.
+              Só pode ser marcado sem saldo e sem controle de lote.</entry></row>
           </tbody>
         </tgroup>
       </table>
@@ -1446,7 +1480,7 @@
           <colspec colwidth="1*"/><colspec colwidth="3*"/>
           <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
           <tbody>
-            <row><entry>Preço</entry><entry>Custo e venda, por unidade. <guilabel>Preço tabelado</guilabel> é para o que o fabricante fixa, como o cigarro.</entry></row>
+            <row><entry>Preço</entry><entry>Custo, markup e venda, por unidade. Veja <xref linkend="produto-preco"/>. <guilabel>Preço tabelado</guilabel> é para o que o fabricante fixa, como o cigarro.</entry></row>
             <row><entry>Atributos</entry><entry>Características, como cor e voltagem. Com uma família, cada opção dela precisa de um valor, e dois produtos não podem ter a mesma combinação.</entry></row>
             <row><entry>Medidas</entry><entry>Tamanho e peso do pacote fechado. Preencha os quatro ou nenhum. O peso líquido é só do produto.</entry></row>
             <row><entry>Descrição</entry><entry>Texto do anúncio, garantia e prazo de fabricação. Zero é pronta entrega.</entry></row>
@@ -1455,6 +1489,7 @@
             <row><entry>Kit</entry><entry>Os produtos do kit e a quantidade de cada um. O da posição 1 é o principal. O percentual na nota é opcional e soma 100. Um kit não entra em outro. Na tabela aparecem o código, o SKU, a descrição e a unidade de cada produto.</entry></row>
             <row><entry>Composição</entry><entry>Os ingredientes do composto e quanto gasta de cada um, na unidade do ingrediente. Uma dose de 50 ml gasta 0,05 de uma garrafa de 1 litro.</entry></row>
             <row><entry>Outras embalagens</entry><entry>O fardo, a caixa ou o pacote do mesmo produto, com o código de barras e o preço de cada um. Sem preço, vale o do produto vezes a quantidade.</entry></row>
+            <row><entry>Fornecedores</entry><entry>De quem você compra o produto e o código que cada um usa. É só para ver: a entrada de compra preenche sozinha.</entry></row>
           </tbody>
         </tgroup>
       </table>
@@ -1464,6 +1499,19 @@
         composto. Acerte o estoque antes (<xref linkend="movimentos-estoque"/>).</para>
       <para>Depois de gravar, o ERP pode mostrar avisos, como o de um GTIN repetido ou o de uma marca diferente na mesma família. O produto já está
         gravado: corrija só se for o caso.</para>
+    </section>
+
+    <section xml:id="produto-preco">
+      <title><anchor xml:id="FramePrecoHistorico"/>Preço, custo e markup</title>
+      <para>O markup é quanto você põe em cima do custo, em percentual. Com custo de R$ 10,00 e markup de 50%, a venda é R$ 15,00. Na aba <guilabel>Preço</guilabel>, digite o
+        markup, e o ERP calcula a venda. Ou digite a venda, e ele calcula o markup.</para>
+      <para>Em <guilabel>Ao Atualizar Custo</guilabel>, escolha o que acontece quando o custo muda, no cadastro ou em uma compra:</para>
+      <itemizedlist>
+        <listitem><para><literal>Atualizar Preço Venda</literal>: o markup fica igual, e o preço de venda muda.</para></listitem>
+        <listitem><para><literal>Atualizar Markup</literal>: o preço de venda fica igual, e o markup muda.</para></listitem>
+        <listitem><para><literal>Não Atualizar</literal>: só o custo muda. É como o produto novo começa.</para></listitem>
+      </itemizedlist>
+      <para>O botão <guibutton>Histórico de preços</guibutton> mostra todas as mudanças, com a data, quem mudou e se foi no cadastro ou em uma compra.</para>
     </section>
 
     <section xml:id="produto-fotos">
@@ -1631,7 +1679,7 @@
           <colspec colwidth="1*"/><colspec colwidth="3*"/>
           <thead><row><entry>Tipo</entry><entry>Para que serve</entry></row></thead>
           <tbody>
-            <row><entry>Entrada</entry><entry>O que chega, como uma compra.</entry></row>
+            <row><entry>Entrada</entry><entry>O que chega sem ser por uma compra, como o estoque do primeiro dia. O que você compra entra sozinho, pela <xref linkend="compras"/>.</entry></row>
             <row><entry>Saída</entry><entry>O que vai embora, como uma quebra. O ERP põe o sinal de menos na quantidade.</entry></row>
             <row><entry>Transferência</entry><entry>Passa de um local para outro. Você lança só a saída, e o ERP faz a entrada no outro local.</entry></row>
             <row><entry>Ajuste</entry><entry>Acerta a diferença de uma contagem. Use o sinal de menos para tirar.</entry></row>
@@ -1658,7 +1706,7 @@
             <row><entry>Lote</entry><entry>Obrigatório se o produto tem controle de lote. Na saída e na transferência, o ERP sugere o que vence antes, e você pode trocar.</entry></row>
             <row><entry>Quantidade</entry><entry>Na unidade do produto, com até 3 casas depois da vírgula.</entry></row>
             <row><entry>Custo unitário</entry><entry>Quanto custou cada unidade. Só na entrada e no ajuste que aumenta. Pode ficar vazio.</entry></row>
-            <row><entry>Histórico</entry><entry>O que aconteceu, como <literal>Compra da nota 123</literal>. Pode ficar vazio.</entry></row>
+            <row><entry>Histórico</entry><entry>O que aconteceu, como <literal>Estoque inicial</literal>. Pode ficar vazio.</entry></row>
             <row><entry>Aba ICMS ST</entry><entry>O imposto da substituição tributária já pago na compra, por unidade. Só na entrada. Seu contador encontra os valores na nota da compra.</entry></row>
           </tbody>
         </tgroup>
@@ -1666,6 +1714,8 @@
       <para>O saldo nunca fica negativo: se não houver o bastante, o ERP avisa e não grava. Isso vale também ao alterar ou excluir um movimento
         antigo.</para>
       <para>Para alterar ou excluir uma transferência, abra o movimento de saída. A entrada no outro local muda junto.</para>
+      <para>O movimento que veio de uma compra ou de uma devolução não pode ser alterado nem excluído aqui. Estorne a compra ou desfaça a devolução
+        (<xref linkend="compras"/>).</para>
     </section>
 
     <section xml:id="saldo-estoque">
@@ -1692,6 +1742,266 @@
   </chapter>
 
   <!-- ============================================================ -->
+  <chapter xml:id="compras">
+    <title>Compras</title>
+    <para>Aqui você lança o que a empresa comprou. Quando a compra é efetivada, a mercadoria entra no estoque, as parcelas vão para as contas a pagar e o custo dos
+      produtos é atualizado. Antes disso, nada muda: você pode gravar, sair e continuar depois. O caminho é este:</para>
+    <procedure>
+      <step><para>Lance a compra, com o arquivo da nota (<xref linkend="compra-importar"/>) ou digitando
+        (<xref linkend="compra-digitar"/>).</para></step>
+      <step><para>Se quiser, peça para alguém contar o que chegou (<xref linkend="conferencia-compra"/>).</para></step>
+      <step><para>Efetive (<xref linkend="efetivar-compra"/>).</para></step>
+    </procedure>
+    <para>Antes da primeira compra, cadastre a sua empresa (<xref linkend="empresas"/>) e um local de estoque (<xref linkend="locais-estoque"/>).</para>
+
+    <section xml:id="compra-importar">
+      <title><anchor xml:id="FrameCadastroCompra"/><anchor xml:id="FramePesquisaNotaCompra"/>Lançar uma compra pela nota do fornecedor</title>
+      <para>É o jeito mais fácil: o arquivo XML da nota preenche quase tudo. Peça o arquivo ao fornecedor, ou baixe no manifesto (<xref linkend="manifesto"/>). O PDF e o papel
+        não servem.</para>
+      <procedure>
+        <step><para>Abra <menuchoice><guimenu>Operações</guimenu><guisubmenu>Compras</guisubmenu><guimenuitem>Entrada de compra</guimenuitem></menuchoice> e clique em
+          <guibutton>Importar nota...</guibutton>.</para></step>
+        <step><para>Escolha <guibutton>Do manifesto</guibutton>, para ver as notas que o ERP já baixou da Sefaz, ou <guibutton>De um arquivo</guibutton>, para procurar o XML
+          no computador.</para></step>
+        <step><para>Se o fornecedor ainda não tem cadastro, o ERP oferece cadastrar, com os dados da nota. Confira e grave.</para></step>
+        <step><para>Leia a mensagem com o que falta. Quase sempre é dizer qual é o seu produto em cada item. Marque o item e clique em <guibutton>Editar</guibutton>, para
+          escolher um produto que já existe, ou em <guibutton>Cadastrar produto</guibutton>, para criar um com os dados da nota.</para></step>
+        <step><para>Confira o <guilabel>Fator</guilabel> dos itens (<xref linkend="compra-itens"/>), o <guilabel>Local de estoque</guilabel> e as parcelas, na aba
+          <guilabel>Financeiro</guilabel>. Depois clique em <guibutton>Gravar</guibutton>.</para></step>
+      </procedure>
+      <figure>
+        <title>Uma compra feita com o XML da nota</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/compra.png" format="PNG"/></imageobject>
+          <textobject><phrase>Tela Entrada de compra, com a nota e o fornecedor em cima e os itens embaixo</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <para>O ERP lembra da sua escolha: na próxima nota do mesmo fornecedor, o produto e o fator já vêm preenchidos.</para>
+      <para>O que veio da nota não pode ser mudado. Você muda só o que é seu, como o produto, o local, os lotes e as parcelas.</para>
+    </section>
+
+    <section xml:id="compra-digitar">
+      <title>Digitar uma compra</title>
+      <para>Use quando você não tem o XML, ou quando a compra não tem nota.</para>
+      <procedure>
+        <step><para>Em <menuchoice><guimenu>Operações</guimenu><guisubmenu>Compras</guisubmenu><guimenuitem>Entrada de compra</guimenuitem></menuchoice>, clique em
+          <guibutton>Novo</guibutton>.</para></step>
+        <step><para>Em <guilabel>Documento</guilabel>, diga o que veio com a mercadoria. Sem nenhuma nota, escolha <literal>Sem nota</literal>.</para></step>
+        <step><para>Na NF-e, digite a <guilabel>Chave de acesso</guilabel>, que são os 44 caracteres embaixo do código de barras. O ERP preenche a série, o número e o
+          fornecedor, se ele já tiver cadastro.</para></step>
+        <step><para>Confira o <guilabel>Fornecedor</guilabel>, a <guilabel>Entrada</guilabel>, que é o dia em que a mercadoria chegou, e o <guilabel>Local de
+          estoque</guilabel>.</para></step>
+        <step><para>Na aba <guilabel>Itens</guilabel>, clique em <guibutton>Novo</guibutton> para cada linha da nota (<xref linkend="compra-itens"/>).</para></step>
+        <step><para>Na aba <guilabel>Valores</guilabel>, digite o frete, o desconto e os impostos somados no total da nota. O ERP divide entre os itens. O
+          <guilabel>Total da nota</guilabel> precisa ficar igual ao do papel.</para></step>
+        <step><para>Na aba <guilabel>Financeiro</guilabel>, faça as parcelas (<xref linkend="compra-parcelas"/>) e clique em <guibutton>Gravar</guibutton>.</para></step>
+      </procedure>
+      <para>A compra pode ser gravada incompleta. Ao gravar, o ERP mostra o que ainda falta para efetivar.</para>
+    </section>
+
+    <section xml:id="compra-itens">
+      <title>Os itens da compra</title>
+      <figure>
+        <title>Um item que veio em caixa com 20</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/compra-item.png" format="PNG"/></imageobject>
+          <textobject><phrase>Janela de um item da compra, com a unidade CX, o fator 20 e a quantidade no estoque</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <table>
+        <title>Campos do item da compra</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Código no fornecedor, Unidade na nota</entry><entry>Como estão na nota, por exemplo <literal>CX</literal>. Se já vieram em outra compra, o ERP
+              preenche o produto.</entry></row>
+            <row><entry>Produto</entry><entry>O seu produto. Pode ficar para depois, mas sem ele a compra não é efetivada.</entry></row>
+            <row><entry>Quantidade, Valor unitário, Valor total</entry><entry>Os da nota. Digite o valor unitário ou o total, e o ERP calcula o outro.</entry></row>
+            <row><entry>Fator</entry><entry>Quantas unidades do seu produto vêm em cada unidade da nota. Uma caixa com 20 cadernos tem o fator 20. Se as unidades são iguais,
+              deixe 1.</entry></row>
+            <row><entry>Quantidade no estoque</entry><entry>O ERP calcula: a quantidade vezes o fator. É o que vai entrar. Confira sempre.</entry></row>
+            <row><entry>Local de estoque</entry><entry>Só se este item vai para um lugar diferente do resto da compra.</entry></row>
+            <row><entry>Custo unitário</entry><entry>O ERP calcula, com o frete e os impostos. Se você digitar outro, vale o seu. Apague para voltar ao cálculo.</entry></row>
+            <row><entry>Atualizar o preço de custo do produto</entry><entry>Marcado, este custo passa para o cadastro do produto quando a compra é efetivada.</entry></row>
+            <row><entry>Aba Lotes</entry><entry>Só para o produto que tem controle de lote: o número, a validade e a quantidade de cada um. A soma precisa ser igual à quantidade
+              no estoque. Os lotes novos são cadastrados sozinhos.</entry></row>
+            <row><entry>Aba Impostos</entry><entry>Os impostos que estão na nota. No dia a dia, quem digita só precisa deles se o contador pedir.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>O que entra no custo, como o frete, é escolhido no cadastro da empresa (<xref linkend="empresa-compras"/>). O frete que você paga a uma transportadora, fora da
+        nota, vai em <guilabel>Frete pago à parte</guilabel>, na aba <guilabel>Valores</guilabel>. Ele só entra no custo: lance a conta da transportadora em
+        <xref linkend="titulos"/>.</para>
+    </section>
+
+    <section xml:id="compra-parcelas">
+      <title>As parcelas da compra</title>
+      <para>Na aba <guilabel>Financeiro</guilabel>, cada parcela vira uma conta a pagar. Se o XML traz os vencimentos, elas já vêm prontas. Se não, faça assim:</para>
+      <procedure>
+        <step><para>Escolha uma <guilabel>Condição de pagamento</guilabel>, como <literal>30/60/90 dias</literal> (<xref linkend="condicoes-pagamento"/>). Ou deixe vazia e
+          preencha o <guilabel>Primeiro vencimento</guilabel> e as <guilabel>Parcelas</guilabel>.</para></step>
+        <step><para>Clique em <guibutton>Gerar parcelas</guibutton>. Confira as datas e os valores e clique em <guibutton>Gravar</guibutton>.</para></step>
+      </procedure>
+      <para>Com a condição de pagamento, os dias contam a partir da emissão da nota. Para o que não vai ser pago, como um brinde do fornecedor, desmarque <guilabel>Gera contas a
+        pagar</guilabel>.</para>
+    </section>
+
+    <section xml:id="conferencia-compra">
+      <title><anchor xml:id="FramePesquisaConferencia"/><anchor xml:id="FrameConferirCompra"/>Conferir a mercadoria</title>
+      <para>Esta parte é opcional. Ela serve para alguém contar o que chegou sem saber o que está na nota, e assim achar o que faltou ou sobrou. Quem conta não vê as quantidades da
+        nota nem os preços.</para>
+      <procedure>
+        <step><para>Na <guilabel>Entrada de compra</guilabel>, com a compra gravada, clique em <guibutton>Liberar para conferência...</guibutton>. Todos os itens precisam ter o
+          produto.</para></step>
+        <step><para>Quem vai contar abre <menuchoice><guimenu>Operações</guimenu><guisubmenu>Compras</guisubmenu><guimenuitem>Conferência de compras</guimenuitem></menuchoice>,
+          marca a compra e clica em <guibutton>Conferir</guibutton>.</para></step>
+        <step><para>Leia o código de barras ou digite o SKU, e tecle <keycap>Enter</keycap>. Digite a quantidade e, se o produto controla, o lote e a validade.
+          <keycap>Enter</keycap> passa de um campo para o outro e, no último, grava.</para></step>
+        <step><para>Repita até o fim e clique em <guibutton>Concluir...</guibutton>.</para></step>
+      </procedure>
+      <figure>
+        <title>Contando a mercadoria</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/conferencia.png" format="PNG"/></imageobject>
+          <textobject><phrase>Janela da conferência, com os campos do código, da quantidade, do lote e da validade em cima e as leituras na tabela</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <itemizedlist>
+        <listitem><para>Cada leitura já fica gravada. Dá para fechar e continuar depois, e mais de uma pessoa pode contar.</para></listitem>
+        <listitem><para>O mesmo produto pode ser lido várias vezes: o ERP soma.</para></listitem>
+        <listitem><para>Se você ler o código de barras de uma caixa cadastrada em <guilabel>Outras embalagens</guilabel> do produto, o ERP conta as unidades que vêm
+          nela.</para></listitem>
+        <listitem><para>Errou? Marque a linha e clique em <guibutton>Excluir leitura</guibutton>.</para></listitem>
+        <listitem><para>O código não lê? Clique em <guibutton>Procurar...</guibutton> e ache o produto pelo nome.</para></listitem>
+      </itemizedlist>
+
+      <section xml:id="diferencas-compra">
+        <title><anchor xml:id="FrameDiferencasCompra"/>Quando a contagem não bate com a nota</title>
+        <para>Ao concluir, o ERP mostra o que faltou, o que sobrou, o lote ou a validade diferente e o produto que não está na nota. Quem pode efetivar as compras resolve
+          cada um. Para ver de novo, clique em <guibutton>Conferência...</guibutton>, na tela da compra.</para>
+        <figure>
+          <title>Faltaram canetas e sobrou cola</title>
+          <mediaobject>
+            <imageobject><imagedata fileref="imagens/conferencia-diferencas.png" format="PNG"/></imageobject>
+            <textobject><phrase>Janela com os produtos em que a contagem é diferente da nota e os botões para resolver</phrase></textobject>
+          </mediaobject>
+        </figure>
+        <table>
+          <title>Como resolver uma diferença</title>
+          <tgroup cols="2">
+            <colspec colwidth="1*"/><colspec colwidth="3*"/>
+            <thead><row><entry>Botão</entry><entry>O que acontece</entry></row></thead>
+            <tbody>
+              <row><entry>Usar a contagem</entry><entry>Entra no estoque o que foi contado.</entry></row>
+              <row><entry>Ficar com a nota</entry><entry>Entra no estoque o que está na nota.</entry></row>
+              <row><entry>Contar de novo...</entry><entry>A compra volta para a conferência, e só os produtos marcados são contados outra vez.</entry></row>
+              <row><entry>Usar as recomendadas</entry><entry>Resolve todas com a opção que o ERP sugere em cada linha.</entry></row>
+            </tbody>
+          </tgroup>
+        </table>
+        <para>A contagem muda só o estoque. As contas a pagar seguem o valor da nota: se faltou mercadoria, fale com o fornecedor. O produto que não está na nota nunca entra por
+          aqui, porque falta o custo dele.</para>
+        <para><guibutton>Voltar para digitação...</guibutton> libera a compra para ser alterada. A contagem fica guardada.</para>
+      </section>
+    </section>
+
+    <section xml:id="efetivar-compra">
+      <title><anchor xml:id="FrameEfetivarCompra"/>Efetivar a compra</title>
+      <procedure>
+        <step><para>Com a compra na tela, clique em <guibutton>Efetivar...</guibutton>. Se faltar algo, o ERP diz o que é.</para></step>
+        <step><para>Confira o que vai acontecer: quantas entradas no estoque, quantas contas a pagar e o preço de cada produto antes e depois. Leia também o que estiver em
+          <guilabel>Atenção</guilabel>.</para></step>
+        <step><para>Clique em <guibutton>Efetivar</guibutton>.</para></step>
+      </procedure>
+      <figure>
+        <title>O que muda ao efetivar</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/efetivar-compra.png" format="PNG"/></imageobject>
+          <textobject><phrase>Janela Efetivar a compra, com o resumo e uma tabela com o custo, o markup e a venda de antes e de depois</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <para>Se a nota está no manifesto, o ERP pergunta em seguida se você quer confirmar a operação na Sefaz. Confirme só se a mercadoria chegou: depois disso, o fornecedor não
+        consegue mais cancelar a nota. Você também pode deixar para depois e confirmar no manifesto (<xref linkend="manifesto"/>).</para>
+      <table>
+        <title>Situações da compra</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Situação</entry><entry>O que quer dizer</entry></row></thead>
+          <tbody>
+            <row><entry>Em digitação</entry><entry>Nada entrou no estoque nem nas contas a pagar. Pode ser alterada ou excluída.</entry></row>
+            <row><entry>Em conferência</entry><entry>Alguém está contando a mercadoria.</entry></row>
+            <row><entry>Conferida</entry><entry>A contagem acabou. Falta efetivar.</entry></row>
+            <row><entry>Efetivada</entry><entry>Já está no estoque e nas contas a pagar. Não pode mais ser alterada.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Só efetiva quem tem a permissão <guilabel>Efetivar as compras</guilabel> (<xref linkend="permissoes"/>).</para>
+
+      <section xml:id="estornar-compra">
+        <title>Desfazer uma compra efetivada</title>
+        <para>Se você errou, clique em <guibutton>Estornar...</guibutton>. A mercadoria sai do estoque, as contas a pagar são excluídas e os preços voltam aos de antes. A compra
+          fica de novo em digitação, ou conferida, e você pode corrigir e efetivar outra vez.</para>
+        <para>Não dá para estornar se uma parcela já foi paga ou remanejada, se a mercadoria já saiu do estoque ou se há uma devolução efetivada. A mensagem diz o que desfazer
+          antes. Se a compra estava certa e a mercadoria vai voltar para o fornecedor, não estorne: faça uma devolução.</para>
+      </section>
+    </section>
+
+    <section xml:id="devolucao-compra">
+      <title><anchor xml:id="FrameCadastroDevolucaoCompra"/>Devolver mercadoria ao fornecedor</title>
+      <para>Use quando a compra já foi efetivada e uma parte ou tudo vai voltar. Veja antes se a mercadoria precisa de uma nota de devolução: se a compra veio com uma NF-e, quase
+        sempre precisa. Confirme com o seu contador.</para>
+      <procedure>
+        <step><para>Na tela da compra, clique em <guibutton>Devolver...</guibutton>. Ou abra
+          <menuchoice><guimenu>Operações</guimenu><guisubmenu>Compras</guisubmenu><guimenuitem>Devolução de compra</guimenuitem></menuchoice>, clique em
+          <guibutton>Novo</guibutton> e escolha a compra.</para></step>
+        <step><para>Na aba <guilabel>Itens</guilabel>, clique em <guibutton>Devolver tudo</guibutton>. Ou dê dois cliques em um item e digite quanto volta em <guilabel>A
+          devolver</guilabel>. Se o produto tem lotes, diga também de quais ele sai.</para></step>
+        <step><para>Escreva o <guilabel>Motivo</guilabel>, como <literal>Chegou com defeito</literal>.</para></step>
+        <step><para>Confira a aba <guilabel>Financeiro</guilabel>. O ERP abate o valor das parcelas da compra que ainda não foram pagas. O que sobrar fica em <guilabel>Fica a
+          receber</guilabel>, e você informa o <guilabel>Vencimento</guilabel>.</para></step>
+        <step><para>Clique em <guibutton>Gravar</guibutton>.</para></step>
+        <step><para>Com nota, clique em <guibutton>Gerar nota...</guibutton> (<xref linkend="nota-devolucao-compra"/>). Sem nota, clique em
+          <guibutton>Efetivar...</guibutton>.</para></step>
+      </procedure>
+      <figure>
+        <title>Uma devolução de parte da compra</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/devolucao-compra.png" format="PNG"/></imageobject>
+          <textobject><phrase>Tela Devolução de compra, com o fornecedor e o motivo em cima e a quantidade que volta de cada item embaixo</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <para>Ao efetivar, a mercadoria sai do estoque, o valor é tirado das parcelas e, se sobrar, o ERP cria uma conta a receber do fornecedor.</para>
+      <itemizedlist>
+        <listitem><para>Para mudar quanto é abatido de uma parcela, dê dois cliques nela. <guibutton>Sugerir</guibutton> volta ao que o ERP calculou.</para></listitem>
+        <listitem><para>Se o fornecedor vai trocar a mercadoria e não muda nada no dinheiro, desmarque <guilabel>Acertar no financeiro</guilabel>.</para></listitem>
+        <listitem><para><guibutton>Juntar outra compra...</guibutton> põe na mesma devolução itens de mais de uma compra do mesmo fornecedor.</para></listitem>
+        <listitem><para>Os valores vêm da compra e não podem ser mudados. O preço do produto não muda.</para></listitem>
+        <listitem><para><guibutton>Desfazer...</guibutton> volta tudo ao que era. Não funciona se a conta a receber já foi recebida ou se a parcela foi paga depois.</para></listitem>
+      </itemizedlist>
+
+      <section xml:id="nota-devolucao-compra">
+        <title>A nota da devolução</title>
+        <para>O ERP monta a NF-e com os impostos da nota do fornecedor, na proporção do que volta. Você não precisa digitar os itens.</para>
+        <important><para>Por enquanto, o ERP só emite notas de teste, sem valor fiscal. Mesmo assim, quando a nota de teste é autorizada, a devolução é efetivada: o estoque e o
+          financeiro mudam de verdade. Para acompanhar a mercadoria, a nota precisa ser emitida em outro sistema. Nesse caso, não use <guibutton>Gerar nota...</guibutton>: clique só
+          em <guibutton>Efetivar...</guibutton>.</para></important>
+        <procedure>
+          <step><para>Com a devolução gravada, clique em <guibutton>Gerar nota...</guibutton>. Se a compra foi digitada à mão e o XML dela não está no manifesto, o ERP pede o
+            arquivo.</para></step>
+          <step><para>A nota abre em <guilabel>Notas fiscais</guilabel>, como rascunho. Complete o transporte e confira com o contador.</para></step>
+          <step><para>Clique em <guibutton>Emitir</guibutton>. Quando a Sefaz autoriza, a devolução é efetivada sozinha.</para></step>
+        </procedure>
+        <para>Se a nota foi autorizada mas a devolução não pôde ser efetivada, a tela dela mostra o motivo em <guilabel>O que ficou pendente</guilabel>. Resolva e clique em
+          <guibutton>Efetivar...</guibutton>.</para>
+        <para>Para desistir antes de emitir, clique em <guibutton>Desfazer...</guibutton>, que exclui o rascunho. Depois de autorizada, cancele a nota
+          (<xref linkend="nota-corrigir"/>), e a devolução é desfeita junto.</para>
+        <para>Na compra digitada à mão, os valores precisam ser iguais aos da nota do fornecedor. Se não forem, o ERP diz qual item está diferente e não gera a nota.</para>
+      </section>
+    </section>
+  </chapter>
+
+  <!-- ============================================================ -->
   <chapter xml:id="notas-fiscais">
     <title>Notas fiscais</title>
     <para>O ERP emite dois tipos de nota:</para>
@@ -1704,7 +2014,8 @@
     <important><para>Por enquanto, o ERP só emite notas em homologação, o ambiente de testes da Sefaz. Elas não têm valor fiscal: não use
       em uma venda de verdade.</para></important>
     <para>Emitir ou cancelar uma nota não mexe no estoque nem no financeiro. Lance a saída da mercadoria em
-      <xref linkend="movimentos-estoque"/> e o valor a receber em <xref linkend="titulos"/>.</para>
+      <xref linkend="movimentos-estoque"/> e o valor a receber em <xref linkend="titulos"/>. A exceção é a nota de uma devolução de compra, que mexe nos dois
+      (<xref linkend="nota-devolucao-compra"/>).</para>
 
     <section xml:id="nota-preparar">
       <title>Antes da primeira nota</title>
@@ -1882,7 +2193,8 @@
           </tbody>
         </tgroup>
       </table>
-      <para>Se você excluir uma nota rejeitada que já tem número, o ERP avisa quando esse número vai ficar sem uso.</para>
+      <para>Se você excluir uma nota rejeitada que já tem número, o ERP avisa quando esse número vai ficar sem uso e o que fazer com ele
+        (<xref linkend="inutilizacao"/>).</para>
       <para>Só emite notas quem tem a permissão <guilabel>Emitir as notas fiscais</guilabel> (<xref linkend="permissoes"/>).</para>
     </section>
 
@@ -1946,6 +2258,43 @@
         cancelamento</guimenuitem> para imprimir. Se o cliente já recebeu a nota, envie de novo por e-mail: o documento novo vai junto.</para>
     </section>
 
+    <section xml:id="nota-complementar">
+      <title><anchor xml:id="FrameComplemento"/>Quando a nota saiu com valor a menos</title>
+      <para>Se o preço, a quantidade ou um imposto ficou menor que o certo, e não dá mais para cancelar, faça uma nota complementar. Ela só soma o que faltou. Para diminuir, fale
+        com o contador: o ERP ainda não faz essa nota.</para>
+      <procedure>
+        <step><para>Abra a nota autorizada, clique em <guibutton>Mais</guibutton> e em <guimenuitem>Fazer nota complementar...</guimenuitem>.</para></step>
+        <step><para>Diga o que aconteceu: o preço, a quantidade ou só um imposto ficou menor.</para></step>
+        <step><para>Preencha só os itens que saíram errados. No preço, digite o <guilabel>Preço certo</guilabel>. Na quantidade, digite só a que faltou. No imposto, marque o
+          item.</para></step>
+        <step><para>Clique em <guibutton>Continuar</guibutton>. A nota nova abre preenchida. No caso do imposto, abra cada item e digite só o valor que faltou, na aba
+          dele.</para></step>
+        <step><para>Confira, clique em <guibutton>Gravar</guibutton> e depois em <guibutton>Emitir</guibutton>.</para></step>
+      </procedure>
+      <figure>
+        <title>Informando o preço certo de um item</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/nota-complementar.png" format="PNG"/></imageobject>
+          <textobject><phrase>Janela Nota complementar, com o que aconteceu em cima e uma tabela com os itens e o preço certo</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <para>A complementar de uma NFC-e sai como NF-e. A opção do imposto só aparece para quem tem a permissão <guilabel>Mudar os impostos da nota à mão</guilabel>.</para>
+      <para>Se a nota errada foi feita em outro programa, clique em <guibutton>Novo</guibutton>, escolha a natureza <literal>Complemento de nota</literal> e ponha a chave dela na aba
+        <guilabel>Referências</guilabel>.</para>
+    </section>
+
+    <section xml:id="nota-devolucao">
+      <title>Digitar uma nota de devolução</title>
+      <para>Para devolver uma compra lançada no ERP, comece pela tela da devolução, que preenche a nota (<xref linkend="devolucao-compra"/>). Nos outros casos, digite a nota:</para>
+      <itemizedlist>
+        <listitem><para>Na <guilabel>Natureza da operação</guilabel>, escolha <literal>Devolução de compra de mercadoria</literal> ou <literal>Devolução de venda de
+          mercadoria</literal>.</para></listitem>
+        <listitem><para>Ponha a chave da nota de origem na aba <guilabel>Referências</guilabel>. Se são várias notas, deixe essa aba vazia e ponha a chave em cada item.</para></listitem>
+        <listitem><para>Na aba <guilabel>Pagamento</guilabel>, não inclua nada, ou escolha <literal>Sem pagamento</literal>.</para></listitem>
+      </itemizedlist>
+      <para>Essa nota não mexe no estoque nem no financeiro.</para>
+    </section>
+
     <section xml:id="nfce">
       <title>A NFC-e, nota do consumidor</title>
       <para>Preencha e emita como a NF-e. As diferenças são estas:</para>
@@ -1969,23 +2318,62 @@
     </section>
 
     <section xml:id="nfce-contingencia">
-      <title>Quando a Sefaz não responde: a contingência</title>
+      <title><anchor xml:id="FrameContingencia"/>Quando a Sefaz não responde: a contingência da NFC-e</title>
       <para>Se a internet cair ou a Sefaz parar, a venda no balcão não precisa esperar. Ao emitir uma NFC-e sem resposta, o ERP pergunta se você quer emitir
         em contingência. Também dá para usar <guibutton>Mais</guibutton> e <guimenuitem>Emitir em contingência...</guimenuitem>, e escrever o
         motivo.</para>
       <para>A nota sai em duas vias. Entregue uma ao cliente e guarde a outra. A nota ainda precisa ir para a Sefaz:</para>
       <procedure>
-        <step><para>Quando a conexão voltar, abra <menuchoice><guimenu>Operações</guimenu><guisubmenu>Fiscais</guisubmenu><guimenuitem>Notas fiscais</guimenuitem></menuchoice>. Uma faixa no alto da
-          tela diz quantas notas faltam.</para></step>
-        <step><para>Clique em <guibutton>Transmitir agora</guibutton>. O ERP envia todas e mostra o resultado.</para></step>
-        <step><para>Se a Sefaz recusar alguma, abra essa nota, acerte e emita de novo. Não mude os valores, os impostos nem quem comprou: o cliente já tem a nota
+        <step><para>Quando a conexão voltar, clique em <guibutton>Ver as notas</guibutton>, na faixa do alto. Ela aparece na tela principal e em <guilabel>Notas fiscais</guilabel>, e
+          diz quantas faltam e até quando. A lista mostra o prazo de cada uma, com as vencidas em vermelho.</para></step>
+        <step><para>Clique em <guibutton>Transmitir todas</guibutton>. O ERP envia e mostra o resultado.</para></step>
+        <step><para>Se a Sefaz recusar alguma, marque essa nota e clique em <guibutton>Abrir a nota</guibutton>. Acerte e emita de novo. Não mude os valores, os impostos nem quem comprou: o cliente já tem a nota
           impressa.</para></step>
       </procedure>
-      <warning><para>O prazo para transmitir é o primeiro dia útil depois da emissão. Enquanto espera, a nota não pode ser alterada nem
+      <warning><para>O prazo para transmitir é o primeiro dia útil depois da emissão. Em Pernambuco e no Paraná, são 24 horas. Enquanto espera, a nota não pode ser alterada nem
         excluída.</para></warning>
       <para>Se a primeira tentativa tiver ficado sem resposta, a contingência sai com outro número. Ao transmitir, o ERP consulta a primeira e, se ela também tiver sido
         autorizada, cancela, para a venda não ficar em duas notas. Se não conseguir, ele avisa.</para>
-      <note><para>A NF-e ainda não tem contingência. Se a Sefaz não estiver recebendo, tente de novo mais tarde.</para></note>
+    </section>
+
+    <section xml:id="nfe-contingencia">
+      <title>A contingência da NF-e</title>
+      <para>Quando a Sefaz do estado para, ela pode ligar um sistema reserva, a SVC. Se você emitir uma NF-e e não houver resposta, o ERP consulta a reserva e, se estiver ligada, pergunta
+        se você quer emitir por ela. Também dá para usar <guibutton>Mais</guibutton> e <guimenuitem>Emitir em contingência...</guimenuitem>.</para>
+      <itemizedlist>
+        <listitem><para>A nota é autorizada na hora. Não precisa ser enviada de novo depois, como a NFC-e.</para></listitem>
+        <listitem><para>Se a reserva está desligada, o ERP avisa. É a Sefaz que liga: espere e tente de novo mais tarde.</para></listitem>
+      </itemizedlist>
+      <para>Se a primeira tentativa ficou sem resposta, o ERP emite uma cópia, com outro número. Depois, uma faixa em <guilabel>Notas fiscais</guilabel> lembra de conferir a primeira.
+        Assim que a Sefaz voltar, clique em <guibutton>Conferir agora</guibutton>: se a primeira também tiver sido autorizada, o ERP cancela. Não deixe para depois, porque o prazo para
+        cancelar é curto.</para>
+    </section>
+
+    <section xml:id="inutilizacao">
+      <title><anchor xml:id="FrameInutilizacao"/><anchor xml:id="FrameNumerosSemUso"/><anchor xml:id="FrameRegistrarNumeros"/>Números de nota que ficaram sem uso</title>
+      <para>As notas seguem uma numeração sem falhas. Se um número fica sem nota, como ao excluir uma nota rejeitada, a Sefaz da maioria dos estados precisa ser avisada até o dia 10 do
+        mês seguinte. Esse aviso é a inutilização. No Acre, na Bahia e em São Paulo, ele não é mais preciso: basta guardar o motivo no ERP.</para>
+      <para>O ERP procura esses números e mostra uma faixa em <guilabel>Notas fiscais</guilabel> quando o prazo está chegando. Clique em <guibutton>Ver os números</guibutton>, ou
+        faça assim:</para>
+      <procedure>
+        <step><para>Abra <menuchoice><guimenu>Operações</guimenu><guisubmenu>Fiscais</guisubmenu><guimenuitem>Inutilização de números</guimenuitem></menuchoice> e escolha a
+          <guilabel>Empresa</guilabel>.</para></step>
+        <step><para>Clique em <guibutton>Números sem uso</guibutton>. A tabela diz o que aconteceu com cada um e o prazo.</para></step>
+        <step><para>Marque os que quer resolver e clique em <guibutton>Resolver...</guibutton>.</para></step>
+        <step><para>Diga se eles ficaram sem uso ou se já foram usados em outro programa. Escreva o <guilabel>Motivo</guilabel>, com 15 letras ou mais.</para></step>
+        <step><para>Clique em <guibutton>Inutilizar</guibutton> ou <guibutton>Registrar</guibutton>.</para></step>
+      </procedure>
+      <figure>
+        <title>Números que ficaram sem uso</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/numeros-sem-uso.png" format="PNG"/></imageobject>
+          <textobject><phrase>Janela Números sem uso, com a série, os números, o que aconteceu e o prazo na Sefaz</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <warning><para>A inutilização na Sefaz não tem volta: o número nunca mais pode ser usado. Se ele está em uma nota que você ainda vai emitir, não faça nada.</para></warning>
+      <para>Se o pedido ficar sem resposta, marque a linha e clique em <guibutton>Enviar de novo</guibutton>. <guibutton>Salvar XML</guibutton> grava o pedido aceito, para mandar ao
+        contador. Por enquanto, tudo é feito em homologação, sem valor.</para>
+      <para>Para resolver, a pessoa precisa da permissão <guilabel>Inutilizar os números de nota sem uso</guilabel> (<xref linkend="permissoes"/>).</para>
     </section>
 
     <section xml:id="nota-comunicacao">
@@ -1997,7 +2385,7 @@
     </section>
 
     <section xml:id="manifesto">
-      <title><anchor xml:id="FrameManifesto"/><anchor xml:id="FrameManifestoNota"/>Notas que emitiram para a sua empresa</title>
+      <title><anchor xml:id="FrameManifesto"/><anchor xml:id="FrameManifestoNota"/><anchor xml:id="FrameDetalhes"/>Notas que emitiram para a sua empresa</title>
       <para>Quando alguém emite uma NF-e com o CNPJ da sua empresa, a Sefaz guarda essa nota. Em
         <menuchoice><guimenu>Operações</guimenu><guisubmenu>Fiscais</guisubmenu><guimenuitem>Manifesto do destinatário</guimenuitem></menuchoice>, você vê todas, responde à
         Sefaz se reconhece a compra e baixa o arquivo XML. Por enquanto, também só em homologação, com notas de teste.</para>
@@ -2031,7 +2419,10 @@
       <para>Depois da resposta, o ERP baixa o XML completo e guarda. Se faltar algum, selecione a nota e clique em <guibutton>Baixar XML</guibutton>. Com o XML, você pode usar
         <guibutton>DANFE</guibutton>, para ver e imprimir a nota, e <guibutton>Mais</guibutton> com <guimenuitem>Salvar XML...</guimenuitem>, para mandar ao
         contador. <guibutton>Ver detalhes</guibutton> mostra os dados da nota e o histórico dela.</para>
-      <para>As notas recebidas ainda não entram sozinhas no estoque nem nas contas a pagar. Para manifestar, a pessoa precisa da permissão <guilabel>Manifestar as notas
+      <para>Para pôr a compra no estoque e nas contas a pagar, selecione a nota e clique em <guibutton>Dar entrada</guibutton>. A <guilabel>Entrada de compra</guilabel> abre preenchida
+        (<xref linkend="compra-importar"/>). Se o XML ainda não foi baixado, o ERP oferece registrar a ciência e baixar. Se a nota já tem entrada, ele abre a compra dela.</para>
+      <para>Se o fornecedor cancelar uma nota que já tem entrada, o ERP avisa ao buscar na Sefaz e na tela da compra.</para>
+      <para>Para manifestar, a pessoa precisa da permissão <guilabel>Manifestar as notas
         recebidas</guilabel> (<xref linkend="permissoes"/>).</para>
     </section>
   </chapter>
@@ -2050,7 +2441,7 @@
     <para>Os outros cadastros deste capítulo servem para organizar melhor. Você pode deixar para depois. Todos ficam em
       <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Financeiro</guisubmenu></menuchoice> e funcionam como em
       <xref linkend="cadastros"/>.</para>
-    <note><para>O financeiro ainda não conversa com as outras partes do ERP. Emitir uma nota fiscal não cria uma conta a receber. A aba
+    <note><para>As compras efetivadas criam sozinhas as contas a pagar (<xref linkend="compras"/>). Já emitir uma nota de venda não cria uma conta a receber: lance você. A aba
       <guilabel>Conta corrente</guilabel> das pessoas é uma anotação separada: o que está nela não entra aqui.</para></note>
 
     <section xml:id="contas-correntes">
@@ -2110,7 +2501,7 @@
               <guilabel>Código completo</guilabel>, como <literal>5.1.02.004</literal>.</entry></row>
             <row><entry>Nome</entry><entry>Obrigatório.</entry></row>
             <row><entry>Entra no resultado</entry><entry>Marcado nas receitas, nos custos e nas despesas. Vale o da conta do primeiro nível.</entry></row>
-            <row><entry>Usar na baixa para</entry><entry>Diz em que conta entram os juros, os descontos e as tarifas de quando você paga ou recebe. Já vem preenchido nas contas
+            <row><entry>Usar para</entry><entry>Diz em que conta entram os juros, os descontos e as tarifas de quando você paga ou recebe e o que o fornecedor devolve em uma devolução de compra. Já vem preenchido nas contas
               certas; deixe vazio nas outras.</entry></row>
           </tbody>
         </tgroup>
@@ -2136,6 +2527,43 @@
           </tbody>
         </tgroup>
       </table>
+    </section>
+
+    <section xml:id="condicoes-pagamento">
+      <title><anchor xml:id="FrameCadastroCondicaoPagamento"/><anchor xml:id="FrameMontarParcelas"/><anchor xml:id="FrameTestarParcelas"/>Condições de pagamento</title>
+      <para>Dizem em quantas vezes e em que dias se paga. Já vêm À vista, 30 dias, 30/60 dias e 30/60/90 dias. Servem para gerar as parcelas de uma compra
+        (<xref linkend="compra-parcelas"/>). Para criar outra, abra
+        <menuchoice><guimenu>Cadastros</guimenu><guisubmenu>Financeiro</guisubmenu><guimenuitem>Condições de pagamento</guimenuitem></menuchoice>.</para>
+      <procedure>
+        <step><para>Clique em <guibutton>Novo</guibutton> e dê um <guilabel>Nome</guilabel>, como <literal>Entrada e 30/60</literal>.</para></step>
+        <step><para>Clique em <guibutton>Montar parcelas</guibutton>, diga quantas são e quantos dias há de uma para a outra, e se a primeira é uma entrada.</para></step>
+        <step><para>Clique em <guibutton>Testar parcelas</guibutton> para ver as datas e os valores. O teste não grava nada.</para></step>
+        <step><para>Clique em <guibutton>Gravar</guibutton>.</para></step>
+      </procedure>
+      <figure>
+        <title>A condição 30/60/90 dias</title>
+        <mediaobject>
+          <imageobject><imagedata fileref="imagens/condicao-pagamento.png" format="PNG"/></imageobject>
+          <textobject><phrase>Cadastro de condições de pagamento, com três parcelas de 30 dias</phrase></textobject>
+        </mediaobject>
+      </figure>
+      <table>
+        <title>Campos das condições de pagamento</title>
+        <tgroup cols="2">
+          <colspec colwidth="1*"/><colspec colwidth="3*"/>
+          <thead><row><entry>Campo</entry><entry>Como preencher</entry></row></thead>
+          <tbody>
+            <row><entry>Usar em</entry><entry>Compra, venda ou as duas.</entry></row>
+            <row><entry>Contar os dias</entry><entry><literal>Dias corridos</literal> é o comum. <literal>Fora o mês</literal> conta a partir do fim do mês, <literal>Fora a
+              quinzena</literal>, a partir do dia 15 ou do fim do mês, e <literal>Fora a semana</literal> usa um dia da semana seguinte.</entry></row>
+            <row><entry>Sobra de centavos</entry><entry>Onde ficam os centavos quando a divisão não é exata. R$ 100,00 em 3 vezes são duas de R$ 33,33 e uma de R$ 33,34.</entry></row>
+            <row><entry>Dias, em cada parcela</entry><entry>Contam a partir da parcela anterior: 30, 30 e 30 vencem em 30, 60 e 90 dias. À vista é 0. Em <literal>Fora a semana</literal>,
+              digite o dia da semana, de 1, domingo, a 7, sábado.</entry></row>
+            <row><entry>Percentual, em cada parcela</entry><entry>Só se elas não são iguais. Preencha todos, somando 100.</entry></row>
+          </tbody>
+        </tgroup>
+      </table>
+      <para>Mudar uma condição não muda as parcelas das compras já lançadas.</para>
     </section>
 
     <section xml:id="feriados">
@@ -2227,6 +2655,8 @@
           <listitem><para>Guarda anotações com a data, como uma negociação com o fornecedor ou uma promessa do cliente.</para></listitem>
         </varlistentry>
       </variablelist>
+      <para>A conta que veio de uma compra ou de uma devolução já aparece aqui pronta. Nela, você pode mudar o vencimento, a forma de pagamento e a classificação, mas não o valor nem o
+        fornecedor. Para excluir, estorne a compra ou desfaça a devolução (<xref linkend="compras"/>).</para>
 
       <section xml:id="parcelas">
         <title><anchor xml:id="FrameParcelas"/>Dividir em parcelas</title>
@@ -2522,10 +2952,14 @@
       <para>Na árvore das permissões, em <guilabel>Operações</guilabel>, há também itens que não aparecem no menu. Eles dizem o que a pessoa pode fazer dentro das
         telas:</para>
       <itemizedlist>
+        <listitem><para>Em <guilabel>Compras</guilabel>: <guilabel>Efetivar as compras</guilabel>, <guilabel>Estornar as compras</guilabel>, <guilabel>Efetivar as devoluções de
+          compra</guilabel> e <guilabel>Desfazer as devoluções de compra</guilabel>. Quem só conta a mercadoria precisa apenas de <guilabel>Conferência de
+          compras</guilabel>.</para></listitem>
         <listitem><para>Em <guilabel>Financeiro</guilabel>: <guilabel>Estornar pagamentos e recebimentos</guilabel>, <guilabel>Reabrir período fechado</guilabel> e
           <guilabel>Remanejar contas a pagar e a receber</guilabel>.</para></listitem>
         <listitem><para>Em <guilabel>Fiscais</guilabel>: <guilabel>Mudar os impostos da nota à mão</guilabel>, <guilabel>Emitir as notas fiscais</guilabel>,
-          <guilabel>Cancelar as notas e fazer carta de correção</guilabel> e <guilabel>Manifestar as notas recebidas</guilabel>.</para></listitem>
+          <guilabel>Cancelar as notas e fazer carta de correção</guilabel>, <guilabel>Inutilizar os números de nota sem uso</guilabel> e <guilabel>Manifestar as notas
+          recebidas</guilabel>.</para></listitem>
       </itemizedlist>
       <note><para>As mudanças valem a partir do próximo login de cada pessoa. Quem já está no ERP continua com as
         permissões que tinha ao entrar.</para></note>
@@ -3052,12 +3486,26 @@
           <row><entry>Alt+D</entry><entry>DANFE</entry></row>
           <row><entry>Alt+I</entry><entry>E-mail</entry></row>
           <row><entry>Alt+S</entry><entry>Mais</entry></row>
-          <row><entry morerows="5">Manifesto do destinatário</entry><entry>Alt+B</entry><entry>Buscar na Sefaz</entry></row>
+          <row><entry morerows="3">Entrada de compra</entry><entry>Alt+I</entry><entry>Importar nota</entry></row>
+          <row><entry>Alt+V</entry><entry>Efetivar</entry></row>
+          <row><entry>Alt+S</entry><entry>Estornar</entry></row>
+          <row><entry>Alt+R</entry><entry>Devolver</entry></row>
+          <row><entry morerows="2">Conferência de uma compra</entry><entry>Enter</entry><entry>Ir para o próximo campo e, no último, gravar a leitura</entry></row>
+          <row><entry>Alt+P</entry><entry>Procurar o produto</entry></row>
+          <row><entry>Alt+E</entry><entry>Excluir leitura</entry></row>
+          <row><entry morerows="1">Devolução de compra</entry><entry>Alt+V</entry><entry>Efetivar</entry></row>
+          <row><entry>Alt+S</entry><entry>Desfazer</entry></row>
+          <row><entry>Condições de pagamento</entry><entry>Alt+A</entry><entry>Testar</entry></row>
+          <row><entry>Produtos</entry><entry>Alt+H</entry><entry>Histórico de preços</entry></row>
+          <row><entry morerows="1">Inutilização de números</entry><entry>Alt+N</entry><entry>Números sem uso</entry></row>
+          <row><entry>Alt+I</entry><entry>Enviar de novo</entry></row>
+          <row><entry morerows="6">Manifesto do destinatário</entry><entry>Alt+B</entry><entry>Buscar na Sefaz</entry></row>
           <row><entry>Alt+M</entry><entry>Manifestar</entry></row>
           <row><entry>Alt+L</entry><entry>Baixar XML</entry></row>
           <row><entry>Alt+D</entry><entry>DANFE</entry></row>
           <row><entry>Alt+I</entry><entry>Mais</entry></row>
           <row><entry>Alt+V</entry><entry>Ver detalhes</entry></row>
+          <row><entry>Alt+E</entry><entry>Dar entrada</entry></row>
           <row><entry morerows="4">DANFE na tela</entry><entry>Alt+I</entry><entry>Imprimir</entry></row>
           <row><entry>Alt+S</entry><entry>Salvar PDF</entry></row>
           <row><entry>Alt+A e Alt+D</entry><entry>Aumentar e diminuir</entry></row>
@@ -3252,7 +3700,7 @@
       </varlistentry>
       <varlistentry>
         <term>Não foi possível encontrar o servidor da Sefaz.</term>
-        <listitem><para>Confira se o computador está com internet. Na NFC-e, você pode emitir em contingência. Veja <xref linkend="nfce-contingencia"/>.</para></listitem>
+        <listitem><para>Confira se o computador está com internet. Você pode emitir em contingência. Veja <xref linkend="nfce-contingencia"/> e <xref linkend="nfe-contingencia"/>.</para></listitem>
       </varlistentry>
       <varlistentry>
         <term>A NFC-e só pode sair com a data de hoje.</term>
@@ -3277,6 +3725,46 @@
       <varlistentry>
         <term>O XML desta nota ainda não foi baixado.</term>
         <listitem><para>Registre a ciência da operação, e o ERP baixa o XML. Veja <xref linkend="manifesto"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Esta compra ainda não pode ser efetivada.</term>
+        <listitem><para>A mensagem diz o que falta, como o produto de um item, um lote ou as parcelas. Clique em <guibutton>Editar</guibutton>, complete e tente de novo. Veja <xref linkend="efetivar-compra"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>A nota já está na compra ...</term>
+        <listitem><para>Essa nota já foi lançada. Use <guibutton>Localizar</guibutton> para abrir a compra que a mensagem mostra.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>As parcelas somam ..., e o total da nota é ...</term>
+        <listitem><para>Na aba <guilabel>Financeiro</guilabel> da compra, acerte os valores ou clique em <guibutton>Gerar parcelas</guibutton>. Veja <xref linkend="compra-parcelas"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>O arquivo tem só a nota, sem a autorização da Sefaz.</term>
+        <listitem><para>Peça ao fornecedor o XML da nota autorizada, ou baixe no manifesto. Veja <xref linkend="manifesto"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>A nota não é para nenhuma das suas empresas.</term>
+        <listitem><para>O CNPJ de quem compra, na nota, não é o de uma empresa cadastrada. Confira se é o arquivo certo e o CNPJ em <xref linkend="empresas"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Este movimento veio da compra ... / Esta conta veio da compra ...</term>
+        <listitem><para>Para mudar ou excluir, estorne a compra. Veja <xref linkend="estornar-compra"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Nenhuma compra está esperando a conferência.</term>
+        <listitem><para>Alguém precisa liberar a compra antes, em <guilabel>Entrada de compra</guilabel>. Veja <xref linkend="conferencia-compra"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Nenhum produto tem o código ...</term>
+        <listitem><para>Na conferência, o código lido não está em nenhum cadastro. Clique em <guibutton>Procurar...</guibutton> e ache o produto pelo nome. Depois, ponha o código no cadastro dele.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Falta a chave da nota de origem. / A devolução não tem pagamento na nota.</term>
+        <listitem><para>São regras da nota de devolução. Veja <xref linkend="nota-devolucao"/>.</para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>A contingência da NF-e, pela ..., não está ligada.</term>
+        <listitem><para>Quem liga é a Sefaz do estado. Espere e tente de novo mais tarde. Veja <xref linkend="nfe-contingencia"/>.</para></listitem>
       </varlistentry>
       <varlistentry>
         <term>Esta conta foi paga em ... / Esta conta foi recebida em ...</term>

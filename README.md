@@ -9,11 +9,11 @@ ERP de código aberto para computador, feito em C++17 com [wxWidgets](https://ww
 ## O que já faz
 
 - **Pessoas:** clientes, fornecedores, transportadoras, vendedores e empresas, com endereços, telefones, e-mails e conta corrente.
-- **Produtos:** categorias, marcas, famílias com variações (cor, tamanho), fotos, kits, composições e embalagens. Um gerador de grade cria todas as variações de uma vez.
+- **Produtos:** categorias, marcas, famílias com variações (cor, tamanho), fotos, kits, composições e embalagens. Um gerador de grade cria todas as variações de uma vez. O preço de venda pode seguir o custo, pelo markup, e o ERP guarda o histórico dos preços.
 - **Estoque:** entradas, saídas, transferências e ajustes, por local, lote e validade.
-- **Compras:** entrada de compra pelo XML da nota do fornecedor ou digitada à mão, com os itens, os lotes, o custo de cada produto e as parcelas. A mercadoria pode ser conferida antes, com leitor de código de barras, sem ver a quantidade da nota, e o ERP mostra o que faltou, o que sobrou e o lote diferente. A nota pode vir direto do manifesto do destinatário, e o ERP avisa se o fornecedor a cancelar depois. Ao efetivar, ela alimenta o estoque, as contas a pagar e o preço dos produtos, e pode ser estornada. A mercadoria pode ser devolvida ao fornecedor, toda ou em parte: a devolução tira do estoque, abate as parcelas em aberto e deixa o resto a receber, e o ERP gera a nota fiscal dela com os impostos da nota do fornecedor.
+- **Compras:** entrada de compra pelo XML da nota do fornecedor ou digitada à mão, com os itens, os lotes, o custo de cada produto e as parcelas, geradas pela condição de pagamento. A mercadoria pode ser conferida antes, com leitor de código de barras, sem ver a quantidade da nota, e o ERP mostra o que faltou, o que sobrou e o lote diferente. A nota pode vir direto do manifesto do destinatário, e o ERP avisa se o fornecedor a cancelar depois. Ao efetivar, ela alimenta o estoque, as contas a pagar e o preço dos produtos, e pode ser estornada. A mercadoria pode ser devolvida ao fornecedor, toda ou em parte: a devolução tira do estoque, abate as parcelas em aberto e deixa o resto a receber, e o ERP gera a nota fiscal dela com os impostos da nota do fornecedor.
 - **Fiscal:** famílias tributárias e alíquotas de ICMS, IBS e CBS, com as tabelas de NCM, CEST, CFOP, CNAE, IPI e PIS/Cofins já preenchidas.
-- **Notas fiscais:** NF-e e NFC-e, com cálculo dos impostos, inclusive IBS, CBS e Imposto Seletivo, emissão na Sefaz, cancelamento e inutilização de números. A NF-e tem carta de correção e contingência pela SVC, e a NFC-e, contingência offline. O DANFE sai em A4 ou em bobina de 80 ou 58 mm, na impressora ou em PDF, e pode ir por e-mail com o XML.
+- **Notas fiscais:** NF-e e NFC-e, com cálculo dos impostos, inclusive IBS, CBS e Imposto Seletivo, emissão na Sefaz, cancelamento, nota complementar e inutilização de números. A NF-e tem carta de correção e contingência pela SVC, e a NFC-e, contingência offline. O DANFE sai em A4 ou em bobina de 80 ou 58 mm, na impressora ou em PDF, e pode ir por e-mail com o XML.
 - **Notas recebidas:** busca na Sefaz as notas que outros emitiram para a sua empresa, registra a manifestação do destinatário e guarda o XML.
 - **Contas a pagar e a receber:** parcelas, rateio por plano de contas e centro de custo, baixa de uma ou várias contas, total ou parcial, com juros, desconto e tarifa, estorno e remanejamento.
 - **Caixa e bancos:** lançamentos avulsos, transferências, extrato com saldo e conciliação bancária, com a importação do arquivo OFX, regras para as tarifas e o fechamento do período.
@@ -64,13 +64,15 @@ Para emitir notas em homologação, preencha as abas Fiscal e Emissão de notas 
 
 Para usar o financeiro, cadastre a empresa e as contas em **Cadastros > Financeiro > Contas correntes**. O plano de contas, os bancos, as formas de pagamento, as condições de pagamento mais comuns e os feriados nacionais já vêm preenchidos.
 
+Para lançar uma compra, cadastre a empresa, com a aba Compras, e um local em **Cadastros > Produtos > Locais de estoque**. Depois, use **Operações > Compras > Entrada de compra** e o botão Importar nota, com o XML do fornecedor.
+
 F1 abre a ajuda da tela. O manual está em [`manual/manual.html`](manual/manual.html).
 
 ## Organização do código
 
 | Pasta | Conteúdo |
 | --- | --- |
-| `ERP/Class` | Classes de apoio: bancos, cadastros, estoque, financeiro, impostos, notas fiscais, usuários |
+| `ERP/Class` | Classes de apoio: bancos, cadastros, compras, estoque, financeiro, impostos, notas fiscais, usuários |
 | `ERP/Ctrl` | Campos dos formulários e a tabela usada em todas as telas |
 | `ERP/Dados` | Atualizações do banco e tabelas oficiais |
 | `ERP/Frame` | Telas |
