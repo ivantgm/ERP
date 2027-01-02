@@ -12,6 +12,9 @@ class FrameAnexosPedido : public FrameBasico<wxDialog>
 public:
     FrameAnexosPedido(wxWindow* parent, std::shared_ptr<ClassDatabase> database, const wxString& id);
 
+    // Grava uma copia nesta pasta, dentro da temporaria, e abre. Lanca ERPException se for um programa.
+    static void AbrirCopia(const ClassPedidoCompra::Anexo& lido, const wxString& da_copia);
+
 private:
     ClassPedidoCompra pedido;
     const wxString id;
@@ -20,6 +23,7 @@ private:
     void Mostrar(void);
     wxString Escolhido(void) const; // lanca ERPException se nao houver
     void Incluir(void);
+    void Incluir(const wxArrayString& arquivos);
     void Abrir(void);
     void Salvar(void);
     void Excluir(void);

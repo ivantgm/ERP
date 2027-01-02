@@ -43,6 +43,7 @@
             "quantidade": 1.5,
             "valor_unitario": 1.5,
             "valor_total": 1.5,
+            "quantidade_cancelada": 1.5,
             "fator": 1.5,
             "quantidade_estoque": 1.5,
             "data_entrega": "2027-01-01",
@@ -52,6 +53,7 @@
             "outras": 1.5,
             "v_ipi": 1.5,
             "v_st": 1.5,
+            "motivo_cancelamento": "",
             "observacao": "",
             "entregas": [
                 {
@@ -95,5 +97,12 @@
                 "valor": 1.5
             }
         ]
+    },
+    "envio": {
+        "revisao": 1,
+        "revisao_enviada": 1,
+        "data_confirmacao": "2027-01-01",
+        "numero_fornecedor": "",
+        "motivo_cancelamento": ""
     }
 }

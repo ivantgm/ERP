@@ -1,12 +1,15 @@
 ﻿#pragma once
 
-#include "ClassPedidoCompra.h"
+#include "ClassControlePedido.h"
 #include "FrameCadastroItensCompra.h"
+#include <wx/infobar.h>
 
 // Pedidos de compra (ver ClassPedidoCompra). O numero dele e o codigo, um so para todas as empresas.
 //
 // Os totais e as parcelas previstas sao calculados enquanto a pessoa digita. O botao Duplicar comeca outro com os mesmos
 // itens, e o Anexos guarda os arquivos dele (ver FrameAnexosPedido).
+//
+// Imprimir e E-mail usam o ClassDocumentoPedido. O que acontece depois do envio fica no botao Mais (ver ClassControlePedido).
 class FrameCadastroPedidoCompra : public FrameCadastroItensCompra
 {
 public:
@@ -20,12 +23,18 @@ protected:
     void AoMudarModo(void) override;
     void AntesDeGravar(Json& registro) override;
     void AoGravar(const Json& registro) override;
+    void Gravar(void) override;
+    void AntesDeExcluir(const Json& registro) override;
     void CalcularItem(Json& item, const Json::json_pointer& campo) override;
 
 private:
     ClassPedidoCompra pedido;
+    ClassControlePedido controle;
     Json pronto; // com o que o proximo Novo comeca
+    bool revisado = false; // por este Gravar
     wxButton* m_btnAnexos;
+    wxButton* m_btnMais;
+    wxInfoBar* m_aviso; // falta avisar o fornecedor
 
     void AoMudar(const Json::json_pointer& campo);
     void Recalcular(const Json::json_pointer& campo);
@@ -33,4 +42,13 @@ private:
     void Duplicar(void);
     void Anexos(void);
     void ContarAnexos(void); // no botao
+
+    void Imprimir(void);
+    bool PodeEnviar(void); // pergunta, se faltar algo
+    void EnviarEmail(void);
+    void MarcarEnviado(void);
+    void Confirmacao(void);
+    void Cancelar(void);
+    void Reabrir(void);
+    void MostrarMais(void);
 };

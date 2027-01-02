@@ -38,7 +38,7 @@ class wxScrolledWindow;
 //
 // Um campo do tipo arquivo so mostra o tamanho dele, com os botoes Escolher e Remover. A lista
 // com um campo do tipo imagem mostra, ao lado da tabela, a do item do cursor, e tem o botao
-// Incluir Arquivos, que faz um item de cada um. Com "posicao", a lista tem Subir e Descer.
+// Incluir Arquivos, que faz um item de cada um. A aba dela mostra quantas sao, e a mesma imagem nao entra duas vezes. Com "posicao", a lista tem Subir e Descer.
 //
 // F1 mostra o hint do campo que esta com o foco, com o botao Mais ajuda, e Ctrl+Shift+F1 copia o caminho dele.
 // Enter em um campo com "busca" vai para o proximo, e preenche os outros.
@@ -289,6 +289,8 @@ private:
     void MoverItem(size_t indice_tabela, int linhas); // -1 sobe e 1 desce
     void AcertarPosicoes(Tabela& tabela); // de 1 em diante, com os novos no fim
     void MostrarImagem(const Tabela& tabela, int linha);
+    void ConferirImagem(const Tabela& tabela, const Json& item, int indice) const; // lanca ERPException se ja esta em outro item
+    static wxString TituloDaAba(const Tabela& tabela); // com a quantidade, se for de imagens
     void MostrarItem(size_t indice_tabela, int id, const wxString& titulo, const Json& item);
     void SalvarItem(size_t indice_tabela, int id, const Json& item);
     void MarcarAlterado(void);

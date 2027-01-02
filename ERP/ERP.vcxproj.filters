@@ -412,6 +412,12 @@
     <ClCompile Include="Class\ClassPedidoCompra.cpp">
       <Filter>Class</Filter>
     </ClCompile>
+    <ClCompile Include="Class\ClassControlePedido.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassDocumentoPedido.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
     <ClCompile Include="Frame\FrameCadastroItensCompra.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
@@ -422,6 +428,15 @@
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\FrameAnexosPedido.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCancelarPedido.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameConfirmacaoPedido.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameHistoricoPedido.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\LookupChoice.cpp">
@@ -1101,6 +1116,12 @@
     <ClInclude Include="Class\ClassPedidoCompra.h">
       <Filter>Class</Filter>
     </ClInclude>
+    <ClInclude Include="Class\ClassControlePedido.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassDocumentoPedido.h">
+      <Filter>Class</Filter>
+    </ClInclude>
     <ClInclude Include="Frame\FrameCadastroItensCompra.h">
       <Filter>Frame</Filter>
     </ClInclude>
@@ -1110,7 +1131,19 @@
     <ClInclude Include="Frame\FramePesquisaPedidoCompra.h">
       <Filter>Frame</Filter>
     </ClInclude>
+    <ClInclude Include="Frame\Envelope.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
     <ClInclude Include="Frame\FrameAnexosPedido.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameCancelarPedido.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameConfirmacaoPedido.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameHistoricoPedido.h">
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\LookupChoice.h">

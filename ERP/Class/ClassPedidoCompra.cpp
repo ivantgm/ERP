@@ -53,9 +53,45 @@ void ClassPedidoCompra::CalcularItem(const Json& pedido, Json& item)
     ClassRateio::CalcularItem(pedido, item, Calcular);
 }
 
-std::vector<Parcela> ClassPedidoCompra::Entregas(const Json& pedido)
+Json ClassPedidoCompra::Vigente(const Json& pedido)
+{
+    Json vigente = pedido;
+    Json& itens = vigente["itens"] = Json::array();
+    bool mudou = false;
+    for (Json item : pedido.at("itens")) {
+        const Decimal quantidade = Numero(item, "/quantidade"), resta = quantidade - Numero(item, "/quantidade_cancelada");
+        if (resta != quantidade) {
+            mudou = true;
+            if (resta.Sinal() <= 0) {
+                continue;
+            }
+            const auto parte = [&](Json& valor, int casas) { valor = (Decimal::DoJson(valor) * resta / quantidade).Arredondar(casas).Json(); };
+            item["quantidade"] = resta.Json();
+            item["mudou"] = "";
+            parte(item["valor_total"], 2);
+            for (const ClassRateio::Valor& valor : Rateio().Valores()) {
+                parte(item[valor.no_item], 2);
+            }
+            for (Json& entrega : item.at("entregas")) {
+                parte(entrega["quantidade"], 4);
+            }
+        }
+        itens.push_back(item);
+    }
+    if (mudou) {
+        vigente["rateados"] = ""; // cada item ja tem a parte dele, e o total passa a ser a soma
+        Rateio().Calcular(vigente);
+    }
+    return vigente;
+}
+
+std::vector<Parcela> ClassPedidoCompra::Entregas(const Json& registro)
 {
     std::map<wxString, Decimal> dias;
+    if (Texto(registro, "/situacao") == "C") {
+        return {};
+    }
+    const Json pedido = Vigente(registro);
     for (const Json& item : pedido.at("itens")) {
         Decimal total = Numero(item, "/valor_total");
         for (const ClassRateio::Valor& valor : Rateio().Valores()) {
@@ -187,6 +223,8 @@ ClassPedidoCompra::Json ClassPedidoCompra::Duplicar(ClassCadastro& cadastro, con
     Adiar(novo["data_entrega"], dias);
     for (Json& item : novo.at("itens")) {
         item["id"] = nullptr;
+        item["quantidade_cancelada"] = nullptr;
+        item["motivo_cancelamento"] = "";
         Adiar(item["data_entrega"], dias);
         for (Json& entrega : item.at("entregas")) {
             Adiar(entrega["data"], dias);
@@ -211,6 +249,10 @@ void ClassPedidoCompra::ConferirItem(const Json& item, const wxString& nome, con
         if (Decimal::DoJson(item.at(valor.no_item)).Sinal() < 0) {
             throw falha(L"o desconto, o frete, os impostos e as outras despesas não podem ser menores que zero.");
         }
+    }
+    if (Numero(item, "/quantidade") < Numero(item, "/quantidade_cancelada")) {
+        throw falha(L"a quantidade não pode ser menor que a cancelada, que é " + FormatarNumero(Numero(item, "/quantidade_cancelada").Texto(0), 0) +
+            L". Use antes Mais > Reabrir.");
     }
     if (Numero(item, "/desconto") > Numero(item, "/valor_total")) {
         throw falha(L"o desconto é maior que o valor.");
@@ -292,12 +334,37 @@ int ClassPedidoCompra::QuantosAnexos(const wxString& pedido) const
     return wxAtoi(database.Execute("SELECT COUNT(*) FROM pedido_compra_anexo WHERE u_delete IS NULL AND id_pedido_compra = " + database.Escapar(pedido)).linhas.at(0).at(0));
 }
 
+void ClassPedidoCompra::ConferirAnexo(const wxString& pedido, const wxString& nome, size_t tamanho, const wxString& hash)
+{
+    const wxString deste = "id_pedido_compra = " + database.Escapar(pedido) + wxString::Format(" AND tamanho = %zu", tamanho);
+    // Os de antes da coluna hash: so os do mesmo tamanho podem ser iguais.
+    for (const std::vector<wxString>& linha : database.Execute("SELECT id FROM pedido_compra_anexo WHERE hash IS NULL AND " + deste).linhas) {
+        const wxString id = database.Escapar(linha[0]);
+        const wxString conteudo = database.Execute("SELECT HEX(arquivo) FROM pedido_compra_anexo WHERE id = " + id).linhas.at(0).at(0);
+        database.Execute("UPDATE pedido_compra_anexo SET hash = " + database.Escapar(HashArquivo(DeHexadecimal(conteudo))) + " WHERE id = " + id);
+    }
+    const DataSet igual = database.Execute("SELECT a.id, a.nome, a.ts_delete, u.nome FROM pedido_compra_anexo a LEFT JOIN usuario u ON u.id = a.u_delete "
+        "WHERE a.hash = " + database.Escapar(hash) + " AND a." + deste + " ORDER BY a.ts_delete IS NOT NULL, a.id DESC LIMIT 1");
+    if (igual.linhas.empty()) {
+        return;
+    }
+    const std::vector<wxString>& anexo = igual.linhas[0];
+    const wxString com_nome = anexo[1] == nome ? wxString() : wxString::Format(L", com o nome \"%s\"", anexo[1]);
+    if (anexo[2].empty()) {
+        throw ERPException(wxString::Format(L"O arquivo \"%s\" já está neste pedido%s.", nome, com_nome));
+    }
+    throw ExcluidoException(wxString::Format(L"O arquivo \"%s\" já esteve neste pedido%s. Ele foi excluído%s em %s.", nome, com_nome,
+        anexo[3].empty() ? wxString() : " por " + anexo[3], DataNaTela(Json(anexo[2].Left(10).utf8_string())) + anexo[2].Mid(10, 6)), std::string(), anexo[0]);
+}
+
 void ClassPedidoCompra::IncluirAnexo(const wxString& pedido, const wxString& arquivo)
 {
     const wxString conteudo = LerArquivoHex(arquivo, MAXIMO_ANEXO), nome = wxFileName(arquivo).GetFullName();
     if (nome.length() > 200) {
         throw ERPException(wxString::Format(L"O nome do arquivo \"%s\" é grande demais. O máximo é de 200 letras.", nome));
     }
+    const wxString hash = HashArquivo(DeHexadecimal(conteudo));
+    ConferirAnexo(pedido, nome, conteudo.length() / 2, hash);
     if (database.Tipo() == TipoBanco::MySQL) { // o comando vai com o dobro do tamanho, em hexadecimal
         double maximo = 0;
         database.Execute("SELECT @@max_allowed_packet").linhas.at(0).at(0).ToCDouble(&maximo);
@@ -306,8 +373,8 @@ void ClassPedidoCompra::IncluirAnexo(const wxString& pedido, const wxString& arq
                 static_cast<int>((maximo - 2048) / 2048), nome));
         }
     }
-    database.Execute("INSERT INTO pedido_compra_anexo(id_pedido_compra, nome, tamanho, arquivo, u_insert, ts_insert) VALUES(" + database.Escapar(pedido) + ", " +
-        database.Escapar(nome) + wxString::Format(", %zu, X'", conteudo.length() / 2) + conteudo + "', " + SqlUsuario() + ", " + database.SqlAgora() + ")");
+    database.Execute("INSERT INTO pedido_compra_anexo(id_pedido_compra, nome, tamanho, hash, arquivo, u_insert, ts_insert) VALUES(" + database.Escapar(pedido) + ", " +
+        database.Escapar(nome) + wxString::Format(", %zu, ", conteudo.length() / 2) + database.Escapar(hash) + ", X'" + conteudo + "', " + SqlUsuario() + ", " + database.SqlAgora() + ")");
 }
 
 ClassPedidoCompra::Anexo ClassPedidoCompra::LerAnexo(const wxString& id) const
@@ -317,6 +384,12 @@ ClassPedidoCompra::Anexo ClassPedidoCompra::LerAnexo(const wxString& id) const
         throw ERPException(L"Este anexo foi excluído por outra pessoa.");
     }
     return { dados.linhas[0][0], DeHexadecimal(dados.linhas[0][1]) };
+}
+
+void ClassPedidoCompra::RestaurarAnexo(const wxString& id)
+{
+    database.Execute("UPDATE pedido_compra_anexo SET u_delete = NULL, ts_delete = NULL, u_edit = " + SqlUsuario() + ", ts_edit = " + database.SqlAgora() +
+        " WHERE u_delete IS NOT NULL AND id = " + database.Escapar(id));
 }
 
 void ClassPedidoCompra::ExcluirAnexo(const wxString& id)

@@ -29,7 +29,7 @@
         },
         "situacao": {
             "caption": "Situação",
-            "hint": "Em digitação, o pedido pode ser alterado à vontade.",
+            "hint": "Em digitação, o pedido pode ser alterado à vontade. Depois de enviado, cada mudança vira uma revisão, que precisa ser enviada de novo.",
             "tipo": "lista_fechada",
             "editavel": false,
             "opcoes": [
@@ -532,6 +532,15 @@
                         "coluna": "valor_total"
                     }
                 },
+                "quantidade_cancelada": {
+                    "caption": "Cancelado",
+                    "hint": "Quantidade que não vai mais chegar. Para cancelar um item, use Mais > Cancelar.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "quantidade_cancelada"
+                    }
+                },
                 "fator": {
                     "caption": "Fator",
                     "hint": "Quantas unidades do produto vêm em cada unidade do pedido. Uma caixa com 12 unidades tem o fator 12.",
@@ -628,6 +637,18 @@
                     "na_tabela": false,
                     "banco": {
                         "coluna": "v_st"
+                    }
+                },
+                "motivo_cancelamento": {
+                    "caption": "Motivo do cancelamento",
+                    "hint": "O fornecedor não vê o motivo.",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "tamanho_maximo": 500,
+                    "largura": 46,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "motivo_cancelamento"
                     }
                 },
                 "observacao": {
@@ -960,6 +981,69 @@
                             "precisao": 2,
                             "soma": true
                         }
+                    }
+                }
+            }
+        },
+        "envio": {
+            "caption": "Envio",
+            "hint": "O que foi enviado ao fornecedor e o que ele respondeu. Tudo o que aconteceu está em Mais > Histórico.",
+            "tipo": "objeto",
+            "campos": {
+                "revisao": {
+                    "caption": "Revisão",
+                    "hint": "Quantas vezes o pedido mudou depois de enviado.",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "valor_inicial": 0,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "revisao"
+                    }
+                },
+                "revisao_enviada": {
+                    "caption": "Revisão enviada",
+                    "hint": "A última que o fornecedor recebeu. Vazio, o pedido nunca foi enviado.",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "revisao_enviada"
+                    }
+                },
+                "data_confirmacao": {
+                    "caption": "Confirmado em",
+                    "hint": "Dia em que o fornecedor confirmou o pedido. Uma revisão precisa ser confirmada de novo.",
+                    "tipo": "data",
+                    "editavel": false,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "data_confirmacao"
+                    }
+                },
+                "numero_fornecedor": {
+                    "caption": "Pedido no fornecedor",
+                    "hint": "Número deste pedido no sistema do fornecedor. Para preencher, use Mais > Confirmação do fornecedor.",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "tamanho_maximo": 60,
+                    "largura": 30,
+                    "banco": {
+                        "coluna": "numero_fornecedor"
+                    }
+                },
+                "motivo_cancelamento": {
+                    "caption": "Motivo do cancelamento",
+                    "hint": "Por que o pedido foi cancelado. O fornecedor não vê.",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "tamanho_maximo": 500,
+                    "linhas": 2,
+                    "nova_linha": true,
+                    "largura": 96,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "motivo_cancelamento"
                     }
                 }
             }

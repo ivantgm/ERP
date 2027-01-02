@@ -3632,6 +3632,59 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    ts_delete DATETIME NULL,"
                 "    INDEX pedido_compra_anexo_id_pedido_compra(id_pedido_compra)"
                 ") DEFAULT CHARSET = utf8mb4" } },
+        // No MySQL, o que nao pode repetir fica por ultimo, e um so em cada atualizacao.
+        { 3, L"Envio e controle do pedido de compra",
+            "CREATE TABLE pedido_compra_evento(" // ver ClassControlePedido
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_pedido_compra INT NOT NULL,"
+            "    tipo CHAR(1) NOT NULL," // E envio, R revisao, F confirmacao do fornecedor, C cancelamento, A reabertura
+            "    revisao INT NOT NULL,"
+            "    texto TEXT,"
+            "    nome_arquivo VARCHAR(100),"
+            "    arquivo BLOB," // no envio, o PDF que o fornecedor recebeu
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX pedido_compra_evento_id_pedido_compra ON pedido_compra_evento(id_pedido_compra);"
+            "ALTER TABLE pedido_compra ADD COLUMN revisao INT NOT NULL DEFAULT 0;" // sobe a cada mudanca depois do envio
+            "ALTER TABLE pedido_compra ADD COLUMN revisao_enviada INT;" // a ultima que o fornecedor recebeu
+            "ALTER TABLE pedido_compra ADD COLUMN numero_fornecedor VARCHAR(60);" // do pedido, no sistema dele
+            "ALTER TABLE pedido_compra ADD COLUMN data_confirmacao DATE;"
+            "ALTER TABLE pedido_compra ADD COLUMN motivo_cancelamento VARCHAR(500)",
+            {
+                "CREATE TABLE IF NOT EXISTS pedido_compra_evento("
+                "    id INT AUTO_INCREMENT PRIMARY KEY,"
+                "    id_pedido_compra INT NOT NULL,"
+                "    tipo CHAR(1) NOT NULL,"
+                "    revisao INT NOT NULL,"
+                "    texto TEXT NULL,"
+                "    nome_arquivo VARCHAR(100) NULL,"
+                "    arquivo MEDIUMBLOB NULL,"
+                "    u_insert INT NULL,"
+                "    ts_insert DATETIME NULL,"
+                "    u_edit INT NULL,"
+                "    ts_edit DATETIME NULL,"
+                "    u_delete INT NULL,"
+                "    ts_delete DATETIME NULL,"
+                "    INDEX pedido_compra_evento_id_pedido_compra(id_pedido_compra)"
+                ") DEFAULT CHARSET = utf8mb4",
+                "ALTER TABLE pedido_compra ADD COLUMN revisao INT NOT NULL DEFAULT 0, "
+                "ADD COLUMN revisao_enviada INT NULL, "
+                "ADD COLUMN numero_fornecedor VARCHAR(60) NULL, "
+                "ADD COLUMN data_confirmacao DATE NULL, "
+                "ADD COLUMN motivo_cancelamento VARCHAR(500) NULL" } },
+        { 4, L"Item cancelado do pedido de compra",
+            "ALTER TABLE pedido_compra_item ADD COLUMN quantidade_cancelada DOUBLE;" // na unidade do pedido
+            "ALTER TABLE pedido_compra_item ADD COLUMN motivo_cancelamento VARCHAR(500)",
+            { "ALTER TABLE pedido_compra_item ADD COLUMN quantidade_cancelada DOUBLE NULL, "
+                "ADD COLUMN motivo_cancelamento VARCHAR(500) NULL" } },
+        { 5, L"Arquivo repetido nos anexos do pedido de compra",
+            "ALTER TABLE pedido_compra_anexo ADD COLUMN hash CHAR(64)", // SHA-256; nulo ate precisar, no que e de antes dele
+            { "ALTER TABLE pedido_compra_anexo ADD COLUMN hash CHAR(64) NULL" } },
     };
     return lista;
 }

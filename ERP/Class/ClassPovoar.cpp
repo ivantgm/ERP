@@ -10,6 +10,8 @@
 #include "ClassRemanejamento.h"
 #include "ClassMenu.h"
 #include "ClassNotaFiscal.h"
+#include "ClassControlePedido.h"
+#include "ClassDocumentoPedido.h"
 #include "ClassPedidoCompra.h"
 #include "Util.h"
 #include <wx/datetime.h>
@@ -956,9 +958,28 @@ void ClassPovoar::PedidosCompra(void)
         registro["financeiro"]["condicao_pagamento"]["id"] = Sortear("condicao_pagamento");
         registro["financeiro"]["plano_contas"]["id"] = Procurar("plano_contas", "codigo = '4.2.02.001'");
         pedido.Conferir(registro);
-        cadastro.Incluir(registro);
+        const wxString id = cadastro.Chave(cadastro.Incluir(registro));
         Somar("pedido_compra");
         Somar("pedido_compra_item", registro["itens"].size());
+        if (i == 0) {
+            continue; // em digitacao
+        }
+        ClassControlePedido controle(database);
+        ClassDocumentoPedido(database, id).MarcarEnviado();
+        Somar("pedido_compra_evento");
+        const Json enviado = cadastro.Ler(id);
+        if (i == 1) {
+            controle.Confirmar(enviado, { TextoDoJson(DiasAtras(0, 0)), "PV-" + id, TextoDoJson(DiasAtras(-30, -10)) });
+            Somar("pedido_compra_evento");
+        }
+        else if (i == 2) { // um item, ou o pedido
+            controle.Cancelar(enviado, { 1 }, L"O fornecedor não tem mais.");
+            Somar("pedido_compra_evento");
+        }
+        else if (i == 3) {
+            controle.Cancelar(enviado, { 0, 1 }, "Foi comprado de outro fornecedor.");
+            Somar("pedido_compra_evento");
+        }
     }
 }
 

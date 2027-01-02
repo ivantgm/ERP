@@ -30,7 +30,10 @@ public:
     // O que impede de gravar. Lanca CampoException.
     void Conferir(const Json& pedido) const;
 
-    // Quanto entra em cada dia, em valor, com os impostos. Sem a data, fica de fora. Em ordem.
+    // O pedido sem o que foi cancelado: o item cancelado inteiro sai, e o que foi em parte fica com a parte dele nos valores.
+    static Json Vigente(const Json& pedido);
+
+    // Quanto entra em cada dia, em valor, com os impostos, menos o que foi cancelado. Sem a data, fica de fora. Em ordem.
     static std::vector<ClassParcelas::Parcela> Entregas(const Json& pedido);
     // O que deve ser pago: cada entrega pela condicao de pagamento, contada do dia dela. Sem a condicao, uma parcela
     // no proprio dia. Em ordem, com um so valor em cada dia.
@@ -51,7 +54,10 @@ public:
     };
     DataSet Anexos(const wxString& pedido) const; // id, nome, tamanho, quem e quando
     int QuantosAnexos(const wxString& pedido) const;
+    // O mesmo arquivo so entra uma vez em cada pedido, mesmo com outro nome. Lanca ExcluidoException se ele foi excluido
+    // deste pedido, com o anexo para o RestaurarAnexo().
     void IncluirAnexo(const wxString& pedido, const wxString& arquivo);
+    void RestaurarAnexo(const wxString& id);
     Anexo LerAnexo(const wxString& id) const;
     void ExcluirAnexo(const wxString& id);
 
@@ -67,4 +73,5 @@ private:
     // Da ultima compra efetivada deste produto, deste fornecedor ou, vazio, de qualquer um.
     Preco UltimoPreco(const wxString& produto, const wxString& fornecedor, const Json& item) const;
     wxString SqlUsuario(void) const;
+    void ConferirAnexo(const wxString& pedido, const wxString& nome, size_t tamanho, const wxString& hash); // se ja esta nele
 };

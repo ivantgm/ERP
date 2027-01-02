@@ -354,7 +354,6 @@ wxString LerArquivoHex(const wxString& arquivo, size_t maximo)
     return ParaHex(dados.data(), dados.size());
 }
 
-// Formato: pbkdf2$iteracoes$salt$hash
 wxString ParaHexadecimal(const std::string& conteudo)
 {
     return ParaHex(reinterpret_cast<const BYTE*>(conteudo.data()), conteudo.size());
@@ -366,6 +365,21 @@ std::string DeHexadecimal(const wxString& texto)
     return std::string(dados.begin(), dados.end());
 }
 
+wxString HashArquivo(const std::string& conteudo)
+{
+    std::vector<BYTE> hash(32);
+#ifdef __WXMSW__
+    if (BCryptHash(BCRYPT_SHA256_ALG_HANDLE, nullptr, 0, reinterpret_cast<PUCHAR>(const_cast<char*>(conteudo.data())),
+            static_cast<ULONG>(conteudo.size()), hash.data(), static_cast<ULONG>(hash.size())) != 0) {
+#else
+    if (EVP_Digest(conteudo.data(), conteudo.size(), hash.data(), nullptr, EVP_sha256(), nullptr) != 1) {
+#endif
+        throw ERPException(L"Não foi possível calcular o hash do arquivo.");
+    }
+    return ParaHex(hash.data(), hash.size());
+}
+
+// Formato: pbkdf2$iteracoes$salt$hash
 wxString GerarHashSenha(const wxString& senha)
 {
     const unsigned long iteracoes = 600000;

@@ -2,6 +2,7 @@
 #include "BalaoAjuda.h"
 #include "ChoiceCtrl.h"
 #include "ClassEstrutura.h"
+#include "ArquivoBanco.h"
 #include "ClassImagem.h"
 #include "FileCtrl.h"
 #include "FrameJson.h"
@@ -836,15 +837,17 @@ void PanelJson::CriarAbas(wxWindow* painel, wxSizer* sizer, Json& objeto, const 
         wxPanel* pagina = new wxPanel(abas);
         ajudas[pagina] = { &no_campo, prefixo + wxString::FromUTF8(item.key()) };
         wxBoxSizer* conteudo = new wxBoxSizer(wxVERTICAL);
+        wxString titulo = nome;
         if (valor.is_object()) {
             CriarFormulario(pagina, conteudo, valor, no_campo, prefixo + wxString::FromUTF8(item.key()) + ".");
         }
         else {
             CriarTabela(pagina, conteudo, valor, no_campo, nome,
                 Json::json_pointer(CaminhoJson(prefixo) + item.key()));
+            titulo = TituloDaAba(tabelas.back());
         }
         pagina->SetSizer(conteudo);
-        abas->AddPage(pagina, wxControl::EscapeMnemonics(nome));
+        abas->AddPage(pagina, wxControl::EscapeMnemonics(titulo));
     }
     // So entra no sizer com as paginas prontas, para o tamanho ja contar com elas.
     if (abas) {
@@ -962,6 +965,29 @@ void PanelJson::MostrarImagem(const Tabela& tabela, int linha)
     }
 }
 
+void PanelJson::ConferirImagem(const Tabela& tabela, const Json& item, int indice) const
+{
+    const auto tamanho = [](const wxString& imagem) {
+        return ArquivoBanco::Eh(imagem) ? static_cast<size_t>(ArquivoBanco::Ler(imagem).bytes) : imagem.length() / 2;
+    };
+    const auto conteudo = [this](const wxString& imagem) { return ArquivoBanco::Eh(imagem) ? ler_arquivo(imagem) : imagem; };
+    const wxString nova = TextoDoJson(Atributo(item, tabela.imagem.c_str()));
+    if (nova.empty() || (ArquivoBanco::Eh(nova) && !ler_arquivo)) {
+        return;
+    }
+    for (int i = 0; i < static_cast<int>(tabela.lista->size()); i++) {
+        const wxString outra = TextoDoJson(Atributo(tabela.lista->at(i), tabela.imagem.c_str()));
+        if (i == indice || tamanho(outra) != tamanho(nova) || (ArquivoBanco::Eh(outra) && !ler_arquivo)) { // so le do banco as do mesmo tamanho
+            continue;
+        }
+        if (outra == nova || conteudo(outra).IsSameAs(conteudo(nova), false)) {
+            const auto linha = std::find(tabela.linhas.begin(), tabela.linhas.end(), i);
+            throw ERPException(linha == tabela.linhas.end() ? wxString::Format(L"Esta imagem já está em \"%s\".", tabela.nome) :
+                wxString::Format(L"Esta imagem já está em \"%s\", na linha %d.", tabela.nome, static_cast<int>(linha - tabela.linhas.begin()) + 1));
+        }
+    }
+}
+
 void PanelJson::EscolherImagens(size_t indice)
 {
     const Tabela& tabela = tabelas[indice];
@@ -994,6 +1020,7 @@ void PanelJson::IncluirImagens(size_t indice, const wxArrayString& arquivos)
             try {
                 Json item = ItemNovo(tabela);
                 item[tabela.imagem] = ClassImagem::LerArquivo(arquivo).utf8_string();
+                ConferirImagem(tabela, item, -1);
                 novo = static_cast<int>(tabela.lista->size());
                 tabela.lista->push_back(item);
                 tabela.ids.push_back(proximo_id++);
@@ -1111,6 +1138,20 @@ void PanelJson::MostrarTabela(size_t indice, int item_do_cursor)
         tabela.grid->SetGridCursor(linha, std::max(tabela.grid->GetGridCursorCol(), 0));
     }
     MostrarImagem(tabela, tabela.grid->GetGridCursorRow());
+    if (tabela.imagem.empty()) {
+        return;
+    }
+    wxWindow* pagina = tabela.miniatura->GetParent();
+    wxNotebook* abas = dynamic_cast<wxNotebook*>(pagina->GetParent());
+    const int aba = abas ? abas->FindPage(pagina) : wxNOT_FOUND; // ao criar, ainda nao esta la
+    if (aba != wxNOT_FOUND) {
+        abas->SetPageText(aba, wxControl::EscapeMnemonics(TituloDaAba(tabela)));
+    }
+}
+
+wxString PanelJson::TituloDaAba(const Tabela& tabela)
+{
+    return tabela.imagem.empty() || tabela.lista->empty() ? tabela.nome : wxString::Format("%s (%zu)", tabela.nome, tabela.lista->size());
 }
 
 void PanelJson::AcumularColunas(const Tabela& tabela, DataSet& dataset) const
@@ -1292,6 +1333,10 @@ void PanelJson::SalvarItem(size_t indice_tabela, int id, const Json& item)
     Tabela& tabela = tabelas[indice_tabela];
     Json& lista = *tabela.lista;
     const int linha = static_cast<int>(std::find(tabela.ids.begin(), tabela.ids.end(), id) - tabela.ids.begin());
+    // A que ja estava repetida nao impede de mudar o resto do item.
+    if (!tabela.imagem.empty() && (linha == static_cast<int>(lista.size()) || Atributo(lista[linha], tabela.imagem.c_str()) != Atributo(item, tabela.imagem.c_str()))) {
+        ConferirImagem(tabela, item, linha);
+    }
     if (linha == static_cast<int>(lista.size())) { // novo
         lista.push_back(item);
         tabela.ids.push_back(id);

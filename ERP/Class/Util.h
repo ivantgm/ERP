@@ -46,6 +46,9 @@ wxString LerArquivoHex(const wxString& arquivo, size_t maximo);
 wxString ParaHexadecimal(const std::string& conteudo);
 std::string DeHexadecimal(const wxString& texto);
 
+// SHA-256 do conteudo, em 64 letras, para saber se dois arquivos sao iguais.
+wxString HashArquivo(const std::string& conteudo);
+
 // Hash para guardar senha de usuario: nao da para obter a senha de volta.
 wxString GerarHashSenha(const wxString& senha);
 bool ConferirSenha(const wxString& senha, const wxString& hash);

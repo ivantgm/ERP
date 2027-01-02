@@ -8,6 +8,7 @@
 #include "ClassRegistro.h"
 #include "ClassSefaz.h"
 #include "ClassUsuario.h"
+#include "Envelope.h"
 #include "FrameComplemento.h"
 #include "FrameComunicacao.h"
 #include "FrameContingencia.h"
@@ -27,26 +28,6 @@ using Json = FrameCadastroNotaFiscal::Json;
 static const Json::json_pointer ITENS("/itens");
 
 enum { ID_Transmitir = wxID_HIGHEST + 1, ID_Conferir, ID_SemSefaz, ID_Corrigir, ID_Complementar, ID_Cancelar, ID_VerCarta, ID_VerCancelamento, ID_XML, ID_Comunicacao, ID_Numeros, ID_Contingencia };
-
-static const char* const ENVELOPE[] = {
-    "16 16 3 1", "  c None", ". c #4A5568", "# c #FFFFFF",
-    "                ",
-    "                ",
-    "................",
-    ".##############.",
-    ".#.##########.#.",
-    ".##.########.##.",
-    ".###.######.###.",
-    ".####.####.####.",
-    ".###.#.##.#.###.",
-    ".##.###..###.##.",
-    ".#.##########.#.",
-    "..############..",
-    ".##############.",
-    "................",
-    "                ",
-    "                ",
-};
 
 FrameCadastroNotaFiscal::FrameCadastroNotaFiscal(wxWindow* parent, std::shared_ptr<ClassDatabase> database)
     : FrameCadastro(parent, "nota_fiscal", database), nota(*database)

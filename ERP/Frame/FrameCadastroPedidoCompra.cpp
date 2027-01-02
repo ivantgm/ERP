@@ -1,5 +1,14 @@
 ﻿#include "FrameCadastroPedidoCompra.h"
+#include "ClassDocumentoPedido.h"
+#include "ClassUsuario.h"
+#include "Envelope.h"
 #include "FrameAnexosPedido.h"
+#include "FrameCancelarPedido.h"
+#include "FrameConfirmacaoPedido.h"
+#include "FrameEmail.h"
+#include "FrameEspera.h"
+#include "FrameHistoricoPedido.h"
+#include "FrameImpressao.h"
 #include "FramePesquisaPedidoCompra.h"
 #include "Util.h"
 
@@ -9,11 +18,18 @@ using Caminho = Json::json_pointer;
 static const Caminho ITENS("/itens");
 static const Caminho PREVISTAS("/financeiro/previstas");
 
+enum { ID_MarcarEnviado = wxID_HIGHEST + 1, ID_Confirmacao, ID_Cancelar, ID_Reabrir, ID_Historico };
+
 FrameCadastroPedidoCompra::FrameCadastroPedidoCompra(wxWindow* parent, std::shared_ptr<ClassDatabase> database)
-    : FrameCadastroItensCompra(parent, "pedido_compra", database), pedido(*database)
+    : FrameCadastroItensCompra(parent, "pedido_compra", database), pedido(*database), controle(*database)
 {
     AdicionarBotao("&Duplicar", wxART_COPY, [this] { Duplicar(); });
     m_btnAnexos = AdicionarBotao("&Anexos...", wxART_FILE_OPEN, [this] { Anexos(); });
+    AdicionarBotao("Im&primir...", wxART_PRINT, [this] { Imprimir(); });
+    AdicionarBotao("E-&mail...", wxART_FILE_SAVE_AS, [this] { EnviarEmail(); })->SetBitmap(wxBitmap(ENVELOPE));
+    m_btnMais = AdicionarBotao("Mai&s", wxART_GO_DOWN, [this] { MostrarMais(); });
+    m_aviso = new wxInfoBar(PainelCliente()->GetParent());
+    PainelCliente()->GetParent()->GetSizer()->Insert(1, m_aviso, 0, wxEXPAND);
     SetSize(FromDIP(wxSize(1200, 760)));
     CentreOnParent();
 }
@@ -46,6 +62,10 @@ void FrameCadastroPedidoCompra::AoIniciar(Json& registro)
 
 void FrameCadastroPedidoCompra::AntesDeEditar(const Json& registro)
 {
+    controle.ConferirAlterar(Cadastro().Chave(registro));
+    if (TextoDoJson(registro.at("situacao")) != "D" && !ClassUsuario(*Database()).Pode("alterar_pedido_enviado")) {
+        throw ERPException(L"Este pedido já foi enviado ao fornecedor, e seu usuário não tem permissão para alterar.");
+    }
     plano_sugerido.clear(); // o que esta gravado foi escolhido
 }
 
@@ -63,7 +83,20 @@ void FrameCadastroPedidoCompra::AoMudarModo(void)
             }
         } });
     formulario->AoMudar([this](const Caminho& campo) { Tentar(this, [&] { AoMudar(campo); }); });
+    if (GetModo() == Modo::Edicao && TextoDoJson(Registro().at("situacao")) != "D") {
+        formulario->Bloquear(Caminho("/empresa")); // com outro fornecedor, e outro pedido
+        formulario->Bloquear(Caminho("/fornecedor"));
+    }
     ContarAnexos();
+    const wxString aviso = GetModo() == Modo::Edicao && TextoDoJson(Registro().at("situacao")) != "D" ?
+        wxString(L"O fornecedor já recebeu este pedido. O que você mudar vira uma revisão, que precisa ser enviada de novo.") :
+        GetModo() == Modo::Consulta && TemRegistro() ? ClassControlePedido::Aviso(Registro()) : wxString();
+    if (!aviso.empty()) {
+        m_aviso->ShowMessage(aviso, wxICON_WARNING);
+    }
+    else if (m_aviso->IsShown()) {
+        m_aviso->Dismiss();
+    }
 }
 
 void FrameCadastroPedidoCompra::AoMudar(const Caminho& campo)
@@ -122,6 +155,9 @@ void FrameCadastroPedidoCompra::CalcularItem(Json& item, const Caminho& campo)
 
 void FrameCadastroPedidoCompra::AntesDeGravar(Json& registro)
 {
+    if (GetModo() == Modo::Edicao) {
+        controle.ConferirMesmo(Registro());
+    }
     for (const char* campo : { "obs_fornecedor", "obs_interna" }) {
         registro[campo] = TextoDoJson(registro.at(campo)).Strip(wxString::both).utf8_string();
     }
@@ -137,6 +173,23 @@ void FrameCadastroPedidoCompra::AntesDeGravar(Json& registro)
 void FrameCadastroPedidoCompra::AoGravar(const Json& registro)
 {
     compra.GravarLigacoes(registro);
+    if (GetModo() == Modo::Edicao) {
+        revisado = controle.Revisar(Registro(), registro);
+    }
+}
+
+void FrameCadastroPedidoCompra::Gravar(void)
+{
+    revisado = false;
+    FrameCadastroItensCompra::Gravar();
+    if (revisado) {
+        Recarregar(); // com o numero da revisao
+    }
+}
+
+void FrameCadastroPedidoCompra::AntesDeExcluir(const Json& registro)
+{
+    controle.ConferirExcluir(Cadastro().Chave(registro));
 }
 
 // ---- Os botoes
@@ -159,4 +212,107 @@ void FrameCadastroPedidoCompra::ContarAnexos(void)
     const int quantos = GetModo() != Modo::Novo && TemRegistro() ? pedido.QuantosAnexos(Cadastro().Chave(Registro())) : 0;
     m_btnAnexos->SetLabel(quantos > 0 ? wxString::Format("&Anexos (%d)...", quantos) : wxString("&Anexos..."));
     m_btnAnexos->GetParent()->Layout();
+}
+
+// ---- Envio
+
+void FrameCadastroPedidoCompra::Imprimir(void)
+{
+    const ClassDocumentoPedido documento(*Database(), Cadastro().Chave(Registro()));
+    FrameImpressao(this, documento.Desenhar(), documento.Arquivo()).ShowModal();
+}
+
+bool FrameCadastroPedidoCompra::PodeEnviar(void)
+{
+    Recarregar(); // o que sai e o que esta no banco
+    controle.ConferirEnvio(Registro());
+    const std::vector<wxString> faltas = ClassControlePedido::Faltas(Registro());
+    if (faltas.empty()) {
+        return true;
+    }
+    wxString mensagem = "Confira antes de enviar:";
+    for (const wxString& falta : faltas) {
+        mensagem += "\n\n- " + falta;
+    }
+    return wxMessageBox(mensagem + "\n\nDeseja enviar assim mesmo?", "Enviar o pedido", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) == wxYES;
+}
+
+void FrameCadastroPedidoCompra::EnviarEmail(void)
+{
+    if (!PodeEnviar()) {
+        return;
+    }
+    const ClassDocumentoPedido documento(*Database(), Cadastro().Chave(Registro()));
+    const bool enviado = FrameEmail(this, documento.Email(), [&](wxWindow* janela, const ClassEmail::Mensagem& mensagem) {
+        documento.Enviar(mensagem, [janela](const std::function<void(void)>& tarefa) { FrameEspera::Esperar(janela, "Enviando o e-mail...", tarefa); });
+    }).ShowModal() == wxID_OK;
+    if (enviado) {
+        Recarregar();
+        wxMessageBox("E-mail enviado.", "Enviar o pedido", wxOK | wxICON_INFORMATION, this);
+    }
+}
+
+void FrameCadastroPedidoCompra::MarcarEnviado(void)
+{
+    if (!PodeEnviar() || wxMessageBox(TextoDoJson(Registro().at("situacao")) == "D" ? L"Use quando o fornecedor recebeu o pedido por outro meio, como o WhatsApp. Ele passa para Enviado, e o "
+            L"PDF de agora fica no histórico.\n\nDeseja marcar como enviado?" : L"Use quando o fornecedor foi avisado por outro meio, como o WhatsApp. O PDF de agora fica no histórico.\n\n"
+            L"Deseja marcar como enviado?", "Marcar como enviado", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
+        return;
+    }
+    ClassDocumentoPedido(*Database(), Cadastro().Chave(Registro())).MarcarEnviado();
+    Recarregar();
+}
+
+// ---- Depois do envio
+
+void FrameCadastroPedidoCompra::Confirmacao(void)
+{
+    Recarregar();
+    controle.ConferirConfirmar(Cadastro().Chave(Registro()));
+    if (FrameConfirmacaoPedido(this, *Database(), Registro()).ShowModal() == wxID_OK) {
+        Recarregar();
+    }
+}
+
+void FrameCadastroPedidoCompra::Cancelar(void)
+{
+    Recarregar();
+    controle.ConferirCancelar(Cadastro().Chave(Registro()));
+    if (FrameCancelarPedido(this, *Database(), Registro()).ShowModal() == wxID_OK) {
+        Recarregar();
+    }
+}
+
+void FrameCadastroPedidoCompra::Reabrir(void)
+{
+    Recarregar();
+    const bool inteiro = TextoDoJson(Registro().at("situacao")) == "C";
+    if (wxMessageBox(inteiro ? L"O pedido volta para Enviado, e precisa ser enviado de novo ao fornecedor.\n\nDeseja reabrir?" :
+            L"Os itens cancelados voltam a valer, e o pedido precisa ser enviado de novo ao fornecedor.\n\nDeseja reabrir?", "Reabrir o pedido",
+            wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) == wxYES) {
+        controle.Reabrir(Registro());
+        Recarregar();
+    }
+}
+
+void FrameCadastroPedidoCompra::MostrarMais(void)
+{
+    const Json& registro = Registro();
+    const wxString situacao = TextoDoJson(registro.at("situacao"));
+    const bool aberto = situacao == "E" || situacao == "P", pode = ClassUsuario(*Database()).Pode("cancelar_pedido");
+    wxMenu menu;
+    menu.Append(ID_MarcarEnviado, "Marcar como &enviado...")->Enable(situacao == "D" || !ClassControlePedido::Aviso(registro).empty());
+    menu.Append(ID_Confirmacao, L"Con&firmação do fornecedor...")->Enable(aberto);
+    menu.AppendSeparator();
+    menu.Append(ID_Cancelar, "&Cancelar...")->Enable(aberto && pode);
+    menu.Append(ID_Reabrir, "&Reabrir...")->Enable(pode && ClassControlePedido::PodeReabrir(registro));
+    menu.AppendSeparator();
+    menu.Append(ID_Historico, L"&Histórico...")->Enable(situacao != "D");
+    switch (GetPopupMenuSelectionFromUser(menu, ScreenToClient(m_btnMais->ClientToScreen(wxPoint(0, m_btnMais->GetSize().y))))) {
+    case ID_MarcarEnviado: MarcarEnviado(); break;
+    case ID_Confirmacao: Confirmacao(); break;
+    case ID_Cancelar: Cancelar(); break;
+    case ID_Reabrir: Reabrir(); break;
+    case ID_Historico: FrameHistoricoPedido(this, Database(), Cadastro().Chave(registro)).ShowModal(); break;
+    }
 }

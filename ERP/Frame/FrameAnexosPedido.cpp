@@ -65,19 +65,27 @@ void FrameAnexosPedido::Incluir(void)
     }
     wxArrayString arquivos;
     dialogo.GetPaths(arquivos);
+    Incluir(arquivos);
+}
+
+void FrameAnexosPedido::Incluir(const wxArrayString& arquivos)
+{
     wxString falhas; // um que nao serve nao impede os outros
-    {
-        const wxBusyCursor ampulheta;
-        for (const wxString& arquivo : arquivos) {
-            try {
-                pedido.IncluirAnexo(id, arquivo);
-            }
-            catch (const ERPException& e) {
-                falhas += (falhas.empty() ? "" : "\n\n") + e.Mensagem();
+    for (const wxString& arquivo : arquivos) {
+        try {
+            const wxBusyCursor ampulheta;
+            pedido.IncluirAnexo(id, arquivo);
+        }
+        catch (const ExcluidoException& e) {
+            if (wxMessageBox(e.Mensagem() + "\n\nDeseja restaurar esse arquivo?", L"Arquivo excluído", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) == wxYES) {
+                pedido.RestaurarAnexo(e.Chave());
             }
         }
-        Mostrar();
+        catch (const ERPException& e) {
+            falhas += (falhas.empty() ? "" : "\n\n") + e.Mensagem();
+        }
     }
+    Mostrar();
     if (!falhas.empty()) {
         throw ERPException(falhas);
     }
@@ -94,15 +102,19 @@ static wxString NomeSeguro(wxString nome)
 
 void FrameAnexosPedido::Abrir(void)
 {
-    static const wxString PROGRAMAS = " exe com bat cmd msi msp scr pif cpl js jse vbs vbe wsf wsh ps1 reg lnk url hta jar sh desktop ";
     const wxString anexo = Escolhido();
     const wxBusyCursor ampulheta;
-    const ClassPedidoCompra::Anexo lido = pedido.LerAnexo(anexo);
+    AbrirCopia(pedido.LerAnexo(anexo), "erp-anexo-" + anexo);
+}
+
+void FrameAnexosPedido::AbrirCopia(const ClassPedidoCompra::Anexo& lido, const wxString& da_copia)
+{
+    static const wxString PROGRAMAS = " exe com bat cmd msi msp scr pif cpl js jse vbs vbe wsf wsh ps1 reg lnk url hta jar sh desktop ";
     const wxString nome = NomeSeguro(lido.nome), extensao = wxFileName(nome).GetExt().Lower();
     if (PROGRAMAS.Contains(" " + extensao + " ")) {
         throw ERPException(wxString::Format(L"\"%s\" é um programa, e por segurança o ERP não abre programas. Use Salvar como, se você confia nele.", lido.nome));
     }
-    const wxString pasta = wxFileName(wxStandardPaths::Get().GetTempDir(), "erp-anexo-" + anexo).GetFullPath();
+    const wxString pasta = wxFileName(wxStandardPaths::Get().GetTempDir(), da_copia).GetFullPath();
     if (!wxFileName::Mkdir(pasta, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL)) {
         throw ERPException(wxString::Format(L"Não foi possível criar a pasta \"%s\".", pasta));
     }
