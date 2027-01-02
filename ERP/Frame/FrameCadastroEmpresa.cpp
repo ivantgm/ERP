@@ -4,6 +4,7 @@
 #include "FrameComunicacao.h"
 #include "FrameEspera.h"
 #include "FramePesquisaEmpresa.h"
+#include "Decimal.h"
 #include "Util.h"
 #include "Vigencia.h"
 #include <set>
@@ -64,6 +65,14 @@ void FrameCadastroEmpresa::AntesDeGravar(Json& registro)
         if (TextoDoJson(registro.at(caminho)).StartsWith("-")) {
             throw CampoException(L"O número e a série não podem ser negativos.", caminho.to_string());
         }
+    }
+    for (const char* campo : { "/compras/tolerancia_preco", "/compras/tolerancia_quantidade" }) {
+        Json& tolerancia = registro.at(Json::json_pointer(campo));
+        const Decimal valor = Decimal::DoJson(tolerancia); // vazia e zero
+        if (valor.Sinal() < 0 || valor > 100) {
+            throw CampoException(L"A tolerância vai de 0 a 100%.", campo);
+        }
+        tolerancia = valor.Json();
     }
     ConferirRegime(registro);
     ConferirListas(registro);

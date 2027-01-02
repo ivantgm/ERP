@@ -41,9 +41,10 @@ public:
 
     // Consulta do saldo. "disponivel" e o que nao esta vencido.
     enum class Agrupar { Lote, Local, Produto };
-    // Colunas: id, sku, nome, un, local, lote, validade, saldo e disponivel, sem as que o
-    // agrupamento nao usa, e no fim id_local e id_lote, para desempatar a ordem. "zerados" traz
-    // tambem o que nao tem saldo.
+    // Colunas: id, sku, nome, un, local, lote, validade, saldo, disponivel e a_receber, sem as que o
+    // agrupamento nao usa, e no fim id_local e id_lote, para desempatar a ordem. "a_receber" e o que
+    // falta chegar dos pedidos de compra: no local de entrega deles e ainda sem lote. "zerados" traz tambem o que nao tem
+    // saldo nem nada a receber.
     wxString SqlSaldos(Agrupar agrupar, bool zerados) const;
 
     // Numero com ponto ou virgula. false se nao for um numero, ou se estiver vazio.

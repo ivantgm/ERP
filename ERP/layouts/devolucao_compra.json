@@ -21,6 +21,7 @@
             "posicao": 1,
             "compra": 1,
             "nota": 1,
+            "pedido": "",
             "produto": {
                 "id": 1,
                 "sku": "Exemplo",
@@ -30,6 +31,7 @@
             "quantidade_comprada": 1.5,
             "devolvida": 1.5,
             "quantidade": 1.5,
+            "repor": false,
             "local": {
                 "id": 1,
                 "nome": "Exemplo"

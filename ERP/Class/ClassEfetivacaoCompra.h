@@ -40,14 +40,17 @@ public:
         std::vector<Conflito> conflitos; // os que ainda nao tem escolha
         std::vector<Preco> precos;
         std::vector<wxString> avisos;
+        std::vector<wxString> diferencas; // entre a nota e os pedidos, acima da tolerancia da empresa
+        bool exige_permissao = false; // por causa das diferencas
         std::vector<ClassRecebimentoPedido::Recebimento> recebimentos;
         std::vector<wxString> pedidos; // como fica cada item dos pedidos ligados
         size_t movimentos = 0; // de estoque
     };
     // Lanca ERPException, com tudo o que falta, se ela ainda nao puder ser efetivada.
     Previa Preparar(const wxString& id, const Escolhas& escolhas = {}) const;
-    // Lanca ERPException se algo mudou depois da previa, ou se ela ainda tem conflitos.
+    // Lanca ERPException se algo mudou depois da previa, se ela ainda tem conflitos, ou se o usuario nao pode aceitar as diferencas.
     void Efetivar(const Previa& previa);
+    bool PodeAceitar(const Previa& previa) const; // o usuario pode efetivar com as diferencas dela
 
     // Devolve o que nao voltou, como o preco de um produto que mudou depois. Lanca ERPException se uma parcela foi paga
     // ou remanejada, se a compra tem uma devolucao efetivada, ou se o estoque ficaria negativo.

@@ -10,7 +10,8 @@
 // Cada linha de compra_item_pedido diz quanto de um item da entrada e de um item do pedido, na unidade do produto: o pedido
 // pode ser em caixas, e a nota, em unidades. Um item da entrada pode atender varios pedidos, e um pedido, chegar em varias.
 //
-// O saldo do pedido nunca e gravado: e o que foi pedido, menos o cancelado e o recebido nas entradas efetivadas. O que esta
+// O saldo do pedido nunca e gravado: e o que foi pedido, menos o cancelado e o recebido nas entradas efetivadas, sem o que foi
+// devolvido para o fornecedor repor (quantidade_devolvida, das devolucoes efetivadas). O que esta
 // ligado a uma entrada ainda nao efetivada fica reservado para ela. A situacao do pedido acompanha o saldo.
 //
 // No JSON da entrada, a ligacao fica no campo "ligacao" do item, que nao e gravado na compra: "7:100|34=60;40=40" quer dizer
@@ -27,10 +28,21 @@ public:
         wxString id, pedido, posicao, descricao, produto, unidade;
         wxString situacao, empresa, fornecedor; // do pedido
         wxString entrega; // a proxima, em ISO. Vazia se ninguem sabe
-        Decimal fator, pedida, cancelada, recebida;
+        Decimal fator, pedida, cancelada;
+        Decimal recebida; // ja sem a devolvida
+        Decimal devolvida; // para o fornecedor repor
         Decimal reservada; // em entradas ainda nao efetivadas
         bool excluido = false;
 
+        struct Entrega
+        {
+            wxString data; // em ISO
+            Decimal quantidade;
+        };
+        std::vector<Entrega> programadas; // em ordem
+        wxString entrega_geral; // do item ou do pedido
+
+        Decimal Chegou(void) const { return recebida + devolvida; }
         Decimal Saldo(void) const; // o que ainda vai chegar
         Decimal Disponivel(void) const; // o saldo, menos o reservado
         bool Aberto(void) const { return !excluido && (situacao == "E" || situacao == "P"); }
@@ -64,6 +76,12 @@ public:
     // Na transacao que gravou a entrada. "ligada" e a da tela, com as mesmas posicoes.
     void Gravar(const Json& gravada, const Json& ligada);
 
+    // ---- Comparar
+
+    // O que a nota tem de diferente do que foi pedido, acima das tolerancias da empresa. Compra sem pedido nao tem diferenca.
+    std::vector<wxString> Diferencas(const Json& compra) const;
+    bool ExigePermissao(const Json& compra) const; // a empresa nao aceita as diferencas de qualquer um
+
     // ---- Efetivar
 
     struct Recebimento // de uma linha de compra_item_pedido
@@ -78,6 +96,32 @@ public:
     void Prender(const wxString& compra); // os pedidos dela, ate o fim da transacao
     void Receber(const wxString& compra, const std::vector<Recebimento>& recebimentos); // com a compra ja efetivada
     void Devolver(const wxString& compra); // com ela ja estornada
+
+    // ---- Devolucao de compra (ver ClassDevolucaoCompra)
+
+    struct Atendido
+    {
+        wxString pedidos;
+        Decimal recebida; // ja sem a devolvida
+    };
+    std::map<wxString, Atendido> Atendidos(const wxString& compra) const; // pelo id do item da compra
+    void PrenderDevolucao(const wxString& devolucao);
+    void Repor(const wxString& devolucao); // com ela ja efetivada, ou ja desfeita
+
+    // ---- O que falta chegar
+
+    struct Pendente // uma entrega, ou o resto de um item que nao tem programadas
+    {
+        Item item;
+        wxString empresa, fornecedor, sku; // os nomes
+        wxString data; // em ISO. Vazia se ninguem sabe
+        Decimal falta;
+        Decimal em_entrada; // dela, o que esta em uma compra ainda nao efetivada
+        bool Atrasada(void) const;
+    };
+    // Dos pedidos enviados e recebidos em parte. Vazio = todos.
+    std::vector<Pendente> Pendentes(const wxString& fornecedor, const wxString& produto) const;
+    static wxString SqlAReceber(void); // colunas id_produto, id_local e quantidade
 
     // ---- No pedido
 

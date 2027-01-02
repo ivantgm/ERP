@@ -58,6 +58,7 @@
 #include "FrameManifesto.h"
 #include "FrameCadastroProdutoLote.h"
 #include "FramePesquisaConferencia.h"
+#include "FramePesquisaEntregaPendente.h"
 #include "FramePesquisaSaldoEstoque.h"
 #include "FrameCadastroUnidade.h"
 #include "FrameCadastroUsuario.h"
@@ -216,6 +217,7 @@ FramePrincipal::FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao
     Bind(wxEVT_MENU, &FramePrincipal::OnFamiliasProdutos, this, ID_FamiliasProdutos);
     Bind(wxEVT_MENU, &FramePrincipal::OnLocaisEstoque, this, ID_LocaisEstoque);
     Bind(wxEVT_MENU, &FramePrincipal::OnPedidoCompra, this, ID_PedidoCompra);
+    Bind(wxEVT_MENU, &FramePrincipal::OnEntregasPendentes, this, ID_EntregasPendentes);
     Bind(wxEVT_MENU, &FramePrincipal::OnEntradaCompra, this, ID_EntradaCompra);
     Bind(wxEVT_MENU, &FramePrincipal::OnDevolucaoCompra, this, ID_DevolucaoCompra);
     Bind(wxEVT_MENU, &FramePrincipal::OnConferenciaCompra, this, ID_ConferenciaCompra);
@@ -534,6 +536,16 @@ void FramePrincipal::OnLocaisEstoque(wxCommandEvent& event)
 void FramePrincipal::OnPedidoCompra(wxCommandEvent& event)
 {
     AbrirCadastro<FrameCadastroPedidoCompra>([this] { return new FrameCadastroPedidoCompra(this, sessao.database); });
+}
+
+void FramePrincipal::OnEntregasPendentes(wxCommandEvent& event)
+{
+    try {
+        FramePesquisaEntregaPendente(this, sessao.database).ShowModal();
+    }
+    catch (const ERPException& e) {
+        wxMessageBox(e.Mensagem(), L"Atenção", wxOK | wxICON_INFORMATION, this);
+    }
 }
 
 void FramePrincipal::OnEntradaCompra(wxCommandEvent& event)

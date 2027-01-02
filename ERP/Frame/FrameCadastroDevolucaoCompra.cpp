@@ -225,6 +225,9 @@ void FrameCadastroDevolucaoCompra::AbrirItem(const Caminho& lista, PanelJson& fo
     if (DaNota()) {
         formulario.Bloquear(Caminho("/quantidade"));
     }
+    if (Texto(formulario.LerTela(), "/pedido").empty()) {
+        formulario.Bloquear(Caminho("/repor"));
+    }
     if (GetModo() != Modo::Consulta) {
         formulario.AoMudar([this, &formulario](const Caminho& campo) { Avisar(&formulario, [&] { AoMudarItem(formulario, campo); }); });
     }
@@ -415,7 +418,7 @@ void FrameCadastroDevolucaoCompra::Desfazer(void)
     }
     devolucao.ConferirDesfazer(id); // antes de perguntar
     if (wxMessageBox((quem.empty() ? wxString() : quem + "\n\n") + L"Deseja desfazer esta devolução?\n\nA mercadoria volta ao estoque, as parcelas abatidas voltam ao valor de antes "
-            L"e a conta a receber é excluída. A devolução volta a ficar em digitação.", "Desfazer", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
+            L"e a conta a receber é excluída. O que o fornecedor ia repor deixa de faltar no pedido de compra. A devolução volta a ficar em digitação.", "Desfazer", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
         return;
     }
     devolucao.Desfazer(id);

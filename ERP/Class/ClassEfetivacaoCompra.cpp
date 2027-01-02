@@ -193,6 +193,8 @@ ClassEfetivacaoCompra::Previa ClassEfetivacaoCompra::Preparar(const wxString& id
         }
         throw ERPException(mensagem);
     }
+    previa.diferencas = ClassRecebimentoPedido(database).Diferencas(previa.compra);
+    previa.exige_permissao = !previa.diferencas.empty() && ClassRecebimentoPedido(database).ExigePermissao(previa.compra);
     previa.avisos = regras.Avisos(previa.compra);
     const ClassManifesto::DaCompra nota = ClassManifesto::LerDaCompra(database, id);
     if (nota.cancelada) {
@@ -220,6 +222,11 @@ ClassEfetivacaoCompra::Previa ClassEfetivacaoCompra::Preparar(const wxString& id
 
 // ---- Efetivar
 
+bool ClassEfetivacaoCompra::PodeAceitar(const Previa& previa) const
+{
+    return !previa.exige_permissao || ClassUsuario(database).Pode("aceitar_diferenca_compra");
+}
+
 void ClassEfetivacaoCompra::Efetivar(const Previa& previa)
 {
     const wxString id = Texto(previa.compra, "/id");
@@ -227,8 +234,11 @@ void ClassEfetivacaoCompra::Efetivar(const Previa& previa)
     Prender(id);
     const Previa agora = Preparar(id, previa.escolhas);
     if (!agora.conflitos.empty() || agora.compra != previa.compra || agora.entrada != previa.entrada || agora.movimentos != previa.movimentos || agora.precos != previa.precos ||
-            agora.pedidos != previa.pedidos || !(agora.recebimentos == previa.recebimentos)) {
+            agora.pedidos != previa.pedidos || agora.diferencas != previa.diferencas || agora.exige_permissao != previa.exige_permissao || !(agora.recebimentos == previa.recebimentos)) {
         throw ERPException(L"A compra, um lote, um pedido ou o preço de um produto mudou enquanto esta tela estava aberta. Clique em Efetivar de novo para conferir.");
+    }
+    if (!PodeAceitar(agora)) {
+        throw ERPException(L"A nota é diferente do pedido de compra, e a empresa exige permissão para aceitar. Peça a quem tem a permissão \"Aceitar diferença entre a nota e o pedido\".");
     }
     GravarEstoque(agora);
     GravarContas(agora.compra);

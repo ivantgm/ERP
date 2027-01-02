@@ -1,4 +1,5 @@
 ﻿#include "ClassEstoque.h"
+#include "ClassRecebimentoPedido.h"
 #include "DateTextCtrl.h"
 #include "Util.h"
 #include <wx/datetime.h>
@@ -137,7 +138,9 @@ wxString ClassEstoque::SqlSaldos(Agrupar agrupar, bool zerados) const
         " ELSE 0 END AS disponivel FROM (SELECT t.id_produto, t.id_item, SUM(t.quantidade) AS quantidade FROM (" + gastos +
         ") t GROUP BY t.id_produto, t.id_item) g JOIN local_estoque l ON l.u_delete IS NULL LEFT JOIN (" + por_local +
         ") s ON s.id_produto = g.id_item AND s.id_local = l.id GROUP BY g.id_produto, l.id";
-    const wxString tudo = "(" + por_lote + " UNION ALL SELECT m.id_produto, m.id_local, NULL, m.disponivel, m.disponivel FROM (" + montados + ") m) r";
+    const wxString tudo = "(SELECT s.id_produto, s.id_local, s.id_lote, s.saldo, s.disponivel, 0 AS a_receber FROM (" + por_lote +
+        ") s UNION ALL SELECT m.id_produto, m.id_local, NULL, m.disponivel, m.disponivel, 0 FROM (" + montados +
+        ") m UNION ALL SELECT a.id_produto, a.id_local, NULL, 0, 0, a.quantidade FROM (" + ClassRecebimentoPedido::SqlAReceber() + ") a) r";
 
     wxString campos = "p.id AS id, p.sku AS sku, p.nome AS nome, u.sigla AS un", grupo = "p.id, p.sku, p.nome, u.sigla";
     wxString origem = "produto p LEFT JOIN unidade u ON u.id = p.id_unidade ";
@@ -145,7 +148,7 @@ wxString ClassEstoque::SqlSaldos(Agrupar agrupar, bool zerados) const
         origem += "LEFT JOIN " + tudo + " ON r.id_produto = p.id"; // tambem os que nunca tiveram movimento
     }
     else {
-        origem += "JOIN " + tudo + " ON r.id_produto = p.id JOIN local_estoque l ON l.id = r.id_local";
+        origem += "JOIN " + tudo + " ON r.id_produto = p.id LEFT JOIN local_estoque l ON l.id = r.id_local";
         campos += ", l.nome AS local";
         grupo += ", l.nome, r.id_local";
     }
@@ -154,9 +157,10 @@ wxString ClassEstoque::SqlSaldos(Agrupar agrupar, bool zerados) const
         campos += ", t.lote AS lote, t.validade AS validade";
         grupo += ", t.lote, t.validade, r.id_lote";
     }
-    campos += ", ROUND(COALESCE(SUM(r.saldo), 0), 3) AS saldo, ROUND(COALESCE(SUM(r.disponivel), 0), 3) AS disponivel";
+    campos += ", ROUND(COALESCE(SUM(r.saldo), 0), 3) AS saldo, ROUND(COALESCE(SUM(r.disponivel), 0), 3) AS disponivel, "
+        "ROUND(COALESCE(SUM(r.a_receber), 0), 3) AS a_receber";
     campos += agrupar == Agrupar::Produto ? ", 0 AS id_local" : ", r.id_local AS id_local";
     campos += agrupar == Agrupar::Lote ? ", r.id_lote AS id_lote" : ", 0 AS id_lote";
     return "SELECT " + campos + " FROM " + origem + " WHERE p.u_delete IS NULL AND p.nao_controla_estoque = 0 GROUP BY " + grupo +
-        wxString(zerados ? "" : " HAVING ABS(COALESCE(SUM(r.saldo), 0)) > 0.000001");
+        wxString(zerados ? "" : " HAVING ABS(COALESCE(SUM(r.saldo), 0)) > 0.000001 OR SUM(r.a_receber) > 0");
 }

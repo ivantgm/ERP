@@ -272,6 +272,7 @@ void FramePesquisa::Mostrar(DataSet dados)
     for (int i = 0; i < m_grid->GetNumberRows(); i++) { // a numeracao segue entre as paginas
         m_grid->SetRowLabelValue(i, wxString::Format("%d", pagina * por_pagina + i + 1));
     }
+    AoMostrar();
 
     const bool achou = !dados.linhas.empty();
     m_btnOk->Enable(achou);

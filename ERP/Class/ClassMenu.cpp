@@ -77,6 +77,8 @@ const std::vector<ItemMenu>& MenuDoSistema(void)
                 { "entrada_compra", "&Entrada de compra", L"Lançar o que a empresa comprou, com os itens, os lotes, o custo e as parcelas", ID_EntradaCompra },
                 { "conferencia_compra", L"&Conferência de compras", L"Contar a mercadoria que chegou, antes de ela entrar no estoque", ID_ConferenciaCompra },
                 { "devolucao_compra", L"&Devolução de compra", L"Devolver ao fornecedor a mercadoria de uma compra, no total ou em parte", ID_DevolucaoCompra },
+                { "entregas_pendentes", "E&ntregas pendentes", L"Ver o que falta chegar dos pedidos de compra, com as entregas atrasadas em destaque", ID_EntregasPendentes },
+                { "aceitar_diferenca_compra", L"Aceitar diferença entre a nota e o pedido", L"Efetivar a compra diferente do pedido, quando a empresa exige permissão acima da tolerância", wxID_NONE, {}, false, true },
                 { "alterar_pedido_enviado", L"Alterar pedido de compra já enviado", L"Fazer a revisão de um pedido que o fornecedor já recebeu", wxID_NONE, {}, false, true },
                 { "cancelar_pedido", "Cancelar e reabrir pedido de compra", L"Cancelar o pedido, ou os itens que não vão chegar, e desfazer o cancelamento", wxID_NONE, {}, false, true },
                 { "efetivar_compra", "Efetivar as compras", L"Dar entrada da compra no estoque e no contas a pagar, e atualizar o custo dos produtos", wxID_NONE, {}, false, true },

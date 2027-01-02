@@ -430,6 +430,9 @@
     <ClCompile Include="Frame\FramePesquisaPedidoCompra.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
+    <ClCompile Include="Frame\FramePesquisaEntregaPendente.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
     <ClCompile Include="Frame\FrameAnexosPedido.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
@@ -1141,6 +1144,9 @@
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FramePesquisaPedidoCompra.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePesquisaEntregaPendente.h">
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\Envelope.h">

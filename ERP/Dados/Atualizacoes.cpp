@@ -3717,6 +3717,20 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
                 "    INDEX compra_item_pedido_id_compra_item(id_compra_item),"
                 "    INDEX compra_item_pedido_id_pedido_compra_item(id_pedido_compra_item)"
                 ") DEFAULT CHARSET = utf8mb4" } },
+        // No MySQL, cada coluna nova precisa da propria atualizacao, ou de um ALTER so.
+        { 7, L"Tolerâncias da compra com pedido",
+            "ALTER TABLE empresa ADD COLUMN compra_tolerancia_preco DOUBLE NOT NULL DEFAULT 0;" // em %, entre a nota e o pedido
+            "ALTER TABLE empresa ADD COLUMN compra_tolerancia_quantidade DOUBLE NOT NULL DEFAULT 0;"
+            "ALTER TABLE empresa ADD COLUMN compra_diferenca CHAR(1) NOT NULL DEFAULT 'A'", // A so avisa, P exige permissao
+            { "ALTER TABLE empresa ADD COLUMN compra_tolerancia_preco DOUBLE NOT NULL DEFAULT 0, "
+                "ADD COLUMN compra_tolerancia_quantidade DOUBLE NOT NULL DEFAULT 0, "
+                "ADD COLUMN compra_diferenca CHAR(1) NOT NULL DEFAULT 'A'" } },
+        { 8, L"Devolução que o fornecedor vai repor",
+            "ALTER TABLE devolucao_compra_item ADD COLUMN repor INT NOT NULL DEFAULT 0", // 1 = volta a faltar no pedido de compra
+            { "ALTER TABLE devolucao_compra_item ADD COLUMN repor INT NOT NULL DEFAULT 0" } },
+        { 9, L"Recebido que voltou para o fornecedor repor",
+            "ALTER TABLE compra_item_pedido ADD COLUMN quantidade_devolvida DOUBLE", // do recebido, o que as devolucoes efetivadas tiraram
+            { "ALTER TABLE compra_item_pedido ADD COLUMN quantidade_devolvida DOUBLE NULL" } },
     };
     return lista;
 }

@@ -209,6 +209,7 @@
     <ClCompile Include="Frame\FrameCadastroItensCompra.cpp" />
     <ClCompile Include="Frame\FrameCadastroPedidoCompra.cpp" />
     <ClCompile Include="Frame\FramePesquisaPedidoCompra.cpp" />
+    <ClCompile Include="Frame\FramePesquisaEntregaPendente.cpp" />
     <ClCompile Include="Frame\FrameAnexosPedido.cpp" />
     <ClCompile Include="Frame\FrameLigarPedido.cpp" />
     <ClCompile Include="Frame\FrameEntradasPedido.cpp" />
@@ -448,6 +449,7 @@
     <ClInclude Include="Frame\FrameCadastroItensCompra.h" />
     <ClInclude Include="Frame\FrameCadastroPedidoCompra.h" />
     <ClInclude Include="Frame\FramePesquisaPedidoCompra.h" />
+    <ClInclude Include="Frame\FramePesquisaEntregaPendente.h" />
     <ClInclude Include="Frame\Envelope.h" />
     <ClInclude Include="Frame\FrameAnexosPedido.h" />
     <ClInclude Include="Frame\FrameLigarPedido.h" />

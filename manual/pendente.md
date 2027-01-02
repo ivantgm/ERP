@@ -19,6 +19,10 @@ O manual já inclui tudo até 02/01/2027: os cadastros, o estoque, as compras (e
   - Botão Gerar entrada: começa a entrada de compra com o que falta chegar. No pedido em digitação, oferece marcar como enviado antes. As colunas Recebido e Falta mostram o saldo de cada item, e Mais > Entradas lista as compras do pedido. Depois de receber uma parte, Cancelar cancela só o que falta.
 - **Operações > Compras > Entrada de compra**: coluna Pedido nos itens e botão Pedidos, para dizer de que pedido é cada item. Ao importar a nota, o ERP liga sozinho o pedido que ela cita (xPed). Se ela não cita, e há pedido aberto com os mesmos produtos, a tela de ligação abre com uma proposta.
   - Efetivar mostra quanto cada pedido recebe e quanto ainda falta. Estornar devolve o saldo ao pedido.
+  - Efetivar também lista as diferenças entre a nota e o pedido: preço, quantidade a mais, item que não foi pedido e parcela que vence antes. Cadastro de empresas, aba Compras: tolerância de preço, tolerância de quantidade e o que fazer acima delas (só avisar ou exigir permissão). Permissão nova: Aceitar diferença entre a nota e o pedido.
+- **Operações > Compras > Entregas pendentes** (novo, permissão `entregas_pendentes`): o que falta chegar dos pedidos, uma linha por entrega, com as atrasadas em vermelho. Filtros por fornecedor, produto, período da entrega e só as atrasadas. Em entrada é o que já está em uma compra ainda não efetivada. Abrir pedido mostra o pedido da linha.
+- **Operações > Compras > Devolução de compra**: no item que veio de um pedido, a marca O fornecedor vai repor faz a quantidade voltar a faltar no pedido. Desfazer a devolução tira.
+- **Operações > Estoque > Saldo do estoque**: coluna A receber, com o que falta chegar dos pedidos. O produto sem saldo também aparece, se há algo a receber.
 
 ## Imagens
 

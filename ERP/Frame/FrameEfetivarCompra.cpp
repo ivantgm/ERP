@@ -60,17 +60,27 @@ FrameEfetivarCompra::FrameEfetivarCompra(wxWindow* parent, std::shared_ptr<Class
         principal->Add(grid->Janela(), 3, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 10);
     }
 
-    if (!previa.avisos.empty()) {
-        wxString texto;
-        for (const wxString& aviso : previa.avisos) {
-            texto += (texto.empty() ? "- " : "\n- ") + aviso;
+    const auto listar = [&](const wxString& rotulo, const std::vector<wxString>& linhas) {
+        if (linhas.empty()) {
+            return;
         }
-        wxStaticText* titulo = new wxStaticText(this, wxID_ANY, L"Atenção:");
+        wxString texto;
+        for (const wxString& linha : linhas) {
+            texto += (texto.empty() ? "- " : "\n- ") + linha;
+        }
+        wxStaticText* titulo = new wxStaticText(this, wxID_ANY, rotulo);
         titulo->SetFont(titulo->GetFont().Bold());
         principal->Add(titulo, 0, wxLEFT | wxRIGHT, 10);
         principal->Add(new wxTextCtrl(this, wxID_ANY, texto, wxDefaultPosition, FromDIP(wxSize(600, 90)), wxTE_MULTILINE | wxTE_READONLY), 1,
             wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 10);
+    };
+    listar(L"Diferenças entre a nota e o pedido:", previa.diferencas);
+    const bool pode = ClassEfetivacaoCompra(*database).PodeAceitar(previa);
+    if (!pode) {
+        principal->Add(new wxStaticText(this, wxID_ANY, L"A empresa exige permissão para aceitar estas diferenças, e o seu usuário não tem. Quem tem pode efetivar por aqui."), 0,
+            wxLEFT | wxRIGHT | wxBOTTOM, 10);
     }
+    listar(L"Atenção:", previa.avisos);
 
     wxBoxSizer* botoes = new wxBoxSizer(wxHORIZONTAL);
     wxButton* efetivar = new wxButton(this, wxID_OK, "&Efetivar");
@@ -80,6 +90,9 @@ FrameEfetivarCompra::FrameEfetivarCompra(wxWindow* parent, std::shared_ptr<Class
     principal->Add(botoes, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 10);
     SetSizerAndFit(principal);
     CentreOnParent();
-    efetivar->SetDefault();
-    efetivar->SetFocus();
+    efetivar->Enable(pode);
+    if (pode) {
+        efetivar->SetDefault();
+        efetivar->SetFocus();
+    }
 }

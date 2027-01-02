@@ -23,7 +23,7 @@ FramePesquisaSaldoEstoque::FramePesquisaSaldoEstoque(wxWindow* parent, std::shar
     AdicionarFiltro(m_chkZerados);
     m_choAgrupar->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) { Repetir(); });
     m_chkZerados->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) { Repetir(); });
-    SetSize(FromDIP(wxSize(1000, 540)));
+    SetSize(FromDIP(wxSize(1100, 540)));
     CentreOnParent();
 }
 
@@ -45,12 +45,19 @@ std::vector<DataSet::Coluna> FramePesquisaSaldoEstoque::Colunas(void) const
     }
     colunas.push_back({ "saldo", true, "Saldo" });
     colunas.push_back({ "disponivel", true, L"Sem os vencidos" });
+    colunas.push_back({ "a_receber", true, "A receber" }); // dos pedidos de compra
     return colunas;
+}
+
+static bool Quantidade(const wxString& coluna)
+{
+    return coluna == "saldo" || coluna == "disponivel" || coluna == "a_receber";
 }
 
 bool FramePesquisaSaldoEstoque::TemRegistros(void)
 {
-    return !Database()->Execute("SELECT 1 FROM produto_estoque WHERE u_delete IS NULL LIMIT 1").linhas.empty();
+    return !Database()->Execute("SELECT 1 FROM produto_estoque WHERE u_delete IS NULL LIMIT 1").linhas.empty() ||
+        !Database()->Execute("SELECT 1 FROM pedido_compra WHERE u_delete IS NULL AND situacao IN ('E', 'P') LIMIT 1").linhas.empty();
 }
 
 wxString FramePesquisaSaldoEstoque::ProcurarExcluido(const wxString& texto)
@@ -69,7 +76,7 @@ DataSet FramePesquisaSaldoEstoque::Buscar(const wxString& texto, int pular, int 
     for (const wxString& palavra : wxStringTokenize(SemAcentos(texto))) {
         wxString condicao;
         for (const DataSet::Coluna& coluna : colunas) {
-            if (coluna.nome == "saldo" || coluna.nome == "disponivel") {
+            if (Quantidade(coluna.nome)) {
                 continue;
             }
             const wxString procurada = coluna.nome == "validade" ? DateTextCtrl::TextoParaBusca(palavra) : palavra;
@@ -87,7 +94,7 @@ DataSet FramePesquisaSaldoEstoque::Buscar(const wxString& texto, int pular, int 
     }
     if (ordenar.empty()) {
         ordenar = Database()->SqlSemAcentos("r.nome") + ", r.id, ";
-        if (colunas.size() > 6) { // com o local
+        if (Agrupamento() != ClassEstoque::Agrupar::Produto) {
             ordenar += Database()->SqlSemAcentos("r.local") + ", ";
         }
         if (Agrupamento() == ClassEstoque::Agrupar::Lote) {
@@ -103,8 +110,8 @@ DataSet FramePesquisaSaldoEstoque::Buscar(const wxString& texto, int pular, int 
             if (colunas[i].nome == "validade" && validade.ParseISODate(linha[i].Left(10))) {
                 linha[i] = DateTextCtrl::DataParaTexto(validade);
             }
-            else if ((colunas[i].nome == "saldo" || colunas[i].nome == "disponivel") && ClassEstoque::LerNumero(linha[i], numero)) {
-                linha[i] = ClassEstoque::Mostrar(numero);
+            else if (Quantidade(colunas[i].nome) && ClassEstoque::LerNumero(linha[i], numero)) {
+                linha[i] = numero == 0 && colunas[i].nome == "a_receber" ? wxString() : ClassEstoque::Mostrar(numero);
             }
         }
     }

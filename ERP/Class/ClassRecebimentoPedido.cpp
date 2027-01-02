@@ -2,6 +2,7 @@
 #include "ClassUsuario.h"
 #include "Util.h"
 #include "Vigencia.h"
+#include <wx/datetime.h>
 #include <wx/tokenzr.h>
 #include <algorithm>
 
@@ -70,25 +71,30 @@ Decimal ClassRecebimentoPedido::Item::Disponivel(void) const
     return disponivel.Sinal() < 0 ? Decimal() : disponivel;
 }
 
-// A primeira programada que o que ja saiu do saldo nao cobre.
-static wxString ProximaEntrega(const ClassRecebimentoPedido::Item& item, const wxString& programadas, const wxString& do_item, const wxString& do_pedido)
+static std::vector<ClassRecebimentoPedido::Item::Entrega> Programadas(const wxString& texto, const Decimal& fator)
 {
-    const Json lista = Json::parse(programadas.utf8_string(), nullptr, false);
+    std::vector<ClassRecebimentoPedido::Item::Entrega> entregas;
+    const Json lista = Json::parse(texto.utf8_string(), nullptr, false);
     if (lista.is_array()) {
-        std::vector<std::pair<wxString, Decimal>> entregas;
         for (const Json& entrega : lista) {
-            entregas.push_back({ Texto(entrega, "/data"), Numero(entrega, "/quantidade") * item.fator });
+            entregas.push_back({ Texto(entrega, "/data"), (Numero(entrega, "/quantidade") * fator).Arredondar(CASAS) });
         }
-        std::stable_sort(entregas.begin(), entregas.end(), [](const auto& uma, const auto& outra) { return uma.first < outra.first; });
-        Decimal acumulado;
-        for (const auto& entrega : entregas) {
-            acumulado += entrega.second;
-            if (acumulado.Arredondar(CASAS) > item.cancelada + item.recebida) {
-                return entrega.first;
-            }
+        std::stable_sort(entregas.begin(), entregas.end(), [](const auto& uma, const auto& outra) { return uma.data < outra.data; });
+    }
+    return entregas;
+}
+
+// A primeira programada que o que ja saiu do saldo nao cobre.
+static wxString ProximaEntrega(const ClassRecebimentoPedido::Item& item)
+{
+    Decimal acumulado;
+    for (const ClassRecebimentoPedido::Item::Entrega& entrega : item.programadas) {
+        acumulado += entrega.quantidade;
+        if (acumulado > item.cancelada + item.recebida) {
+            return entrega.data;
         }
     }
-    return do_item.empty() ? do_pedido : do_item;
+    return item.entrega_geral;
 }
 
 std::vector<ClassRecebimentoPedido::Item> ClassRecebimentoPedido::Ler(const wxString& onde, const wxString& compra) const
@@ -100,6 +106,7 @@ std::vector<ClassRecebimentoPedido::Item> ClassRecebimentoPedido::Ler(const wxSt
     const DataSet dados = database.Execute("SELECT i.id, i.id_pedido_compra, i.posicao, i.descricao, i.id_produto, u.sigla, p.situacao, p.id_empresa, p.id_fornecedor, i.fator, "
         "i.quantidade_estoque, i.quantidade_cancelada, i.entregas, i.data_entrega, p.data_entrega, i.u_delete, p.u_delete, " +
         soma("quantidade_recebida", "c.situacao = 'E'") + ", " +
+        soma("quantidade_devolvida", "c.situacao = 'E'") + ", " +
         soma("quantidade", "c.situacao <> 'E'" + (compra.empty() ? wxString() : " AND c.id <> " + database.Escapar(compra))) +
         " FROM pedido_compra_item i JOIN pedido_compra p ON p.id = i.id_pedido_compra LEFT JOIN produto t ON t.id = i.id_produto LEFT JOIN unidade u ON u.id = t.id_unidade "
         "WHERE " + onde + " ORDER BY i.id_pedido_compra, i.posicao, i.id");
@@ -118,9 +125,12 @@ std::vector<ClassRecebimentoPedido::Item> ClassRecebimentoPedido::Ler(const wxSt
         item.fator = ::Ler(linha[9]);
         item.pedida = ::Ler(linha[10]);
         item.cancelada = (::Ler(linha[11]) * item.fator).Arredondar(CASAS);
-        item.recebida = ::Ler(linha[17]).Arredondar(CASAS);
-        item.reservada = ::Ler(linha[18]).Arredondar(CASAS);
-        item.entrega = ProximaEntrega(item, linha[12], linha[13].Left(10), linha[14].Left(10));
+        item.devolvida = ::Ler(linha[18]).Arredondar(CASAS);
+        item.recebida = ::Ler(linha[17]).Arredondar(CASAS) - item.devolvida;
+        item.reservada = ::Ler(linha[19]).Arredondar(CASAS);
+        item.programadas = Programadas(linha[12], item.fator);
+        item.entrega_geral = (linha[13].empty() ? linha[14] : linha[13]).Left(10);
+        item.entrega = ProximaEntrega(item);
         item.excluido = !linha[15].empty() || !linha[16].empty();
         itens.push_back(item);
     }
@@ -494,6 +504,165 @@ void ClassRecebimentoPedido::Gravar(const Json& gravada, const Json& ligada)
     }
 }
 
+// ---- Comparar
+
+namespace {
+    struct Combinado // um item do pedido
+    {
+        wxString pedido, unidade;
+        Decimal quantidade, valor;
+    };
+}
+
+// O que pode sobrar so do arredondamento para centavos, no valor e no desconto de cada documento.
+static Decimal Centavos(const Decimal& quantidade, const Decimal& pedida)
+{
+    return (Decimal(1) + quantidade / pedida) / Decimal(100);
+}
+
+static wxString Preco(const Decimal& valor)
+{
+    const Decimal preco = valor.Arredondar(4);
+    return "R$ " + FormatarNumero(preco.Texto(0), preco == preco.Arredondar(2) ? 2 : 4);
+}
+
+static wxString Porcento(const Decimal& parte, const Decimal& inteiro)
+{
+    return FormatarNumero((parte * Decimal(100) / inteiro).Arredondar(2).Texto(0), 0) + "%";
+}
+
+static wxString DoPrazo(ClassDatabase& database, const Json& compra, const std::vector<wxString>& pedidos)
+{
+    const Json& financeiro = compra.at("financeiro");
+    const wxString emissao = Texto(compra, "/data_emissao"), base = emissao.empty() ? Texto(compra, "/data_entrada") : emissao;
+    const Decimal total = Numero(compra, "/valores/v_total");
+    std::vector<wxString> datas;
+    for (const Json& parcela : financeiro.at("parcelas")) {
+        datas.push_back(Texto(parcela, "/data_vencimento"));
+    }
+    if (financeiro.at("gera_financeiro") != true || datas.empty() || base.empty() || total.Sinal() <= 0) {
+        return wxString();
+    }
+    std::sort(datas.begin(), datas.end()); // em ISO, a ordem do texto e a das datas
+    wxString diferenca;
+    for (const auto& linha : database.Execute("SELECT id_condicao_pagamento, MIN(id) FROM pedido_compra WHERE id_condicao_pagamento IS NOT NULL AND id IN (" + Juntar(pedidos) +
+            ") GROUP BY id_condicao_pagamento ORDER BY MIN(id)").linhas) {
+        const ClassParcelas::Condicao condicao = ClassParcelas::Ler(database, linha[0]);
+        std::vector<ClassParcelas::Parcela> previstas;
+        try {
+            previstas = ClassParcelas::Gerar(total, base, condicao);
+        }
+        catch (const ERPException&) {
+            continue; // nao da um centavo para cada parcela
+        }
+        bool antes = false;
+        for (size_t i = 0; i < datas.size() && !antes; i++) { // a ultima compara com a ultima
+            const wxString& prevista = previstas.at(i + 1 == datas.size() ? previstas.size() - 1 : std::min(i, previstas.size() - 1)).vencimento;
+            if (datas[i] < prevista) {
+                antes = true;
+                diferenca = wxString::Format(L"Pagamento: a parcela %zu de %zu vence em %s. Pela condição \"%s\", do pedido %s, seria em %s.", i + 1, datas.size(),
+                    DataNaTela(Json(datas[i].utf8_string())), condicao.nome, linha[1], DataNaTela(Json(prevista.utf8_string())));
+            }
+        }
+        if (!antes) {
+            return wxString(); // com mais de um pedido, basta atender a um deles
+        }
+    }
+    return diferenca;
+}
+
+std::vector<wxString> ClassRecebimentoPedido::Diferencas(const Json& registro) const
+{
+    Json compra = registro;
+    Completar(compra);
+    std::map<wxString, Combinado> combinados;
+    std::vector<wxString> pedidos;
+    wxString ids;
+    for (const auto& ligado : LerLigados(compra)) {
+        ids += (ids.empty() ? "" : ", ") + database.Escapar(ligado.first);
+        combinados[ligado.first].unidade = ligado.second.unidade;
+    }
+    std::vector<wxString> diferencas;
+    if (ids.empty()) {
+        return diferencas;
+    }
+    for (const auto& linha : database.Execute("SELECT id, id_pedido_compra, quantidade_estoque, valor_total, desconto FROM pedido_compra_item WHERE id IN (" + ids +
+            ") ORDER BY id_pedido_compra").linhas) {
+        Combinado& combinado = combinados[linha[0]];
+        combinado.pedido = linha[1];
+        combinado.quantidade = ::Ler(linha[2]);
+        combinado.valor = ::Ler(linha[3]) - ::Ler(linha[4]);
+        if (std::find(pedidos.begin(), pedidos.end(), linha[1]) == pedidos.end()) {
+            pedidos.push_back(linha[1]);
+        }
+    }
+    const DataSet dados = database.Execute("SELECT compra_tolerancia_preco, compra_tolerancia_quantidade FROM empresa WHERE id_pessoa = " + database.Escapar(Texto(compra, "/empresa/id")));
+    const Decimal do_preco = dados.linhas.empty() ? Decimal() : ::Ler(dados.linhas[0][0]), da_quantidade = dados.linhas.empty() ? Decimal() : ::Ler(dados.linhas[0][1]);
+
+    struct Soma // de um produto, que pode estar em mais de um item
+    {
+        wxString nome, unidade, pedidos;
+        Decimal entra, ligada;
+    };
+    std::vector<wxString> ordem;
+    std::map<wxString, Soma> somas;
+    const Json& itens = compra.at("itens");
+    for (size_t i = 0; i < itens.size(); i++) {
+        const Decimal quantidade = Numero(itens[i], "/quantidade_estoque");
+        const wxString produto = Texto(itens[i], "/produto/id");
+        if (quantidade.Sinal() <= 0) {
+            continue;
+        }
+        if (somas.count(produto) == 0) {
+            ordem.push_back(produto);
+            somas[produto].nome = Texto(itens[i], "/produto/nome");
+            somas[produto].unidade = Texto(itens[i], "/produto/un");
+        }
+        Soma& soma = somas[produto];
+        soma.entra += quantidade;
+        const Decimal valor = Numero(itens[i], "/valor_total") - Numero(itens[i], "/desconto");
+        for (const Ligacao& ligacao : Ligacoes(itens[i])) {
+            const Combinado& combinado = combinados.at(ligacao.item);
+            soma.ligada += ligacao.quantidade;
+            if (!(", " + soma.pedidos + ",").Contains(", " + combinado.pedido + ",")) {
+                soma.pedidos += (soma.pedidos.empty() ? "" : ", ") + combinado.pedido;
+            }
+            if (combinado.quantidade.Sinal() <= 0) {
+                continue;
+            }
+            // Pelo valor de tudo o que veio, e nao pelo de uma unidade, que pode ser uma dizima.
+            const Decimal previsto = combinado.valor * quantidade / combinado.quantidade, a_mais = valor - previsto, diferenca = a_mais.Sinal() < 0 ? -a_mais : a_mais;
+            if (!(diferenca > previsto * do_preco / Decimal(100) + Centavos(quantidade, combinado.quantidade))) {
+                continue;
+            }
+            diferencas.push_back(ClassCompra::NomeDoItem(itens[i], i) + wxString::Format(L"o preço na nota é %s por %s, e no pedido %s é %s", Preco(valor / quantidade),
+                combinado.unidade.empty() ? wxString("unidade") : combinado.unidade, combinado.pedido, Preco(combinado.valor / combinado.quantidade)) + (previsto.Sinal() <= 0 ? wxString(".") :
+                ", " + Porcento(diferenca, previsto) + (a_mais.Sinal() > 0 ? L" a mais." : L" a menos.")));
+        }
+    }
+    for (const wxString& produto : ordem) {
+        const Soma& soma = somas.at(produto);
+        const Decimal sobra = soma.entra - soma.ligada;
+        if (soma.ligada.Sinal() <= 0) {
+            diferencas.push_back(wxString::Format(L"\"%s\": não foi pedido, ou não está ligado a nenhum pedido.", soma.nome));
+        }
+        else if (sobra > soma.ligada * da_quantidade / Decimal(100)) {
+            diferencas.push_back(wxString::Format(L"\"%s\": a nota traz %s %s, e só %s são do pedido %s, %s a mais.", soma.nome, Mostrar(soma.entra), soma.unidade, Mostrar(soma.ligada),
+                soma.pedidos, Porcento(sobra, soma.ligada)));
+        }
+    }
+    const wxString prazo = DoPrazo(database, compra, pedidos);
+    if (!prazo.empty()) {
+        diferencas.push_back(prazo);
+    }
+    return diferencas;
+}
+
+bool ClassRecebimentoPedido::ExigePermissao(const Json& compra) const
+{
+    return !database.Execute("SELECT 1 FROM empresa WHERE compra_diferenca = 'P' AND id_pessoa = " + database.Escapar(Texto(compra, "/empresa/id"))).linhas.empty();
+}
+
 // ---- Efetivar
 
 std::vector<ClassRecebimentoPedido::Recebimento> ClassRecebimentoPedido::Preparar(const Json& compra, const Json& entrada, std::vector<wxString>& textos,
@@ -591,10 +760,117 @@ void ClassRecebimentoPedido::Receber(const wxString& compra, const std::vector<R
 
 void ClassRecebimentoPedido::Devolver(const wxString& compra)
 {
-    database.Execute("UPDATE compra_item_pedido SET quantidade_recebida = NULL, u_edit = " + SqlUsuario() + ", ts_edit = " + database.SqlAgora() + " WHERE " + DaCompra(database, compra));
+    database.Execute("UPDATE compra_item_pedido SET quantidade_recebida = NULL, quantidade_devolvida = NULL, u_edit = " + SqlUsuario() + ", ts_edit = " + database.SqlAgora() + " WHERE " + DaCompra(database, compra));
     for (const wxString& pedido : Pedidos(database, compra)) {
         AtualizarSituacao(pedido);
     }
+}
+
+// ---- Devolucao de compra
+
+static const wxString DAS_COMPRAS = " FROM compra_item_pedido l JOIN compra_item ci ON ci.id = l.id_compra_item JOIN compra c ON c.id = ci.id_compra AND c.situacao = 'E' "
+    "JOIN pedido_compra_item i ON i.id = l.id_pedido_compra_item WHERE l.u_delete IS NULL AND ci.u_delete IS NULL AND c.u_delete IS NULL";
+
+static wxString DaDevolucao(ClassDatabase& database, const wxString& devolucao)
+{
+    return "(SELECT id_compra_item FROM devolucao_compra_item WHERE id_devolucao_compra = " + database.Escapar(devolucao) + ")";
+}
+
+std::map<wxString, ClassRecebimentoPedido::Atendido> ClassRecebimentoPedido::Atendidos(const wxString& compra) const
+{
+    std::map<wxString, Atendido> atendidos;
+    for (const auto& linha : database.Execute("SELECT l.id_compra_item, i.id_pedido_compra, SUM(l.quantidade_recebida), SUM(l.quantidade_devolvida)" + DAS_COMPRAS +
+            " AND l.quantidade_recebida > 0 AND c.id = " + database.Escapar(compra) + " GROUP BY l.id_compra_item, i.id_pedido_compra ORDER BY i.id_pedido_compra").linhas) {
+        Atendido& atendido = atendidos[linha[0]];
+        atendido.pedidos += (atendido.pedidos.empty() ? "" : ", ") + linha[1];
+        atendido.recebida += (::Ler(linha[2]) - ::Ler(linha[3])).Arredondar(CASAS);
+    }
+    return atendidos;
+}
+
+void ClassRecebimentoPedido::PrenderDevolucao(const wxString& devolucao)
+{
+    database.Execute("UPDATE pedido_compra SET ts_edit = ts_edit WHERE id IN (SELECT id_pedido_compra FROM pedido_compra_item WHERE id IN (SELECT id_pedido_compra_item FROM "
+        "compra_item_pedido WHERE u_delete IS NULL AND id_compra_item IN " + DaDevolucao(database, devolucao) + "))");
+}
+
+void ClassRecebimentoPedido::Repor(const wxString& devolucao)
+{
+    std::map<wxString, Decimal> devolvidas; // de cada item da compra, em todas as devolucoes
+    for (const auto& linha : database.Execute("SELECT d.id_compra_item, SUM(d.quantidade) FROM devolucao_compra_item d JOIN devolucao_compra v ON v.id = d.id_devolucao_compra "
+            "WHERE d.u_delete IS NULL AND v.u_delete IS NULL AND v.situacao = 'E' AND d.repor = 1 AND d.id_compra_item IN " + DaDevolucao(database, devolucao) + " GROUP BY d.id_compra_item").linhas) {
+        devolvidas[linha[0]] = ::Ler(linha[1]).Arredondar(CASAS);
+    }
+    std::set<wxString> pedidos;
+    // Sai antes do pedido que recebeu por ultimo. O que passa do recebido nao era de nenhum pedido.
+    for (const auto& linha : database.Execute("SELECT l.id, l.id_compra_item, i.id_pedido_compra, l.quantidade_recebida, l.quantidade_devolvida" + DAS_COMPRAS + " AND l.id_compra_item IN " +
+            DaDevolucao(database, devolucao) + " ORDER BY l.id DESC").linhas) {
+        Decimal& falta = devolvidas[linha[1]];
+        const Decimal parte = Menor(falta, ::Ler(linha[3]).Arredondar(CASAS));
+        falta = falta - parte;
+        if (parte != ::Ler(linha[4])) {
+            database.Execute("UPDATE compra_item_pedido SET quantidade_devolvida = " + (parte.Sinal() == 0 ? wxString("NULL") : parte.Texto(0)) + ", u_edit = " + SqlUsuario() +
+                ", ts_edit = " + database.SqlAgora() + " WHERE id = " + database.Escapar(linha[0]));
+            pedidos.insert(linha[2]);
+        }
+    }
+    for (const wxString& pedido : pedidos) {
+        AtualizarSituacao(pedido);
+    }
+}
+
+// ---- O que falta chegar
+
+bool ClassRecebimentoPedido::Pendente::Atrasada(void) const
+{
+    return !data.empty() && data < wxString(wxDateTime::Today().FormatISODate()) && em_entrada < falta;
+}
+
+std::vector<ClassRecebimentoPedido::Pendente> ClassRecebimentoPedido::Pendentes(const wxString& fornecedor, const wxString& produto) const
+{
+    const wxString onde = "p.u_delete IS NULL AND i.u_delete IS NULL AND p.situacao IN ('E', 'P')" + (fornecedor.empty() ? wxString() : " AND p.id_fornecedor = " + database.Escapar(fornecedor)) +
+        (produto.empty() ? wxString() : " AND i.id_produto = " + database.Escapar(produto));
+    std::map<wxString, std::vector<wxString>> nomes; // pelo id do item
+    for (auto& linha : database.Execute("SELECT i.id, e.nome, f.nome, t.sku FROM pedido_compra_item i JOIN pedido_compra p ON p.id = i.id_pedido_compra LEFT JOIN pessoa e ON e.id = p.id_empresa "
+            "LEFT JOIN pessoa f ON f.id = p.id_fornecedor LEFT JOIN produto t ON t.id = i.id_produto WHERE " + onde).linhas) {
+        nomes[linha[0]] = linha;
+    }
+    std::vector<Pendente> pendentes;
+    for (const Item& item : Ler(onde, wxString())) {
+        Decimal saiu = item.cancelada + item.recebida, resta = item.Saldo(), em_entrada = item.reservada;
+        const auto nome = nomes.find(item.id);
+        const auto incluir = [&](const wxString& data, const Decimal& quantidade) {
+            const Decimal falta = Menor(quantidade, resta);
+            if (falta.Sinal() <= 0) {
+                return;
+            }
+            Pendente pendente{ item, wxString(), wxString(), wxString(), data, falta, Menor(em_entrada, falta) };
+            if (nome != nomes.end()) {
+                pendente.empresa = nome->second[1];
+                pendente.fornecedor = nome->second[2];
+                pendente.sku = nome->second[3];
+            }
+            resta = resta - falta;
+            em_entrada = em_entrada - pendente.em_entrada;
+            pendentes.push_back(pendente);
+        };
+        for (const Item::Entrega& entrega : item.programadas) { // o que ja chegou cobre as primeiras
+            const Decimal coberta = Menor(saiu, entrega.quantidade);
+            saiu = saiu - coberta;
+            incluir(entrega.data, entrega.quantidade - coberta);
+        }
+        incluir(item.programadas.empty() ? item.entrega_geral : item.programadas.back().data, resta);
+    }
+    return pendentes;
+}
+
+// O mesmo saldo de Item::Saldo().
+wxString ClassRecebimentoPedido::SqlAReceber(void)
+{
+    const wxString saldo = "ROUND(i.quantidade_estoque - COALESCE(i.quantidade_cancelada, 0) * i.fator - COALESCE(r.recebida, 0), 3)";
+    return "SELECT i.id_produto, p.id_local, SUM(" + saldo + ") AS quantidade FROM pedido_compra_item i JOIN pedido_compra p ON p.id = i.id_pedido_compra LEFT JOIN "
+        "(SELECT l.id_pedido_compra_item, SUM(COALESCE(l.quantidade_recebida, 0) - COALESCE(l.quantidade_devolvida, 0)) AS recebida" + DAS_COMPRAS + " GROUP BY l.id_pedido_compra_item) r ON "
+        "r.id_pedido_compra_item = i.id WHERE p.u_delete IS NULL AND i.u_delete IS NULL AND p.situacao IN ('E', 'P') AND " + saldo + " > 0 GROUP BY i.id_produto, p.id_local";
 }
 
 // ---- No pedido
@@ -630,7 +906,7 @@ void ClassRecebimentoPedido::AtualizarSituacao(const wxString& pedido)
     wxString situacao;
     for (const Item& item : Itens(pedido)) {
         situacao = item.situacao;
-        recebeu = recebeu || item.recebida.Sinal() > 0;
+        recebeu = recebeu || item.Chegou().Sinal() > 0;
         falta = falta || item.Saldo().Sinal() > 0;
     }
     if (situacao != "E" && situacao != "P" && situacao != "R") {
@@ -657,12 +933,15 @@ void ClassRecebimentoPedido::ConferirRevisao(const Json& antes, const Json& grav
         }
         const Item& item = achado->second;
         const Decimal presa = item.recebida + item.reservada;
-        if (presa.Sinal() <= 0) {
+        if (presa.Sinal() <= 0 && item.Chegou().Sinal() <= 0) {
             continue;
         }
         const bool mesmo = item.produto == Texto(itens[i], "/produto/id");
         const wxString unidade = mesmo ? " " + item.unidade : wxString(); // a do outro nao serve
-        wxString motivo = item.recebida.Sinal() > 0 ? wxString::Format(L"já chegaram %s%s", Mostrar(item.recebida), unidade) : wxString();
+        wxString motivo = item.Chegou().Sinal() > 0 ? wxString::Format(L"já chegaram %s%s", Mostrar(item.Chegou()), unidade) : wxString();
+        if (item.devolvida.Sinal() > 0) {
+            motivo += wxString::Format(L", e %s%s voltaram para o fornecedor repor", Mostrar(item.devolvida), unidade);
+        }
         if (item.reservada.Sinal() > 0) {
             motivo += (motivo.empty() ? "" : ", e ") + wxString::Format(L"%s%s estão %s", Mostrar(item.reservada), unidade, NasCompras(Abertas(item.pedido, item.id)));
         }

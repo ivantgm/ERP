@@ -260,6 +260,13 @@
                     "tipo": "inteiro",
                     "editavel": false
                 },
+                "pedido": {
+                    "caption": "Pedido",
+                    "hint": "Número do pedido de compra que este item atendeu. Vazio se a compra dele não tem pedido.",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "largura": 14
+                },
                 "produto": {
                     "caption": "Produto",
                     "hint": "Produto do item da compra.",
@@ -340,6 +347,16 @@
                     "requerido": true,
                     "banco": {
                         "coluna": "quantidade"
+                    }
+                },
+                "repor": {
+                    "caption": "O fornecedor vai repor",
+                    "hint": "Marque se ele vai mandar outro no lugar. A quantidade volta a faltar no pedido de compra quando a devolução é efetivada. Só vale para o item que veio de um pedido.",
+                    "tipo": "sim_nao",
+                    "editavel": true,
+                    "valor_inicial": false,
+                    "banco": {
+                        "coluna": "repor"
                     }
                 },
                 "local": {

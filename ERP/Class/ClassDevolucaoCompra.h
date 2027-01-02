@@ -109,6 +109,8 @@ public:
         Decimal entrou;     // no estoque: pode ser outra, se a compra foi conferida
         Decimal devolvida;  // nas outras devolucoes
         wxString custo;
+        wxString pedidos;   // de compra, que este item atendeu
+        Decimal do_pedido;  // o que pode voltar a faltar neles
         Valores valores;    // do item inteiro
         Valores devolvidos; // nas outras devolucoes
         Decimal Resta(void) const { return entrou - devolvida; }

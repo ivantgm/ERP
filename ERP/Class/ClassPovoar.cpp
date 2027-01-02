@@ -1047,6 +1047,9 @@ void ClassPovoar::DevolucoesCompra(void)
             devolucao.DividirLotes(item);
             devolucao.Calcular(registro);
         }
+        for (Json& item : registro.at("itens")) {
+            item["repor"] = item.at("pedido") != "";
+        }
         devolucao.Distribuir(registro);
         registro["motivo"] = Um({ "Veio com defeito.", L"O fornecedor mandou a cor errada.", "Foi comprado a mais." }).utf8_string();
         registro["financeiro"]["vencimento"] = DiasAtras(-40, -20);

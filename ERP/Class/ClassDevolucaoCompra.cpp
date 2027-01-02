@@ -3,6 +3,7 @@
 #include "ClassEstoque.h"
 #include "ClassException.h"
 #include "ClassFinanceiro.h"
+#include "ClassRecebimentoPedido.h"
 #include "ClassUsuario.h"
 #include "Util.h"
 #include "Vigencia.h"
@@ -147,6 +148,10 @@ void ClassDevolucaoCompra::LerOrigens(const wxString& compra, const wxString& de
         }
         origens[origem.id] = origem;
     }
+    for (const auto& atendido : ClassRecebimentoPedido(database).Atendidos(compra)) {
+        origens.at(atendido.first).pedidos = atendido.second.pedidos;
+        origens.at(atendido.first).do_pedido = atendido.second.recebida;
+    }
     for (const auto& linha : database.Execute("SELECT d.id_compra_item, SUM(d.quantidade)" + somas + " FROM devolucao_compra_item d JOIN devolucao_compra v ON "
         "v.id = d.id_devolucao_compra JOIN compra_item i ON i.id = d.id_compra_item" + da_compra + " AND d.u_delete IS NULL AND v.u_delete IS NULL AND v.situacao NOT IN ('D', 'C')" +
         (devolucao.empty() ? wxString() : " AND v.id <> " + database.Escapar(devolucao)) + " GROUP BY d.id_compra_item").linhas) {
@@ -257,6 +262,10 @@ void ClassDevolucaoCompra::Mostrar(ClassCadastro& cadastro, Json& item, const Or
     item["produto"] = cadastro.LerLookup(campos.at("produto"), origem.produto);
     item["compra"] = NumeroDoId(origem.compra);
     item["nota"] = NumeroDoId(origem.nota);
+    item["pedido"] = origem.pedidos.utf8_string();
+    if (origem.pedidos.empty()) {
+        item["repor"] = false; // nao ha onde voltar a faltar
+    }
     item["posicao"] = origem.posicao;
     item["quantidade_comprada"] = origem.entrou.Json();
     item["devolvida"] = OuVazio(origem.devolvida);
@@ -687,6 +696,18 @@ std::vector<wxString> ClassDevolucaoCompra::Avisos(const Json& registro) const
     if (sem_estoque) {
         avisos.push_back(L"Há produto que não controla estoque: ele não gera movimento.");
     }
+    bool sem_repor = false;
+    for (const Json& item : registro.at("itens")) {
+        const Origem& origem = Procurar(item);
+        if (item.at("repor") == true) {
+            const Decimal quantidade = Numero(item, "/quantidade"), volta = quantidade < origem.do_pedido ? quantidade : origem.do_pedido;
+            avisos.push_back(wxString::Format(L"%s: %s voltam a faltar no pedido %s, para o fornecedor repor.", Nome(item), ::Mostrar(volta), origem.pedidos));
+        }
+        sem_repor = sem_repor || (item.at("repor") != true && !origem.pedidos.empty());
+    }
+    if (sem_repor) {
+        avisos.push_back(L"Há item que veio de um pedido de compra e não está marcado como O fornecedor vai repor. No pedido, ele continua como recebido.");
+    }
     if (!GeraFinanceiro(registro)) {
         avisos.push_back(L"Nada muda no financeiro, porque Acertar no financeiro está desmarcado.");
     }
@@ -719,6 +740,7 @@ void ClassDevolucaoCompra::Prender(const wxString& id)
     database.Execute("UPDATE devolucao_compra SET u_edit = " + SqlUsuario() + ", ts_edit = " + database.SqlAgora() + " WHERE id = " + database.Escapar(id));
     database.Execute("UPDATE produto SET ts_edit = ts_edit WHERE id IN (SELECT id_produto FROM compra_item WHERE id IN (" + itens + "))");
     database.Execute("UPDATE movimento_financeiro SET ts_edit = ts_edit WHERE id_compra IN (" + compras + ") OR id_devolucao = " + database.Escapar(id));
+    ClassRecebimentoPedido(database).PrenderDevolucao(id);
 }
 
 wxString ClassDevolucaoCompra::Descricao(const Json& registro) const
@@ -773,6 +795,7 @@ void ClassDevolucaoCompra::EfetivarPresa(const Previa& previa)
     GravarConta(registro);
     database.Execute("UPDATE devolucao_compra SET situacao = 'E', falha = NULL, u_efetivacao = " + SqlUsuario() + ", ts_efetivacao = " + database.SqlAgora() +
         " WHERE id = " + database.Escapar(id));
+    ClassRecebimentoPedido(database).Repor(id);
 }
 
 void ClassDevolucaoCompra::GravarEstoque(const Json& registro)
@@ -870,6 +893,7 @@ void ClassDevolucaoCompra::DesfazerPresa(const wxString& id, const wxString& sit
     VoltarEstoque(id);
     database.Execute("UPDATE devolucao_compra SET situacao = " + database.Escapar(situacao) + ", falha = NULL, u_efetivacao = NULL, ts_efetivacao = NULL WHERE id = " +
         database.Escapar(id));
+    ClassRecebimentoPedido(database).Repor(id);
 }
 
 void ClassDevolucaoCompra::ExcluirConta(const wxString& id)

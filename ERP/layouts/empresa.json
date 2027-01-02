@@ -70,6 +70,9 @@
         "icms_credito": false,
         "pis_cofins_credito": false,
         "atualiza_custo": true,
-        "devolucao_st": "O"
+        "devolucao_st": "O",
+        "tolerancia_preco": 1.5,
+        "tolerancia_quantidade": 1.5,
+        "diferenca": "A"
     }
 }

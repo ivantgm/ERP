@@ -304,7 +304,7 @@ void ClassControlePedido::Cancelar(const Json& lido, const std::vector<size_t>& 
                 L"exclua a compra.", ClassRecebimentoPedido(database).Abertas(id, Texto(item, "/id")).at(0)));
         }
     }
-    const bool recebeu = std::any_of(saldos.begin(), saldos.end(), [](const auto& saldo) { return saldo.second.recebida.Sinal() > 0; });
+    const bool recebeu = std::any_of(saldos.begin(), saldos.end(), [](const auto& saldo) { return saldo.second.Chegou().Sinal() > 0; });
     if (!recebeu && itens.size() == Cancelaveis(lido).size()) {
         Mudar(id, "situacao = 'C', motivo_cancelamento = " + database.Escapar(motivo) + ", revisao = revisao + 1");
         Incluir(id, "C", "O pedido inteiro. Motivo: " + motivo);
@@ -314,7 +314,7 @@ void ClassControlePedido::Cancelar(const Json& lido, const std::vector<size_t>& 
         for (const size_t indice : itens) {
             const Json& item = lido.at("itens").at(indice);
             const ClassRecebimentoPedido::Item& saldo = saldos.at(Texto(item, "/id"));
-            const bool parte = saldo.recebida.Sinal() > 0; // so o que falta chegar
+            const bool parte = saldo.Chegou().Sinal() > 0; // so o que falta chegar
             database.Execute("UPDATE pedido_compra_item SET quantidade_cancelada = " + (parte ? Cancelada(saldo).Texto(0) : wxString("quantidade")) + ", motivo_cancelamento = " + database.Escapar(motivo) + ", u_edit = " + SqlUsuario() +
                 ", ts_edit = " + database.SqlAgora() + " WHERE id = " + database.Escapar(Texto(item, "/id")));
             nomes += (nomes.empty() ? "" : "; ") + Texto(item, "/posicao") + " - " + Texto(item, "/descricao") + (parte ? wxString::Format(" (faltavam %s %s)",

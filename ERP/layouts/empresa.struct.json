@@ -814,6 +814,53 @@
                     "banco": {
                         "coluna": "devolucao_st"
                     }
+                },
+                "tolerancia_preco": {
+                    "caption": "Tolerância de preço (%)",
+                    "hint": "Na compra com pedido, quanto o preço da nota pode ser diferente do combinado, para mais ou para menos, sem avisar. Zero avisa qualquer diferença.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "precisao": 2,
+                    "valor_inicial": 0,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "compra_tolerancia_preco"
+                    }
+                },
+                "tolerancia_quantidade": {
+                    "caption": "Tolerância de quantidade (%)",
+                    "hint": "Na compra com pedido, quanto pode vir a mais do que foi pedido sem avisar. Zero avisa qualquer sobra. Vir menos não é diferença: o resto continua faltando no pedido.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "valor_inicial": 0,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "compra_tolerancia_quantidade"
+                    }
+                },
+                "diferenca": {
+                    "caption": "Acima da tolerância",
+                    "hint": "O que fazer, ao efetivar, quando a nota é diferente do pedido: no preço ou na quantidade acima da tolerância, em um item que não foi pedido ou em uma parcela que vence antes do combinado.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "largura": 48,
+                    "opcoes": [
+                        {
+                            "valor": "A",
+                            "caption": "Só avisar"
+                        },
+                        {
+                            "valor": "P",
+                            "caption": "Exigir permissão"
+                        }
+                    ],
+                    "valor_inicial": "A",
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "compra_diferenca"
+                    }
                 }
             }
         }

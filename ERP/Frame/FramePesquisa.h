@@ -77,6 +77,8 @@ protected:
     virtual void Escolher(void);
     int LinhaAtual(void) const; // -1 se nao houver
     wxString Celula(int linha, const wxString& coluna) const;
+    // Com a pagina ja no Tabela(), para pintar as linhas.
+    virtual void AoMostrar(void) {}
     void SetRotuloEscolher(const wxString& rotulo) { m_btnOk->SetLabel(rotulo); }
     // Controle a mais, criado com a pesquisa como pai, em uma linha embaixo do texto procurado.
     void AdicionarFiltro(wxWindow* controle);
