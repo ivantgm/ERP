@@ -2,6 +2,7 @@
 
 #include "ClassCompra.h"
 #include "LeitorNFe.h"
+#include <map>
 #include <memory>
 
 // Preenche uma entrada de compra, ou o cadastro que falta para ela, com o XML da nota do fornecedor.
@@ -14,6 +15,7 @@ class ClassImportadorCompra
 {
 public:
     using Json = ClassCompra::Json;
+    static constexpr size_t MAXIMO_XML = 10 * 1024 * 1024; // do arquivo
 
     // Lanca ERPException se nao for o XML de uma NF-e.
     ClassImportadorCompra(ClassDatabase& database, const std::string& xml);
@@ -49,6 +51,14 @@ public:
 
     void GravarXML(const wxString& compra) const; // dentro da transacao
 
+    // ---- A compra digitada a mao, e efetivada, que so precisa do XML para a nota de devolucao (ver ClassNotaDevolucao)
+
+    // O item do XML, a partir de 0, de cada item da compra, pelo id. Lanca ERPException se a nota nao e a desta compra, ou se
+    // o que foi digitado nao e o que esta nela.
+    std::map<wxString, size_t> LigarItens(const wxString& compra) const;
+    // Em outra coluna: com o XML em "xml", a tela da compra a trata como importada. A que estava sem a chave fica com a do XML.
+    void GravarXMLDevolucao(const wxString& compra) const;
+
     // ---- Produtos que vieram com lote na nota, mas estao sem controle de lote no cadastro
 
     struct SemControle
@@ -77,6 +87,7 @@ private:
 
     wxString Documento(const LeitorNFe::Grupo& pessoa) const;
     wxString Empresa(void) const;
+    void ConferirNota(void) const; // Conferir(), menos se ela ja esta em uma compra
     Json LerItem(const ClassCadastro& cadastro, size_t indice) const;
     void LerValores(const LeitorNFe::Grupo& det, Json& item) const;
     Decimal SomaDosItens(void) const;

@@ -25,13 +25,13 @@ wxString ClassEmissorNFe::Edicao(const ClassDatabase& database)
 ClassEmissorNFe::Dados ClassEmissorNFe::Ler(const wxString& nota) const
 {
     const DataSet dados = database.Execute("SELECT id, situacao, id_empresa, modelo, chave, serie, numero, ambiente, forma_emissao, "
-        "ts_contingencia, motivo_contingencia, id_substituta FROM nota_fiscal "
+        "ts_contingencia, motivo_contingencia, id_substituta, id_devolucao FROM nota_fiscal "
         "WHERE u_delete IS NULL AND id = " + database.Escapar(nota));
     if (dados.linhas.empty()) {
         throw ERPException(L"A nota não foi encontrada. Ela pode ter sido excluída.");
     }
     const std::vector<wxString>& linha = dados.linhas[0];
-    return { linha[0], linha[1], linha[2], linha[3], linha[4], linha[5], linha[6], linha[7], linha[8], linha[9], linha[10], linha[11] };
+    return { linha[0], linha[1], linha[2], linha[3], linha[4], linha[5], linha[6], linha[7], linha[8], linha[9], linha[10], linha[11], linha[12] };
 }
 
 void ClassEmissorNFe::ConferirEmpresa(const Dados& dados) const
@@ -56,7 +56,7 @@ ClassEmissorNFe::Resultado ClassEmissorNFe::Emitir(const wxString& nota)
             return Emitir(nova.id);
         }
         if (dados.situacao != "E") {
-            throw ERPException(L"A venda desta nota já está na " + nova.Nome() + L", emitida em contingência.");
+            throw ERPException(L"A " + dados.Operacao() + L" desta nota já está na " + nova.Nome() + L", emitida em contingência.");
         }
         return { false, Resolver(dados, nova).mensagem };
     }
@@ -330,12 +330,12 @@ ClassEmissorNFe::Resultado ClassEmissorNFe::Conferir(void)
 
 void ClassEmissorNFe::NaoChegou(const Dados& dados, ClassSefaz::Resposta resposta, const Dados& nova)
 {
-    resposta.xmotivo = L"Não chegou na Sefaz. A venda está na " + nova.Nome() + L", emitida no lugar desta.";
+    resposta.xmotivo = L"Não chegou na Sefaz. A " + dados.Operacao() + L" está na " + nova.Nome() + L", emitida no lugar desta.";
     Transacao transacao(database);
     long numero = 0;
     if (dados.numero.ToLong(&numero)) {
         ClassInutilizacao::Abandonar(database, { dados.empresa, dados.modelo, dados.ambiente, dados.serie }, numero,
-            L"A nota ficou sem resposta, não chegou na Sefaz, e a venda foi emitida em outra");
+            L"A nota ficou sem resposta, não chegou na Sefaz, e a " + dados.Operacao() + L" foi emitida em outra");
     }
     Mudar(dados, "J", resposta, ", numero = NULL, chave = NULL");
     transacao.Confirmar();
@@ -348,8 +348,13 @@ bool ClassEmissorNFe::ConferirAnterior(const Dados& nova, ClassSefaz& sefaz, Res
         const Dados anterior = Ler(linha[0]);
         const ClassSefaz::Resposta resposta = sefaz.Consultar(anterior.chave, anterior.id);
         if (Um(resposta.cstat, { 100, 150 })) {
-            Autorizada(anterior, LerXML(database, anterior.id).xml, ClassSefaz::Elemento(resposta.xml, "protNFe"));
+            const Resultado achada = Autorizada(anterior, LerXML(database, anterior.id).xml, ClassSefaz::Elemento(resposta.xml, "protNFe"));
             ClassNotaFiscal(database).SoltarAnterior(nova.id);
+            if (!nova.devolucao.empty()) { // a devolucao foi com a primeira
+                resultado = { false, L"A nota desta devolução, que tinha ficado sem resposta, já estava autorizada.\n\n" + achada.mensagem + L"\n\nEsta é uma cópia dela, e não foi enviada. "
+                    L"Exclua esta nota." };
+                return false;
+            }
             resultado = { false, anterior.Nome() + L", que tinha ficado sem resposta, foi autorizada. Esta nota é uma cópia dela, para a mesma venda, e não "
                 L"foi enviada. Exclua esta nota, a não ser que a venda precise mesmo de outra." };
             return false;
@@ -387,14 +392,18 @@ ClassEmissorNFe::Resultado ClassEmissorNFe::Resolver(const Dados& anterior, cons
         Autorizada(anterior, LerXML(database, anterior.id).xml, ClassSefaz::Elemento(resposta.xml, "protNFe"));
         if (nova.situacao == "C" && !anterior.EhNFCe()) {
             ClassNotaFiscal(database).SoltarAnterior(nova.id);
+            if (!anterior.devolucao.empty()) {
+                return { true, anterior.Nome() + L", que tinha ficado sem resposta, estava autorizada. O ERP não cancelou, porque a " + nova.Nome() + L", que ficou no lugar dela, já está "
+                    L"cancelada. A devolução de compra " + anterior.devolucao + L" também está, e a mercadoria não saiu: cancele essa nota logo, porque o prazo é curto." };
+            }
             return { true, anterior.Nome() + L", que tinha ficado sem resposta, estava autorizada. O ERP não cancelou, porque a " + nova.Nome() +
                 L", que ficou no lugar dela, já está cancelada. Se a venda não aconteceu, cancele essa nota também." };
         }
     }
     const ClassEventoNFe::Resultado cancelada = ClassEventoNFe(database, executor).Enviar(anterior.id, ClassEventoNFe::Tipo::Cancelamento,
-        L"Venda em duplicidade: esta nota ficou sem resposta, e a venda foi emitida em contingência");
+        anterior.Operacao().Capitalize() + L" em duplicidade: esta nota ficou sem resposta, e a " + anterior.Operacao() + L" foi emitida em contingência");
     return { cancelada.registrado, anterior.Nome() + (cancelada.registrado ? wxString(L", que tinha ficado sem resposta, estava autorizada, e o ERP cancelou.") :
-        L", que tinha ficado sem resposta, está autorizada, e precisa ser cancelada, porque a venda ficou em duas notas. O ERP tentou, e não conseguiu. "
+        L", que tinha ficado sem resposta, está autorizada, e precisa ser cancelada, porque a " + anterior.Operacao() + L" ficou em duas notas. O ERP tentou, e não conseguiu. "
         L"Tente de novo logo, porque a Sefaz só aceita o cancelamento por um tempo. Se o prazo já passou, fale com o contador.\n\n" + cancelada.mensagem) };
 }
 

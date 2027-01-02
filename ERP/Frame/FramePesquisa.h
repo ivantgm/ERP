@@ -42,6 +42,7 @@ public:
 
     // So mostra os registros com este valor na coluna. Chame antes de ShowModal().
     void Filtrar(const ClassCadastro::Filtrado& filtrado) { cadastro.Filtrar(filtrado); }
+    void FiltrarTodos(const std::vector<ClassCadastro::Filtrado>& filtrados) { cadastro.Filtrar(filtrados); } // os que atendem a todos
 
     // Chave do registro escolhido.
     const wxString& Chave(void) const { return chave; }

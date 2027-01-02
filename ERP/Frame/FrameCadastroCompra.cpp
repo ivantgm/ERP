@@ -27,7 +27,6 @@ static const Caminho ITENS("/itens");
 static const Caminho PARCELAS("/financeiro/parcelas");
 static const wxString LIBERAR = L"Li&berar para conferência...";
 static const int CASAS_UNITARIO = 10; // como na nota
-static const size_t MAXIMO_XML = 10 * 1024 * 1024;
 
 FrameCadastroCompra::FrameCadastroCompra(wxWindow* parent, std::shared_ptr<ClassDatabase> database)
     : FrameCadastro(parent, "compra", database), compra(*database)
@@ -491,7 +490,7 @@ void FrameCadastroCompra::EscolherNota(void)
     wxFileDialog dialogo(this, L"Importar o XML da nota", wxEmptyString, wxEmptyString, "Arquivo XML (*.xml)|*.xml;*.XML|Todos os arquivos|*",
         wxFD_OPEN | wxFD_FILE_MUST_EXIST);
     if (dialogo.ShowModal() == wxID_OK) {
-        Importar(DeHexadecimal(LerArquivoHex(dialogo.GetPath(), MAXIMO_XML)));
+        Importar(DeHexadecimal(LerArquivoHex(dialogo.GetPath(), ClassImportadorCompra::MAXIMO_XML)));
     }
 }
 

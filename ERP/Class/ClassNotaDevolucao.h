@@ -19,10 +19,24 @@ public:
 
     explicit ClassNotaDevolucao(ClassDatabase& database) : database(database) {}
 
+    // ---- A compra digitada a mao: os impostos da nota de devolucao vem do XML da original, que ela nao tem
+
+    struct Falta
+    {
+        wxString compra, nota, fornecedor;
+    };
+    // As compras da devolucao que ainda precisam do XML. O que ja esta no manifesto e guardado aqui mesmo. Lanca ERPException se
+    // ele nao serve, ou se uma delas nao entrou com uma NF-e.
+    std::vector<Falta> FaltaXML(const wxString& devolucao);
+    void GuardarXML(const wxString& compra, const std::string& xml); // Lanca ERPException se nao for o da compra
+
     // Cria o rascunho da nota de uma devolucao em digitacao, e devolve o codigo dele. Lanca ERPException se nao puder.
     wxString Gerar(const wxString& devolucao);
-    // Exclui o rascunho, e a devolucao volta para digitacao. Lanca ERPException se a nota ja foi enviada.
-    void Descartar(const wxString& devolucao);
+    // Exclui o rascunho, e a devolucao volta para digitacao. Lanca ERPException se a nota ja foi enviada. Devolve false se ele era
+    // a copia de uma que esta sem resposta: a devolucao fica com essa, ate a Sefaz dizer.
+    bool Descartar(const wxString& devolucao);
+    // A nota foi cancelada, e a devolucao nao acompanhou, como quando o programa fecha no meio.
+    bool Atrasada(const wxString& devolucao) const;
 
     // Antes de gravar e de emitir. Lanca ERPException se a nota deixou de ser a da devolucao.
     void ConferirNota(const Json& nota) const;

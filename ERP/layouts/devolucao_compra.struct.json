@@ -911,7 +911,7 @@
                 },
                 "abatimentos": {
                     "caption": "Parcelas em aberto",
-                    "hint": "Parcelas da compra que ainda não foram pagas. O programa abate primeiro a que vence antes. Dois cliques em uma delas mudam o valor, e Sugerir volta à sugestão.",
+                    "hint": "Parcelas das compras que ainda não foram pagas. O programa abate primeiro as da própria compra, da que vence antes para a que vence depois. Dois cliques em uma delas mudam o valor, e Sugerir volta à sugestão.",
                     "tipo": "lista",
                     "ordem": [
                         {
@@ -946,6 +946,12 @@
                             "banco": {
                                 "coluna": "id_movimento_financeiro"
                             }
+                        },
+                        "compra": {
+                            "caption": "Compra",
+                            "hint": "Código da compra de que esta parcela veio.",
+                            "tipo": "inteiro",
+                            "editavel": false
                         },
                         "parcela": {
                             "caption": "Parcela",

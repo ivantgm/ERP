@@ -102,11 +102,12 @@ private:
 
     struct Dados // da nota, no banco
     {
-        wxString id, situacao, empresa, modelo, chave, serie, numero, ambiente, forma, contingencia, motivo, substituta;
+        wxString id, situacao, empresa, modelo, chave, serie, numero, ambiente, forma, contingencia, motivo, substituta, devolucao;
         bool EhNFCe(void) const { return modelo == "65"; }
         bool SemSefaz(void) const { return forma == "9"; }
         bool NaSVC(void) const { return forma == "6" || forma == "7"; }
         wxString Nome(void) const { return (EhNFCe() ? "NFC-e " : "NF-e ") + numero; }
+        wxString Operacao(void) const { return devolucao.empty() ? L"venda" : L"devolução"; } // para as mensagens
         wxString Volta(void) const { return SemSefaz() ? "T" : situacao == "J" ? "J" : "R"; } // a situacao, se nada foi processado
     };
     Dados Ler(const wxString& nota) const;

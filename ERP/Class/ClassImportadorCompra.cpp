@@ -4,6 +4,7 @@
 #include "Util.h"
 #include "Vigencia.h"
 #include <algorithm>
+#include <functional>
 #include <map>
 
 using Json = ClassImportadorCompra::Json;
@@ -85,7 +86,7 @@ wxString ClassImportadorCompra::Empresa(void) const
     return dados.linhas.empty() ? wxString() : dados.linhas[0][0];
 }
 
-void ClassImportadorCompra::Conferir(void) const
+void ClassImportadorCompra::ConferirNota(void) const
 {
     const wxString situacao = nota.protocolo.Texto("cStat"), finalidade = nota.ide.Texto("finNFe");
     if (!nota.protocolo.Existe()) {
@@ -113,6 +114,11 @@ void ClassImportadorCompra::Conferir(void) const
     if (!manifesto.linhas.empty()) {
         throw ERPException(wxString::Format(manifesto.linhas[0][0] == "C" ? L"A %s, foi cancelada pelo fornecedor." : L"A %s, foi denegada pela Sefaz.", Nome()));
     }
+}
+
+void ClassImportadorCompra::Conferir(void) const
+{
+    ConferirNota();
     regras.ConferirRepetida(Json{ { "id", nullptr }, { "modelo", nota.ide.Texto("mod").utf8_string() }, { "serie", nota.ide.Texto("serie").utf8_string() },
         { "numero", nota.ide.Texto("nNF").utf8_string() }, { "chave", nota.chave.utf8_string() }, { "fornecedor", { { "id", ParaJson(Fornecedor()) } } } });
 }
@@ -227,6 +233,117 @@ Decimal ClassImportadorCompra::SomaDosItens(void) const
         }
     }
     return soma.Arredondar(2);
+}
+
+// ---- Compra digitada
+
+static wxString Reais(const Decimal& valor)
+{
+    return "R$ " + FormatarNumero(valor.Texto(2), 2);
+}
+
+std::map<wxString, size_t> ClassImportadorCompra::LigarItens(const wxString& compra) const
+{
+    ConferirNota();
+    const DataSet dados = database.Execute("SELECT modelo, serie, numero, chave, id_empresa, id_fornecedor, v_total FROM compra WHERE u_delete IS NULL AND id = " + database.Escapar(compra));
+    const std::vector<wxString>& linha = dados.linhas.at(0);
+    const auto igual = [](const wxString& um, const wxString& outro) { // "001" e "1"
+        long long a = 0, b = 0;
+        return um.ToLongLong(&a) && outro.ToLongLong(&b) && a == b;
+    };
+    if (linha[3].empty() ? linha[0] != nota.ide.Texto("mod") || !igual(linha[1], nota.ide.Texto("serie")) || !igual(linha[2], nota.ide.Texto("nNF")) : linha[3] != nota.chave) {
+        throw ERPException(linha[2] == nota.ide.Texto("nNF") ? wxString::Format(L"Este XML é da %s, com outra chave de acesso, e não a da compra %s.", Nome(), compra) :
+            wxString::Format(L"Este XML é da %s, e não da nota %s, que é a da compra %s.", Nome(), linha[2], compra));
+    }
+    if (Empresa() != linha[4]) {
+        throw ERPException(wxString::Format(L"A %s, é para outra empresa, e não para a da compra %s.", Nome(), compra));
+    }
+    if (!EhDoFornecedor(linha[5])) {
+        throw ERPException(wxString::Format(L"A %s, foi emitida por outro CNPJ, e não pelo fornecedor da compra %s.", Nome(), compra));
+    }
+    const wxString saida = wxString::Format(L"\n\nA nota de devolução precisa dos valores da original, e por isso o ERP não gera a desta compra. Para gerar, estorne a compra, acerte o que foi digitado e efetive "
+        L"de novo. Se não der, efetive a devolução sem a nota, e digite a nota em Operações > Fiscais > Notas fiscais.");
+    const auto ler = [](const wxString& texto) {
+        Decimal numero;
+        Decimal::Ler(texto, numero);
+        return numero.Arredondar(2);
+    };
+    if (ler(linha[6]) != nota.Total()) {
+        throw ERPException(wxString::Format(L"A compra %s foi digitada com o total de %s, e a nota %s é de %s.", compra, Reais(ler(linha[6])), linha[2], Reais(nota.Total())) + saida);
+    }
+
+    // Os que formam o total. Os que a pessoa digita na nota sao divididos entre os itens, e os centavos podem ter ficado em outro.
+    static const std::vector<std::pair<std::string, wxString>> nomes = { { "desconto", "desconto" }, { "frete", "frete" }, { "seguro", "seguro" }, { "outras", "outras despesas" },
+        { "v_ipi", "IPI" }, { "v_st", "ICMS ST" }, { "v_fcp_st", "FCP da ST" }, { "v_ibs", "IBS" }, { "v_cbs", "CBS" }, { "v_is", "Imposto Seletivo" } };
+    const Decimal tolerancia = Decimal(5) / Decimal(100);
+    std::vector<Json> da_nota;
+    for (const Grupo& det : nota.dets) {
+        Json item = { { "impostos", Json::object() } };
+        LerValores(det, item);
+        da_nota.push_back(item);
+    }
+    enum { ID, POSICAO, CODIGO, TOTAL, PRODUTO, VALORES };
+    wxString colunas;
+    for (const auto& nome : nomes) {
+        colunas += ", i." + nome.first;
+    }
+    const DataSet itens = database.Execute("SELECT i.id, i.posicao, i.codigo_fornecedor, i.valor_total, p.nome" + colunas + " FROM compra_item i JOIN produto p ON p.id = i.id_produto "
+        "WHERE i.u_delete IS NULL AND i.id_compra = " + database.Escapar(compra) + " ORDER BY i.posicao, i.id");
+    std::map<wxString, size_t> ligados;
+    std::vector<bool> usado(nota.dets.size());
+    const auto mesmo_valor = [&](const std::vector<wxString>& item, size_t indice) { return Decimal::DoJson(da_nota[indice].at("valor_total")).Arredondar(2) == ler(item[TOTAL]); };
+    // Antes os que nao deixam duvida: pelo codigo do fornecedor e, depois, pelo lugar na nota.
+    const auto ligar = [&](const std::function<bool(const std::vector<wxString>&, size_t)>& serve) {
+        for (const auto& item : itens.linhas) {
+            if (ligados.count(item[ID]) > 0) {
+                continue;
+            }
+            std::vector<size_t> achados;
+            for (size_t i = 0; i < nota.dets.size(); i++) {
+                if (!usado[i] && mesmo_valor(item, i) && serve(item, i)) {
+                    achados.push_back(i);
+                }
+            }
+            if (achados.size() == 1) {
+                ligados[item[ID]] = achados[0];
+                usado[achados[0]] = true;
+            }
+        }
+    };
+    const auto codigo = [&](const std::vector<wxString>& item, size_t indice) {
+        const wxString digitado = wxString(item[CODIGO]).Strip(wxString::both);
+        return !digitado.empty() && digitado.IsSameAs(nota.dets[indice].Texto("prod/cProd").Strip(wxString::both), false);
+    };
+    const auto lugar = [&](const std::vector<wxString>& item, size_t indice) { return igual(item[POSICAO], wxString::Format("%zu", indice + 1)); };
+    ligar([&](const auto& item, size_t indice) { return codigo(item, indice) && lugar(item, indice); });
+    ligar(codigo);
+    ligar(lugar);
+    ligar([](const auto&, size_t) { return true; });
+    for (const auto& item : itens.linhas) {
+        const auto ligado = ligados.find(item[ID]);
+        if (ligado == ligados.end()) {
+            throw ERPException(wxString::Format(L"O ERP não conseguiu saber qual item da nota %s é \"%s\", digitado com o valor de %s.", linha[2], item[PRODUTO], Reais(ler(item[TOTAL]))) + saida);
+        }
+        for (size_t i = 0; i < nomes.size(); i++) {
+            const Json& valores = da_nota[ligado->second];
+            const std::string& nome = nomes[i].first;
+            const Decimal certo = Decimal::DoJson(valores.contains(nome) ? valores.at(nome) : valores.at("impostos").value(nome, Json())).Arredondar(2), digitado = ler(item[VALORES + i]);
+            if (certo - digitado > tolerancia || digitado - certo > tolerancia) {
+                throw ERPException(wxString::Format(L"Em \"%s\", a compra %s tem %s de %s, e a nota %s, %s.", item[PRODUTO], compra, Reais(digitado), nomes[i].second, linha[2], Reais(certo)) + saida);
+            }
+        }
+    }
+    return ligados;
+}
+
+void ClassImportadorCompra::GravarXMLDevolucao(const wxString& compra) const
+{
+    const DataSet outra = database.Execute("SELECT id FROM compra WHERE u_delete IS NULL AND chave = " + database.Escapar(nota.chave) + " AND id <> " + database.Escapar(compra) + " LIMIT 1");
+    if (!outra.linhas.empty()) {
+        throw ERPException(wxString::Format(L"A chave da %s, já está na compra %s.", Nome(), outra.linhas[0][0]));
+    }
+    database.Execute("UPDATE compra SET xml_devolucao = X'" + ParaHexadecimal(xml) + "', chave = " + database.Escapar(nota.chave) + ", u_edit = " + SqlUsuario() + ", ts_edit = " +
+        database.SqlAgora() + " WHERE xml IS NULL AND id = " + database.Escapar(compra));
 }
 
 // ---- Compra

@@ -1,12 +1,14 @@
 ﻿#include "ClassNotaDevolucao.h"
 #include "ClassCompra.h"
 #include "ClassException.h"
+#include "ClassImportadorCompra.h"
 #include "ClassManifesto.h"
 #include "ClassNotaFiscal.h"
 #include "Util.h"
 #include "Vigencia.h"
 #include <map>
 #include <memory>
+#include <tuple>
 
 using Json = ClassNotaDevolucao::Json;
 using Caminho = Json::json_pointer;
@@ -40,12 +42,18 @@ struct NotaDeOrigem
 {
     const LeitorNFe::Nota xml;
     wxString chave, numero;
+    bool digitada = false; // a compra, e nao veio deste XML
+    std::map<wxString, size_t> itens; // entao, o item do XML de cada um da compra
 
     NotaDeOrigem(const std::string& texto, const wxString& chave, const wxString& numero) : xml(texto), chave(chave), numero(numero) {}
 
     // A posicao na compra e a do item no XML. Se a compra foi mexida, vale o codigo do fornecedor, se for de um item so.
-    Grupo Item(size_t posicao, const wxString& codigo) const
+    Grupo Item(const wxString& id, size_t posicao, const wxString& codigo) const
     {
+        if (digitada) {
+            const auto item = itens.find(id);
+            return item == itens.end() ? Grupo() : xml.dets.at(item->second);
+        }
         const auto mesmo = [&](const Grupo& det) { return codigo.empty() || det.Texto("prod/cProd").Strip(wxString::both) == codigo; };
         if (posicao > 0 && posicao <= xml.dets.size() && mesmo(xml.dets[posicao - 1])) {
             return xml.dets[posicao - 1];
@@ -63,20 +71,30 @@ struct NotaDeOrigem
     }
 };
 
-static std::unique_ptr<NotaDeOrigem> LerOrigem(ClassDatabase& database, const wxString& compra)
+static void ConferirModelo(const wxString& compra, const wxString& modelo)
 {
-    const DataSet dados = database.Execute("SELECT c.modelo, c.numero, c.chave, HEX(c.xml), p.cpf_cnpj, p.nome FROM compra c JOIN pessoa p ON p.id = c.id_fornecedor WHERE c.id = " +
-        database.Escapar(compra));
-    const std::vector<wxString>& linha = dados.linhas.at(0);
-    if (linha[0] != "55") {
+    if (modelo != "55") {
         throw ERPException(wxString::Format(L"A compra %s não entrou com uma NF-e, e o ERP não gera a nota de devolução dela. Efetive a devolução sem a nota, e confirme com o contador o documento "
             L"que acompanha a mercadoria.", compra));
     }
+}
+
+static std::unique_ptr<NotaDeOrigem> LerOrigem(ClassDatabase& database, const wxString& compra)
+{
+    const DataSet dados = database.Execute("SELECT c.modelo, c.numero, c.chave, HEX(COALESCE(c.xml, c.xml_devolucao)), p.cpf_cnpj, p.nome, CASE WHEN c.xml IS NULL THEN 1 ELSE 0 END "
+        "FROM compra c JOIN pessoa p ON p.id = c.id_fornecedor WHERE c.id = " + database.Escapar(compra));
+    const std::vector<wxString>& linha = dados.linhas.at(0);
+    ConferirModelo(compra, linha[0]);
     if (linha[3].empty()) {
-        throw ERPException(wxString::Format(L"A compra %s foi digitada à mão, sem o XML da nota %s, e é dele que vêm os impostos. O ERP ainda não gera a nota de devolução neste caso. Digite a nota em "
-            L"Operações > Fiscais > Notas fiscais.", compra, linha[1]));
+        throw ERPException(wxString::Format(L"A compra %s foi digitada à mão, sem o XML da nota %s, e é dele que vêm os impostos da nota de devolução. Clique em Gerar nota de novo, e escolha o "
+            L"arquivo.", compra, linha[1]));
     }
-    auto origem = std::make_unique<NotaDeOrigem>(DeHexadecimal(linha[3]), linha[2], linha[1]);
+    const std::string texto = DeHexadecimal(linha[3]);
+    auto origem = std::make_unique<NotaDeOrigem>(texto, linha[2], linha[1]);
+    origem->digitada = linha[6] == "1";
+    if (origem->digitada) { // a compra pode ter sido estornada e mudada depois
+        origem->itens = ClassImportadorCompra(database, texto).LigarItens(compra);
+    }
     const wxString finalidade = origem->xml.ide.Texto("finNFe");
     if (finalidade != "1" && finalidade != "2" && finalidade != "3") {
         throw ERPException(wxString::Format(L"A nota %s já é uma nota de devolução, de crédito ou de débito, e não pode ser devolvida com outra nota de devolução.", linha[1]));
@@ -93,6 +111,44 @@ static std::unique_ptr<NotaDeOrigem> LerOrigem(ClassDatabase& database, const wx
         throw ERPException(wxString::Format(L"O fornecedor cancelou a nota %s, e a Sefaz não aceita devolver uma nota cancelada.", linha[1]));
     }
     return origem;
+}
+
+std::vector<ClassNotaDevolucao::Falta> ClassNotaDevolucao::FaltaXML(const wxString& devolucao)
+{
+    std::vector<Falta> faltam;
+    const DataSet compras = database.Execute("SELECT c.id, c.modelo, c.numero, p.nome, HEX(c.xml_devolucao), HEX((SELECT m.xml FROM manifesto m WHERE m.u_delete IS NULL AND m.tem_xml = 1 AND "
+        "m.chave = c.chave AND m.id_empresa = c.id_empresa ORDER BY m.id LIMIT 1)), CASE WHEN c.xml IS NULL THEN 1 ELSE 0 END FROM compra c JOIN pessoa p ON p.id = c.id_fornecedor "
+        "WHERE c.id IN (SELECT i.id_compra FROM compra_item i JOIN devolucao_compra_item d ON d.id_compra_item = i.id WHERE d.u_delete IS NULL AND d.id_devolucao_compra = " +
+        database.Escapar(devolucao) + ") ORDER BY c.id");
+    for (const auto& compra : compras.linhas) { // antes de pedir qualquer arquivo
+        ConferirModelo(compra[0], compra[1]);
+    }
+    for (const auto& compra : compras.linhas) {
+        if (compra[6] != "1") {
+            continue;
+        }
+        if (!compra[4].empty()) {
+            try {
+                ClassImportadorCompra(database, DeHexadecimal(compra[4])).LigarItens(compra[0]);
+                continue;
+            }
+            catch (const ERPException&) { // a compra mudou depois: pode ser a de outra nota
+            }
+        }
+        if (!compra[5].empty()) {
+            GuardarXML(compra[0], DeHexadecimal(compra[5]));
+            continue;
+        }
+        faltam.push_back({ compra[0], compra[2], compra[3] });
+    }
+    return faltam;
+}
+
+void ClassNotaDevolucao::GuardarXML(const wxString& compra, const std::string& xml)
+{
+    const ClassImportadorCompra nota(database, xml);
+    nota.LigarItens(compra);
+    nota.GravarXMLDevolucao(compra);
 }
 
 wxString ClassNotaDevolucao::CFOP(const wxString& produto, bool com_st, bool mesmo_estado, bool mei) const
@@ -171,7 +227,7 @@ Json ClassNotaDevolucao::Montar(ClassCadastro& cadastro, ClassDevolucaoCompra& r
     }
     std::stable_sort(ordem.begin(), ordem.end(), [&](const Json* um, const Json* outro) {
         const auto &a = regras.Procurar(*um), &b = regras.Procurar(*outro);
-        return std::make_pair(a.compra, a.posicao) < std::make_pair(b.compra, b.posicao);
+        return std::make_tuple(a.compra.length(), a.compra, a.posicao) < std::make_tuple(b.compra.length(), b.compra, b.posicao);
     });
     std::map<wxString, Json> outras; // as notas das outras devolucoes, pelo codigo
     for (const Json* devolvido : ordem) {
@@ -185,7 +241,7 @@ Json ClassNotaDevolucao::Montar(ClassCadastro& cadastro, ClassDevolucaoCompra& r
         const std::vector<wxString> da_compra = database.Execute("SELECT codigo_fornecedor, fator, desconto FROM compra_item WHERE id = " + database.Escapar(origem.id)).linhas.at(0);
         const NotaDeOrigem& original = *origens.at(origem.compra);
         const wxString codigo = wxString(da_compra[0]).Strip(wxString::both);
-        const Grupo det = original.Item(static_cast<size_t>(std::max(origem.posicao, 0L)), codigo), prod = det.Abrir("prod");
+        const Grupo det = original.Item(origem.id, static_cast<size_t>(std::max(origem.posicao, 0L)), codigo), prod = det.Abrir("prod");
         if (!det.Existe()) {
             throw ERPException(wxString::Format(L"%s não foi encontrado no XML da nota %s.", nome, original.numero));
         }
@@ -206,6 +262,9 @@ Json ClassNotaDevolucao::Montar(ClassCadastro& cadastro, ClassDevolucaoCompra& r
         // Na unidade do fornecedor, se der embalagens inteiras, tambem em cada lote.
         Decimal fator, na_nota;
         Decimal::Ler(da_compra[1], fator);
+        if (original.digitada && prod.Numero("qCom").Sinal() > 0) { // a pessoa pode ter digitado em outra unidade
+            fator = origem.quantidade / prod.Numero("qCom");
+        }
         bool embalagem = fator.Sinal() > 0 && EmEmbalagens(quantidade, fator, na_nota);
         for (const Json& lote : devolvido->at("lotes")) {
             Decimal parte;
@@ -331,7 +390,13 @@ wxString ClassNotaDevolucao::Gerar(const wxString& id)
     return nova;
 }
 
-void ClassNotaDevolucao::Descartar(const wxString& id)
+bool ClassNotaDevolucao::Atrasada(const wxString& id) const
+{
+    return !database.Execute("SELECT 1 FROM devolucao_compra v JOIN nota_fiscal n ON n.id = v.id_nota_fiscal WHERE v.u_delete IS NULL AND n.situacao = 'C' AND v.situacao IN ('N', 'A') AND v.id = " +
+        database.Escapar(id)).linhas.empty();
+}
+
+bool ClassNotaDevolucao::Descartar(const wxString& id)
 {
     const DataSet dados = database.Execute("SELECT id_nota_fiscal FROM devolucao_compra WHERE u_delete IS NULL AND situacao = 'N' AND id = " + database.Escapar(id));
     if (dados.linhas.empty()) {
@@ -347,6 +412,7 @@ void ClassNotaDevolucao::Descartar(const wxString& id)
         regras.DevolverNumero(nota);
         regras.SoltarAnterior(nota);
     });
+    return !database.Execute("SELECT 1 FROM devolucao_compra WHERE situacao = 'D' AND id = " + database.Escapar(id)).linhas.empty();
 }
 
 // ---- Conferir

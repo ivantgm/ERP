@@ -3531,6 +3531,9 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
         { 23, L"ICMS ST na nota de devolução",
             "ALTER TABLE empresa ADD COLUMN devolucao_st CHAR(1)", // O = outras despesas, que e o padrao, S = campo proprio
             { "ALTER TABLE empresa ADD COLUMN devolucao_st CHAR(1) NULL" } },
+        { 24, L"XML da compra digitada, para a devolução",
+            "ALTER TABLE compra ADD COLUMN xml_devolucao BLOB", // so com a coluna xml a compra foi importada: ver ClassNotaDevolucao
+            { "ALTER TABLE compra ADD COLUMN xml_devolucao MEDIUMBLOB NULL" } },
     };
     return lista;
 }

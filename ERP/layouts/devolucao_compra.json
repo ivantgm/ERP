@@ -94,6 +94,7 @@
             {
                 "id": 1,
                 "conta": 1,
+                "compra": 1,
                 "parcela": "Exemplo",
                 "data_vencimento": "2027-01-01",
                 "em_aberto": 1.5,

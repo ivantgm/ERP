@@ -21,7 +21,7 @@ ERP de código aberto para computador, feito em C++17 com [wxWidgets](https://ww
 - **Usuários:** permissões por grupo, com ajustes para cada usuário.
 - **Exclusão reversível:** os registros excluídos dos cadastros continuam no banco e podem ser restaurados.
 
-Ainda faltam na emissão de notas o ambiente de produção e a nota de devolução de venda automática, que virá com o módulo de vendas. A de compra é gerada na devolução, se a compra entrou com o XML, e nos outros casos pode ser digitada à mão. Fora a devolução de compra, emitir uma nota não baixa o estoque nem lança no financeiro, e as notas recebidas só entram no estoque e nas contas a pagar pela entrada de compra. O PIX é só uma forma de pagamento, sem integração com o banco.
+Ainda faltam na emissão de notas o ambiente de produção e a nota de devolução de venda automática, que virá com o módulo de vendas. A de compra é gerada na devolução, com o XML da nota do fornecedor, e nos outros casos pode ser digitada à mão. Fora a devolução de compra, emitir uma nota não baixa o estoque nem lança no financeiro, e as notas recebidas só entram no estoque e nas contas a pagar pela entrada de compra. O PIX é só uma forma de pagamento, sem integração com o banco.
 
 ## Compilar
 

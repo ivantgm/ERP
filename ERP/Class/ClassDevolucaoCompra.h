@@ -37,6 +37,8 @@ public:
 
     // Uma devolucao nova, com os itens desta compra. Lanca ERPException se ela nao puder ser devolvida.
     Json Comecar(ClassCadastro& cadastro, const wxString& compra);
+    // Poe nela tambem os itens desta outra compra, do mesmo fornecedor e da mesma empresa.
+    void Juntar(ClassCadastro& cadastro, Json& registro, const wxString& compra);
     // Devolucao em digitacao que ja tem itens desta compra. Vazia se nao houver.
     wxString EmDigitacao(const wxString& compra) const;
     // Poe no registro lido do banco o que so existe na tela e, em digitacao, calcula tudo de novo.
@@ -53,7 +55,7 @@ public:
     void Zerar(Json& registro);
     void ListarLotes(Json& item) const;  // os que tem saldo no local dele, com os da compra primeiro
     void DividirLotes(Json& item) const; // a quantidade do item, na ordem da lista
-    // Abate o total das parcelas, da que vence antes para a que vence depois.
+    // Abate o total das parcelas, da que vence antes para a que vence depois. O de cada compra, antes nas parcelas dela.
     void Distribuir(Json& registro) const;
 
     // ---- Gravar
@@ -120,6 +122,7 @@ private:
     std::map<wxString, Origem> origens; // pelo id do item da compra
 
     void LerOrigens(const wxString& compra, const wxString& devolucao); // sem contar esta devolucao
+    void IncluirItens(ClassCadastro& cadastro, Json& registro, const wxString& compra); // os que ainda podem voltar
     void Mostrar(ClassCadastro& cadastro, Json& item, const Origem& origem) const;
     void CompletarParcelas(ClassCadastro& cadastro, Json& registro) const;
     wxString NomeDaNota(const Json& registro) const;

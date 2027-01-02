@@ -8,6 +8,7 @@
 #include "Vigencia.h"
 #include <wx/datetime.h>
 #include <algorithm>
+#include <map>
 
 using Json = ClassDevolucaoCompra::Json;
 using Caminho = Json::json_pointer;
@@ -195,10 +196,38 @@ Json ClassDevolucaoCompra::Comecar(ClassCadastro& cadastro, const wxString& comp
         throw ERPException(L"Só dá para devolver uma compra efetivada. Enquanto ela não está, a mercadoria não entrou no estoque: altere a compra.");
     }
     Esquecer();
-    LerOrigens(compra, wxString());
+    Json registro = cadastro.Novo();
+    cadastro.PorColuna(registro, { "id_empresa", dados.linhas[0][1] });
+    cadastro.PorColuna(registro, { "id_fornecedor", dados.linhas[0][2] });
+    cadastro.PorColuna(registro, { "id_plano_contas", ClassFinanceiro(database).PlanoDoAjuste("DV") });
+    registro["financeiro"]["gera_financeiro"] = dados.linhas[0][3] == "1";
+    IncluirItens(cadastro, registro, compra);
+    return registro;
+}
+
+void ClassDevolucaoCompra::Juntar(ClassCadastro& cadastro, Json& registro, const wxString& compra)
+{
+    const DataSet dados = database.Execute("SELECT situacao, id_empresa, id_fornecedor FROM compra WHERE u_delete IS NULL AND id = " + database.Escapar(compra));
+    if (dados.linhas.empty() || dados.linhas[0][0] != "E") {
+        throw ERPException(wxString::Format(L"A compra %s não está efetivada, e não pode ser devolvida.", compra));
+    }
+    if (dados.linhas[0][1] != Texto(registro, "/empresa/id") || dados.linhas[0][2] != Texto(registro, "/fornecedor/id")) {
+        throw ERPException(wxString::Format(L"A compra %s é de outro fornecedor ou de outra empresa. Uma devolução só junta compras do mesmo fornecedor, para a mesma empresa.", compra));
+    }
+    for (const Json& item : registro.at("itens")) {
+        if (Texto(item, "/compra") == compra) {
+            throw ERPException(wxString::Format(L"A compra %s já está nesta devolução.", compra));
+        }
+    }
+    IncluirItens(cadastro, registro, compra);
+}
+
+void ClassDevolucaoCompra::IncluirItens(ClassCadastro& cadastro, Json& registro, const wxString& compra)
+{
+    LerOrigens(compra, Texto(registro, "/id"));
     std::vector<const Origem*> itens;
     for (const auto& origem : origens) {
-        if (origem.second.Resta().Sinal() > 0) {
+        if (origem.second.compra == compra && origem.second.Resta().Sinal() > 0) {
             itens.push_back(&origem.second);
         }
     }
@@ -206,12 +235,6 @@ Json ClassDevolucaoCompra::Comecar(ClassCadastro& cadastro, const wxString& comp
         throw ERPException(wxString::Format(L"Nada da compra %s pode ser devolvido: tudo o que entrou já voltou para o fornecedor.", compra));
     }
     std::sort(itens.begin(), itens.end(), [](const Origem* um, const Origem* outro) { return um->posicao < outro->posicao; });
-
-    Json registro = cadastro.Novo();
-    cadastro.PorColuna(registro, { "id_empresa", dados.linhas[0][1] });
-    cadastro.PorColuna(registro, { "id_fornecedor", dados.linhas[0][2] });
-    cadastro.PorColuna(registro, { "id_plano_contas", ClassFinanceiro(database).PlanoDoAjuste("DV") });
-    registro["financeiro"]["gera_financeiro"] = dados.linhas[0][3] == "1";
     for (const Origem* origem : itens) {
         Json item = cadastro.NovoItem(Caminho("/itens"));
         Mostrar(cadastro, item, *origem);
@@ -220,7 +243,6 @@ Json ClassDevolucaoCompra::Comecar(ClassCadastro& cadastro, const wxString& comp
     }
     CompletarParcelas(cadastro, registro);
     Calcular(registro);
-    return registro;
 }
 
 // O que vem da compra. Em um item novo, tambem o que a pessoa pode trocar.
@@ -319,7 +341,7 @@ void ClassDevolucaoCompra::CompletarParcelas(ClassCadastro& cadastro, Json& regi
         gravadas.push_back(Texto(abatimento, "/conta"));
     }
     const wxString em_aberto = "m.u_delete IS NULL AND m.data_pagto IS NULL AND m.tipo = 'P'";
-    const DataSet dados = database.Execute("SELECT m.id, m.parcela, m.parcelas, m.data_vencimento, m.valor, CASE WHEN " + em_aberto + " THEN 1 ELSE 0 END "
+    const DataSet dados = database.Execute("SELECT m.id, m.parcela, m.parcelas, m.data_vencimento, m.valor, CASE WHEN " + em_aberto + " THEN 1 ELSE 0 END, m.id_compra "
         "FROM movimento_financeiro m WHERE m.id IN " + Lista(gravadas) + (aberta ? " OR (" + em_aberto + " AND m.id_compra IN " + Lista(Compras(registro)) + ")" : wxString()) +
         " ORDER BY m.data_vencimento, m.id");
     for (const auto& linha : dados.linhas) {
@@ -331,6 +353,7 @@ void ClassDevolucaoCompra::CompletarParcelas(ClassCadastro& cadastro, Json& regi
             abatimentos.push_back(nova);
             abatimento = abatimentos.end() - 1;
         }
+        (*abatimento)["compra"] = NumeroDoId(linha[6]);
         (*abatimento)["parcela"] = (linha[1] + " de " + linha[2]).utf8_string();
         (*abatimento)["data_vencimento"] = linha[3].Left(10).utf8_string();
         if (aberta) { // efetivada, fica o que foi gravado nela
@@ -448,10 +471,26 @@ void ClassDevolucaoCompra::Distribuir(Json& registro) const
         ordem.push_back(&abatimento);
     }
     std::stable_sort(ordem.begin(), ordem.end(), [](const Json* um, const Json* outro) { return Texto(*um, "/data_vencimento") < Texto(*outro, "/data_vencimento"); });
-    for (Json* abatimento : ordem) {
-        const Decimal aberto = Numero(*abatimento, "/em_aberto"), parte = falta.Sinal() <= 0 ? Decimal() : falta < aberto ? falta : aberto;
-        (*abatimento)["valor"] = parte.Json();
+    std::map<wxString, Decimal> das_compras;
+    if (falta.Sinal() > 0) {
+        for (const Json& item : registro.at("itens")) {
+            das_compras[Texto(item, "/compra")] += Numero(item, "/total");
+        }
+    }
+    std::map<const Json*, Decimal> partes;
+    const auto abater = [&](const Json* abatimento, const Decimal& maximo) {
+        const Decimal aberto = Numero(*abatimento, "/em_aberto") - partes[abatimento], parte = maximo.Sinal() <= 0 || aberto.Sinal() <= 0 ? Decimal() : maximo < aberto ? maximo : aberto;
+        partes[abatimento] += parte;
         falta = falta - parte;
+        return parte;
+    };
+    for (const Json* abatimento : ordem) {
+        Decimal& da_compra = das_compras[Texto(*abatimento, "/compra")];
+        da_compra = da_compra - abater(abatimento, da_compra < falta ? da_compra : falta);
+    }
+    for (Json* abatimento : ordem) { // o que passou das parcelas dela vai para as outras
+        abater(abatimento, falta);
+        (*abatimento)["valor"] = partes[abatimento].Json();
     }
     registro["financeiro"]["v_abatido"] = GeraFinanceiro(registro) ? (Numero(registro, "/valores/v_total") - falta).Json() : Json();
     registro["financeiro"]["v_receber"] = GeraFinanceiro(registro) ? falta.Json() : Json();
@@ -577,10 +616,13 @@ void ClassDevolucaoCompra::Conferir(const Json& registro)
     if (data > wxString(wxDateTime::Today().FormatISODate())) {
         throw CampoException(L"A data da devolução não pode ser depois de hoje.", "/data");
     }
-    const DataSet compras = database.Execute("SELECT id, situacao, data_entrada, u_delete FROM compra WHERE id IN " + Lista(Compras(registro)));
+    const DataSet compras = database.Execute("SELECT id, situacao, data_entrada, u_delete, id_empresa, id_fornecedor FROM compra WHERE id IN " + Lista(Compras(registro)));
     for (const auto& compra : compras.linhas) {
         if (compra[1] != "E" || !compra[3].empty()) {
             throw ERPException(wxString::Format(L"A compra %s não está mais efetivada, e não pode ser devolvida.", compra[0]));
+        }
+        if (compra[4] != Texto(registro, "/empresa/id") || compra[5] != Texto(registro, "/fornecedor/id")) {
+            throw ERPException(wxString::Format(L"A compra %s é de outro fornecedor ou de outra empresa, e não pode ficar nesta devolução.", compra[0]));
         }
         if (!data.empty() && data < compra[2].Left(10)) {
             throw CampoException(wxString::Format(L"A devolução não pode ser antes da entrada da compra %s, em %s.", compra[0], Dia(compra[2])), "/data");
@@ -621,7 +663,7 @@ void ClassDevolucaoCompra::ConferirSituacao(const wxString& id, const wxString& 
 std::vector<wxString> ClassDevolucaoCompra::Avisos(const Json& registro) const
 {
     std::vector<wxString> avisos;
-    for (const auto& linha : database.Execute("SELECT id, modelo, numero, CASE WHEN xml IS NULL THEN 0 ELSE 1 END FROM compra WHERE id IN " + Lista(Compras(registro)) +
+    for (const auto& linha : database.Execute("SELECT id, modelo, numero FROM compra WHERE id IN " + Lista(Compras(registro)) +
             " ORDER BY id").linhas) {
         if (Texto(registro, "/situacao") == "A") {
             continue;
@@ -632,10 +674,6 @@ std::vector<wxString> ClassDevolucaoCompra::Avisos(const Json& registro) const
         else if (linha[1] == "01") {
             avisos.push_back(wxString::Format(L"A compra %s entrou com nota em papel. A devolução fica só no estoque e no financeiro. Confirme com o contador o documento que acompanha a mercadoria.",
                 linha[0]));
-        }
-        else if (linha[3] == "0") {
-            avisos.push_back(wxString::Format(L"O ERP ainda não gera a nota de devolução da nota %s, porque a compra entrou sem o XML. Efetivar mexe só no estoque e no financeiro: "
-                L"a nota precisa ser emitida à parte.", linha[2]));
         }
         else {
             avisos.push_back(wxString::Format(L"A devolução da nota %s vai ficar sem nota fiscal. Para emitir a nota, cancele aqui e use o botão Gerar nota, que efetiva a devolução quando a "

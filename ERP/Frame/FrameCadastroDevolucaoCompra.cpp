@@ -1,4 +1,5 @@
 ﻿#include "FrameCadastroDevolucaoCompra.h"
+#include "ClassImportadorCompra.h"
 #include "ClassMenu.h"
 #include "ClassUsuario.h"
 #include "FramePesquisaCompra.h"
@@ -99,6 +100,28 @@ void FrameCadastroDevolucaoCompra::EscolherCompra(void)
     }
 }
 
+void FrameCadastroDevolucaoCompra::JuntarCompra(void)
+{
+    Json tela = Formulario()->LerTela();
+    const wxString fornecedor = Texto(tela, "/fornecedor/id");
+    if (fornecedor.empty()) {
+        EscolherCompra();
+        return;
+    }
+    FramePesquisaCompra pesquisa(this, Database());
+    pesquisa.SetTitle(L"Juntar outra compra de " + Texto(tela, "/fornecedor/nome"));
+    pesquisa.FiltrarTodos({ { "situacao", "E" }, { "id_empresa", Texto(tela, "/empresa/id") }, { "id_fornecedor", fornecedor } });
+    if (pesquisa.ShowModal() != wxID_OK) {
+        return;
+    }
+    devolucao.Juntar(Cadastro(), tela, pesquisa.Chave());
+    const bool digitado = abatimento_digitado; // trocar a lista avisa, como se a pessoa tivesse mudado
+    Formulario()->TrocarItens(ITENS, tela.at(ITENS));
+    Formulario()->TrocarItens(ABATIMENTOS, tela.at(ABATIMENTOS));
+    abatimento_digitado = digitado;
+    Trocar(nullptr);
+}
+
 void FrameCadastroDevolucaoCompra::AoIniciar(Json& registro)
 {
     abatimento_digitado = false;
@@ -128,6 +151,7 @@ void FrameCadastroDevolucaoCompra::AoMudarModo(void)
         formulario->AdicionarBotao(ITENS, "Escol&her a compra...", wxART_FIND, [this] { EscolherCompra(); });
     }
     if (!DaNota()) {
+        formulario->AdicionarBotao(ITENS, "&Juntar outra compra...", wxART_PLUS, [this] { JuntarCompra(); });
         formulario->AdicionarBotao(ITENS, "Devolver &tudo", wxART_TICK_MARK, [this] { Trocar([this](Json& tela) { devolucao.DevolverTudo(tela); }); });
         formulario->AdicionarBotao(ITENS, "&Zerar", wxART_DELETE, [this] { Trocar([this](Json& tela) { devolucao.Zerar(tela); }); });
     }
@@ -146,7 +170,7 @@ void FrameCadastroDevolucaoCompra::AoMudarModo(void)
         m_btnNota->SetLabel(tem_nota ? "Ver n&ota" : "Gerar n&ota...");
         m_btnNota->Enable(tem_nota || situacao == "D");
         m_btnEfetivar->Enable(situacao == "D" || situacao == "A");
-        m_btnDesfazer->Enable(situacao == "N" || situacao == "E");
+        m_btnDesfazer->Enable(situacao == "N" || situacao == "E" || ClassNotaDevolucao(*Database()).Atrasada(Cadastro().Chave(Registro())));
     }
     if (GetModo() == Modo::Novo && pronta.is_null()) {
         CallAfter([this] { // depois de a tela mudar
@@ -320,9 +344,33 @@ void FrameCadastroDevolucaoCompra::GerarNota(void)
         VerNota(existente);
         return;
     }
-    const wxString nota = ClassNotaDevolucao(*Database()).Gerar(Cadastro().Chave(Registro()));
+    const wxString id = Cadastro().Chave(Registro());
+    devolucao.ConferirSituacao(id, "emitida");
+    ClassNotaDevolucao regras(*Database());
+    for (const ClassNotaDevolucao::Falta& falta : regras.FaltaXML(id)) {
+        if (!PedirXML(regras, falta)) {
+            return;
+        }
+    }
+    const wxString nota = regras.Gerar(id);
     Recarregar();
     VerNota(nota);
+}
+
+bool FrameCadastroDevolucaoCompra::PedirXML(ClassNotaDevolucao& regras, const ClassNotaDevolucao::Falta& falta)
+{
+    wxMessageDialog pergunta(this, wxString::Format(L"A compra %s foi digitada à mão, e os impostos da nota de devolução vêm do XML da nota %s, de %s.\n\nEla não está no manifesto com o XML. Se você tem "
+        L"o arquivo, escolha agora. Se não, baixe a nota em Operações > Fiscais > Manifesto do destinatário, ou peça ao fornecedor.", falta.compra, falta.nota, falta.fornecedor), "Gerar nota", wxOK | wxCANCEL | wxICON_INFORMATION);
+    pergunta.SetOKCancelLabels("&Escolher o arquivo", "&Cancelar");
+    if (pergunta.ShowModal() != wxID_OK) {
+        return false;
+    }
+    wxFileDialog arquivo(this, L"XML da nota " + falta.nota, wxEmptyString, wxEmptyString, "Arquivo XML (*.xml)|*.xml;*.XML|Todos os arquivos|*", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+    if (arquivo.ShowModal() != wxID_OK) {
+        return false;
+    }
+    regras.GuardarXML(falta.compra, DeHexadecimal(LerArquivoHex(arquivo.GetPath(), ClassImportadorCompra::MAXIMO_XML)));
+    return true;
 }
 
 void FrameCadastroDevolucaoCompra::VerNota(const wxString& nota)
@@ -347,11 +395,21 @@ void FrameCadastroDevolucaoCompra::Atualizar(void)
 void FrameCadastroDevolucaoCompra::Desfazer(void)
 {
     const wxString id = Cadastro().Chave(Registro()), quem = devolucao.Quem(id);
+    ClassNotaDevolucao nota(*Database());
+    if (nota.Atrasada(id)) {
+        nota.NotaCancelada(Texto(Registro(), "/id_nota_fiscal"));
+        Recarregar();
+        return;
+    }
     if (Texto(Registro(), "/situacao") == "N") {
         if (wxMessageBox(L"Deseja excluir o rascunho da nota desta devolução?\n\nA devolução volta a ficar em digitação, e pode ser mudada. Depois, gere a nota de novo.", "Desfazer",
                 wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) == wxYES) {
-            ClassNotaDevolucao(*Database()).Descartar(id);
+            const bool livre = nota.Descartar(id);
             Recarregar();
+            if (!livre) {
+                wxMessageBox(L"O rascunho foi excluído, mas ele estava no lugar de uma nota que ficou sem resposta da Sefaz. A devolução fica com essa nota até o ERP saber se ela foi autorizada: "
+                    L"clique em Ver nota e, lá, em Emitir, para consultar.", "Desfazer", wxOK | wxICON_INFORMATION, this);
+            }
         }
         return;
     }

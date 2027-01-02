@@ -556,8 +556,8 @@ void FrameCadastroNotaFiscal::MostrarPendentes(void)
     }
     const size_t duvidas = GetModo() == Modo::Consulta ? ClassEmissorNFe::PorConferir(*Database()).size() : 0;
     if (duvidas && ClassUsuario(*Database()).Pode("emitir_nota")) {
-        m_avisoConferir->ShowMessage((duvidas == 1 ? wxString(L"Há 1 nota que ficou sem resposta, e a venda saiu em outra. ") :
-            wxString::Format(L"Há %zu notas que ficaram sem resposta, e as vendas saíram em outras. ", duvidas)) +
+        m_avisoConferir->ShowMessage((duvidas == 1 ? wxString(L"Há 1 nota que ficou sem resposta, e foi emitida outra no lugar. ") :
+            wxString::Format(L"Há %zu notas que ficaram sem resposta, e foram emitidas outras no lugar. ", duvidas)) +
             L"Confira logo: se a Sefaz autorizou, é preciso cancelar, e o prazo é curto.", wxICON_WARNING);
     }
     else if (m_avisoConferir->IsShown()) {
