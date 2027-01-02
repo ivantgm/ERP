@@ -4,8 +4,6 @@
 #include "ClassUsuario.h"
 #include "Util.h"
 #include "Vigencia.h"
-#include <wx/tokenzr.h>
-#include <algorithm>
 #include <map>
 #include <set>
 
@@ -15,20 +13,14 @@ using Caminho = Json::json_pointer;
 static const int CASAS_CUSTO = 4;
 
 // Os valores que existem na nota, em "valores", e em cada item.
-struct Valor
+static const ClassRateio& Rateio(void)
 {
-    std::string na_nota;
-    Caminho no_item;
-    bool diminui = false;
-};
-static const std::vector<Valor>& Valores(void)
-{
-    static const std::vector<Valor> lista = {
+    static const ClassRateio rateio({
         { "v_desconto", Caminho("/desconto"), true }, { "v_frete", Caminho("/frete") }, { "v_seguro", Caminho("/seguro") },
         { "v_outras", Caminho("/outras") }, { "v_ipi", Caminho("/impostos/v_ipi") }, { "v_st", Caminho("/impostos/v_st") },
         { "v_fcp_st", Caminho("/impostos/v_fcp_st") }, { "v_ibs", Caminho("/impostos/v_ibs") }, { "v_cbs", Caminho("/impostos/v_cbs") },
-        { "v_is", Caminho("/impostos/v_is") } };
-    return lista;
+        { "v_is", Caminho("/impostos/v_is") } });
+    return rateio;
 }
 
 static wxString Texto(const Json& registro, const char* campo)
@@ -46,84 +38,16 @@ static Decimal Numero(const Json& registro, const char* campo)
     return Numero(registro, Caminho(campo));
 }
 
-static Json OuVazio(const Decimal& valor)
-{
-    return valor.Sinal() == 0 ? Json() : valor.Json();
-}
-
 // ---- Contas
-
-// Nomes separados por virgula, em "rateados" da nota e em "mudou" do item.
-static std::set<std::string> LerNomes(const Json& texto)
-{
-    std::set<std::string> nomes;
-    wxStringTokenizer partes(TextoDoJson(texto), ",");
-    while (partes.HasMoreTokens()) {
-        nomes.insert(partes.GetNextToken().utf8_string());
-    }
-    return nomes;
-}
-
-static Json JuntarNomes(const std::set<std::string>& nomes)
-{
-    std::string texto;
-    for (const std::string& nome : nomes) {
-        texto += (texto.empty() ? "" : ",") + nome;
-    }
-    return texto;
-}
 
 bool ClassCompra::MudouNaNota(Json& compra, const Caminho& campo)
 {
-    for (const Valor& valor : Valores()) {
-        if (campo != Caminho("/valores/" + valor.na_nota)) {
-            continue;
-        }
-        std::set<std::string> rateados = LerNomes(compra.at("rateados"));
-        if (TextoDoJson(compra.at(campo)).empty()) { // apagou: a parte que ele tinha dado a cada item sai junto
-            rateados.erase(valor.na_nota);
-            for (Json& item : compra.at("itens")) {
-                item[valor.no_item] = nullptr;
-            }
-        }
-        else {
-            rateados.insert(valor.na_nota);
-        }
-        compra["rateados"] = JuntarNomes(rateados);
-        return true;
-    }
-    return false;
+    return Rateio().MudouNoTotal(compra, campo);
 }
 
 bool ClassCompra::MudouNoItem(Json& item, const Caminho& campo)
 {
-    for (const Valor& valor : Valores()) {
-        if (campo == valor.no_item) {
-            std::set<std::string> nomes = LerNomes(item.at("mudou"));
-            nomes.insert(valor.na_nota);
-            item["mudou"] = JuntarNomes(nomes);
-            return true;
-        }
-    }
-    return false;
-}
-
-// A parte de cada item, conforme o valor total. O que se arredonda em um vai para o seguinte, e a soma e sempre
-// igual ao da nota.
-static std::vector<Decimal> Dividir(const Json& itens, const Decimal& total)
-{
-    std::vector<Decimal> partes;
-    Decimal soma, acumulado, dividido;
-    for (const Json& item : itens) {
-        soma += Numero(item, "/valor_total");
-    }
-    for (size_t i = 0; i < itens.size(); i++) {
-        acumulado += Numero(itens[i], "/valor_total");
-        const Decimal ate_aqui = (i + 1 == itens.size() ? total : soma > 0 ? total * acumulado / soma : Decimal()).Arredondar(2);
-        partes.push_back(ate_aqui - dividido);
-        dividido = ate_aqui;
-    }
-    return partes;
+    return Rateio().MudouNoItem(item, campo);
 }
 
 void ClassCompra::LerMarcas(const wxString& empresa)
@@ -164,46 +88,9 @@ Json ClassCompra::Custo(const Json& item, const Decimal& frete_a_parte) const
 void ClassCompra::Calcular(Json& compra)
 {
     LerMarcas(Texto(compra, "/empresa/id"));
+    Rateio().Calcular(compra);
     Json& itens = compra.at("itens");
-    Json& valores = compra.at("valores");
-    std::set<std::string> rateados = LerNomes(compra.at("rateados"));
-    Decimal produtos;
-    for (Json& item : itens) {
-        for (const std::string& nome : LerNomes(item.at("mudou"))) {
-            rateados.erase(nome);
-        }
-        item["mudou"] = "";
-        if (Texto(item, "/valor_total").empty()) {
-            item["valor_total"] = ClassNotaFiscal::TotalDoItem(item.at("quantidade"), item.at("valor_unitario"));
-        }
-        const Decimal quantidade = (Numero(item, "/quantidade") * Numero(item, "/fator")).Arredondar(3);
-        item["quantidade_estoque"] = OuVazio(quantidade);
-        produtos += Numero(item, "/valor_total");
-    }
-
-    compra["rateados"] = JuntarNomes(rateados);
-    Decimal total = produtos;
-    for (const Valor& valor : Valores()) {
-        Decimal soma;
-        if (rateados.count(valor.na_nota) > 0) {
-            soma = Decimal::DoJson(valores.at(valor.na_nota));
-            const std::vector<Decimal> partes = Dividir(itens, soma);
-            for (size_t i = 0; i < itens.size(); i++) {
-                itens[i][valor.no_item] = OuVazio(partes[i]);
-            }
-        }
-        else {
-            for (const Json& item : itens) {
-                soma += Numero(item, valor.no_item);
-            }
-            valores[valor.na_nota] = OuVazio(soma);
-        }
-        total += valor.diminui ? -soma : soma;
-    }
-    valores["v_produtos"] = produtos.Arredondar(2).Json();
-    valores["v_total"] = total.Arredondar(2).Json();
-
-    const std::vector<Decimal> frete = Dividir(itens, Decimal::DoJson(valores.at("frete_a_parte")));
+    const std::vector<Decimal> frete = ClassRateio::Dividir(itens, Decimal::DoJson(compra.at("valores").at("frete_a_parte")));
     for (size_t i = 0; i < itens.size(); i++) {
         if (itens[i].at("custo_digitado") != true) {
             itens[i]["custo_unitario"] = Custo(itens[i], frete[i]);
@@ -213,21 +100,7 @@ void ClassCompra::Calcular(Json& compra)
 
 void ClassCompra::CalcularItem(Json compra, Json& item)
 {
-    Json& itens = compra.at("itens");
-    const Json& posicao = item.at("posicao");
-    auto este = std::find_if(itens.begin(), itens.end(), [&](const Json& outro) { return !posicao.is_null() && outro.at("posicao") == posicao; });
-    if (este == itens.end()) {
-        itens.push_back(item);
-        este = itens.end() - 1;
-    }
-    else {
-        *este = item;
-    }
-    const size_t indice = este - itens.begin();
-    const Json mudou = item.at("mudou"); // continua ate ele ser salvo
-    Calcular(compra);
-    item = compra.at("itens").at(indice);
-    item["mudou"] = mudou;
+    ClassRateio::CalcularItem(std::move(compra), item, [this](Json& registro) { Calcular(registro); });
 }
 
 // ---- Conferencias
@@ -376,7 +249,7 @@ void ClassCompra::ConferirLotes(const Json& item, const wxString& nome) const
     }
 }
 
-void ClassCompra::ConferirItem(const Json& item, const wxString& nome, const wxString& empresa) const
+void ClassCompra::ConferirQuantidade(const Json& item, const wxString& nome) const
 {
     const auto falha = [&](const wxString& mensagem) { return CampoException(nome + mensagem, "/itens"); };
     const wxString produto = Texto(item, "/produto/id");
@@ -398,12 +271,18 @@ void ClassCompra::ConferirItem(const Json& item, const wxString& nome, const wxS
     if (Texto(item, "/valor_total").empty()) {
         throw falha(L"preencha o valor unitário ou o valor total.");
     }
+}
+
+void ClassCompra::ConferirItem(const Json& item, const wxString& nome, const wxString& empresa) const
+{
+    const auto falha = [&](const wxString& mensagem) { return CampoException(nome + mensagem, "/itens"); };
+    ConferirQuantidade(item, nome);
     std::vector<std::pair<Caminho, const wchar_t*>> positivos = { { Caminho("/valor_unitario"), L"o valor unitário" }, { Caminho("/valor_total"), L"o valor total" },
         { Caminho("/custo_unitario"), L"o custo unitário" } };
     for (const auto& imposto : item.at("impostos").items()) {
         positivos.push_back({ Caminho("/impostos/" + imposto.key()), L"um valor da aba Impostos" });
     }
-    for (const Valor& valor : Valores()) {
+    for (const ClassRateio::Valor& valor : Rateio().Valores()) {
         positivos.push_back({ valor.no_item, L"o desconto, o frete, o seguro ou outra despesa" });
     }
     for (const auto& campo : positivos) {
@@ -418,7 +297,7 @@ void ClassCompra::ConferirItem(const Json& item, const wxString& nome, const wxS
     ConferirLotes(item, nome);
 }
 
-static wxString NomeDoItem(const Json& item, size_t indice)
+wxString ClassCompra::NomeDoItem(const Json& item, size_t indice)
 {
     return wxString::Format(L"Item %zu, \"%s\": ", indice + 1, Texto(item, "/descricao"));
 }
@@ -426,6 +305,22 @@ static wxString NomeDoItem(const Json& item, size_t indice)
 static wxString ChaveDaLigacao(const Json& item)
 {
     return Texto(item, "/codigo_fornecedor").Lower() + "\n" + Texto(item, "/unidade").Lower();
+}
+
+void ClassCompra::ConferirLigacoes(const Json& itens) const
+{
+    std::map<wxString, std::pair<wxString, size_t>> ligacoes; // o produto de cada codigo do fornecedor
+    for (size_t i = 0; i < itens.size(); i++) {
+        const wxString produto = Texto(itens[i], "/produto/id");
+        if (Texto(itens[i], "/codigo_fornecedor").empty() || produto.empty()) {
+            continue;
+        }
+        const auto outro = ligacoes.insert({ ChaveDaLigacao(itens[i]), { produto, i } });
+        if (outro.first->second.first != produto) {
+            throw CampoException(NomeDoItem(itens[i], i) + wxString::Format(L"o código do fornecedor e a unidade são os mesmos do item %zu, que é de outro produto.",
+                outro.first->second.second + 1), "/itens");
+        }
+    }
 }
 
 void ClassCompra::Conferir(const Json& compra) const
@@ -441,24 +336,11 @@ void ClassCompra::Conferir(const Json& compra) const
     ConferirLocal(compra.at("local"), empresa, L"Cabeçalho: ", "/local");
 
     const Json& itens = compra.at("itens");
-    std::map<wxString, std::pair<wxString, size_t>> ligacoes; // o produto de cada codigo do fornecedor
     for (size_t i = 0; i < itens.size(); i++) {
-        const wxString nome = NomeDoItem(itens[i], i), produto = Texto(itens[i], "/produto/id");
-        ConferirItem(itens[i], nome, empresa);
-        if (Texto(itens[i], "/codigo_fornecedor").empty() || produto.empty()) {
-            continue;
-        }
-        const auto outro = ligacoes.insert({ ChaveDaLigacao(itens[i]), { produto, i } });
-        if (outro.first->second.first != produto) {
-            throw CampoException(nome + wxString::Format(L"o código do fornecedor e a unidade são os mesmos do item %zu, que é de outro produto.",
-                outro.first->second.second + 1), "/itens");
-        }
+        ConferirItem(itens[i], NomeDoItem(itens[i], i), empresa);
     }
-    for (const Valor& valor : Valores()) {
-        if (Decimal::DoJson(compra.at("valores").at(valor.na_nota)).Sinal() < 0) {
-            throw CampoException(L"O valor não pode ser menor que zero.", "/valores/" + valor.na_nota);
-        }
-    }
+    ConferirLigacoes(itens);
+    Rateio().Conferir(compra);
     if (Decimal::DoJson(compra.at("valores").at("frete_a_parte")).Sinal() < 0) {
         throw CampoException(L"O frete não pode ser menor que zero.", "/valores/frete_a_parte");
     }

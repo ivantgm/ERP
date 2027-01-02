@@ -43,6 +43,7 @@ enum IdMenu
     ID_LocaisEstoque,
     ID_Lotes,
     ID_MovimentosEstoque,
+    ID_PedidoCompra,
     ID_EntradaCompra,
     ID_ConferenciaCompra,
     ID_DevolucaoCompra,

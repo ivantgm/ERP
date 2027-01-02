@@ -406,6 +406,27 @@
     <ClCompile Include="Class\ClassDevolucaoCompra.cpp">
       <Filter>Class</Filter>
     </ClCompile>
+    <ClCompile Include="Class\ClassRateio.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassPedidoCompra.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCadastroItensCompra.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameCadastroPedidoCompra.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FramePesquisaPedidoCompra.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameAnexosPedido.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\LookupChoice.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
     <ClCompile Include="Class\ClassConferenciaCompra.cpp">
       <Filter>Class</Filter>
     </ClCompile>
@@ -1073,6 +1094,27 @@
     </ClInclude>
     <ClInclude Include="Class\ClassDevolucaoCompra.h">
       <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassRateio.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassPedidoCompra.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameCadastroItensCompra.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameCadastroPedidoCompra.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePesquisaPedidoCompra.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameAnexosPedido.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\LookupChoice.h">
+      <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Class\ClassConferenciaCompra.h">
       <Filter>Class</Filter>

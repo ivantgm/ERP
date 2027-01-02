@@ -1,15 +1,14 @@
 ﻿#pragma once
 
 #include "ClassCadastro.h"
-#include "Decimal.h"
+#include "ClassRateio.h"
 #include <optional>
 #include <string>
 #include <vector>
 
 // Entrada de compra, do layout "compra": as contas e as conferencias que nao dependem da tela.
 //
-// O desconto, o frete, os impostos e os outros valores existem na nota e em cada item. O que a pessoa digita na
-// nota fica com o nome em "rateados", e e dividido entre os itens; o que nao esta la e a soma deles.
+// O desconto, o frete, os impostos e os outros valores existem na nota e em cada item (ver ClassRateio).
 //
 // O custo de cada item parte do valor dos produtos, e as marcas compra_* da empresa dizem o que soma e o que
 // diminui. O que foi digitado (custo_digitado) nao e calculado.
@@ -30,9 +29,7 @@ public:
     // Le de novo as marcas da empresa.
     void Esquecer(void) { empresa_lida.clear(); }
 
-    // A pessoa mudou um destes valores na nota, que passa a ser dividido, ou em um item, e a nota volta a ser a soma.
-    // Devolvem false, sem fazer nada, se for outro campo. O do item so vale para a nota no proximo Calcular(), depois
-    // de ele ser salvo na lista.
+    // Ver MudouNoTotal() e MudouNoItem() em ClassRateio.
     static bool MudouNaNota(Json& compra, const Json::json_pointer& campo);
     static bool MudouNoItem(Json& item, const Json::json_pointer& campo);
 
@@ -44,6 +41,11 @@ public:
     // O que falta para efetivar. Com a entrada da conferencia (ver ClassConferenciaCompra), os lotes sao os dela.
     std::vector<wxString> Pendencias(const Json& compra, const Json* entrada = nullptr) const;
     std::vector<wxString> Avisos(const Json& compra) const; // o que e estranho, mas nao impede
+    // As partes de Conferir() que o pedido de compra tambem usa. "onde" e "nome" comecam a mensagem.
+    void ConferirLocal(const Json& local, const wxString& empresa, const wxString& onde, const std::string& campo) const;
+    void ConferirQuantidade(const Json& item, const wxString& nome) const; // e o produto, o fator e o valor
+    void ConferirLigacoes(const Json& itens) const;
+    static wxString NomeDoItem(const Json& item, size_t indice); // comeca a mensagem
     // Lanca ERPException se ela, como esta no banco, nao estiver em digitacao. "acao" completa a mensagem, como "alterada". Para
     // ser "efetivada", ela tambem pode estar conferida.
     void ConferirSituacao(const wxString& id, const wxString& acao) const;
@@ -116,6 +118,5 @@ private:
     void ConferirItem(const Json& item, const wxString& nome, const wxString& empresa) const;
     void ConferirLotes(const Json& item, const wxString& nome) const;
     void PendenciasDosLotes(const Json& compra, std::vector<wxString>& pendencias) const;
-    void ConferirLocal(const Json& local, const wxString& empresa, const wxString& onde, const std::string& campo) const;
     wxString SqlUsuario(void) const;
 };

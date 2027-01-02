@@ -7,7 +7,11 @@ O manual já inclui tudo até 02/01/2027: os cadastros, o estoque, as compras (e
 
 ## Mudanças
 
-Nada por enquanto.
+- **Operações > Compras > Pedido de compra** (novo, permissão `pedido_compra`): registra o que foi combinado com o fornecedor, com os itens, os valores e impostos previstos, a transportadora, a condição de pagamento e as observações. Não mexe no estoque nem nas contas a pagar.
+  - Item: último preço pago e o último deste fornecedor, entrega própria e entregas programadas em partes.
+  - Aba Financeiro: parcelas previstas, calculadas pelas entregas e pela condição de pagamento.
+  - Botões Duplicar e Anexos (arquivos de até 10 MB).
+  - Localizar: filtros por situação, fornecedor, produto e período do pedido ou da entrega.
 
 ## Imagens
 

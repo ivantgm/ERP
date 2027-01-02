@@ -73,6 +73,7 @@ const std::vector<ItemMenu>& MenuDoSistema(void)
         // O que se faz no dia a dia, e nao os cadastros.
         { "operacoes", L"O&perações", wxEmptyString, wxID_NONE, {
             { "operacoes_compras", "&Compras", wxEmptyString, wxID_NONE, {
+                { "pedido_compra", "&Pedido de compra", L"Combinar com o fornecedor o que vai ser comprado, com os preços, as entregas e o pagamento", ID_PedidoCompra },
                 { "entrada_compra", "&Entrada de compra", L"Lançar o que a empresa comprou, com os itens, os lotes, o custo e as parcelas", ID_EntradaCompra },
                 { "conferencia_compra", L"&Conferência de compras", L"Contar a mercadoria que chegou, antes de ela entrar no estoque", ID_ConferenciaCompra },
                 { "devolucao_compra", L"&Devolução de compra", L"Devolver ao fornecedor a mercadoria de uma compra, no total ou em parte", ID_DevolucaoCompra },

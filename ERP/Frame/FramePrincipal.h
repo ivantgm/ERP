@@ -63,6 +63,7 @@ private:
     void OnCategorias(wxCommandEvent& event);
     void OnFamiliasProdutos(wxCommandEvent& event);
     void OnLocaisEstoque(wxCommandEvent& event);
+    void OnPedidoCompra(wxCommandEvent& event);
     void OnEntradaCompra(wxCommandEvent& event);
     void OnDevolucaoCompra(wxCommandEvent& event);
     void OnConferenciaCompra(wxCommandEvent& event);

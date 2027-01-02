@@ -10,6 +10,7 @@
 #include "ClassRemanejamento.h"
 #include "ClassMenu.h"
 #include "ClassNotaFiscal.h"
+#include "ClassPedidoCompra.h"
 #include "Util.h"
 #include <wx/datetime.h>
 #include <wx/dcmemory.h>
@@ -198,6 +199,7 @@ wxString ClassPovoar::Povoar(void)
     CondicoesPagamento();
     Compras();
     DevolucoesCompra();
+    PedidosCompra();
     NotasFiscais();
     NumerosSemUso();
     Manifesto();
@@ -913,6 +915,50 @@ void ClassPovoar::Compras(void)
         Somar("compra_item", 3);
         Somar("compra_parcela", parcelas.size());
         Somar("fornecedor_produto", 3);
+    }
+}
+
+// Depois das compras, para ter o ultimo preco. O primeiro item chega em duas partes.
+void ClassPovoar::PedidosCompra(void)
+{
+    ClassCadastro cadastro("pedido_compra", database);
+    ClassPedidoCompra pedido(database);
+    ClassCompra compra(database);
+    for (size_t i = 0; i < QUANTIDADE; i++) {
+        Json registro = cadastro.Novo();
+        registro["empresa"]["id"] = empresas[i];
+        registro["fornecedor"]["id"] = fornecedores[i];
+        registro["local"]["id"] = locais[i];
+        registro["data_pedido"] = DiasAtras(0, 8);
+        registro["data_entrega"] = DiasAtras(-20, -5);
+        registro["obs_fornecedor"] = Um({ L"Entregar pela manhã.", "Avisar antes de sair.", "Mandar a proposta assinada." }).utf8_string();
+        const auto incluir = [&](const Json& produto, const char* unidade, int fator) {
+            Json item = cadastro.NovoItem(Json::json_pointer("/itens"));
+            item["posicao"] = registro["itens"].size() + 1;
+            item["unidade"] = unidade;
+            item["produto"]["id"] = produto;
+            item["descricao"] = compra.DadosDoProduto(TextoDoJson(produto))->nome.Upper().utf8_string();
+            item["quantidade"] = 2 * Entre(1, 10);
+            item["valor_unitario"] = Valor(5, 90);
+            item["fator"] = fator;
+            registro["itens"].push_back(item);
+        };
+        incluir(sem_lote[i], "CX", 12);
+        incluir(com_lote[i], "KG", 1);
+        Json& primeiro = registro["itens"][0];
+        for (const auto& dias : { std::make_pair(-15, -5), std::make_pair(-40, -30) }) {
+            primeiro["entregas"].push_back({ { "data", DiasAtras(dias.first, dias.second) }, { "quantidade", primeiro["quantidade"].get<int>() / 2 } });
+        }
+        registro["valores"]["v_frete"] = Valor(10, 60);
+        ClassPedidoCompra::Rateio().MudouNoTotal(registro, Json::json_pointer("/valores/v_frete"));
+        ClassPedidoCompra::Calcular(registro);
+        registro["financeiro"]["forma_pagamento"]["id"] = Sortear("forma_pagamento");
+        registro["financeiro"]["condicao_pagamento"]["id"] = Sortear("condicao_pagamento");
+        registro["financeiro"]["plano_contas"]["id"] = Procurar("plano_contas", "codigo = '4.2.02.001'");
+        pedido.Conferir(registro);
+        cadastro.Incluir(registro);
+        Somar("pedido_compra");
+        Somar("pedido_compra_item", registro["itens"].size());
     }
 }
 

@@ -79,7 +79,8 @@ public:
     {
         wxString coluna;
         wxString valor;
-        wxString operador; // vazio = "=". Pode ser ">=", "<=", "<", ">", ou "IS NULL" e "IS NOT NULL", sem o valor
+        wxString operador; // vazio = "=". Pode ser ">=", "<=", "<", ">", ou "IS NULL" e "IS NOT NULL", sem o valor. Em "IN",
+                           // o valor e uma lista ou um SELECT, montado pelo programa e ja com Escapar()
     };
     void Filtrar(const Filtrado& filtrado) { filtrados = { filtrado }; } // vale para Pesquisar() e TemRegistros()
     void Filtrar(const std::vector<Filtrado>& filtrados) { this->filtrados = filtrados; } // so os que atendem a todos

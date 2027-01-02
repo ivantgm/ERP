@@ -605,7 +605,7 @@ wxString ClassCadastro::SqlFiltrado(const std::vector<Filtrado>& filtrados, cons
     for (const Filtrado& filtrado : filtrados) {
         if (!filtrado.coluna.empty()) {
             sql += " AND " + apelido + "." + database.EscaparNome(filtrado.coluna) + " " + (filtrado.operador.empty() ? wxString("=") : filtrado.operador) +
-                (filtrado.operador.StartsWith("IS ") ? wxString() : " " + database.Escapar(filtrado.valor));
+                (filtrado.operador.StartsWith("IS ") ? wxString() : filtrado.operador == "IN" ? " (" + filtrado.valor + ")" : " " + database.Escapar(filtrado.valor));
         }
     }
     return sql;

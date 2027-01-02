@@ -1,0 +1,968 @@
+{
+    "versao": 1,
+    "caption": "Pedido de compra",
+    "tipo": "objeto",
+    "banco": {
+        "tabela": "pedido_compra"
+    },
+    "ordem": [
+        {
+            "campo": "data_pedido",
+            "decrescente": true
+        },
+        {
+            "campo": "id",
+            "decrescente": true
+        }
+    ],
+    "campos": {
+        "id": {
+            "caption": "Número",
+            "tipo": "inteiro",
+            "editavel": false,
+            "chave_primaria": true,
+            "auto_incremento": true,
+            "banco": {
+                "coluna": "id"
+            },
+            "hint": "Número do pedido, para você e para o fornecedor."
+        },
+        "situacao": {
+            "caption": "Situação",
+            "hint": "Em digitação, o pedido pode ser alterado à vontade.",
+            "tipo": "lista_fechada",
+            "editavel": false,
+            "opcoes": [
+                {
+                    "valor": "D",
+                    "caption": "Em digitação"
+                },
+                {
+                    "valor": "E",
+                    "caption": "Enviado"
+                },
+                {
+                    "valor": "P",
+                    "caption": "Recebido em parte"
+                },
+                {
+                    "valor": "R",
+                    "caption": "Recebido"
+                },
+                {
+                    "valor": "C",
+                    "caption": "Cancelado"
+                }
+            ],
+            "valor_inicial": "D",
+            "banco": {
+                "coluna": "situacao"
+            },
+            "largura": 22
+        },
+        "data_pedido": {
+            "caption": "Pedido em",
+            "hint": "Dia do pedido.",
+            "tipo": "data",
+            "editavel": true,
+            "requerido": true,
+            "valor_inicial": "hoje",
+            "banco": {
+                "coluna": "data_pedido"
+            }
+        },
+        "data_entrega": {
+            "caption": "Entrega",
+            "hint": "Dia em que a mercadoria deve chegar. Um item pode ter outra data, ou várias. Ela diz também quando vencem as parcelas previstas.",
+            "tipo": "data",
+            "editavel": true,
+            "banco": {
+                "coluna": "data_entrega"
+            }
+        },
+        "id_comprador": {
+            "caption": "Comprador",
+            "hint": "Quem está fazendo a compra.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "largura": 26,
+            "opcoes_tabela": {
+                "tabela": "usuario",
+                "valor": "id",
+                "exibir": "nome"
+            },
+            "banco": {
+                "coluna": "id_comprador"
+            }
+        },
+        "empresa": {
+            "caption": "Empresa",
+            "hint": "A sua empresa que faz o pedido. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "requerido": true,
+            "nova_linha": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id_pessoa"
+                    }
+                },
+                "nome": {
+                    "caption": "Empresa",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "id_pessoa",
+                        "tabela": "pessoa",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_empresa",
+                "tabela": "empresa",
+                "chave": "id_pessoa",
+                "exibir": "id_pessoa"
+            }
+        },
+        "fornecedor": {
+            "caption": "Fornecedor",
+            "hint": "Para quem é o pedido. Digite o código ou parte do nome. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "requerido": true,
+            "largura": 48,
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id_pessoa"
+                    }
+                },
+                "nome": {
+                    "caption": "Fornecedor",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "na_pesquisa": true,
+                    "banco": {
+                        "coluna": "id_pessoa",
+                        "tabela": "pessoa",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_fornecedor",
+                "tabela": "fornecedor",
+                "chave": "id_pessoa",
+                "exibir": "id_pessoa"
+            }
+        },
+        "local": {
+            "caption": "Local de entrega",
+            "hint": "Onde a mercadoria vai ser entregue. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "nova_linha": true,
+            "largura": 48,
+            "filtro": {
+                "campo": "empresa",
+                "coluna": "id_empresa"
+            },
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "nome": {
+                    "caption": "Local de estoque",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "banco": {
+                        "coluna": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_local",
+                "tabela": "local_estoque",
+                "chave": "id",
+                "exibir": "nome"
+            }
+        },
+        "mod_frete": {
+            "caption": "Frete por conta",
+            "hint": "Quem contrata e paga o transporte. O frete que o fornecedor cobra vai na aba Valores.",
+            "tipo": "lista_fechada",
+            "editavel": true,
+            "opcoes": [
+                {
+                    "valor": "0",
+                    "caption": "Do fornecedor (CIF)"
+                },
+                {
+                    "valor": "1",
+                    "caption": "Da empresa (FOB)"
+                },
+                {
+                    "valor": "2",
+                    "caption": "De terceiros"
+                },
+                {
+                    "valor": "3",
+                    "caption": "Próprio, do fornecedor"
+                },
+                {
+                    "valor": "4",
+                    "caption": "Próprio, da empresa"
+                },
+                {
+                    "valor": "9",
+                    "caption": "Sem frete"
+                }
+            ],
+            "valor_inicial": "9",
+            "requerido": true,
+            "largura": 40,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "mod_frete"
+            }
+        },
+        "transportadora": {
+            "caption": "Transportadora",
+            "hint": "Quem vai trazer a mercadoria. Pode ficar vazio. F3 pesquisa e F2 abre o cadastro.",
+            "tipo": "objeto",
+            "editavel": true,
+            "largura": 96,
+            "visivel_se": {
+                "mod_frete": [
+                    "0",
+                    "1",
+                    "2",
+                    "3",
+                    "4"
+                ]
+            },
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "lookup": "chave",
+                    "largura": 8,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "id_pessoa"
+                    }
+                },
+                "nome": {
+                    "caption": "Transportadora",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "lookup": "pesquisa",
+                    "banco": {
+                        "coluna": "id_pessoa",
+                        "tabela": "pessoa",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "lookup",
+                "coluna": "id_transportadora",
+                "tabela": "transportadora",
+                "chave": "id_pessoa",
+                "exibir": "id_pessoa"
+            },
+            "nova_linha": true
+        },
+        "obs_fornecedor": {
+            "caption": "Observação para o fornecedor",
+            "hint": "Sai no pedido que o fornecedor recebe.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 1000,
+            "linhas": 2,
+            "nova_linha": true,
+            "largura": 48,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "obs_fornecedor"
+            }
+        },
+        "obs_interna": {
+            "caption": "Observação interna",
+            "hint": "Anotação só para você. Não sai no pedido.",
+            "tipo": "texto",
+            "editavel": true,
+            "tamanho_maximo": 1000,
+            "linhas": 2,
+            "largura": 48,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "obs_interna"
+            }
+        },
+        "rateados": {
+            "caption": "Valores divididos",
+            "tipo": "texto",
+            "editavel": false,
+            "oculto": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "rateados"
+            }
+        },
+        "itens": {
+            "caption": "Itens",
+            "hint": "O que está sendo pedido, um em cada linha.",
+            "tipo": "lista",
+            "posicao": "posicao",
+            "ordem": [
+                {
+                    "campo": "posicao"
+                },
+                {
+                    "campo": "id"
+                }
+            ],
+            "campos": {
+                "id": {
+                    "caption": "Código",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "chave_primaria": true,
+                    "auto_incremento": true,
+                    "banco": {
+                        "coluna": "id"
+                    }
+                },
+                "mudou": {
+                    "caption": "Valores digitados",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "oculto": true
+                },
+                "posicao": {
+                    "caption": "Item",
+                    "hint": "Ordem no pedido. Para mudar, use Subir e Descer na tabela.",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "posicao"
+                    }
+                },
+                "codigo_fornecedor": {
+                    "caption": "Código no fornecedor",
+                    "hint": "Como o fornecedor chama o produto. Se ele já veio em uma compra ou em outro pedido, o ERP preenche o produto e o fator. Com ele preenchido, a ligação fica gravada para a próxima.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 60,
+                    "largura": 30,
+                    "banco": {
+                        "coluna": "codigo_fornecedor"
+                    }
+                },
+                "unidade": {
+                    "caption": "Unidade do pedido",
+                    "hint": "Unidade em que o fornecedor vende, como CX.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 6,
+                    "caixa": "upper",
+                    "largura": 14,
+                    "na_tabela": true,
+                    "banco": {
+                        "coluna": "unidade"
+                    }
+                },
+                "produto": {
+                    "caption": "Produto",
+                    "hint": "Produto do ERP. Digite o SKU ou parte da descrição. Pode ficar vazio, para o que ainda não tem cadastro. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "sku": {
+                            "caption": "SKU",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 16,
+                            "banco": {
+                                "coluna": "sku"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Descrição",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        },
+                        "un": {
+                            "caption": "Unidade",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "leitura",
+                            "largura": 7,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id_unidade",
+                                "tabela": "unidade",
+                                "chave": "id",
+                                "exibir": "sigla"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_produto",
+                        "tabela": "produto",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "descricao": {
+                    "caption": "Descrição",
+                    "hint": "Como vai aparecer no pedido para o fornecedor.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "requerido": true,
+                    "tamanho_maximo": 120,
+                    "nova_linha": true,
+                    "largura": 96,
+                    "banco": {
+                        "coluna": "descricao"
+                    }
+                },
+                "ultimo_preco": {
+                    "caption": "Último preço pago",
+                    "hint": "Preço da última compra efetivada deste produto, já sem o desconto, na unidade do produto. Só para consulta.",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "nova_linha": true,
+                    "largura": 96,
+                    "na_tabela": false
+                },
+                "preco_fornecedor": {
+                    "caption": "Último preço deste fornecedor",
+                    "hint": "Preço da última compra efetivada deste produto com o fornecedor do pedido. Só para consulta.",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "nova_linha": true,
+                    "largura": 96,
+                    "na_tabela": false
+                },
+                "quantidade": {
+                    "caption": "Quantidade",
+                    "hint": "Quantidade pedida, na unidade do pedido.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "requerido": true,
+                    "nova_linha": true,
+                    "banco": {
+                        "coluna": "quantidade"
+                    }
+                },
+                "valor_unitario": {
+                    "caption": "Valor unitário",
+                    "hint": "Preço combinado de cada unidade do pedido. Pode ter mais de 2 casas. Digitando o valor total, ele é calculado.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "banco": {
+                        "coluna": "valor_unitario"
+                    }
+                },
+                "valor_total": {
+                    "caption": "Valor total",
+                    "hint": "Quantidade vezes o valor unitário, sem o desconto, o frete e os impostos.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "soma": true,
+                    "banco": {
+                        "coluna": "valor_total"
+                    }
+                },
+                "fator": {
+                    "caption": "Fator",
+                    "hint": "Quantas unidades do produto vêm em cada unidade do pedido. Uma caixa com 12 unidades tem o fator 12.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "valor_inicial": 1,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "fator"
+                    }
+                },
+                "quantidade_estoque": {
+                    "caption": "Quantidade no estoque",
+                    "hint": "Quantidade do pedido vezes o fator, na unidade do produto.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "banco": {
+                        "coluna": "quantidade_estoque"
+                    }
+                },
+                "data_entrega": {
+                    "caption": "Entrega",
+                    "hint": "Só se este item chegar em outro dia. Vazio, vale a entrega do pedido. Com entregas programadas, é a primeira delas.",
+                    "tipo": "data",
+                    "editavel": true,
+                    "banco": {
+                        "coluna": "data_entrega"
+                    }
+                },
+                "desconto": {
+                    "caption": "Desconto",
+                    "hint": "Desconto deste item. Se o do pedido for digitado na aba Valores, o ERP divide entre os itens.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "nova_linha": true,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "desconto"
+                    }
+                },
+                "frete": {
+                    "caption": "Frete",
+                    "hint": "Parte do frete que o fornecedor cobra neste item.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "frete"
+                    }
+                },
+                "seguro": {
+                    "caption": "Seguro",
+                    "hint": "Seguro deste item.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "seguro"
+                    }
+                },
+                "outras": {
+                    "caption": "Outras despesas",
+                    "hint": "Outras despesas deste item.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "outras"
+                    }
+                },
+                "v_ipi": {
+                    "caption": "IPI",
+                    "hint": "IPI previsto deste item.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "nova_linha": true,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "v_ipi"
+                    }
+                },
+                "v_st": {
+                    "caption": "ICMS ST",
+                    "hint": "ICMS da substituição tributária previsto deste item.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "v_st"
+                    }
+                },
+                "observacao": {
+                    "caption": "Observação",
+                    "hint": "Anotação deste item para o fornecedor, como a cor ou a marca.",
+                    "tipo": "texto",
+                    "editavel": true,
+                    "tamanho_maximo": 500,
+                    "nova_linha": true,
+                    "largura": 96,
+                    "na_tabela": false,
+                    "banco": {
+                        "coluna": "observacao"
+                    }
+                },
+                "entregas": {
+                    "caption": "Entregas programadas",
+                    "hint": "Para receber este item em partes, em dias diferentes. A soma precisa ser igual à quantidade do pedido. Vazio, ele chega de uma vez.",
+                    "tipo": "lista",
+                    "ordem": [
+                        {
+                            "campo": "data"
+                        }
+                    ],
+                    "campos": {
+                        "data": {
+                            "caption": "Entrega",
+                            "hint": "Dia em que esta parte deve chegar.",
+                            "tipo": "data",
+                            "editavel": true,
+                            "requerido": true
+                        },
+                        "quantidade": {
+                            "caption": "Quantidade",
+                            "hint": "Quanto chega neste dia, na unidade do pedido.",
+                            "tipo": "decimal",
+                            "editavel": true,
+                            "requerido": true,
+                            "soma": true
+                        }
+                    },
+                    "banco": {
+                        "gravar": "blob",
+                        "coluna": "entregas"
+                    }
+                }
+            },
+            "banco": {
+                "gravar": "tabela",
+                "tabela": "pedido_compra_item",
+                "ligacao": "id_pedido_compra"
+            }
+        },
+        "valores": {
+            "caption": "Valores",
+            "hint": "Os totais do pedido. Os impostos são uma previsão.",
+            "tipo": "objeto",
+            "campos": {
+                "v_produtos": {
+                    "caption": "Produtos",
+                    "hint": "Soma do valor total dos itens.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_produtos"
+                    }
+                },
+                "v_desconto": {
+                    "caption": "Desconto",
+                    "hint": "Desconto do pedido. Se você digitar aqui, o ERP divide entre os itens. Se não, é a soma deles.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_desconto"
+                    }
+                },
+                "v_frete": {
+                    "caption": "Frete",
+                    "hint": "Frete que o fornecedor cobra. Se você digitar aqui, o ERP divide entre os itens. Se não, é a soma deles.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_frete"
+                    }
+                },
+                "v_seguro": {
+                    "caption": "Seguro",
+                    "hint": "Seguro que o fornecedor cobra. Se você digitar aqui, o ERP divide entre os itens. Se não, é a soma deles.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_seguro"
+                    }
+                },
+                "v_outras": {
+                    "caption": "Outras despesas",
+                    "hint": "Outras despesas que o fornecedor cobra. Se você digitar aqui, o ERP divide entre os itens. Se não, é a soma deles.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "nova_linha": true,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_outras"
+                    }
+                },
+                "v_ipi": {
+                    "caption": "IPI",
+                    "hint": "IPI previsto. Se você digitar aqui, o ERP divide entre os itens. Se não, é a soma deles.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_ipi"
+                    }
+                },
+                "v_st": {
+                    "caption": "ICMS ST",
+                    "hint": "ICMS da substituição tributária previsto. Se você digitar aqui, o ERP divide entre os itens. Se não, é a soma deles.",
+                    "tipo": "decimal",
+                    "editavel": true,
+                    "precisao": 2,
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "v_st"
+                    }
+                },
+                "v_total": {
+                    "caption": "Total do pedido",
+                    "hint": "Produtos, menos o desconto, mais o frete, as outras despesas e os impostos previstos.",
+                    "tipo": "decimal",
+                    "editavel": false,
+                    "precisao": 2,
+                    "banco": {
+                        "coluna": "v_total"
+                    }
+                }
+            }
+        },
+        "financeiro": {
+            "caption": "Financeiro",
+            "hint": "Como o pedido vai ser pago. Nada entra nas contas a pagar por aqui.",
+            "tipo": "objeto",
+            "campos": {
+                "forma_pagamento": {
+                    "caption": "Forma de pagamento",
+                    "hint": "Como vai ser pago. Pode ficar vazio. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "largura": 48,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Forma de pagamento",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_forma_pagamento",
+                        "tabela": "forma_pagamento",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "condicao_pagamento": {
+                    "caption": "Condição de pagamento",
+                    "hint": "Quantas são as parcelas e quando vencem, contando da entrega. Pode ficar vazia: a previsão então é de uma parcela só, no dia da entrega. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "largura": 48,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Condição de pagamento",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_condicao_pagamento",
+                        "tabela": "condicao_pagamento",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "plano_contas": {
+                    "caption": "Plano de contas",
+                    "hint": "Classificação da despesa. O ERP sugere a última usada com este fornecedor. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "largura": 48,
+                    "campos": {
+                        "id": {
+                            "caption": "Id",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "codigo": {
+                            "caption": "Código",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 14,
+                            "banco": {
+                                "coluna": "codigo"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Plano de contas",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_plano_contas",
+                        "tabela": "plano_contas",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "centro_custo": {
+                    "caption": "Centro de custo",
+                    "hint": "Parte da empresa que gastou. Pode ficar vazio. F3 pesquisa e F2 abre o cadastro.",
+                    "tipo": "objeto",
+                    "editavel": true,
+                    "largura": 48,
+                    "campos": {
+                        "id": {
+                            "caption": "Código",
+                            "tipo": "inteiro",
+                            "editavel": false,
+                            "lookup": "chave",
+                            "largura": 8,
+                            "na_tabela": false,
+                            "banco": {
+                                "coluna": "id"
+                            }
+                        },
+                        "nome": {
+                            "caption": "Centro de custo",
+                            "tipo": "texto",
+                            "editavel": false,
+                            "lookup": "pesquisa",
+                            "banco": {
+                                "coluna": "nome"
+                            }
+                        }
+                    },
+                    "banco": {
+                        "gravar": "lookup",
+                        "coluna": "id_centro_custo",
+                        "tabela": "centro_custo",
+                        "chave": "id",
+                        "exibir": "nome"
+                    }
+                },
+                "previstas": {
+                    "caption": "Parcelas previstas",
+                    "hint": "O que o pedido deve gerar de contas a pagar, pela condição de pagamento e pelas datas de entrega. É só uma previsão: as contas são criadas na entrada de compra.",
+                    "tipo": "lista",
+                    "editavel": false,
+                    "ordem": [
+                        {
+                            "campo": "data_vencimento"
+                        }
+                    ],
+                    "campos": {
+                        "data_vencimento": {
+                            "caption": "Vencimento",
+                            "hint": "Dia previsto para pagar.",
+                            "tipo": "data",
+                            "editavel": false
+                        },
+                        "valor": {
+                            "caption": "Valor",
+                            "hint": "Valor previsto.",
+                            "tipo": "decimal",
+                            "editavel": false,
+                            "precisao": 2,
+                            "soma": true
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

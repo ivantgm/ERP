@@ -1,0 +1,99 @@
+{
+    "id": 1,
+    "situacao": "D",
+    "data_pedido": "2027-01-01",
+    "data_entrega": "2027-01-01",
+    "id_comprador": 1,
+    "empresa": {
+        "id": 1,
+        "nome": "Exemplo"
+    },
+    "fornecedor": {
+        "id": 1,
+        "nome": "Exemplo"
+    },
+    "local": {
+        "id": 1,
+        "nome": "Exemplo"
+    },
+    "mod_frete": "9",
+    "transportadora": {
+        "id": 1,
+        "nome": "Exemplo"
+    },
+    "obs_fornecedor": "",
+    "obs_interna": "",
+    "rateados": "",
+    "itens": [
+        {
+            "id": 1,
+            "mudou": "",
+            "posicao": 1,
+            "codigo_fornecedor": "",
+            "unidade": "",
+            "produto": {
+                "id": 1,
+                "sku": "Exemplo",
+                "nome": "Exemplo",
+                "un": "Exemplo"
+            },
+            "descricao": "",
+            "ultimo_preco": "",
+            "preco_fornecedor": "",
+            "quantidade": 1.5,
+            "valor_unitario": 1.5,
+            "valor_total": 1.5,
+            "fator": 1.5,
+            "quantidade_estoque": 1.5,
+            "data_entrega": "2027-01-01",
+            "desconto": 1.5,
+            "frete": 1.5,
+            "seguro": 1.5,
+            "outras": 1.5,
+            "v_ipi": 1.5,
+            "v_st": 1.5,
+            "observacao": "",
+            "entregas": [
+                {
+                    "data": "2027-01-01",
+                    "quantidade": 1.5
+                }
+            ]
+        }
+    ],
+    "valores": {
+        "v_produtos": 1.5,
+        "v_desconto": 1.5,
+        "v_frete": 1.5,
+        "v_seguro": 1.5,
+        "v_outras": 1.5,
+        "v_ipi": 1.5,
+        "v_st": 1.5,
+        "v_total": 1.5
+    },
+    "financeiro": {
+        "forma_pagamento": {
+            "id": 1,
+            "nome": "Exemplo"
+        },
+        "condicao_pagamento": {
+            "id": 1,
+            "nome": "Exemplo"
+        },
+        "plano_contas": {
+            "id": 1,
+            "codigo": "Exemplo",
+            "nome": "Exemplo"
+        },
+        "centro_custo": {
+            "id": 1,
+            "nome": "Exemplo"
+        },
+        "previstas": [
+            {
+                "data_vencimento": "2027-01-01",
+                "valor": 1.5
+            }
+        ]
+    }
+}

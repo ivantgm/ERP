@@ -34,6 +34,7 @@
 #include "FrameCadastroMunicipio.h"
 #include "FrameCadastroNCM.h"
 #include "FrameCadastroNaturezaOperacao.h"
+#include "FrameCadastroPedidoCompra.h"
 #include "FrameCadastroPessoa.h"
 #include "FrameCadastroPisCofins.h"
 #include "FrameCadastroPlanoContas.h"
@@ -214,6 +215,7 @@ FramePrincipal::FramePrincipal(std::shared_ptr<ClassConfig> config, const Sessao
     Bind(wxEVT_MENU, &FramePrincipal::OnCategorias, this, ID_Categorias);
     Bind(wxEVT_MENU, &FramePrincipal::OnFamiliasProdutos, this, ID_FamiliasProdutos);
     Bind(wxEVT_MENU, &FramePrincipal::OnLocaisEstoque, this, ID_LocaisEstoque);
+    Bind(wxEVT_MENU, &FramePrincipal::OnPedidoCompra, this, ID_PedidoCompra);
     Bind(wxEVT_MENU, &FramePrincipal::OnEntradaCompra, this, ID_EntradaCompra);
     Bind(wxEVT_MENU, &FramePrincipal::OnDevolucaoCompra, this, ID_DevolucaoCompra);
     Bind(wxEVT_MENU, &FramePrincipal::OnConferenciaCompra, this, ID_ConferenciaCompra);
@@ -527,6 +529,11 @@ void FramePrincipal::OnProdutos(wxCommandEvent& event)
 void FramePrincipal::OnLocaisEstoque(wxCommandEvent& event)
 {
     AbrirCadastro<FrameCadastroLocalEstoque>([this] { return new FrameCadastroLocalEstoque(this, sessao.database); });
+}
+
+void FramePrincipal::OnPedidoCompra(wxCommandEvent& event)
+{
+    AbrirCadastro<FrameCadastroPedidoCompra>([this] { return new FrameCadastroPedidoCompra(this, sessao.database); });
 }
 
 void FramePrincipal::OnEntradaCompra(wxCommandEvent& event)

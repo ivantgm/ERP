@@ -201,6 +201,13 @@
     <ClCompile Include="Class\ClassParcelas.cpp" />
     <ClCompile Include="Class\ClassEfetivacaoCompra.cpp" />
     <ClCompile Include="Class\ClassDevolucaoCompra.cpp" />
+    <ClCompile Include="Class\ClassRateio.cpp" />
+    <ClCompile Include="Class\ClassPedidoCompra.cpp" />
+    <ClCompile Include="Frame\FrameCadastroItensCompra.cpp" />
+    <ClCompile Include="Frame\FrameCadastroPedidoCompra.cpp" />
+    <ClCompile Include="Frame\FramePesquisaPedidoCompra.cpp" />
+    <ClCompile Include="Frame\FrameAnexosPedido.cpp" />
+    <ClCompile Include="Frame\LookupChoice.cpp" />
     <ClCompile Include="Class\ClassConferenciaCompra.cpp" />
     <ClCompile Include="Frame\FrameConferirCompra.cpp" />
     <ClCompile Include="Frame\FrameDiferencasCompra.cpp" />
@@ -425,6 +432,13 @@
     <ClInclude Include="Class\ClassParcelas.h" />
     <ClInclude Include="Class\ClassEfetivacaoCompra.h" />
     <ClInclude Include="Class\ClassDevolucaoCompra.h" />
+    <ClInclude Include="Class\ClassRateio.h" />
+    <ClInclude Include="Class\ClassPedidoCompra.h" />
+    <ClInclude Include="Frame\FrameCadastroItensCompra.h" />
+    <ClInclude Include="Frame\FrameCadastroPedidoCompra.h" />
+    <ClInclude Include="Frame\FramePesquisaPedidoCompra.h" />
+    <ClInclude Include="Frame\FrameAnexosPedido.h" />
+    <ClInclude Include="Frame\LookupChoice.h" />
     <ClInclude Include="Class\ClassConferenciaCompra.h" />
     <ClInclude Include="Frame\FrameConferirCompra.h" />
     <ClInclude Include="Frame\FrameDiferencasCompra.h" />
@@ -621,6 +635,12 @@
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\devolucao_compra.struct.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\pedido_compra.json">
+      <DestinationFolders>$(OutDir)layouts</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="layouts\pedido_compra.struct.json">
       <DestinationFolders>$(OutDir)layouts</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="layouts\conta_pagar.json">
