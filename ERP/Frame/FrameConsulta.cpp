@@ -47,11 +47,11 @@ void FrameConsulta::Montar(const wxSize& tamanho)
     m_btnFechar = new wxButton(this, wxID_ANY, "&Fechar");
 
     m_btnConsultar->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { Atualizar(); });
-    m_btnVer->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { VerLancamentos(); });
+    m_btnVer->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { DaLinha([this](int linha) { Ver(linha); }); });
     m_btnFechar->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { Close(); });
     m_grid->Bind(wxEVT_GRID_CELL_LEFT_DCLICK, [this](wxGridEvent& event) {
         m_grid->Marcar(event.GetRow());
-        VerLancamentos();
+        DaLinha([this](int linha) { Ver(linha); });
     });
     m_grid->SetRegistro(ClassRegistro::CaminhoUsuario(*database) + "\\Colunas\\" + NomeClasse());
     wxBoxSizer* cima = new wxBoxSizer(wxHORIZONTAL);
@@ -107,6 +107,9 @@ void FrameConsulta::Atualizar(void)
         m_grid->DeleteRows(0, m_grid->GetNumberRows()); // nao fica o de antes, que era de outros filtros
     }
     m_btnVer->Enable(!dados.linhas.empty());
+    for (wxButton* botao : botoes) {
+        botao->Enable(!dados.linhas.empty());
+    }
     if (!dados.linhas.empty()) {
         m_grid->Marcar(0);
     }
@@ -114,15 +117,31 @@ void FrameConsulta::Atualizar(void)
     Layout();
 }
 
-void FrameConsulta::VerLancamentos(void)
+void FrameConsulta::AdicionarBotao(const wxString& rotulo, std::function<void(int linha)> funcao)
+{
+    wxButton* botao = new wxButton(this, wxID_ANY, rotulo);
+    botao->Disable();
+    botao->MoveBeforeInTabOrder(m_btnFechar);
+    m_btnFechar->GetContainingSizer()->Insert(m_btnFechar->GetContainingSizer()->GetItemCount() - 1, botao, 0, wxLEFT, 8);
+    botao->Bind(wxEVT_BUTTON, [this, funcao](wxCommandEvent&) { DaLinha(funcao); });
+    botoes.push_back(botao);
+    Layout();
+}
+
+void FrameConsulta::Ver(int linha)
+{
+    const Lista lista = Lancamentos(linha);
+    FrameLancamentos(this, database, lista.titulo, lista.sql).ShowModalTodos();
+}
+
+void FrameConsulta::DaLinha(const std::function<void(int linha)>& funcao)
 {
     const int linha = m_grid->GetGridCursorRow();
     if (linha < 0 || linha >= m_grid->GetNumberRows()) {
         return;
     }
     try {
-        const Lista lista = Lancamentos(linha);
-        FrameLancamentos(this, database, lista.titulo, lista.sql).ShowModalTodos();
+        funcao(linha);
         Atualizar(); // um deles pode ter mudado
         m_grid->Marcar(std::min(linha, m_grid->GetNumberRows() - 1));
     }

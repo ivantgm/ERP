@@ -113,7 +113,7 @@
         },
         "uso_baixa": {
             "caption": "Usar para",
-            "hint": "Ao pagar ou receber uma conta, o programa lança aqui os juros, os descontos ou as tarifas dela. Ao devolver uma compra, o que fica a receber do fornecedor. Só uma conta do plano pode ter cada uso. Deixe vazio nas outras.",
+            "hint": "Ao pagar ou receber uma conta, o programa lança aqui os juros, os descontos ou as tarifas dela. Ao devolver uma compra, o que fica a receber do fornecedor. No pedido de compra, o adiantamento. Só uma conta do plano pode ter cada uso. Deixe vazio nas outras.",
             "tipo": "lista_fechada",
             "editavel": true,
             "na_pesquisa": false,
@@ -141,6 +141,10 @@
                 {
                     "valor": "DV",
                     "caption": "Devoluções de compras"
+                },
+                {
+                    "valor": "AF",
+                    "caption": "Adiantamentos a fornecedores"
                 }
             ],
             "banco": {

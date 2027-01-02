@@ -1,4 +1,5 @@
 ﻿#include "ClassPovoar.h"
+#include "ClassAdiantamento.h"
 #include "ClassCompra.h"
 #include "ClassConferenciaCompra.h"
 #include "ClassDevolucaoCompra.h"
@@ -968,6 +969,10 @@ void ClassPovoar::PedidosCompra(void)
         ClassDocumentoPedido(database, id).MarcarEnviado();
         Somar("pedido_compra_evento");
         const Json enviado = cadastro.Ler(id);
+        if (i != 3) { // o 3 e cancelado inteiro
+            ClassAdiantamento(database).Lancar(id, Decimal(Entre(5, 20)), TextoDoJson(DiasAtras(-5, 0)));
+            Somar("movimento_financeiro");
+        }
         if (i == 1) {
             controle.Confirmar(enviado, { TextoDoJson(DiasAtras(0, 0)), "PV-" + id, TextoDoJson(DiasAtras(-30, -10)) });
             Somar("pedido_compra_evento");

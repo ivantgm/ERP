@@ -92,6 +92,16 @@ Json ClassPedidoCompra::Vigente(const Json& pedido)
     return vigente;
 }
 
+Decimal ClassPedidoCompra::TotalDoItem(const Json& item)
+{
+    Decimal total = Numero(item, "/valor_total");
+    for (const ClassRateio::Valor& valor : Rateio().Valores()) {
+        const Decimal parte = Decimal::DoJson(item.at(valor.no_item));
+        total += valor.diminui ? -parte : parte;
+    }
+    return total;
+}
+
 std::vector<Parcela> ClassPedidoCompra::Entregas(const Json& registro)
 {
     std::map<wxString, Decimal> dias;
@@ -100,11 +110,7 @@ std::vector<Parcela> ClassPedidoCompra::Entregas(const Json& registro)
     }
     const Json pedido = Vigente(registro);
     for (const Json& item : pedido.at("itens")) {
-        Decimal total = Numero(item, "/valor_total");
-        for (const ClassRateio::Valor& valor : Rateio().Valores()) {
-            const Decimal parte = Decimal::DoJson(item.at(valor.no_item));
-            total += valor.diminui ? -parte : parte;
-        }
+        const Decimal total = TotalDoItem(item);
         const Json& entregas = item.at("entregas");
         if (entregas.empty()) {
             const wxString data = Texto(item, "/data_entrega");

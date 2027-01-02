@@ -23,6 +23,10 @@ O manual já inclui tudo até 02/01/2027: os cadastros, o estoque, as compras (e
 - **Operações > Compras > Entregas pendentes** (novo, permissão `entregas_pendentes`): o que falta chegar dos pedidos, uma linha por entrega, com as atrasadas em vermelho. Filtros por fornecedor, produto, período da entrega e só as atrasadas. Em entrada é o que já está em uma compra ainda não efetivada. Abrir pedido mostra o pedido da linha.
 - **Operações > Compras > Devolução de compra**: no item que veio de um pedido, a marca O fornecedor vai repor faz a quantidade voltar a faltar no pedido. Desfazer a devolução tira.
 - **Operações > Estoque > Saldo do estoque**: coluna A receber, com o que falta chegar dos pedidos. O produto sem saldo também aparece, se há algo a receber.
+- **Pedido de compra, Mais > Adiantamento** (permissão Lançar adiantamento ao fornecedor): cria a conta a pagar do sinal, mostra o que foi pago, usado e está disponível, e cobra do fornecedor o que não vai ser usado. Ao cancelar o pedido, o que está em aberto é excluído, e o que foi pago vira conta a receber.
+- **Efetivar a compra**: se o pedido tem adiantamento pago, uma tabela sugere quanto dele vai em cada parcela, e dá para mudar. Em Baixas da conta, essa parte aparece com a forma Adiantamento, e só o estorno da compra desfaz.
+- **Fluxo de caixa previsto**: coluna Pedidos de compra, com a opção de não mostrar, e botão Ver pedidos.
+- **Cadastro do plano de contas**: uso novo, Adiantamentos a fornecedores. A conta 1.1.05.003 é criada com ele, se o plano ainda tem o grupo Outros créditos.
 
 ## Imagens
 

@@ -27,6 +27,7 @@ public:
         bool vencidas = false; // as de antes de hoje, que contam no saldo de hoje
         Decimal entradas;
         Decimal saidas;
+        Decimal pedidos; // de compra, tambem negativo
         Decimal saldo; // no fim
     };
     struct Fluxo
@@ -34,9 +35,21 @@ public:
         Decimal hoje; // saldo de todas as contas correntes
         std::vector<Previsto> periodos;
         wxString negativo; // primeiro dia em que o saldo fica negativo
-        Decimal entradas, saidas, final;
+        Decimal entradas, saidas, pedidos, final;
+        Decimal sem_data; // dos pedidos, o que nao tem previsao de entrega, e fica de fora. Positivo
     };
-    Fluxo Prever(const wxString& empresa, const wxString& ate, Agrupar agrupar, bool vencidas) const;
+    struct DoPedido // uma parcela prevista de um pedido de compra
+    {
+        wxString pedido, fornecedor; // o numero e o nome
+        wxString data; // em ISO. Vazia se ninguem sabe a entrega
+        Decimal valor; // positivo
+    };
+    // Com "pedidos", as parcelas deles que vem de PedidosPrevistos() contam como saidas.
+    Fluxo Prever(const wxString& empresa, const wxString& ate, Agrupar agrupar, bool vencidas, const std::vector<DoPedido>& pedidos = {}) const;
+    // O que falta receber dos pedidos de compra enviados, pela previsao de entrega e pela condicao de pagamento. A entrega
+    // atrasada conta a partir de hoje. O adiantamento, pago ou nao, sai antes das que vencem primeiro: o que esta em aberto ja
+    // e uma conta a pagar. Em ordem de data.
+    std::vector<DoPedido> PedidosPrevistos(const wxString& empresa) const;
     wxString SqlDoPrevisto(const wxString& empresa, const Previsto& previsto) const;
 
     // ---- Posicao por pessoa. Todos os valores sao positivos.

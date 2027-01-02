@@ -49,11 +49,11 @@ public:
     void ConferirCancelar(const wxString& id) const;
     std::vector<size_t> Cancelaveis(const Json& pedido) const; // indices dos itens que ainda vao chegar
     // O que falta chegar destes itens. Com todos os que ainda vao chegar, e sem nada recebido, o pedido. Lanca ERPException se
-    // um deles esta em uma entrada ainda nao efetivada.
-    void Cancelar(const Json& lido, const std::vector<size_t>& itens, const wxString& motivo);
+    // um deles esta em uma entrada ainda nao efetivada. Devolve o que aconteceu com o adiantamento (ver ClassAdiantamento).
+    wxString Cancelar(const Json& lido, const std::vector<size_t>& itens, const wxString& motivo);
     static bool PodeReabrir(const Json& pedido);
     // Desfaz o cancelamento do pedido ou, se ele nao esta cancelado, o dos itens.
-    void Reabrir(const Json& lido);
+    wxString Reabrir(const Json& lido); // idem
 
     // ---- Historico
 

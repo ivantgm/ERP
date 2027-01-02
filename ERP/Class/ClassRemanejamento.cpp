@@ -52,7 +52,7 @@ wxString ClassRemanejamento::Lista(const std::vector<wxString>& ids) const
 ClassRemanejamento::Antigas ClassRemanejamento::Ler(const std::vector<wxString>& ids) const
 {
     const DataSet dados = database.Execute("SELECT m.id, m.data_vencimento, m.valor, m.parcela, m.parcelas, m.documento, m.historico, p.nome, m.tipo, "
-        "m.id_pessoa, m.id_empresa FROM movimento_financeiro m LEFT JOIN pessoa p ON p.id = m.id_pessoa WHERE m.u_delete IS NULL AND "
+        "m.id_pessoa, m.id_empresa, m.id_pedido_compra FROM movimento_financeiro m LEFT JOIN pessoa p ON p.id = m.id_pessoa WHERE m.u_delete IS NULL AND "
         "m.data_pagto IS NULL AND m.tipo IN ('P', 'R') AND m.id IN " + Lista(ids) + " ORDER BY m.data_vencimento, m.id");
     if (dados.linhas.size() != std::set<wxString>(ids.begin(), ids.end()).size()) {
         throw ERPException(L"Uma destas contas já foi paga, recebida ou excluída. Só dá para remanejar as que estão em aberto.");
@@ -63,6 +63,9 @@ ClassRemanejamento::Antigas ClassRemanejamento::Ler(const std::vector<wxString>&
     antigas.tabela.colunas = { { "id", true, L"Código" }, { "vencimento", false, "Vencimento" }, { "valor", true, "Valor" }, { "parcela", false, "Parcela" },
         { "documento", false, "Documento" }, { "historico", false, L"Histórico" } };
     for (const auto& linha : dados.linhas) {
+        if (!linha[11].empty()) {
+            throw ERPException(wxString::Format(L"A conta %s é do adiantamento do pedido de compra %s, e não pode ser remanejada.", linha[0], linha[11]));
+        }
         for (const size_t coluna : { 8, 9, 10 }) {
             if (linha[coluna] != dados.linhas[0][coluna]) {
                 throw ERPException(L"As contas remanejadas juntas precisam ser da mesma pessoa e da mesma empresa.");

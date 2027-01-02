@@ -142,6 +142,9 @@ void FrameCadastroPlanoContas::ConferirUso(const Json& registro)
     if (uso.empty()) {
         return;
     }
+    if (uso == "AF" && registro.at("resultado") == true) {
+        throw CampoException(L"O adiantamento ainda não é um custo. Escolha uma conta que não entra no resultado, como as do ativo.", "/uso_baixa");
+    }
     const DataSet dados = Database()->Execute("SELECT codigo, nome FROM plano_contas WHERE u_delete IS NULL AND uso_baixa = " +
         Database()->Escapar(uso) + " AND id <> " + Database()->Escapar(TextoDoJson(registro.at("id"))) + " LIMIT 1");
     if (!dados.linhas.empty()) {

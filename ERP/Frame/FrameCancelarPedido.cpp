@@ -87,7 +87,7 @@ void FrameCancelarPedido::Resumir(void)
 void FrameCancelarPedido::Confirmar(void)
 {
     try {
-        controle.Cancelar(pedido, Marcados(), m_txtMotivo->GetValue());
+        adiantamento = controle.Cancelar(pedido, Marcados(), m_txtMotivo->GetValue());
         EndModal(wxID_OK);
     }
     catch (const ERPException& e) {

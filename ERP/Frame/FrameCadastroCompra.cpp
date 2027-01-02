@@ -717,9 +717,11 @@ void FrameCadastroCompra::Efetivar(void)
         }
         previa = efetivacao.Preparar(id, escolhas);
     }
-    if (FrameEfetivarCompra(this, Database(), previa).ShowModal() != wxID_OK) {
+    FrameEfetivarCompra conferir(this, Database(), previa);
+    if (conferir.ShowModal() != wxID_OK) {
         return;
     }
+    previa.usos = conferir.Usos();
     efetivacao.Efetivar(previa);
     Recarregar();
     Confirmar(id);

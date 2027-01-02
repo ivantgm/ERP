@@ -41,6 +41,7 @@
     "tipo": "P",
     "id_compra": null,
     "id_devolucao": null,
+    "id_pedido_compra": null,
     "rateio": [
         {
             "id": 1,

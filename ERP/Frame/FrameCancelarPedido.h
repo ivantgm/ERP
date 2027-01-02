@@ -11,11 +11,14 @@ class FrameCancelarPedido : public FrameBasico<wxDialog>
 public:
     FrameCancelarPedido(wxWindow* parent, ClassDatabase& database, const ClassControlePedido::Json& pedido);
 
+    const wxString& Adiantamento(void) const { return adiantamento; } // depois do OK, o que aconteceu com ele
+
 private:
     ClassControlePedido controle;
     const ClassControlePedido::Json pedido;
     const std::vector<size_t> itens; // da lista, na mesma ordem
     bool recebeu = false; // alguma parte do pedido
+    wxString adiantamento;
     wxCheckListBox* m_lstItens;
     wxTextCtrl* m_txtMotivo;
     wxStaticText* m_lblResumo;

@@ -3,6 +3,7 @@
 #include "ClassMenu.h"
 #include "ClassUsuario.h"
 #include "Envelope.h"
+#include "FrameAdiantamentosPedido.h"
 #include "FrameAnexosPedido.h"
 #include "FrameCancelarPedido.h"
 #include "FrameConfirmacaoPedido.h"
@@ -20,7 +21,7 @@ using Caminho = Json::json_pointer;
 static const Caminho ITENS("/itens");
 static const Caminho PREVISTAS("/financeiro/previstas");
 
-enum { ID_MarcarEnviado = wxID_HIGHEST + 1, ID_Confirmacao, ID_Cancelar, ID_Reabrir, ID_Entradas, ID_Historico };
+enum { ID_MarcarEnviado = wxID_HIGHEST + 1, ID_Confirmacao, ID_Cancelar, ID_Reabrir, ID_Adiantamentos, ID_Entradas, ID_Historico };
 
 FrameCadastroPedidoCompra::FrameCadastroPedidoCompra(wxWindow* parent, std::shared_ptr<ClassDatabase> database)
     : FrameCadastroItensCompra(parent, "pedido_compra", database), pedido(*database), controle(*database), recebimento(*database)
@@ -181,6 +182,9 @@ void FrameCadastroPedidoCompra::AoGravar(const Json& registro)
         recebimento.ConferirRevisao(Registro(), registro);
         revisado = controle.Revisar(Registro(), registro);
         recebimento.AtualizarSituacao(Cadastro().Chave(registro));
+        if (ClassAdiantamento::Total(registro) < ClassAdiantamento::Total(Registro())) {
+            ClassAdiantamento(*Database()).ConferirTotal(Cadastro().Chave(registro));
+        }
     }
 }
 
@@ -218,6 +222,12 @@ void FrameCadastroPedidoCompra::ContarAnexos(void)
     const int quantos = GetModo() != Modo::Novo && TemRegistro() ? pedido.QuantosAnexos(Cadastro().Chave(Registro())) : 0;
     m_btnAnexos->SetLabel(quantos > 0 ? wxString::Format("&Anexos (%d)...", quantos) : wxString("&Anexos..."));
     m_btnAnexos->GetParent()->Layout();
+}
+
+void FrameCadastroPedidoCompra::Adiantamentos(void)
+{
+    Recarregar();
+    FrameAdiantamentosPedido(this, Database(), Registro()).ShowModal();
 }
 
 // ---- Envio
@@ -284,8 +294,12 @@ void FrameCadastroPedidoCompra::Cancelar(void)
 {
     Recarregar();
     controle.ConferirCancelar(Cadastro().Chave(Registro()));
-    if (FrameCancelarPedido(this, *Database(), Registro()).ShowModal() == wxID_OK) {
+    FrameCancelarPedido janela(this, *Database(), Registro());
+    if (janela.ShowModal() == wxID_OK) {
         Recarregar();
+        if (!janela.Adiantamento().empty()) {
+            wxMessageBox(janela.Adiantamento(), "Cancelar o pedido", wxOK | wxICON_INFORMATION, this);
+        }
     }
 }
 
@@ -296,8 +310,11 @@ void FrameCadastroPedidoCompra::Reabrir(void)
     if (wxMessageBox(inteiro ? L"O pedido volta para Enviado, e precisa ser enviado de novo ao fornecedor.\n\nDeseja reabrir?" :
             L"Os itens cancelados voltam a valer, e o pedido precisa ser enviado de novo ao fornecedor.\n\nDeseja reabrir?", "Reabrir o pedido",
             wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) == wxYES) {
-        controle.Reabrir(Registro());
+        const wxString adiantamento = controle.Reabrir(Registro());
         Recarregar();
+        if (!adiantamento.empty()) {
+            wxMessageBox(adiantamento, "Reabrir o pedido", wxOK | wxICON_INFORMATION, this);
+        }
     }
 }
 
@@ -368,6 +385,7 @@ void FrameCadastroPedidoCompra::MostrarMais(void)
     menu.Append(ID_Cancelar, "&Cancelar...")->Enable(aberto && pode);
     menu.Append(ID_Reabrir, "&Reabrir...")->Enable(pode && ClassControlePedido::PodeReabrir(registro));
     menu.AppendSeparator();
+    menu.Append(ID_Adiantamentos, "&Adiantamento...")->Enable(situacao != "D");
     const int entradas = recebimento.QuantasEntradas(Cadastro().Chave(registro));
     menu.Append(ID_Entradas, entradas > 0 ? wxString::Format("En&tradas (%d)...", entradas) : wxString("En&tradas..."))->Enable(entradas > 0);
     menu.Append(ID_Historico, L"&Histórico...")->Enable(situacao != "D");
@@ -376,6 +394,7 @@ void FrameCadastroPedidoCompra::MostrarMais(void)
     case ID_Confirmacao: Confirmacao(); break;
     case ID_Cancelar: Cancelar(); break;
     case ID_Reabrir: Reabrir(); break;
+    case ID_Adiantamentos: Adiantamentos(); break;
     case ID_Entradas: Entradas(); break;
     case ID_Historico: FrameHistoricoPedido(this, Database(), Cadastro().Chave(registro)).ShowModal(); break;
     }

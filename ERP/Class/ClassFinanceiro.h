@@ -22,6 +22,9 @@
 // O lancamento avulso (A), a transferencia (T) e o saldo inicial (I) ja nascem com a data_pagto. A
 // transferencia sao dois registros: a saida, que tem o id_conta_destino, e a entrada, com
 // id_transferencia apontando para a saida. So a saida e editada, e a entrada acompanha.
+//
+// O adiantamento a um fornecedor usado em uma compra paga a parcela sem dinheiro: as duas partes, a da parcela e a do
+// tipo B, que aponta para ela no id_titulo, ficam sem conta corrente (ver ClassAdiantamento).
 class ClassFinanceiro
 {
 public:
@@ -93,6 +96,9 @@ public:
     // Desfaz a baixa destes pagamentos. O valor volta para o que esta em aberto da mesma conta, se
     // houver, e os juros, o desconto e a tarifa sao excluidos. Lanca ERPException.
     void Estornar(const std::vector<wxString>& ids);
+    // Paga esta parte da conta sem dinheiro, e por isso sem conta corrente. O valor e positivo. Devolve o registro pago.
+    // Quem chama inclui o lancamento que anula este. Chame dentro da transacao.
+    wxString Abater(const wxString& id, const Decimal& valor, const wxString& data, const wxString& historico);
     // Fica um so registro em aberto da conta deste, com a soma dos que estavam. Chame dentro da transacao.
     void JuntarPartes(const wxString& id) { Juntar(Raiz(id)); }
     // A conta do plano marcada para os juros, os descontos ou as tarifas, se nao tiver outras abaixo. Vazia se nao houver.
@@ -153,6 +159,7 @@ private:
     static std::vector<Parte> Repartir(const TituloBaixa& titulo, bool pagar, std::vector<Decimal>& resta);
     void ConferirBaixa(const Baixa& baixa) const;
     void IncluirAjuste(const wxString& pagamento, const char* tipo, const Decimal& valor);
+    wxString Separar(const wxString& id); // inclui uma parte desta conta, ainda com o valor zero, e devolve o id
     wxString Raiz(const wxString& id) const; // a conta de que este registro e uma parte, ou ele mesmo
     void Juntar(const wxString& raiz);
 

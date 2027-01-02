@@ -1,9 +1,12 @@
 ﻿#include "ClassConsultaFinanceira.h"
+#include "ClassAdiantamento.h"
 #include "ClassException.h"
 #include "ClassFinanceiro.h"
+#include "ClassRecebimentoPedido.h"
 #include "DateTextCtrl.h"
 #include "Util.h"
 #include <wx/tokenzr.h>
+#include <algorithm>
 #include <functional>
 #include <map>
 #include <set>
@@ -37,7 +40,7 @@ wxString ClassConsultaFinanceira::SqlPrevistos(const wxString& empresa) const
 {
     return "SELECT m.id AS id, m.valor AS valor, COALESCE(m.data_pagto, m.data_prevista, m.data_vencimento) AS data FROM movimento_financeiro m "
         "LEFT JOIN carteira_cobranca k ON k.id = m.id_carteira WHERE m.u_delete IS NULL AND COALESCE(k.compoe_caixa, 1) = 1 AND "
-        "((m.data_pagto IS NULL AND m.tipo IN ('P', 'R')) OR (m.data_pagto > " + database.Escapar(Hoje()) + " AND m.tipo NOT IN ('T', 'I')))" +
+        "((m.data_pagto IS NULL AND m.tipo IN ('P', 'R')) OR (m.id_conta_corrente IS NOT NULL AND m.data_pagto > " + database.Escapar(Hoje()) + " AND m.tipo NOT IN ('T', 'I')))" +
         DaEmpresa(empresa);
 }
 
@@ -46,7 +49,7 @@ wxString ClassConsultaFinanceira::SqlDoPrevisto(const wxString& empresa, const P
     return "SELECT f.id AS id, f.valor AS valor FROM (" + SqlPrevistos(empresa) + ") f WHERE 1 = 1" + NoPeriodo("f.data", previsto.de, previsto.ate);
 }
 
-ClassConsultaFinanceira::Fluxo ClassConsultaFinanceira::Prever(const wxString& empresa, const wxString& ate, Agrupar agrupar, bool vencidas) const
+ClassConsultaFinanceira::Fluxo ClassConsultaFinanceira::Prever(const wxString& empresa, const wxString& ate, Agrupar agrupar, bool vencidas, const std::vector<DoPedido>& pedidos) const
 {
     const wxString hoje = Hoje();
     if (ate.empty()) {
@@ -63,10 +66,25 @@ ClassConsultaFinanceira::Fluxo ClassConsultaFinanceira::Prever(const wxString& e
     if (saldo.Sinal() < 0) {
         fluxo.negativo = hoje;
     }
+    struct Soma { Decimal entradas, saidas, pedidos; };
+    std::map<wxString, Soma> dias;
     for (const auto& linha : database.Execute("SELECT f.data, ROUND(SUM(CASE WHEN f.valor > 0 THEN f.valor ELSE 0 END), 2), "
         "ROUND(SUM(CASE WHEN f.valor < 0 THEN f.valor ELSE 0 END), 2) FROM (" + SqlPrevistos(empresa) + ") f WHERE f.data <= " + database.Escapar(ate) +
         " GROUP BY f.data ORDER BY f.data").linhas) {
-        const wxString dia = linha[0].Left(10);
+        Soma& soma = dias[linha[0].Left(10)];
+        soma.entradas += LerDecimal(linha[1]);
+        soma.saidas += LerDecimal(linha[2]);
+    }
+    for (const DoPedido& pedido : pedidos) {
+        if (pedido.data.empty()) {
+            fluxo.sem_data += pedido.valor;
+        }
+        else if (!(pedido.data > ate)) {
+            dias[pedido.data].pedidos += -pedido.valor;
+        }
+    }
+    for (const auto& somado : dias) {
+        const wxString dia = somado.first;
         const bool vencida = dia < hoje;
         if (vencida && !vencidas) {
             continue;
@@ -93,12 +111,14 @@ ClassConsultaFinanceira::Fluxo ClassConsultaFinanceira::Prever(const wxString& e
             fluxo.periodos.push_back(novo);
         }
         Previsto& periodo = fluxo.periodos.back();
-        const Decimal entradas = LerDecimal(linha[1]), saidas = LerDecimal(linha[2]);
+        const Decimal entradas = somado.second.entradas, saidas = somado.second.saidas, previstos = somado.second.pedidos;
         periodo.entradas += entradas;
         periodo.saidas += saidas;
+        periodo.pedidos += previstos;
         fluxo.entradas += entradas;
         fluxo.saidas += saidas;
-        saldo += entradas + saidas;
+        fluxo.pedidos += previstos;
+        saldo += entradas + saidas + previstos;
         periodo.saldo = saldo;
         // As vencidas contam todas hoje: o saldo no meio delas nao quer dizer nada.
         if (!vencida && fluxo.negativo.empty() && saldo.Sinal() < 0) {
@@ -110,6 +130,77 @@ ClassConsultaFinanceira::Fluxo ClassConsultaFinanceira::Prever(const wxString& e
     }
     fluxo.final = saldo;
     return fluxo;
+}
+
+std::vector<ClassConsultaFinanceira::DoPedido> ClassConsultaFinanceira::PedidosPrevistos(const wxString& empresa) const
+{
+    std::map<wxString, std::vector<ClassRecebimentoPedido::Pendente>> pendentes; // pelo pedido
+    for (const ClassRecebimentoPedido::Pendente& pendente : ClassRecebimentoPedido(database).Pendentes(wxEmptyString, wxEmptyString)) {
+        if (empresa.empty() || pendente.item.empresa == empresa) {
+            pendentes[pendente.item.pedido].push_back(pendente);
+        }
+    }
+    const wxString hoje = Hoje();
+    ClassCadastro cadastro("pedido_compra", database);
+    const ClassFinanceiro financeiro(database);
+    const ClassAdiantamento adiantamento(database);
+    std::vector<DoPedido> previstos;
+    for (const auto& do_pedido : pendentes) {
+        const ClassPedidoCompra::Json pedido = ClassPedidoCompra::Vigente(cadastro.Ler(do_pedido.first));
+        std::map<wxString, Decimal> entregas;
+        for (const auto& item : pedido.at("itens")) {
+            const wxString id = TextoDoJson(item.at("id"));
+            const Decimal total = ClassPedidoCompra::TotalDoItem(item);
+            Decimal quantidade, somado; // arredonda no acumulado, para a soma das entregas ser a parte que falta
+            for (const ClassRecebimentoPedido::Pendente& pendente : do_pedido.second) {
+                const Decimal vale = pendente.item.pedida - pendente.item.cancelada;
+                if (pendente.item.id != id || vale.Sinal() <= 0) {
+                    continue;
+                }
+                quantidade += pendente.falta;
+                const Decimal ate_aqui = (total * quantidade / vale).Arredondar(2);
+                entregas[pendente.data.empty() || pendente.data > hoje ? pendente.data : hoje] += ate_aqui - somado;
+                somado = ate_aqui;
+            }
+        }
+        const wxString condicao = TextoDoJson(pedido.at("financeiro").at("condicao_pagamento").at("id"));
+        std::map<wxString, Decimal> dias;
+        for (const auto& entrega : entregas) {
+            if (entrega.second.Sinal() <= 0) {
+                continue;
+            }
+            std::vector<ClassParcelas::Parcela> parcelas{ { entrega.first, entrega.second } };
+            if (!condicao.empty() && !entrega.first.empty()) {
+                const ClassParcelas::Condicao prazos = ClassParcelas::Ler(database, condicao);
+                if (!(entrega.second * Decimal(100) < Decimal(static_cast<int>(prazos.prazos.size())))) { // um centavo para cada, ao menos
+                    parcelas = ClassParcelas::Gerar(entrega.second, entrega.first, prazos);
+                }
+            }
+            for (const ClassParcelas::Parcela& parcela : parcelas) {
+                dias[parcela.vencimento.empty() ? wxString() : financeiro.ProximoDiaUtil(parcela.vencimento)] += parcela.valor;
+            }
+        }
+        const ClassAdiantamento::Saldo saldo = adiantamento.Ler(do_pedido.first);
+        Decimal adiantado = saldo.aberto + saldo.Disponivel();
+        const auto incluir = [&](const wxString& data, Decimal valor) {
+            const Decimal coberto = adiantado < valor ? adiantado : valor;
+            adiantado = adiantado - coberto;
+            valor = valor - coberto;
+            if (valor.Sinal() > 0) {
+                previstos.push_back({ do_pedido.first, do_pedido.second[0].fornecedor, data, valor });
+            }
+        };
+        for (const auto& dia : dias) {
+            if (!dia.first.empty()) {
+                incluir(dia.first, dia.second);
+            }
+        }
+        if (dias.count(wxEmptyString)) { // por ultimo
+            incluir(wxEmptyString, dias[wxEmptyString]);
+        }
+    }
+    std::stable_sort(previstos.begin(), previstos.end(), [](const DoPedido& um, const DoPedido& outro) { return um.data < outro.data; });
+    return previstos;
 }
 
 // ---- Posicao por pessoa

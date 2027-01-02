@@ -412,6 +412,9 @@
     <ClCompile Include="Class\ClassPedidoCompra.cpp">
       <Filter>Class</Filter>
     </ClCompile>
+    <ClCompile Include="Class\ClassAdiantamento.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
     <ClCompile Include="Class\ClassRecebimentoPedido.cpp">
       <Filter>Class</Filter>
     </ClCompile>
@@ -434,6 +437,12 @@
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\FrameAnexosPedido.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FrameAdiantamentosPedido.cpp">
+      <Filter>Frame</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame\FramePedidosPrevistos.cpp">
       <Filter>Frame</Filter>
     </ClCompile>
     <ClCompile Include="Frame\FrameLigarPedido.cpp">
@@ -1128,6 +1137,9 @@
     <ClInclude Include="Class\ClassPedidoCompra.h">
       <Filter>Class</Filter>
     </ClInclude>
+    <ClInclude Include="Class\ClassAdiantamento.h">
+      <Filter>Class</Filter>
+    </ClInclude>
     <ClInclude Include="Class\ClassRecebimentoPedido.h">
       <Filter>Class</Filter>
     </ClInclude>
@@ -1153,6 +1165,12 @@
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameAnexosPedido.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FrameAdiantamentosPedido.h">
+      <Filter>Frame</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame\FramePedidosPrevistos.h">
       <Filter>Frame</Filter>
     </ClInclude>
     <ClInclude Include="Frame\FrameLigarPedido.h">

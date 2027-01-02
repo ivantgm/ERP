@@ -415,6 +415,16 @@
                 "coluna": "id_devolucao"
             }
         },
+        "id_pedido_compra": {
+            "caption": "Pedido de compra",
+            "tipo": "inteiro",
+            "editavel": false,
+            "oculto": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "id_pedido_compra"
+            }
+        },
         "rateio": {
             "caption": "Rateio",
             "hint": "Divide a conta entre planos de contas e centros de custo. A soma tem de ser 100%. Vazio, vale o que está no formulário.",

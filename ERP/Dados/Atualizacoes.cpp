@@ -3731,6 +3731,20 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
         { 9, L"Recebido que voltou para o fornecedor repor",
             "ALTER TABLE compra_item_pedido ADD COLUMN quantidade_devolvida DOUBLE", // do recebido, o que as devolucoes efetivadas tiraram
             { "ALTER TABLE compra_item_pedido ADD COLUMN quantidade_devolvida DOUBLE NULL" } },
+        { 10, L"Adiantamento ao fornecedor",
+            "ALTER TABLE movimento_financeiro ADD COLUMN id_pedido_compra INT;" // so no adiantamento, no uso e na devolucao dele (ver ClassAdiantamento)
+            "CREATE INDEX movimento_financeiro_id_pedido_compra ON movimento_financeiro(id_pedido_compra)",
+            { "ALTER TABLE movimento_financeiro ADD COLUMN id_pedido_compra INT NULL, ADD INDEX movimento_financeiro_id_pedido_compra(id_pedido_compra)" } },
+        // Se a pessoa mudou esta parte do plano, ela mesma escolhe a conta.
+        { 11, L"Plano de contas do adiantamento ao fornecedor",
+            L"INSERT INTO plano_contas(id_pai, numero, codigo, nome, uso_baixa, resultado) SELECT n.id, n.numero, n.codigo || '.' || n.numero, 'Adiantamentos a fornecedores', 'AF', 0 FROM "
+            L"(SELECT p.id AS id, p.codigo AS codigo, printf('%03d', MAX(CAST(f.numero AS INTEGER)) + 1) AS numero FROM plano_contas p JOIN plano_contas f ON f.id_pai = p.id "
+            L"WHERE p.u_delete IS NULL AND p.codigo = '1.1.05' AND p.nome = 'Outros créditos' AND p.resultado = 0 GROUP BY p.id, p.codigo) n "
+            L"WHERE NOT EXISTS(SELECT 1 FROM plano_contas u WHERE u.uso_baixa = 'AF')",
+            { L"INSERT INTO plano_contas(id_pai, numero, codigo, nome, uso_baixa, resultado) SELECT n.id, n.numero, CONCAT(n.codigo, '.', n.numero), 'Adiantamentos a fornecedores', 'AF', 0 FROM "
+                L"(SELECT p.id AS id, p.codigo AS codigo, LPAD(MAX(CAST(f.numero AS UNSIGNED)) + 1, 3, '0') AS numero FROM plano_contas p JOIN plano_contas f ON f.id_pai = p.id "
+                L"WHERE p.u_delete IS NULL AND p.codigo = '1.1.05' AND p.nome = 'Outros créditos' AND p.resultado = 0 GROUP BY p.id, p.codigo) n "
+                L"WHERE NOT EXISTS(SELECT 1 FROM plano_contas u WHERE u.uso_baixa = 'AF')" } },
     };
     return lista;
 }

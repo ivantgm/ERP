@@ -6,7 +6,7 @@
 #include <vector>
 
 // Pedido de compra, do layout "pedido_compra": o que se combina com o fornecedor antes de a mercadoria chegar. Nao mexe no
-// estoque nem no financeiro.
+// estoque e, no financeiro, so lanca o adiantamento (ver ClassAdiantamento).
 //
 // O desconto, o frete e os impostos existem no pedido e em cada item (ver ClassRateio).
 //
@@ -34,6 +34,7 @@ public:
     // O pedido sem o que foi cancelado: o item cancelado inteiro sai, e o que foi em parte fica com a parte dele nos valores.
     static Json Vigente(const Json& pedido);
 
+    static Decimal TotalDoItem(const Json& item); // com a parte dele no desconto, no frete e nos impostos
     // Quanto entra em cada dia, em valor, com os impostos, menos o que foi cancelado. Sem a data, fica de fora. Em ordem.
     static std::vector<ClassParcelas::Parcela> Entregas(const Json& pedido);
     // O que deve ser pago: cada entrega pela condicao de pagamento, contada do dia dela. Sem a condicao, uma parcela

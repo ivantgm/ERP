@@ -50,6 +50,12 @@ void FrameCadastroTitulo::AoMudarModo(void)
             }
         }
     }
+    if (GetModo() == Modo::Edicao && !Texto(Registro(), "/id_pedido_compra").empty()) { // do adiantamento: a soma e a classificacao dele nao podem mudar
+        for (const char* campo : { "/valor", "/pessoa", "/empresa", "/data_emissao", "/plano_contas" }) {
+            Formulario()->Bloquear(Json::json_pointer(campo));
+        }
+        Formulario()->BloquearLista(Json::json_pointer("/rateio"));
+    }
     if (GetModo() == Modo::Consulta && TemRegistro() && !Texto(Registro(), "/data_pagto").empty()) {
         m_btnBaixar->Disable();
     }

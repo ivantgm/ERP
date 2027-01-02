@@ -1,4 +1,5 @@
 ﻿#include "ClassFinanceiro.h"
+#include "ClassAdiantamento.h"
 #include "ClassException.h"
 #include "DateTextCtrl.h"
 #include "Util.h"
@@ -50,7 +51,7 @@ void ClassFinanceiro::IncluirParcelas(const wxString& id, const std::vector<Clas
 {
     // O que muda de uma parcela para a outra; o resto e copiado.
     static const wxString IGUAIS = "tipo, data_emissao, id_empresa, id_pessoa, id_conta_corrente, id_forma_pagamento, id_carteira, "
-        "id_plano_contas, id_centro_custo, documento, historico, id_nota_fiscal, id_compra, id_devolucao";
+        "id_plano_contas, id_centro_custo, documento, historico, id_nota_fiscal, id_compra, id_devolucao, id_pedido_compra";
     const wxString titulo = database.Escapar(id);
     const auto valores = [&](size_t i) {
         const ClassParcelas::Parcela& parcela = parcelas[i];
@@ -303,6 +304,40 @@ std::vector<wxString> ClassFinanceiro::AvisosDaBaixa(const Baixa& baixa) const
     return avisos;
 }
 
+wxString ClassFinanceiro::Separar(const wxString& titulo)
+{
+    static const wxString IGUAIS = "tipo, data_emissao, data_vencimento, data_prevista, parcela, parcelas, id_primeira_parcela, id_empresa, id_pessoa, "
+        "id_carteira, id_plano_contas, id_centro_custo, documento, historico, id_nota_fiscal, id_compra, id_devolucao, id_pedido_compra";
+    const wxString id = database.Escapar(titulo);
+    database.Execute("INSERT INTO movimento_financeiro(" + IGUAIS + ", valor, id_parcial, u_insert, ts_insert) SELECT " + IGUAIS + ", 0, " +
+        database.Escapar(Raiz(titulo)) + ", " + SqlUsuario() + ", " + database.SqlAgora() + " FROM movimento_financeiro WHERE id = " + id);
+    const wxString parte = wxString::Format("%lld", database.UltimoId());
+    database.Execute("INSERT INTO movimento_financeiro_rateio(id_movimento_financeiro, id_plano_contas, id_centro_custo, percentual, u_insert, ts_insert) SELECT " +
+        parte + ", id_plano_contas, id_centro_custo, percentual, " + SqlUsuario() + ", " + database.SqlAgora() +
+        " FROM movimento_financeiro_rateio WHERE u_delete IS NULL AND id_movimento_financeiro = " + id + " ORDER BY id");
+    return parte;
+}
+
+wxString ClassFinanceiro::Abater(const wxString& id, const Decimal& valor, const wxString& data, const wxString& historico)
+{
+    const DataSet dados = database.Execute("SELECT valor FROM movimento_financeiro WHERE u_delete IS NULL AND data_pagto IS NULL AND id = " + database.Escapar(id));
+    Decimal aberto;
+    if (dados.linhas.empty() || !Decimal::Ler(dados.linhas[0][0], aberto)) {
+        throw ERPException(wxString::Format(L"A conta %s não está em aberto.", id));
+    }
+    const Decimal parte = aberto.Sinal() < 0 ? -valor : valor, resta = aberto - parte;
+    if (valor.Sinal() <= 0 || (resta.Sinal() != 0 && resta.Sinal() != aberto.Sinal())) {
+        throw ERPException(wxString::Format(L"O valor abatido da conta %s passa do que está em aberto.", id));
+    }
+    const wxString pago = resta.Sinal() == 0 ? id : Separar(id);
+    database.Execute("UPDATE movimento_financeiro SET valor = " + parte.Texto(2) + ", data_pagto = " + database.Escapar(data) + ", id_conta_corrente = NULL, historico_pagto = " +
+        database.Escapar(historico.Left(255)) + " WHERE id = " + database.Escapar(pago));
+    if (pago != id) {
+        database.Execute("UPDATE movimento_financeiro SET valor = " + resta.Texto(2) + " WHERE id = " + database.Escapar(id));
+    }
+    return pago;
+}
+
 void ClassFinanceiro::Baixar(const Baixa& baixa, const std::function<void(const std::vector<wxString>&)>& ao_baixar)
 {
     ConferirBaixa(baixa);
@@ -334,7 +369,6 @@ void ClassFinanceiro::Baixar(const Baixa& baixa, const std::function<void(const 
             ConferirConta(pagamento.conta, dados.linhas[0][1], "");
             ConferirPeriodo(pagamento.conta, pagamento.data, "");
         }
-        const wxString raiz = database.Escapar(Raiz(titulo.id));
         const bool toda = titulo.valor == titulo.aberto;
         const auto sinal = [&](const Decimal& valor) { return baixa.pagar ? -valor : valor; };
         const std::vector<Parte> partes = Repartir(titulo, baixa.pagar, resta);
@@ -343,14 +377,7 @@ void ClassFinanceiro::Baixar(const Baixa& baixa, const std::function<void(const 
             const Pagamento& pagamento = baixa.pagamentos[parte.pagamento];
             wxString pago = titulo.id; // toda paga, a primeira parte e o proprio registro
             if (!toda || i > 0) {
-                static const wxString IGUAIS = "tipo, data_emissao, data_vencimento, data_prevista, parcela, parcelas, id_primeira_parcela, "
-                    "id_empresa, id_pessoa, id_carteira, id_plano_contas, id_centro_custo, documento, historico, id_nota_fiscal, id_compra, id_devolucao";
-                database.Execute("INSERT INTO movimento_financeiro(" + IGUAIS + ", valor, id_parcial, u_insert, ts_insert) SELECT " + IGUAIS + ", 0, " +
-                    raiz + ", " + SqlUsuario() + ", " + database.SqlAgora() + " FROM movimento_financeiro WHERE id = " + id);
-                pago = wxString::Format("%lld", database.UltimoId());
-                database.Execute("INSERT INTO movimento_financeiro_rateio(id_movimento_financeiro, id_plano_contas, id_centro_custo, percentual, "
-                    "u_insert, ts_insert) SELECT " + pago + ", id_plano_contas, id_centro_custo, percentual, " + SqlUsuario() + ", " +
-                    database.SqlAgora() + " FROM movimento_financeiro_rateio WHERE u_delete IS NULL AND id_movimento_financeiro = " + id + " ORDER BY id");
+                pago = Separar(titulo.id);
             }
             database.Execute("UPDATE movimento_financeiro SET valor = " + sinal(parte.valor).Texto(2) + ", data_pagto = " + database.Escapar(pagamento.data) +
                 ", id_conta_corrente = " + database.Escapar(pagamento.conta) + ", id_forma_pagamento = " + database.Escapar(pagamento.forma) +
@@ -424,7 +451,7 @@ DataSet ClassFinanceiro::Pagamentos(const wxString& id) const
     const auto ajuste = [](const char* tipo) {
         return wxString::Format("(SELECT SUM(a.valor) FROM movimento_financeiro a WHERE a.u_delete IS NULL AND a.id_titulo = m.id AND a.tipo = '%s')", tipo);
     };
-    DataSet dados = database.Execute("SELECT m.id, m.data_pagto, f.nome, c.nome, m.valor, " + ajuste("J") + ", " + ajuste("D") + ", " + ajuste("F") +
+    DataSet dados = database.Execute("SELECT m.id, m.data_pagto, CASE WHEN m.id_conta_corrente IS NULL THEN 'Adiantamento' ELSE f.nome END, c.nome, m.valor, " + ajuste("J") + ", " + ajuste("D") + ", " + ajuste("F") +
         ", 0, m.documento_pagto, m.historico_pagto FROM movimento_financeiro m LEFT JOIN forma_pagamento f ON f.id = m.id_forma_pagamento "
         "LEFT JOIN conta_corrente c ON c.id = m.id_conta_corrente WHERE m.u_delete IS NULL AND m.data_pagto IS NOT NULL AND (m.id = " + raiz +
         " OR m.id_parcial = " + raiz + ") ORDER BY m.data_pagto, m.id");
@@ -480,6 +507,8 @@ void ClassFinanceiro::Juntar(const wxString& raiz)
 void ClassFinanceiro::Estornar(const std::vector<wxString>& ids)
 {
     Transacao transacao(database);
+    ClassAdiantamento adiantamento(database);
+    adiantamento.PrenderPedidos(ids);
     for (const wxString& pagamento : ids) {
         const wxString id = database.Escapar(pagamento);
         const wxString editado = "u_edit = " + SqlUsuario() + ", ts_edit = " + database.SqlAgora();
@@ -489,6 +518,7 @@ void ClassFinanceiro::Estornar(const std::vector<wxString>& ids)
             throw ERPException(L"Esta baixa já foi estornada.");
         }
         ConferirLivre(pagamento);
+        adiantamento.ConferirEstorno(pagamento);
         database.Execute("UPDATE movimento_financeiro SET data_pagto = NULL, documento_pagto = NULL, historico_pagto = NULL WHERE id = " + id);
         database.Execute("UPDATE movimento_financeiro SET u_delete = " + SqlUsuario() + ", ts_delete = " + database.SqlAgora() +
             " WHERE u_delete IS NULL AND tipo IN ('J', 'D', 'F') AND id_titulo = " + id);
@@ -627,7 +657,7 @@ wxString ClassFinanceiro::SqlTipo(const wxString& apelido) const
 {
     wxString sql = "CASE " + apelido + ".tipo ";
     for (const auto& tipo : std::vector<std::pair<wxString, wxString>>{ { "P", "Pagamento" }, { "R", "Recebimento" }, { "A", L"Lançamento" },
-        { "T", L"Transferência" }, { "I", "Saldo inicial" }, { "J", "Juros" }, { "D", "Desconto" }, { "F", "Tarifa" } }) {
+        { "T", L"Transferência" }, { "I", "Saldo inicial" }, { "J", "Juros" }, { "D", "Desconto" }, { "F", "Tarifa" }, { "B", "Uso do adiantamento" } }) {
         sql += "WHEN '" + tipo.first + "' THEN " + database.Escapar(tipo.second) + " ";
     }
     return sql + "END";

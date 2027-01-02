@@ -172,6 +172,36 @@ void ClassEfetivacaoCompra::PrepararPrecos(Previa& previa) const
     }
 }
 
+void ClassEfetivacaoCompra::PrepararContas(Previa& previa) const
+{
+    std::vector<wxString> itens;
+    for (const ClassRecebimentoPedido::Recebimento& recebimento : previa.recebimentos) {
+        itens.push_back(recebimento.item);
+    }
+    const ClassAdiantamento adiantamento(database);
+    const std::vector<ClassAdiantamento::DoPedido> pedidos = adiantamento.DosItens(itens);
+    const Json& financeiro = previa.compra.at("financeiro");
+    if (financeiro.at("gera_financeiro") == true) {
+        for (const Json& parcela : financeiro.at("parcelas")) {
+            previa.parcelas.push_back({ Texto(parcela, "/data_vencimento"), Numero(parcela, "/valor") });
+        }
+    }
+    for (const ClassAdiantamento::DoPedido& pedido : pedidos) {
+        if (pedido.aberto.Sinal() > 0) {
+            previa.avisos.push_back(wxString::Format(L"O pedido %s tem um adiantamento de R$ %s que ainda não foi pago, e por isso não abate nada desta compra. Se ele não vai mais ser pago, exclua em "
+                L"Mais > Adiantamento, no pedido.", pedido.pedido, FormatarNumero(pedido.aberto.Texto(2), 2)));
+        }
+        if (pedido.disponivel.Sinal() > 0 && previa.parcelas.empty()) {
+            previa.avisos.push_back(wxString::Format(L"O pedido %s tem R$ %s de adiantamento pago, que não vai ser usado, porque esta compra não gera contas a pagar.", pedido.pedido,
+                FormatarNumero(pedido.disponivel.Texto(2), 2)));
+        }
+    }
+    if (!previa.parcelas.empty()) {
+        previa.adiantamentos = pedidos;
+        previa.usos = ClassAdiantamento::Sugerir(previa.parcelas, ClassAdiantamento::Disponivel(pedidos));
+    }
+}
+
 ClassEfetivacaoCompra::Previa ClassEfetivacaoCompra::Preparar(const wxString& id, const Escolhas& escolhas) const
 {
     ClassCompra regras(database);
@@ -196,6 +226,7 @@ ClassEfetivacaoCompra::Previa ClassEfetivacaoCompra::Preparar(const wxString& id
     previa.diferencas = ClassRecebimentoPedido(database).Diferencas(previa.compra);
     previa.exige_permissao = !previa.diferencas.empty() && ClassRecebimentoPedido(database).ExigePermissao(previa.compra);
     previa.avisos = regras.Avisos(previa.compra);
+    PrepararContas(previa);
     const ClassManifesto::DaCompra nota = ClassManifesto::LerDaCompra(database, id);
     if (nota.cancelada) {
         previa.avisos.insert(previa.avisos.begin(), nota.Aviso() + L" Fale com ele antes de efetivar.");
@@ -234,14 +265,14 @@ void ClassEfetivacaoCompra::Efetivar(const Previa& previa)
     Prender(id);
     const Previa agora = Preparar(id, previa.escolhas);
     if (!agora.conflitos.empty() || agora.compra != previa.compra || agora.entrada != previa.entrada || agora.movimentos != previa.movimentos || agora.precos != previa.precos ||
-            agora.pedidos != previa.pedidos || agora.diferencas != previa.diferencas || agora.exige_permissao != previa.exige_permissao || !(agora.recebimentos == previa.recebimentos)) {
+            agora.pedidos != previa.pedidos || !(agora.adiantamentos == previa.adiantamentos) || agora.diferencas != previa.diferencas || agora.exige_permissao != previa.exige_permissao || !(agora.recebimentos == previa.recebimentos)) {
         throw ERPException(L"A compra, um lote, um pedido ou o preço de um produto mudou enquanto esta tela estava aberta. Clique em Efetivar de novo para conferir.");
     }
     if (!PodeAceitar(agora)) {
         throw ERPException(L"A nota é diferente do pedido de compra, e a empresa exige permissão para aceitar. Peça a quem tem a permissão \"Aceitar diferença entre a nota e o pedido\".");
     }
     GravarEstoque(agora);
-    GravarContas(agora.compra);
+    GravarContas(previa); // com os usos que a pessoa escolheu
     GravarPrecos(agora, id);
     database.Execute("UPDATE compra SET situacao = 'E', u_efetivacao = " + SqlUsuario() + ", ts_efetivacao = " + database.SqlAgora() + " WHERE id = " +
         database.Escapar(id));
@@ -320,15 +351,16 @@ void ClassEfetivacaoCompra::GravarEstoque(const Previa& agora)
     }
 }
 
-void ClassEfetivacaoCompra::GravarContas(const Json& compra)
+void ClassEfetivacaoCompra::GravarContas(const Previa& previa)
 {
-    const Json& financeiro = compra.at("financeiro");
-    if (financeiro.at("gera_financeiro") != true || financeiro.at("parcelas").empty()) {
+    if (previa.parcelas.empty()) {
         return;
     }
-    std::vector<ClassParcelas::Parcela> parcelas;
-    for (const Json& parcela : financeiro.at("parcelas")) {
-        parcelas.push_back({ Texto(parcela, "/data_vencimento"), -Numero(parcela, "/valor") }); // o valor que sai e negativo
+    const Json& compra = previa.compra;
+    const Json& financeiro = compra.at("financeiro");
+    std::vector<ClassParcelas::Parcela> parcelas = previa.parcelas;
+    for (ClassParcelas::Parcela& parcela : parcelas) {
+        parcela.valor = -parcela.valor; // o valor que sai e negativo
     }
     const wxString emissao = Texto(compra, "/data_emissao"), data = emissao.empty() ? Texto(compra, "/data_entrada") : emissao;
     database.Execute("INSERT INTO movimento_financeiro(tipo, valor, data_emissao, id_empresa, id_pessoa, id_forma_pagamento, id_plano_contas, id_centro_custo, "
@@ -337,7 +369,16 @@ void ClassEfetivacaoCompra::GravarContas(const Json& compra)
         SqlTexto(Texto(financeiro, "/plano_contas/id")) + ", " + SqlTexto(Texto(financeiro, "/centro_custo/id")) + ", " + SqlTexto(Texto(compra, "/numero")) +
         ", " + database.Escapar(Descricao(compra).Left(255)) + ", " + database.Escapar(Texto(compra, "/id")) + ", " + SqlUsuario() + ", " +
         database.SqlAgora() + ")");
-    ClassFinanceiro(database).IncluirParcelas(wxString::Format("%lld", database.UltimoId()), parcelas);
+    const wxString primeira = wxString::Format("%lld", database.UltimoId());
+    ClassFinanceiro(database).IncluirParcelas(primeira, parcelas);
+    if (std::all_of(previa.usos.begin(), previa.usos.end(), [](const Decimal& uso) { return uso.Sinal() == 0; })) {
+        return;
+    }
+    std::vector<wxString> contas;
+    for (const auto& linha : database.Execute("SELECT id FROM movimento_financeiro WHERE id_primeira_parcela = " + database.Escapar(primeira) + " ORDER BY parcela").linhas) {
+        contas.push_back(linha[0]);
+    }
+    ClassAdiantamento(database).Usar(Texto(compra, "/id"), Texto(compra, "/data_entrada"), contas, previa.usos, previa.adiantamentos);
 }
 
 void ClassEfetivacaoCompra::GravarPrecos(const Previa& previa, const wxString& id)
@@ -362,11 +403,12 @@ wxString ClassEfetivacaoCompra::Quem(const wxString& id) const
         Dia(dados.linhas[0][1]) + dados.linhas[0][1].Mid(10, 6));
 }
 
+// O que foi pago com um adiantamento nao tem conta corrente, e nao impede: sai junto com a compra.
 void ClassEfetivacaoCompra::ConferirContas(const wxString& id) const
 {
     const wxString das_compras = "m.id_compra = " + database.Escapar(id);
     const DataSet pagas = database.Execute("SELECT m.id, m.parcela, m.parcelas, m.data_vencimento FROM movimento_financeiro m WHERE m.u_delete IS NULL AND "
-        "m.data_pagto IS NOT NULL AND " + das_compras + " ORDER BY m.parcela, m.id LIMIT 1");
+        "m.data_pagto IS NOT NULL AND m.id_conta_corrente IS NOT NULL AND " + das_compras + " ORDER BY m.parcela, m.id LIMIT 1");
     if (!pagas.linhas.empty()) {
         const std::vector<wxString>& conta = pagas.linhas[0];
         throw ERPException(wxString::Format(L"A parcela %s de %s, que vence em %s, já foi paga, no total ou em parte. Estorne antes o pagamento, no botão Baixas "

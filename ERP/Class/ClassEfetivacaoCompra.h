@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "ClassAdiantamento.h"
 #include "ClassRecebimentoPedido.h"
 #include <map>
 #include <string>
@@ -45,6 +46,9 @@ public:
         std::vector<ClassRecebimentoPedido::Recebimento> recebimentos;
         std::vector<wxString> pedidos; // como fica cada item dos pedidos ligados
         size_t movimentos = 0; // de estoque
+        std::vector<ClassParcelas::Parcela> parcelas; // as contas a pagar
+        std::vector<ClassAdiantamento::DoPedido> adiantamentos; // dos pedidos ligados. Vazio se a compra nao gera contas
+        std::vector<Decimal> usos; // quanto do adiantamento paga cada parcela. Preparar() sugere, e a pessoa pode mudar
     };
     // Lanca ERPException, com tudo o que falta, se ela ainda nao puder ser efetivada.
     Previa Preparar(const wxString& id, const Escolhas& escolhas = {}) const;
@@ -79,11 +83,12 @@ private:
     Lote Resolver(const wxString& produto, const Json& lote, const wxString& nome, Previa& previa) const;
     wxString GravarLote(const wxString& produto, const Json& lote, const Lote& resolvido);
     void PrepararPrecos(Previa& previa) const;
+    void PrepararContas(Previa& previa) const;
     void GravarEstoque(const Previa& agora);
-    void GravarContas(const Json& compra);
+    void GravarContas(const Previa& previa);
     void GravarPrecos(const Previa& previa, const wxString& id);
 
-    void ConferirContas(const wxString& id) const;
+    void ConferirContas(const wxString& id) const; // se nada foi pago com dinheiro
     void VoltarEstoque(const wxString& id);
     std::vector<wxString> VoltarPrecos(const wxString& id);
 };

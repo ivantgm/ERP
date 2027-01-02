@@ -1,4 +1,5 @@
 ﻿#include "ClassControlePedido.h"
+#include "ClassAdiantamento.h"
 #include "ClassRecebimentoPedido.h"
 #include "LeitorNFe.h"
 #include "Util.h"
@@ -284,7 +285,7 @@ static Decimal Cancelada(const ClassRecebimentoPedido::Item& item)
     return cancelada;
 }
 
-void ClassControlePedido::Cancelar(const Json& lido, const std::vector<size_t>& itens, const wxString& digitado)
+wxString ClassControlePedido::Cancelar(const Json& lido, const std::vector<size_t>& itens, const wxString& digitado)
 {
     const wxString motivo = wxString(digitado).Strip(wxString::both);
     if (itens.empty()) {
@@ -324,7 +325,17 @@ void ClassControlePedido::Cancelar(const Json& lido, const std::vector<size_t>& 
         Incluir(id, "C", "Itens: " + nomes + ". Motivo: " + motivo);
         ClassRecebimentoPedido(database).AtualizarSituacao(id);
     }
+    ClassAdiantamento adiantamento(database);
+    const wxString situacao = Situacao(id);
+    wxString texto;
+    if (situacao == "C" || situacao == "R") { // nada mais vai chegar
+        texto = adiantamento.Encerrar(id);
+    }
+    else {
+        adiantamento.ConferirTotal(id);
+    }
     transacao.Confirmar();
+    return texto;
 }
 
 bool ClassControlePedido::PodeReabrir(const Json& pedido)
@@ -335,7 +346,7 @@ bool ClassControlePedido::PodeReabrir(const Json& pedido)
         [](const Json& item) { return Numero(item, "/quantidade_cancelada").Sinal() > 0; }));
 }
 
-void ClassControlePedido::Reabrir(const Json& lido)
+wxString ClassControlePedido::Reabrir(const Json& lido)
 {
     if (!PodeReabrir(lido)) {
         throw ERPException(L"Nada deste pedido está cancelado.");
@@ -353,7 +364,9 @@ void ClassControlePedido::Reabrir(const Json& lido)
         Incluir(id, "A", "Os itens cancelados");
         ClassRecebimentoPedido(database).AtualizarSituacao(id);
     }
+    const wxString texto = ClassAdiantamento(database).Retomar(id);
     transacao.Confirmar();
+    return texto;
 }
 
 // ---- Historico

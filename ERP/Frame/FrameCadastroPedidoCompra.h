@@ -11,6 +11,7 @@
 // itens, e o Anexos guarda os arquivos dele (ver FrameAnexosPedido).
 //
 // Imprimir e E-mail usam o ClassDocumentoPedido. O que acontece depois do envio fica no botao Mais (ver ClassControlePedido).
+// Mais > Adiantamento lanca o sinal pago ao fornecedor (ver ClassAdiantamento).
 // Gerar entrada comeca, na tela da entrada de compra, uma com o que falta chegar (ver ClassRecebimentoPedido).
 class FrameCadastroPedidoCompra : public FrameCadastroItensCompra
 {
@@ -45,6 +46,7 @@ private:
     void Duplicar(void);
     void Anexos(void);
     void ContarAnexos(void); // no botao
+    void Adiantamentos(void);
 
     void Imprimir(void);
     bool PodeEnviar(void); // pergunta, se faltar algo
