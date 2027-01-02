@@ -1,15 +1,22 @@
 ﻿#include "FrameCancelarPedido.h"
+#include "ClassRecebimentoPedido.h"
 #include "Util.h"
 
 FrameCancelarPedido::FrameCancelarPedido(wxWindow* parent, ClassDatabase& database, const ClassControlePedido::Json& pedido)
     : FrameBasico(parent, wxID_ANY, "Cancelar o pedido de compra " + TextoDoJson(pedido.at("id")), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
-    controle(database), pedido(pedido), itens(ClassControlePedido::Cancelaveis(pedido))
+    controle(database), pedido(pedido), itens(controle.Cancelaveis(pedido))
 {
+    ClassControlePedido::Json completo = pedido;
+    ClassRecebimentoPedido(database).CompletarPedido(completo);
+
     wxArrayString nomes;
     for (const size_t indice : itens) {
-        const ClassControlePedido::Json& item = pedido.at("itens").at(indice);
-        nomes.Add(wxString::Format("%s - %s (%s %s)", TextoDoJson(item.at("posicao")), TextoDoJson(item.at("descricao")), FormatarNumero(TextoDoJson(item.at("quantidade")), 0),
+        const ClassControlePedido::Json& item = completo.at("itens").at(indice);
+        nomes.Add(wxString::Format("%s - %s (%s %s)", TextoDoJson(item.at("posicao")), TextoDoJson(item.at("descricao")), FormatarNumero(TextoDoJson(item.at("quantidade_falta")), 0),
             TextoDoJson(item.at("unidade"))));
+    }
+    for (const ClassControlePedido::Json& item : completo.at("itens")) {
+        recebeu = recebeu || !item.at("quantidade_recebida").is_null();
     }
     wxStaticText* explica = new wxStaticText(this, wxID_ANY, L"Marque o que não vai mais chegar:");
     m_lstItens = new wxCheckListBox(this, wxID_ANY, wxDefaultPosition, FromDIP(wxSize(620, 200)), nomes);
@@ -71,7 +78,8 @@ void FrameCancelarPedido::Marcar(bool todos)
 void FrameCancelarPedido::Resumir(void)
 {
     const size_t quantos = Marcados().size();
-    m_lblResumo->SetLabel(quantos == itens.size() ? wxString("O pedido inteiro vai ser cancelado.") : quantos == 0 ? wxString("Nada marcado.") :
+    m_lblResumo->SetLabel(quantos == itens.size() ? (recebeu ? wxString("Tudo o que falta vai ser cancelado, e o pedido fica como recebido.") :
+        wxString("O pedido inteiro vai ser cancelado.")) : quantos == 0 ? wxString("Nada marcado.") :
         quantos == 1 ? wxString("1 item vai ser cancelado, e o resto do pedido continua.") :
         wxString::Format(L"%zu itens vão ser cancelados, e o resto do pedido continua.", quantos));
 }

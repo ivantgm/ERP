@@ -3685,6 +3685,38 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
         { 5, L"Arquivo repetido nos anexos do pedido de compra",
             "ALTER TABLE pedido_compra_anexo ADD COLUMN hash CHAR(64)", // SHA-256; nulo ate precisar, no que e de antes dele
             { "ALTER TABLE pedido_compra_anexo ADD COLUMN hash CHAR(64) NULL" } },
+        { 6, L"Recebimento do pedido de compra",
+            "CREATE TABLE compra_item_pedido(" // quanto de um item da entrada e de um item do pedido (ver ClassRecebimentoPedido)
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "    id_compra_item INT NOT NULL,"
+            "    id_pedido_compra_item INT NOT NULL,"
+            "    quantidade DOUBLE NOT NULL," // na unidade do produto
+            "    quantidade_recebida DOUBLE," // ao efetivar: a conferencia pode contar outra
+            "    u_insert INT,"
+            "    ts_insert DATETIME,"
+            "    u_edit INT,"
+            "    ts_edit DATETIME,"
+            "    u_delete INT,"
+            "    ts_delete DATETIME"
+            ");"
+            "CREATE INDEX compra_item_pedido_id_compra_item ON compra_item_pedido(id_compra_item);"
+            "CREATE INDEX compra_item_pedido_id_pedido_compra_item ON compra_item_pedido(id_pedido_compra_item)",
+            {
+                "CREATE TABLE IF NOT EXISTS compra_item_pedido("
+                "    id INT AUTO_INCREMENT PRIMARY KEY,"
+                "    id_compra_item INT NOT NULL,"
+                "    id_pedido_compra_item INT NOT NULL,"
+                "    quantidade DOUBLE NOT NULL,"
+                "    quantidade_recebida DOUBLE NULL,"
+                "    u_insert INT NULL,"
+                "    ts_insert DATETIME NULL,"
+                "    u_edit INT NULL,"
+                "    ts_edit DATETIME NULL,"
+                "    u_delete INT NULL,"
+                "    ts_delete DATETIME NULL,"
+                "    INDEX compra_item_pedido_id_compra_item(id_compra_item),"
+                "    INDEX compra_item_pedido_id_pedido_compra_item(id_pedido_compra_item)"
+                ") DEFAULT CHARSET = utf8mb4" } },
     };
     return lista;
 }

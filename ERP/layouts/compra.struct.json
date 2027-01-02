@@ -518,6 +518,12 @@
                         "coluna": "quantidade_estoque"
                     }
                 },
+                "ligacao": {
+                    "caption": "Ligação com o pedido",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "oculto": true
+                },
                 "local": {
                     "caption": "Local de estoque",
                     "hint": "Só se este item for para outro local. Vazio, vale o da compra. F3 pesquisa e F2 abre o cadastro.",
@@ -603,6 +609,13 @@
                     "banco": {
                         "coluna": "outras"
                     }
+                },
+                "pedido": {
+                    "caption": "Pedido",
+                    "hint": "Número do pedido de compra que este item atende. Para ligar ou trocar, use o botão Pedidos, na aba Itens.",
+                    "tipo": "texto",
+                    "editavel": false,
+                    "largura": 14
                 },
                 "custo_unitario": {
                     "caption": "Custo unitário",

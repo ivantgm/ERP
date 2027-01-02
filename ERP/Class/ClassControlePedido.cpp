@@ -1,9 +1,11 @@
 ﻿#include "ClassControlePedido.h"
+#include "ClassRecebimentoPedido.h"
 #include "LeitorNFe.h"
 #include "Util.h"
 #include "Vigencia.h"
 #include <wx/datetime.h>
 #include <algorithm>
+#include <map>
 
 using Json = ClassControlePedido::Json;
 using Caminho = Json::json_pointer;
@@ -243,16 +245,43 @@ void ClassControlePedido::ConferirCancelar(const wxString& id) const
     }
 }
 
-std::vector<size_t> ClassControlePedido::Cancelaveis(const Json& pedido)
+using Saldos = std::map<wxString, ClassRecebimentoPedido::Item>;
+
+static Saldos LerSaldos(ClassDatabase& database, const Json& pedido)
 {
+    Saldos saldos;
+    const wxString id = Texto(pedido, "/id");
+    if (!id.empty()) {
+        for (const ClassRecebimentoPedido::Item& item : ClassRecebimentoPedido(database).Itens(id)) {
+            saldos[item.id] = item;
+        }
+    }
+    return saldos;
+}
+
+std::vector<size_t> ClassControlePedido::Cancelaveis(const Json& pedido) const
+{
+    const Saldos saldos = LerSaldos(database, pedido);
     std::vector<size_t> indices;
     const Json& itens = pedido.at("itens");
     for (size_t i = 0; i < itens.size(); i++) {
-        if (Numero(itens[i], "/quantidade") > Numero(itens[i], "/quantidade_cancelada")) {
+        const auto saldo = saldos.find(Texto(itens[i], "/id"));
+        if (saldo == saldos.end() ? Numero(itens[i], "/quantidade") > Numero(itens[i], "/quantidade_cancelada") : saldo->second.Saldo().Sinal() > 0) {
             indices.push_back(i);
         }
     }
     return indices;
+}
+
+// Na unidade do pedido. Se a conta nao fecha em 4 casas, arredonda para cima, para nao sobrar nada.
+static Decimal Cancelada(const ClassRecebimentoPedido::Item& item)
+{
+    const Decimal total = item.pedida - item.recebida;
+    Decimal cancelada = (total / item.fator).Arredondar(4);
+    if (cancelada * item.fator < total) {
+        cancelada += Decimal(1) / Decimal(10000);
+    }
+    return cancelada;
 }
 
 void ClassControlePedido::Cancelar(const Json& lido, const std::vector<size_t>& itens, const wxString& digitado)
@@ -267,7 +296,16 @@ void ClassControlePedido::Cancelar(const Json& lido, const std::vector<size_t>& 
     Transacao transacao(database);
     const wxString id = Prender(lido);
     ConferirCancelar(id);
-    if (itens.size() == Cancelaveis(lido).size()) {
+    const Saldos saldos = LerSaldos(database, lido);
+    for (const size_t indice : itens) {
+        const Json& item = lido.at("itens").at(indice);
+        if (saldos.at(Texto(item, "/id")).reservada.Sinal() > 0) {
+            throw ERPException(ClassCompra::NomeDoItem(item, indice) + wxString::Format(L"está na compra %s, que ainda não foi efetivada. Tire de lá antes, no botão Pedidos da compra, ou "
+                L"exclua a compra.", ClassRecebimentoPedido(database).Abertas(id, Texto(item, "/id")).at(0)));
+        }
+    }
+    const bool recebeu = std::any_of(saldos.begin(), saldos.end(), [](const auto& saldo) { return saldo.second.recebida.Sinal() > 0; });
+    if (!recebeu && itens.size() == Cancelaveis(lido).size()) {
         Mudar(id, "situacao = 'C', motivo_cancelamento = " + database.Escapar(motivo) + ", revisao = revisao + 1");
         Incluir(id, "C", "O pedido inteiro. Motivo: " + motivo);
     }
@@ -275,12 +313,16 @@ void ClassControlePedido::Cancelar(const Json& lido, const std::vector<size_t>& 
         wxString nomes;
         for (const size_t indice : itens) {
             const Json& item = lido.at("itens").at(indice);
-            database.Execute("UPDATE pedido_compra_item SET quantidade_cancelada = quantidade, motivo_cancelamento = " + database.Escapar(motivo) + ", u_edit = " + SqlUsuario() +
+            const ClassRecebimentoPedido::Item& saldo = saldos.at(Texto(item, "/id"));
+            const bool parte = saldo.recebida.Sinal() > 0; // so o que falta chegar
+            database.Execute("UPDATE pedido_compra_item SET quantidade_cancelada = " + (parte ? Cancelada(saldo).Texto(0) : wxString("quantidade")) + ", motivo_cancelamento = " + database.Escapar(motivo) + ", u_edit = " + SqlUsuario() +
                 ", ts_edit = " + database.SqlAgora() + " WHERE id = " + database.Escapar(Texto(item, "/id")));
-            nomes += (nomes.empty() ? "" : "; ") + Texto(item, "/posicao") + " - " + Texto(item, "/descricao");
+            nomes += (nomes.empty() ? "" : "; ") + Texto(item, "/posicao") + " - " + Texto(item, "/descricao") + (parte ? wxString::Format(" (faltavam %s %s)",
+                ClassRecebimentoPedido::Mostrar(saldo.Saldo()), saldo.unidade) : wxString());
         }
         Mudar(id, "revisao = revisao + 1, data_confirmacao = NULL");
         Incluir(id, "C", "Itens: " + nomes + ". Motivo: " + motivo);
+        ClassRecebimentoPedido(database).AtualizarSituacao(id);
     }
     transacao.Confirmar();
 }
@@ -289,7 +331,7 @@ bool ClassControlePedido::PodeReabrir(const Json& pedido)
 {
     const wxString situacao = Texto(pedido, "/situacao");
     const Json& itens = pedido.at("itens");
-    return situacao == "C" || ((situacao == "E" || situacao == "P") && std::any_of(itens.begin(), itens.end(),
+    return situacao == "C" || ((situacao == "E" || situacao == "P" || situacao == "R") && std::any_of(itens.begin(), itens.end(),
         [](const Json& item) { return Numero(item, "/quantidade_cancelada").Sinal() > 0; }));
 }
 
@@ -309,6 +351,7 @@ void ClassControlePedido::Reabrir(const Json& lido)
             " WHERE u_delete IS NULL AND quantidade_cancelada > 0 AND id_pedido_compra = " + database.Escapar(id));
         Mudar(id, "revisao = revisao + 1, data_confirmacao = NULL");
         Incluir(id, "A", "Os itens cancelados");
+        ClassRecebimentoPedido(database).AtualizarSituacao(id);
     }
     transacao.Confirmar();
 }

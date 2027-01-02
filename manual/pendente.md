@@ -16,6 +16,9 @@ O manual já inclui tudo até 02/01/2027: os cadastros, o estoque, as compras (e
   - Editar um pedido enviado (permissão `alterar_pedido_enviado`) faz uma revisão, e um aviso fica na tela até ela ser enviada.
   - Botão Mais: Marcar como enviado, Confirmação do fornecedor, Cancelar (o pedido ou alguns itens) e Reabrir (permissão `cancelar_pedido`), e Histórico, com o PDF de cada envio.
   - Aba Envio: revisão, revisão enviada, confirmação, número do pedido no fornecedor e motivo do cancelamento.
+  - Botão Gerar entrada: começa a entrada de compra com o que falta chegar. No pedido em digitação, oferece marcar como enviado antes. As colunas Recebido e Falta mostram o saldo de cada item, e Mais > Entradas lista as compras do pedido. Depois de receber uma parte, Cancelar cancela só o que falta.
+- **Operações > Compras > Entrada de compra**: coluna Pedido nos itens e botão Pedidos, para dizer de que pedido é cada item. Ao importar a nota, o ERP liga sozinho o pedido que ela cita (xPed). Se ela não cita, e há pedido aberto com os mesmos produtos, a tela de ligação abre com uma proposta.
+  - Efetivar mostra quanto cada pedido recebe e quanto ainda falta. Estornar devolve o saldo ao pedido.
 
 ## Imagens
 

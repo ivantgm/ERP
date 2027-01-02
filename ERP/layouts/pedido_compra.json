@@ -44,6 +44,8 @@
             "valor_unitario": 1.5,
             "valor_total": 1.5,
             "quantidade_cancelada": 1.5,
+            "quantidade_recebida": 1.5,
+            "quantidade_falta": 1.5,
             "fator": 1.5,
             "quantidade_estoque": 1.5,
             "data_entrega": "2027-01-01",

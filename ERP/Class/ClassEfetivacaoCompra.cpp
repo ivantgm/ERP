@@ -69,6 +69,7 @@ void ClassEfetivacaoCompra::Prender(const wxString& id)
     database.Execute("UPDATE compra SET u_edit = " + SqlUsuario() + ", ts_edit = " + database.SqlAgora() + " WHERE id = " + compra);
     database.Execute("UPDATE produto SET ts_edit = ts_edit WHERE id IN (SELECT id_produto FROM compra_item WHERE id_compra = " + compra + ")");
     database.Execute("UPDATE movimento_financeiro SET ts_edit = ts_edit WHERE id_compra = " + compra);
+    ClassRecebimentoPedido(database).Prender(id);
 }
 
 // ---- Previa
@@ -183,7 +184,8 @@ ClassEfetivacaoCompra::Previa ClassEfetivacaoCompra::Preparar(const wxString& id
     std::vector<wxString> da_conferencia;
     const bool conferida = Texto(previa.compra, "/situacao") == "F";
     previa.entrada = conferida ? conferencia.Entrada(previa.compra, da_conferencia) : previa.compra;
-    const std::vector<wxString> pendencias = regras.Pendencias(previa.compra, &previa.entrada);
+    std::vector<wxString> pendencias = regras.Pendencias(previa.compra, &previa.entrada);
+    previa.recebimentos = ClassRecebimentoPedido(database).Preparar(previa.compra, previa.entrada, previa.pedidos, pendencias);
     if (!pendencias.empty()) {
         wxString mensagem = L"Esta compra ainda não pode ser efetivada:";
         for (const wxString& pendencia : pendencias) {
@@ -224,14 +226,16 @@ void ClassEfetivacaoCompra::Efetivar(const Previa& previa)
     Transacao transacao(database);
     Prender(id);
     const Previa agora = Preparar(id, previa.escolhas);
-    if (!agora.conflitos.empty() || agora.compra != previa.compra || agora.entrada != previa.entrada || agora.movimentos != previa.movimentos || agora.precos != previa.precos) {
-        throw ERPException(L"A compra, um lote ou o preço de um produto mudou enquanto esta tela estava aberta. Clique em Efetivar de novo para conferir.");
+    if (!agora.conflitos.empty() || agora.compra != previa.compra || agora.entrada != previa.entrada || agora.movimentos != previa.movimentos || agora.precos != previa.precos ||
+            agora.pedidos != previa.pedidos || !(agora.recebimentos == previa.recebimentos)) {
+        throw ERPException(L"A compra, um lote, um pedido ou o preço de um produto mudou enquanto esta tela estava aberta. Clique em Efetivar de novo para conferir.");
     }
     GravarEstoque(agora);
     GravarContas(agora.compra);
     GravarPrecos(agora, id);
     database.Execute("UPDATE compra SET situacao = 'E', u_efetivacao = " + SqlUsuario() + ", ts_efetivacao = " + database.SqlAgora() + " WHERE id = " +
         database.Escapar(id));
+    ClassRecebimentoPedido(database).Receber(id, agora.recebimentos);
     transacao.Confirmar();
 }
 
@@ -405,6 +409,7 @@ std::vector<wxString> ClassEfetivacaoCompra::Estornar(const wxString& id)
         database.Escapar(id));
     const std::vector<wxString> avisos = VoltarPrecos(id);
     database.Execute(wxString("UPDATE compra SET situacao = ") + (dados.linhas[0][1].empty() ? "'D'" : "'F'") + ", u_efetivacao = NULL, ts_efetivacao = NULL WHERE id = " + database.Escapar(id));
+    ClassRecebimentoPedido(database).Devolver(id);
     transacao.Confirmar();
     return avisos;
 }

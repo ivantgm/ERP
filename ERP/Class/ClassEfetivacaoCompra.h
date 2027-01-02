@@ -1,12 +1,12 @@
 ﻿#pragma once
 
-#include "ClassCompra.h"
+#include "ClassRecebimentoPedido.h"
 #include <map>
 #include <string>
 #include <vector>
 
-// Efetivar uma entrada de compra (ver ClassCompra) alimenta o estoque, o contas a pagar e os precos dos produtos, tudo
-// em uma transacao. Estornar desfaz, e a compra volta a ficar em digitacao ou, se teve conferencia, conferida.
+// Efetivar uma entrada de compra (ver ClassCompra) alimenta o estoque, o contas a pagar e os precos dos produtos, e
+// baixa os pedidos de compra ligados (ver ClassRecebimentoPedido), tudo em uma transacao. Estornar desfaz, e a compra volta a ficar em digitacao ou, se teve conferencia, conferida.
 //
 // O que foi gravado aponta para a compra: produto_estoque.id_compra_item, movimento_financeiro.id_compra e
 // produto_preco_historico.id_compra. Nas telas deles, nada disso pode ser excluido.
@@ -40,6 +40,8 @@ public:
         std::vector<Conflito> conflitos; // os que ainda nao tem escolha
         std::vector<Preco> precos;
         std::vector<wxString> avisos;
+        std::vector<ClassRecebimentoPedido::Recebimento> recebimentos;
+        std::vector<wxString> pedidos; // como fica cada item dos pedidos ligados
         size_t movimentos = 0; // de estoque
     };
     // Lanca ERPException, com tudo o que falta, se ela ainda nao puder ser efetivada.
@@ -65,7 +67,7 @@ private:
     };
     ClassDatabase& database;
 
-    void Prender(const wxString& id); // a compra e os produtos dela, ate o fim da transacao
+    void Prender(const wxString& id); // a compra, os produtos e os pedidos dela, ate o fim da transacao
     wxString SqlUsuario(void) const;
     wxString SqlTexto(const wxString& texto) const; // vazio e NULL
     wxString Descricao(const Json& compra) const; // para os historicos

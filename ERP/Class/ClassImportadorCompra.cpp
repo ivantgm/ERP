@@ -471,6 +471,15 @@ void ClassImportadorCompra::PreencherFinanceiro(const ClassCadastro& cadastro, J
 
 // ---- Produtos
 
+std::vector<std::pair<wxString, wxString>> ClassImportadorCompra::PedidosCitados(void) const
+{
+    std::vector<std::pair<wxString, wxString>> citados;
+    for (const Grupo& det : nota.dets) {
+        citados.push_back({ det.Texto("prod/xPed").Strip(wxString::both), det.Texto("prod/nItemPed").Strip(wxString::both) });
+    }
+    return citados;
+}
+
 // O codigo de barras ja disse qual e. Kit e composto nao sao comprados.
 static wxString SeComprado(ClassDatabase& database, const std::optional<ClassCompra::Ligacao>& ligacao)
 {

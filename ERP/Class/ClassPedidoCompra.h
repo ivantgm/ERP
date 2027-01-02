@@ -26,6 +26,7 @@ public:
     // Poe a entrega dos itens programados, divide os valores do pedido e soma os dos itens.
     static void Calcular(Json& pedido);
     static void CalcularItem(const Json& pedido, Json& item); // so muda este, que esta sendo digitado
+    static void CalcularFalta(const Json& pedido, Json& item); // o que ainda vai chegar, pelo recebido (ver ClassRecebimentoPedido)
 
     // O que impede de gravar. Lanca CampoException.
     void Conferir(const Json& pedido) const;

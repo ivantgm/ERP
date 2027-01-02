@@ -541,6 +541,18 @@
                         "coluna": "quantidade_cancelada"
                     }
                 },
+                "quantidade_recebida": {
+                    "caption": "Recebido",
+                    "hint": "Quantidade que já entrou, pelas entradas de compra efetivadas, na unidade do pedido.",
+                    "tipo": "decimal",
+                    "editavel": false
+                },
+                "quantidade_falta": {
+                    "caption": "Falta",
+                    "hint": "Quantidade que ainda vai chegar: a pedida, menos a recebida e a cancelada.",
+                    "tipo": "decimal",
+                    "editavel": false
+                },
                 "fator": {
                     "caption": "Fator",
                     "hint": "Quantas unidades do produto vêm em cada unidade do pedido. Uma caixa com 12 unidades tem o fator 12.",

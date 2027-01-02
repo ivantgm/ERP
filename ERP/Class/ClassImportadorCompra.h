@@ -45,6 +45,8 @@ public:
     void PorProduto(const ClassCadastro& cadastro, Json& item, size_t indice, const wxString& produto) const;
     // O item sem produto fica com o de outro que tem o mesmo codigo e a mesma unidade.
     void CompletarIguais(const ClassCadastro& cadastro, Json& itens) const;
+    // O pedido de compra, e o item dele, que a nota cita em cada item: xPed e nItemPed. Vazios se nao citar.
+    std::vector<std::pair<wxString, wxString>> PedidosCitados(void) const;
     Decimal Fator(size_t indice, const wxString& produto) const { return LerFator(indice, produto).valor; }
     // Os lotes do item, que estavam na conta de um fator, na de outro.
     Json Lotes(size_t indice, const Json& atuais, const Decimal& de, const Decimal& para) const;

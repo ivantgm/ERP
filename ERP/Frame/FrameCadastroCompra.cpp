@@ -12,6 +12,7 @@
 #include "FrameDiferencasCompra.h"
 #include "FrameEfetivarCompra.h"
 #include "FrameEspera.h"
+#include "FrameLigarPedido.h"
 #include "FrameParcelas.h"
 #include "FramePesquisaCompra.h"
 #include "FramePesquisaNotaCompra.h"
@@ -28,7 +29,7 @@ static const Caminho PARCELAS("/financeiro/parcelas");
 static const wxString LIBERAR = L"Li&berar para conferência...";
 
 FrameCadastroCompra::FrameCadastroCompra(wxWindow* parent, std::shared_ptr<ClassDatabase> database)
-    : FrameCadastroItensCompra(parent, "compra", database)
+    : FrameCadastroItensCompra(parent, "compra", database), recebimento(*database)
 {
     AdicionarBotao("&Importar nota...", wxART_GO_DOWN, [this] { EscolherNota(); }, true);
     m_btnConferencia = AdicionarBotao(LIBERAR, wxART_LIST_VIEW, [this] { Conferencia(); });
@@ -55,6 +56,11 @@ static wxString Texto(const Json& registro, const char* campo)
 }
 
 // ---- A compra
+
+void FrameCadastroCompra::AoLer(Json& registro)
+{
+    recebimento.Completar(registro);
+}
 
 void FrameCadastroCompra::AoIniciar(Json& registro)
 {
@@ -87,6 +93,7 @@ void FrameCadastroCompra::AoMudarModo(void)
         TravarNota();
     }
     formulario->AdicionarBotao(PARCELAS, "&Gerar parcelas", wxART_EXECUTABLE_FILE, [this] { GerarParcelas(); });
+    formulario->AdicionarBotao(ITENS, "Pedid&os...", wxART_LIST_VIEW, [this] { LigarPedidos(); });
     if (GetModo() == Modo::Consulta && TemRegistro()) {
         const wxString situacao = Texto(Registro(), "/situacao");
         m_btnEfetivar->Enable(situacao == "D" || situacao == "F");
@@ -117,6 +124,9 @@ void FrameCadastroCompra::AoMudar(const Caminho& campo)
     }
     else if (campo == Caminho("/fornecedor")) {
         SugerirPlano();
+        Json tela = Formulario()->LerTela(); // os pedidos ligados eram do outro
+        recebimento.Acertar(tela);
+        Formulario()->AtualizarItens(ITENS, tela.at(ITENS));
     }
     Recalcular(campo);
 }
@@ -160,6 +170,13 @@ void FrameCadastroCompra::Recalcular(const Caminho& campo)
         nota->CompletarIguais(Cadastro(), tela.at(ITENS));
     }
     compra.Calcular(tela);
+    if (!valor) {
+        recebimento.Acertar(tela);
+        if (nota) { // o produto que faltava pode ter sido escolhido agora
+            std::vector<wxString> ja_mostrados;
+            recebimento.LigarPelaNota(tela, nota->PedidosCitados(), ja_mostrados);
+        }
+    }
     Formulario()->AtualizarItens(ITENS, tela.at("itens"));
     Formulario()->PreencherTela(tela);
 }
@@ -332,6 +349,26 @@ void FrameCadastroCompra::DarEntrada(const wxString& id)
     });
 }
 
+void FrameCadastroCompra::AbrirPedido(const wxString& texto)
+{
+    FrameCadastro::Tentar([&] {
+        if (GetModo() != Modo::Consulta) {
+            throw ERPException(L"A tela Entrada de compra está com outra compra aberta para alterar. Grave ou cancele essa antes, e tente de novo.");
+        }
+        const wxString id = texto.AfterFirst('=');
+        if (texto.BeforeFirst('=') == "compra") {
+            Abrir(id);
+            return;
+        }
+        compra.Esquecer();
+        const Json pronta = recebimento.Entrada(Cadastro(), id);
+        nota.reset();
+        importada = pronta;
+        Incluir();
+        importada = nullptr;
+    });
+}
+
 void FrameCadastroCompra::Importar(const std::string& xml)
 {
     auto nova = std::make_unique<ClassImportadorCompra>(*Database(), xml);
@@ -351,12 +388,17 @@ void FrameCadastroCompra::Importar(const std::string& xml)
     compra.Esquecer();
     Json pronta = Cadastro().Novo();
     nova->Preencher(Cadastro(), pronta, fornecedor);
+    std::vector<wxString> dos_pedidos;
+    recebimento.LigarPelaNota(pronta, nova->PedidosCitados(), dos_pedidos);
     nota = std::move(nova);
     importada = pronta;
     Incluir();
     importada = nullptr;
     LigarControle(pronta.at(ITENS), this);
-    MostrarFaltas();
+    if (!recebimento.PedidosPossiveis(Formulario()->LerTela()).empty()) {
+        LigarPedidos();
+    }
+    MostrarFaltas(dos_pedidos);
 }
 
 void FrameCadastroCompra::ConferirAcesso(const wxString& tabela) const
@@ -383,10 +425,20 @@ wxString FrameCadastroCompra::CadastrarFornecedor(const ClassImportadorCompra& i
     return fornecedor;
 }
 
-void FrameCadastroCompra::MostrarFaltas(void)
+void FrameCadastroCompra::LigarPedidos(void)
+{
+    Json tela = Formulario()->LerTela();
+    FrameLigarPedido janela(this, Database(), tela);
+    if (janela.ShowModal() == wxID_OK) {
+        Formulario()->AtualizarItens(ITENS, janela.Itens());
+    }
+}
+
+void FrameCadastroCompra::MostrarFaltas(const std::vector<wxString>& dos_pedidos)
 {
     const Json tela = Formulario()->LerTela();
     std::vector<wxString> faltas = nota->Avisos();
+    faltas.insert(faltas.end(), dos_pedidos.begin(), dos_pedidos.end());
     for (const wxString& falta : compra.Pendencias(tela)) {
         faltas.push_back(falta);
     }
@@ -523,9 +575,21 @@ void FrameCadastroCompra::AntesDeGravar(Json& registro)
     compra.Esquecer(); // as marcas da empresa podem ter mudado
     compra.Calcular(registro);
     compra.Conferir(registro);
+    recebimento.Acertar(registro);
+    recebimento.Conferir(registro);
+    ligada = registro;
     avisos = compra.Pendencias(registro);
     for (const wxString& aviso : compra.Avisos(registro)) {
         avisos.push_back(aviso);
+    }
+    const std::vector<wxString> possiveis = recebimento.PedidosPossiveis(registro);
+    if (!possiveis.empty()) {
+        wxString numeros;
+        for (const wxString& numero : possiveis) {
+            numeros += (numeros.empty() ? "" : ", ") + numero;
+        }
+        avisos.push_back(possiveis.size() == 1 ? L"O pedido " + numeros + L" deste fornecedor espera produtos desta compra. Se ela é dele, edite e use o botão Pedidos, na aba Itens." :
+            L"Os pedidos " + numeros + L" deste fornecedor esperam produtos desta compra. Se ela é deles, edite e use o botão Pedidos, na aba Itens.");
     }
 }
 
@@ -533,6 +597,7 @@ void FrameCadastroCompra::AoGravar(const Json& registro)
 {
     compra.ConferirAberta(Cadastro().Chave(registro));
     compra.GravarLigacoes(registro);
+    recebimento.Gravar(registro, ligada);
     if (nota && GetModo() == Modo::Novo) {
         nota->GravarXML(Cadastro().Chave(registro));
     }

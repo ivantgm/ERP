@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "ClassImportadorCompra.h"
+#include "ClassRecebimentoPedido.h"
 #include "FrameCadastroItensCompra.h"
 #include <wx/infobar.h>
 #include <memory>
@@ -14,6 +15,9 @@ class FrameParcelas;
 //
 // Na importada, o que veio da nota fica so para consulta.
 //
+// Os itens podem ser ligados aos pedidos de compra (ver ClassRecebimentoPedido), pelo que a nota cita, pelo botao Pedidos ou pelo
+// Gerar entrada do pedido.
+//
 // Os totais e o custo sao calculados enquanto a pessoa digita, no item e na compra.
 class FrameCadastroCompra : public FrameCadastroItensCompra
 {
@@ -22,9 +26,12 @@ public:
 
     // Comeca a entrada desta nota do manifesto, ja com o XML, ou abre a que ela ja tem. Mostra as falhas.
     void DarEntrada(const wxString& nota);
+    // Do pedido de compra: "pedido=12" comeca a entrada do que falta chegar dele, e "compra=34" abre uma. Mostra as falhas.
+    void AbrirPedido(const wxString& texto);
 
 protected:
     std::unique_ptr<FramePesquisa> CriarPesquisa(void) override;
+    void AoLer(Json& registro) override;
     void AoIniciar(Json& registro) override;
     void AntesDeEditar(const Json& registro) override;
     void AoMudarModo(void) override;
@@ -37,6 +44,8 @@ protected:
     void CalcularItem(Json& item, const Json::json_pointer& campo) override;
 
 private:
+    ClassRecebimentoPedido recebimento;
+    Json ligada; // a que vai ser gravada, com as ligacoes com os pedidos, que o cadastro nao grava
     std::vector<wxString> avisos; // o que nao impede de gravar, mostrado depois
     std::unique_ptr<ClassImportadorCompra> nota; // da compra na tela, ao incluir ou alterar. Nulo se ela foi digitada
     Json importada; // com o que o proximo Novo comeca
@@ -64,10 +73,11 @@ private:
     void EscolherNota(void); // do manifesto ou de um arquivo
     void Importar(const std::string& xml);
     wxString CadastrarFornecedor(const ClassImportadorCompra& importador); // vazio se a pessoa desistiu
-    void MostrarFaltas(void);
+    void MostrarFaltas(const std::vector<wxString>& dos_pedidos);
     void Travar(PanelJson& formulario, const Json& estrutura, const std::set<std::string>& livres);
     void TravarNota(void);
     void CadastrarProduto(void);
+    void LigarPedidos(void);
     void LigarControle(const Json& itens, wxWindow* janela);
     void AcertarLotes(PanelJson& formulario, size_t indice, LotesDoItem& lotes, const Json::json_pointer& campo);
     void ConferirAcesso(const wxString& tabela) const; // ao cadastro dela

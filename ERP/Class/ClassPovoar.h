@@ -84,6 +84,7 @@ private:
     void Movimentos(void);
     void CondicoesPagamento(void);
     void PedidosCompra(void); // um de cada fornecedor, com a entrega para os proximos dias
+    void ReceberPedido(const wxString& pedido, bool efetivar);
     void Compras(void); // em digitacao, com os produtos de cada fornecedor
     void DevolucoesCompra(void); // das compras efetivadas
     Json IncluirProduto(ClassCadastro& cadastro, const Json& registro); // com a primeira linha do historico de precos

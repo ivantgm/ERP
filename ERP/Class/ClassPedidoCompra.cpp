@@ -44,8 +44,15 @@ void ClassPedidoCompra::Calcular(Json& pedido)
         if (!primeira.empty()) {
             item["data_entrega"] = primeira.utf8_string();
         }
+        CalcularFalta(pedido, item);
     }
     Rateio().Calcular(pedido);
+}
+
+void ClassPedidoCompra::CalcularFalta(const Json& pedido, Json& item)
+{
+    const Decimal falta = Numero(item, "/quantidade") - Numero(item, "/quantidade_cancelada") - Numero(item, "/quantidade_recebida");
+    item["quantidade_falta"] = Texto(pedido, "/situacao") == "C" || falta.Sinal() <= 0 ? Json() : falta.Json();
 }
 
 void ClassPedidoCompra::CalcularItem(const Json& pedido, Json& item)
@@ -224,6 +231,7 @@ ClassPedidoCompra::Json ClassPedidoCompra::Duplicar(ClassCadastro& cadastro, con
     for (Json& item : novo.at("itens")) {
         item["id"] = nullptr;
         item["quantidade_cancelada"] = nullptr;
+        item["quantidade_recebida"] = nullptr;
         item["motivo_cancelamento"] = "";
         Adiar(item["data_entrega"], dias);
         for (Json& entrega : item.at("entregas")) {

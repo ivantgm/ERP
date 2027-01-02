@@ -203,12 +203,15 @@
     <ClCompile Include="Class\ClassDevolucaoCompra.cpp" />
     <ClCompile Include="Class\ClassRateio.cpp" />
     <ClCompile Include="Class\ClassPedidoCompra.cpp" />
+    <ClCompile Include="Class\ClassRecebimentoPedido.cpp" />
     <ClCompile Include="Class\ClassControlePedido.cpp" />
     <ClCompile Include="Class\ClassDocumentoPedido.cpp" />
     <ClCompile Include="Frame\FrameCadastroItensCompra.cpp" />
     <ClCompile Include="Frame\FrameCadastroPedidoCompra.cpp" />
     <ClCompile Include="Frame\FramePesquisaPedidoCompra.cpp" />
     <ClCompile Include="Frame\FrameAnexosPedido.cpp" />
+    <ClCompile Include="Frame\FrameLigarPedido.cpp" />
+    <ClCompile Include="Frame\FrameEntradasPedido.cpp" />
     <ClCompile Include="Frame\FrameCancelarPedido.cpp" />
     <ClCompile Include="Frame\FrameConfirmacaoPedido.cpp" />
     <ClCompile Include="Frame\FrameHistoricoPedido.cpp" />
@@ -439,6 +442,7 @@
     <ClInclude Include="Class\ClassDevolucaoCompra.h" />
     <ClInclude Include="Class\ClassRateio.h" />
     <ClInclude Include="Class\ClassPedidoCompra.h" />
+    <ClInclude Include="Class\ClassRecebimentoPedido.h" />
     <ClInclude Include="Class\ClassControlePedido.h" />
     <ClInclude Include="Class\ClassDocumentoPedido.h" />
     <ClInclude Include="Frame\FrameCadastroItensCompra.h" />
@@ -446,6 +450,8 @@
     <ClInclude Include="Frame\FramePesquisaPedidoCompra.h" />
     <ClInclude Include="Frame\Envelope.h" />
     <ClInclude Include="Frame\FrameAnexosPedido.h" />
+    <ClInclude Include="Frame\FrameLigarPedido.h" />
+    <ClInclude Include="Frame\FrameEntradasPedido.h" />
     <ClInclude Include="Frame\FrameCancelarPedido.h" />
     <ClInclude Include="Frame\FrameConfirmacaoPedido.h" />
     <ClInclude Include="Frame\FrameHistoricoPedido.h" />

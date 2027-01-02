@@ -42,6 +42,7 @@
             "valor_total": 1.5,
             "fator": 1.5,
             "quantidade_estoque": 1.5,
+            "ligacao": "",
             "local": {
                 "id": 1,
                 "nome": "Exemplo"
@@ -50,6 +51,7 @@
             "frete": 1.5,
             "seguro": 1.5,
             "outras": 1.5,
+            "pedido": "",
             "custo_unitario": 1.5,
             "atualiza_custo": true,
             "ncm": "61091000",

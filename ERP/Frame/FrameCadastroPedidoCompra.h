@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "ClassControlePedido.h"
+#include "ClassRecebimentoPedido.h"
 #include "FrameCadastroItensCompra.h"
 #include <wx/infobar.h>
 
@@ -10,6 +11,7 @@
 // itens, e o Anexos guarda os arquivos dele (ver FrameAnexosPedido).
 //
 // Imprimir e E-mail usam o ClassDocumentoPedido. O que acontece depois do envio fica no botao Mais (ver ClassControlePedido).
+// Gerar entrada comeca, na tela da entrada de compra, uma com o que falta chegar (ver ClassRecebimentoPedido).
 class FrameCadastroPedidoCompra : public FrameCadastroItensCompra
 {
 public:
@@ -30,6 +32,7 @@ protected:
 private:
     ClassPedidoCompra pedido;
     ClassControlePedido controle;
+    ClassRecebimentoPedido recebimento;
     Json pronto; // com o que o proximo Novo comeca
     bool revisado = false; // por este Gravar
     wxButton* m_btnAnexos;
@@ -50,5 +53,8 @@ private:
     void Confirmacao(void);
     void Cancelar(void);
     void Reabrir(void);
+    void GerarEntrada(void);
+    void Entradas(void);
+    void AbrirNaEntrada(const wxString& texto); // pela janela principal (ver FrameCadastroCompra::AbrirPedido)
     void MostrarMais(void);
 };

@@ -971,6 +971,7 @@ void ClassPovoar::PedidosCompra(void)
         if (i == 1) {
             controle.Confirmar(enviado, { TextoDoJson(DiasAtras(0, 0)), "PV-" + id, TextoDoJson(DiasAtras(-30, -10)) });
             Somar("pedido_compra_evento");
+            ReceberPedido(id, true);
         }
         else if (i == 2) { // um item, ou o pedido
             controle.Cancelar(enviado, { 1 }, L"O fornecedor não tem mais.");
@@ -980,6 +981,51 @@ void ClassPovoar::PedidosCompra(void)
             controle.Cancelar(enviado, { 0, 1 }, "Foi comprado de outro fornecedor.");
             Somar("pedido_compra_evento");
         }
+        else if (i == 4) {
+            ReceberPedido(id, false);
+        }
+    }
+}
+
+// Metade do pedido, ja no estoque, ou ele inteiro, ainda em digitacao.
+void ClassPovoar::ReceberPedido(const wxString& pedido, bool efetivar)
+{
+    ClassCadastro cadastro("compra", database);
+    ClassCompra compra(database);
+    ClassRecebimentoPedido recebimento(database);
+    Json registro = recebimento.Entrada(cadastro, pedido);
+    registro["modelo"] = "01";
+    registro["serie"] = "1";
+    registro["numero"] = Entre(1000, 99999);
+    registro["data_emissao"] = DiasAtras(0, 0);
+    registro["data_entrada"] = DiasAtras(0, 0);
+    registro["financeiro"]["gera_financeiro"] = false;
+    for (Json& item : registro["itens"]) {
+        if (efetivar) {
+            item["quantidade"] = (Decimal::DoJson(item["quantidade"]) / Decimal(2)).Json();
+            item["valor_total"] = nullptr;
+        }
+    }
+    compra.Calcular(registro);
+    recebimento.Acertar(registro);
+    for (Json& item : registro["itens"]) {
+        if (compra.ControleDoProduto(TextoDoJson(item["produto"]["id"])).lote != "N") {
+            item["lotes"].push_back({ { "lote", ("LT" + Digitos(5)).utf8_string() }, { "fabricacao", DiasAtras(20, 40) }, { "validade", DiasAtras(-300, -60) },
+                { "quantidade", item["quantidade_estoque"] } });
+            Somar("produto_lote", efetivar);
+        }
+    }
+    compra.Conferir(registro);
+    recebimento.Conferir(registro);
+    const Json gravada = cadastro.Incluir(registro, [&](const Json& gravado) { recebimento.Gravar(gravado, registro); });
+    Somar("compra");
+    Somar("compra_item", gravada.at("itens").size());
+    Somar("compra_item_pedido", gravada.at("itens").size());
+    if (efetivar) {
+        ClassEfetivacaoCompra efetivacao(database);
+        const ClassEfetivacaoCompra::Previa previa = efetivacao.Preparar(cadastro.Chave(gravada));
+        efetivacao.Efetivar(previa);
+        Somar("produto_estoque", previa.movimentos);
     }
 }
 

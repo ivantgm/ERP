@@ -20,6 +20,13 @@ static wxString Resumo(const ClassEfetivacaoCompra::Previa& previa)
     texto += "\n";
     texto += parcelas == 0 ? wxString(L"Nada entra no contas a pagar.") : wxString::Format(parcelas == 1 ? L"%zu conta a pagar, de R$ %s." :
         L"%zu contas a pagar, no total de R$ %s.", parcelas, Dinheiro(previa.compra.at("valores").at("v_total")));
+    static const size_t MAXIMO = 8; // para a janela caber na tela
+    for (size_t i = 0; i < previa.pedidos.size() && i < MAXIMO; i++) {
+        texto += "\n" + previa.pedidos[i];
+    }
+    if (previa.pedidos.size() > MAXIMO) {
+        texto += wxString::Format(L"\nE mais %zu itens de pedidos.", previa.pedidos.size() - MAXIMO);
+    }
     return texto;
 }
 

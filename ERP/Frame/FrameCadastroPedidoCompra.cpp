@@ -1,11 +1,13 @@
 ﻿#include "FrameCadastroPedidoCompra.h"
 #include "ClassDocumentoPedido.h"
+#include "ClassMenu.h"
 #include "ClassUsuario.h"
 #include "Envelope.h"
 #include "FrameAnexosPedido.h"
 #include "FrameCancelarPedido.h"
 #include "FrameConfirmacaoPedido.h"
 #include "FrameEmail.h"
+#include "FrameEntradasPedido.h"
 #include "FrameEspera.h"
 #include "FrameHistoricoPedido.h"
 #include "FrameImpressao.h"
@@ -18,15 +20,16 @@ using Caminho = Json::json_pointer;
 static const Caminho ITENS("/itens");
 static const Caminho PREVISTAS("/financeiro/previstas");
 
-enum { ID_MarcarEnviado = wxID_HIGHEST + 1, ID_Confirmacao, ID_Cancelar, ID_Reabrir, ID_Historico };
+enum { ID_MarcarEnviado = wxID_HIGHEST + 1, ID_Confirmacao, ID_Cancelar, ID_Reabrir, ID_Entradas, ID_Historico };
 
 FrameCadastroPedidoCompra::FrameCadastroPedidoCompra(wxWindow* parent, std::shared_ptr<ClassDatabase> database)
-    : FrameCadastroItensCompra(parent, "pedido_compra", database), pedido(*database), controle(*database)
+    : FrameCadastroItensCompra(parent, "pedido_compra", database), pedido(*database), controle(*database), recebimento(*database)
 {
     AdicionarBotao("&Duplicar", wxART_COPY, [this] { Duplicar(); });
     m_btnAnexos = AdicionarBotao("&Anexos...", wxART_FILE_OPEN, [this] { Anexos(); });
     AdicionarBotao("Im&primir...", wxART_PRINT, [this] { Imprimir(); });
     AdicionarBotao("E-&mail...", wxART_FILE_SAVE_AS, [this] { EnviarEmail(); })->SetBitmap(wxBitmap(ENVELOPE));
+    AdicionarBotao("Gerar en&trada...", wxART_GO_FORWARD, [this] { GerarEntrada(); })->Show(ClassUsuario(*database).Pode("entrada_compra"));
     m_btnMais = AdicionarBotao("Mai&s", wxART_GO_DOWN, [this] { MostrarMais(); });
     m_aviso = new wxInfoBar(PainelCliente()->GetParent());
     PainelCliente()->GetParent()->GetSizer()->Insert(1, m_aviso, 0, wxEXPAND);
@@ -44,6 +47,7 @@ std::unique_ptr<FramePesquisa> FrameCadastroPedidoCompra::CriarPesquisa(void)
 void FrameCadastroPedidoCompra::AoLer(Json& registro)
 {
     pedido.Completar(registro);
+    recebimento.CompletarPedido(registro);
 }
 
 void FrameCadastroPedidoCompra::AoIniciar(Json& registro)
@@ -174,7 +178,9 @@ void FrameCadastroPedidoCompra::AoGravar(const Json& registro)
 {
     compra.GravarLigacoes(registro);
     if (GetModo() == Modo::Edicao) {
+        recebimento.ConferirRevisao(Registro(), registro);
         revisado = controle.Revisar(Registro(), registro);
+        recebimento.AtualizarSituacao(Cadastro().Chave(registro));
     }
 }
 
@@ -183,7 +189,7 @@ void FrameCadastroPedidoCompra::Gravar(void)
     revisado = false;
     FrameCadastroItensCompra::Gravar();
     if (revisado) {
-        Recarregar(); // com o numero da revisao
+        Recarregar(); // com o numero da revisao e a situacao
     }
 }
 
@@ -295,6 +301,61 @@ void FrameCadastroPedidoCompra::Reabrir(void)
     }
 }
 
+// ---- Recebimento
+
+void FrameCadastroPedidoCompra::AbrirNaEntrada(const wxString& texto)
+{
+    wxCommandEvent abrir(wxEVT_MENU, ID_EntradaCompra);
+    abrir.SetString(texto);
+    GetParent()->GetEventHandler()->ProcessEvent(abrir);
+}
+
+void FrameCadastroPedidoCompra::GerarEntrada(void)
+{
+    Recarregar();
+    const wxString id = Cadastro().Chave(Registro()), situacao = TextoDoJson(Registro().at("situacao"));
+    if (situacao == "C") {
+        throw ERPException(L"Este pedido está cancelado, e não recebe mercadoria. Para voltar a usar, clique em Mais > Reabrir.");
+    }
+    if (situacao == "R") {
+        throw ERPException(L"Este pedido já foi todo recebido. As compras dele estão em Mais > Entradas.");
+    }
+    if (situacao == "D") {
+        if (wxMessageBox(L"Este pedido ainda está em digitação, e só um pedido enviado recebe mercadoria.\n\nDeseja marcar como enviado e gerar a entrada? Depois disso, cada mudança nele vira uma "
+                L"revisão.", "Gerar entrada", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES || !PodeEnviar()) {
+            return;
+        }
+        ClassDocumentoPedido(*Database(), id).MarcarEnviado();
+        Recarregar();
+    }
+    const std::vector<wxString> abertas = recebimento.Abertas(id);
+    if (!abertas.empty()) {
+        wxMessageDialog pergunta(this, wxString::Format(L"Este pedido já está na compra %s, que ainda não foi efetivada.\n\nDeseja abrir essa, ou gerar outra com o que não está nela?", abertas[0]),
+            "Gerar entrada", wxYES_NO | wxCANCEL | wxICON_QUESTION);
+        pergunta.SetYesNoCancelLabels("&Abrir essa", "&Gerar outra", "&Cancelar");
+        const int resposta = pergunta.ShowModal();
+        if (resposta == wxID_CANCEL) {
+            return;
+        }
+        if (resposta == wxID_YES) {
+            AbrirNaEntrada("compra=" + abertas[0]);
+            return;
+        }
+    }
+    AbrirNaEntrada("pedido=" + id);
+}
+
+void FrameCadastroPedidoCompra::Entradas(void)
+{
+    FrameEntradasPedido janela(this, Database(), Cadastro().Chave(Registro()));
+    if (janela.ShowModal() == wxID_OK) {
+        if (!ClassUsuario(*Database()).Pode("entrada_compra")) {
+            throw ERPException(L"Seu usuário não tem acesso à entrada de compra.");
+        }
+        AbrirNaEntrada("compra=" + janela.Compra());
+    }
+}
+
 void FrameCadastroPedidoCompra::MostrarMais(void)
 {
     const Json& registro = Registro();
@@ -307,12 +368,15 @@ void FrameCadastroPedidoCompra::MostrarMais(void)
     menu.Append(ID_Cancelar, "&Cancelar...")->Enable(aberto && pode);
     menu.Append(ID_Reabrir, "&Reabrir...")->Enable(pode && ClassControlePedido::PodeReabrir(registro));
     menu.AppendSeparator();
+    const int entradas = recebimento.QuantasEntradas(Cadastro().Chave(registro));
+    menu.Append(ID_Entradas, entradas > 0 ? wxString::Format("En&tradas (%d)...", entradas) : wxString("En&tradas..."))->Enable(entradas > 0);
     menu.Append(ID_Historico, L"&Histórico...")->Enable(situacao != "D");
     switch (GetPopupMenuSelectionFromUser(menu, ScreenToClient(m_btnMais->ClientToScreen(wxPoint(0, m_btnMais->GetSize().y))))) {
     case ID_MarcarEnviado: MarcarEnviado(); break;
     case ID_Confirmacao: Confirmacao(); break;
     case ID_Cancelar: Cancelar(); break;
     case ID_Reabrir: Reabrir(); break;
+    case ID_Entradas: Entradas(); break;
     case ID_Historico: FrameHistoricoPedido(this, Database(), Cadastro().Chave(registro)).ShowModal(); break;
     }
 }
