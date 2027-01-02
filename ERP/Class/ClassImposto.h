@@ -57,6 +57,12 @@ public:
     static void Esvaziar(Json& item);
 
     bool Complementar(void) const { return complementar; } // a nota de SetNota()
+    // Veio de uma devolucao de compra (ver ClassNotaDevolucao): os valores e os impostos sao os da nota do fornecedor, e Calcular()
+    // nao muda nenhum.
+    bool Devolucao(void) const { return devolucao; }
+
+    // Um valor ou uma quantidade da operacao, e nao uma aliquota ou um codigo, pelo nome do campo na NF-e.
+    static bool EhValor(const std::string& campo);
 
 private:
     using Linha = std::map<std::string, wxString>; // de uma consulta, pelo nome da coluna
@@ -79,6 +85,7 @@ private:
     bool difal = false; // venda para nao contribuinte de outro estado
     bool compra_devolvida = false;
     bool complementar = false;
+    bool devolucao = false;
     bool da_original = false; // que esta no ERP
     bool sem_ibs_cbs_no_icms = false;
     bool preco_com_ibs_cbs = false;

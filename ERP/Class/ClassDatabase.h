@@ -3,6 +3,7 @@
 #include "ClassException.h"
 #include "ConfigBanco.h"
 #include <wx/string.h>
+#include <set>
 #include <vector>
 
 // Resultado de um comando SQL, igual para qualquer banco.
@@ -109,6 +110,7 @@ protected:
 private:
     long long usuario = 0;
     long long conexao = 0;
+    std::set<wxString> colunas; // "tabela.coluna", da ultima leitura: no MySQL, ler a estrutura a cada cadastro demora
 };
 
 // Varios comandos que valem juntos: sem Confirmar(), como quando ha uma exception, o

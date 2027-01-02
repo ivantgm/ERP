@@ -47,6 +47,7 @@ private:
         wxString Nome(void) const { return (modelo == "65" ? "NFC-e " : "NF-e ") + numero; }
     };
     Dados Ler(const wxString& nota) const;
+    Resultado Pedir(const wxString& nota, Tipo tipo, const wxString& digitado);
     std::string Montar(const Dados& dados, const ClassSefaz& sefaz, Tipo tipo, int sequencia, const wxString& texto) const; // assinado
     wxString Inserir(const Dados& dados, const wxString& tipo, const wxString& sequencia, const wxString& texto, const std::string& xml);
     // Poe o protocolo. Dentro de uma Transacao de quem chama, porque muda mais de uma tabela.

@@ -45,13 +45,17 @@ void Transacao::Confirmar(void)
 
 bool ClassDatabase::TemColuna(const wxString& tabela, const wxString& coluna)
 {
+    const auto procurar = [&] { return colunas.count(tabela.Lower() + "." + coluna.Lower()) > 0; };
+    if (procurar()) {
+        return true;
+    }
+    colunas.clear(); // pode ter sido criada depois
     for (const TabelaInfo& info : GetEstrutura()) {
-        if (info.nome.IsSameAs(tabela, false)) {
-            return std::any_of(info.campos.begin(), info.campos.end(),
-                [&](const TabelaInfo::Campo& campo) { return campo.nome.IsSameAs(coluna, false); });
+        for (const TabelaInfo::Campo& campo : info.campos) {
+            colunas.insert(info.nome.Lower() + "." + campo.nome.Lower());
         }
     }
-    return false;
+    return procurar();
 }
 
 std::vector<TabelaInfo> ClassDatabase::GetEstrutura(void)

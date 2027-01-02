@@ -28,7 +28,7 @@
         },
         "situacao": {
             "caption": "Situação",
-            "hint": "Em digitação, a devolução pode ser alterada e excluída. Ela só mexe no estoque e no financeiro quando for efetivada.",
+            "hint": "Em digitação, a devolução pode ser alterada e excluída. Com a nota gerada, ela espera a autorização da Sefaz. Efetivada, a mercadoria saiu do estoque e o financeiro foi acertado.",
             "tipo": "lista_fechada",
             "editavel": false,
             "opcoes": [
@@ -37,14 +37,27 @@
                     "caption": "Em digitação"
                 },
                 {
+                    "valor": "N",
+                    "caption": "Com nota gerada"
+                },
+                {
+                    "valor": "A",
+                    "caption": "Nota autorizada, a efetivar"
+                },
+                {
                     "valor": "E",
                     "caption": "Efetivada"
+                },
+                {
+                    "valor": "C",
+                    "caption": "Cancelada"
                 }
             ],
             "valor_inicial": "D",
             "banco": {
                 "coluna": "situacao"
-            }
+            },
+            "largura": 30
         },
         "data": {
             "caption": "Data",
@@ -55,6 +68,24 @@
             "valor_inicial": "hoje",
             "banco": {
                 "coluna": "data"
+            }
+        },
+        "nota": {
+            "caption": "Nota de devolução",
+            "hint": "Nota fiscal desta devolução, feita pelo botão Gerar nota.",
+            "tipo": "texto",
+            "editavel": false,
+            "largura": 42,
+            "na_pesquisa": false
+        },
+        "id_nota_fiscal": {
+            "caption": "Nota fiscal",
+            "tipo": "inteiro",
+            "editavel": false,
+            "oculto": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "id_nota_fiscal"
             }
         },
         "empresa": {
@@ -150,6 +181,24 @@
             "largura": 96,
             "banco": {
                 "coluna": "motivo"
+            }
+        },
+        "falha": {
+            "caption": "O que ficou pendente",
+            "hint": "O que impediu a devolução de acompanhar a nota fiscal. Resolva e clique de novo no botão.",
+            "tipo": "texto",
+            "editavel": false,
+            "linhas": 2,
+            "nova_linha": true,
+            "largura": 96,
+            "na_pesquisa": false,
+            "visivel_se": {
+                "falha": [
+                    "?*"
+                ]
+            },
+            "banco": {
+                "coluna": "falha"
             }
         },
         "itens": {

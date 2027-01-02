@@ -69,6 +69,7 @@
         "ibs_cbs": true,
         "icms_credito": false,
         "pis_cofins_credito": false,
-        "atualiza_custo": true
+        "atualiza_custo": true,
+        "devolucao_st": "O"
     }
 }

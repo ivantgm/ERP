@@ -3519,6 +3519,18 @@ const std::vector<Atualizacao>& AtualizacoesERP(void)
             "CREATE INDEX movimento_financeiro_id_devolucao ON movimento_financeiro(id_devolucao)",
             { "ALTER TABLE movimento_financeiro ADD COLUMN id_devolucao INT NULL, "
                 "ADD INDEX movimento_financeiro_id_devolucao(id_devolucao)" } },
+        { 20, L"Pendência da devolução de compra",
+            "ALTER TABLE devolucao_compra ADD COLUMN falha VARCHAR(500)", // o que impediu de acompanhar a nota fiscal
+            { "ALTER TABLE devolucao_compra ADD COLUMN falha VARCHAR(500) NULL" } },
+        { 21, L"Devolução na nota fiscal",
+            "ALTER TABLE nota_fiscal ADD COLUMN id_devolucao INT", // devolucao_compra.id
+            { "ALTER TABLE nota_fiscal ADD COLUMN id_devolucao INT NULL" } },
+        { 22, L"Devolução no item da nota fiscal",
+            "ALTER TABLE nota_fiscal_item ADD COLUMN id_devolucao_item INT", // devolucao_compra_item.id
+            { "ALTER TABLE nota_fiscal_item ADD COLUMN id_devolucao_item INT NULL" } },
+        { 23, L"ICMS ST na nota de devolução",
+            "ALTER TABLE empresa ADD COLUMN devolucao_st CHAR(1)", // O = outras despesas, que e o padrao, S = campo proprio
+            { "ALTER TABLE empresa ADD COLUMN devolucao_st CHAR(1) NULL" } },
     };
     return lista;
 }

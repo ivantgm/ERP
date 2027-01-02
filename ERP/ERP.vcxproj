@@ -181,7 +181,9 @@
     <ClCompile Include="Frame\FrameCadastroMovimentoEstoque.cpp" />
     <ClCompile Include="Frame\FrameCadastroNotaFiscal.cpp" />
     <ClCompile Include="Class\ClassNotaFiscal.cpp" />
+    <ClCompile Include="Class\ClassNotaDevolucao.cpp" />
     <ClCompile Include="Class\ClassImposto.cpp" />
+    <ClCompile Include="Class\ClassImpostoDevolvido.cpp" />
     <ClCompile Include="Class\Decimal.cpp" />
     <ClCompile Include="Frame\FramePesquisaSaldoEstoque.cpp" />
     <ClCompile Include="Frame\FrameCadastroMarca.cpp" />
@@ -382,7 +384,9 @@
     <ClInclude Include="Frame\FrameCadastroNotaFiscal.h" />
     <ClInclude Include="Frame\FramePesquisaNotaFiscal.h" />
     <ClInclude Include="Class\ClassNotaFiscal.h" />
+    <ClInclude Include="Class\ClassNotaDevolucao.h" />
     <ClInclude Include="Class\ClassImposto.h" />
+    <ClInclude Include="Class\ClassImpostoDevolvido.h" />
     <ClInclude Include="Class\Decimal.h" />
     <ClInclude Include="Frame\FramePesquisaSaldoEstoque.h" />
     <ClInclude Include="Frame\FrameCadastroMarca.h" />

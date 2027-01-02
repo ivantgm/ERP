@@ -26,6 +26,16 @@
                 "coluna": "id"
             }
         },
+        "id_devolucao": {
+            "caption": "Devolução de compra",
+            "tipo": "inteiro",
+            "editavel": false,
+            "oculto": true,
+            "na_pesquisa": false,
+            "banco": {
+                "coluna": "id_devolucao"
+            }
+        },
         "modelo": {
             "caption": "Modelo",
             "hint": "NF-e é a nota fiscal eletrônica. NFC-e é o cupom da venda ao consumidor, no balcão.",
@@ -1135,6 +1145,15 @@
                     "auto_incremento": true,
                     "banco": {
                         "coluna": "id"
+                    }
+                },
+                "id_devolucao_item": {
+                    "caption": "Item da devolução",
+                    "tipo": "inteiro",
+                    "editavel": false,
+                    "oculto": true,
+                    "banco": {
+                        "coluna": "id_devolucao_item"
                     }
                 },
                 "regime": {

@@ -127,5 +127,6 @@ private:
     Resultado Autorizada(const Dados& dados, const std::string& nfe, const std::string& protocolo);
     // "sem_numero": o numero ja e de outra nota na Sefaz, e a proxima tentativa pega outro.
     Resultado Rejeitada(const Dados& dados, const ClassSefaz::Resposta& resposta, bool sem_numero);
+    wxString Cancelada(const Dados& dados, const ClassSefaz::Resposta& resposta); // na Sefaz. Devolve o que mudou alem da nota
     void Mudar(const Dados& dados, const wxString& situacao, const ClassSefaz::Resposta& resposta, const wxString& mais = wxString());
 };

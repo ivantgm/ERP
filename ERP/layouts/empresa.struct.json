@@ -791,6 +791,29 @@
                     "banco": {
                         "coluna": "compra_atualiza_custo"
                     }
+                },
+                "devolucao_st": {
+                    "caption": "ICMS ST na nota de devolução",
+                    "hint": "Onde o ICMS ST e o FCP da ST da compra vão na nota que devolve a mercadoria. Em outras despesas, a base e o valor vão também nas informações da nota. Confirme com o contador o que o seu estado pede.",
+                    "tipo": "lista_fechada",
+                    "editavel": true,
+                    "nova_linha": true,
+                    "largura": 48,
+                    "opcoes": [
+                        {
+                            "valor": "O",
+                            "caption": "Em outras despesas"
+                        },
+                        {
+                            "valor": "S",
+                            "caption": "Nos campos próprios da ST"
+                        }
+                    ],
+                    "valor_inicial": "O",
+                    "na_pesquisa": false,
+                    "banco": {
+                        "coluna": "devolucao_st"
+                    }
                 }
             }
         }

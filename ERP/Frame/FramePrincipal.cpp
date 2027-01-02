@@ -644,6 +644,17 @@ void FramePrincipal::OnTransferenciasContas(wxCommandEvent& event)
 void FramePrincipal::OnNotasFiscais(wxCommandEvent& event)
 {
     AbrirCadastro<FrameCadastroNotaFiscal>([this] { return new FrameCadastroNotaFiscal(this, sessao.database); });
+    const wxString id = event.GetString(); // da devolucao de compra, pelo Ver nota da tela dela
+    if (id.empty()) {
+        return;
+    }
+    for (wxWindow* janela : GetChildren()) {
+        FrameCadastroNotaFiscal* notas = dynamic_cast<FrameCadastroNotaFiscal*>(janela);
+        if (notas && !notas->IsBeingDeleted()) {
+            notas->Mostrar(id);
+            return;
+        }
+    }
 }
 
 void FramePrincipal::OnManifesto(wxCommandEvent& event)

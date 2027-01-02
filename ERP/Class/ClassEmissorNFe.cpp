@@ -3,6 +3,7 @@
 #include "ClassInutilizacao.h"
 #include "ClassNFCe.h"
 #include "ClassNFe.h"
+#include "ClassNotaDevolucao.h"
 #include "ClassNotaFiscal.h"
 #include "ClassXmlNFe.h"
 #include "Util.h"
@@ -125,6 +126,7 @@ wxString ClassEmissorNFe::EmitirSemSefaz(const wxString& nota, const wxString& m
 void ClassEmissorNFe::DesfazerCopia(const wxString& anterior, const wxString& copia)
 {
     Transacao transacao(database);
+    ClassNotaDevolucao(database).NotaCopiada(copia, anterior);
     ClassNotaFiscal(database).DevolverNumero(copia);
     database.Execute("UPDATE nota_fiscal SET id_substituta = NULL WHERE id = " + anterior);
     database.Execute("UPDATE nota_fiscal SET u_delete = " + wxString::Format("%lld", database.Usuario()) + ", ts_delete = " + database.SqlAgora() +
@@ -213,6 +215,7 @@ wxString ClassEmissorNFe::Copiar(const Dados& dados)
                 "AND id = " + dados.id).linhas_afetadas != 1) {
             throw ERPException(L"A nota mudou de situação enquanto estava na tela. Abra de novo.");
         }
+        ClassNotaDevolucao(database).NotaCopiada(dados.id, nova);
     });
     return nova;
 }
@@ -352,7 +355,7 @@ bool ClassEmissorNFe::ConferirAnterior(const Dados& nova, ClassSefaz& sefaz, Res
             return false;
         }
         if (Um(resposta.cstat, { 101, 151, 155 })) {
-            Mudar(anterior, "C", resposta);
+            Cancelada(anterior, resposta);
         }
         else if (resposta.cstat == 217) {
             NaoChegou(anterior, resposta, nova);
@@ -372,8 +375,7 @@ ClassEmissorNFe::Resultado ClassEmissorNFe::Resolver(const Dados& anterior, cons
         ClassSefaz sefaz(database, anterior.empresa, anterior.modelo, executor);
         const ClassSefaz::Resposta resposta = sefaz.Consultar(anterior.chave, anterior.id);
         if (Um(resposta.cstat, { 101, 151, 155 })) {
-            Mudar(anterior, "C", resposta);
-            return { true, anterior.Nome() + L" já está cancelada na Sefaz." };
+            return { true, anterior.Nome() + L" já está cancelada na Sefaz." + Cancelada(anterior, resposta) };
         }
         if (resposta.cstat == 217) {
             NaoChegou(anterior, resposta, nova);
@@ -466,6 +468,7 @@ std::string ClassEmissorNFe::Preparar(Dados& dados, const ClassSefaz& sefaz)
     ClassCadastro cadastro("nota_fiscal", database);
     const ClassCadastro::Json nota = cadastro.Ler(dados.id);
     ClassNotaFiscal(database).Conferir(nota);
+    ClassNotaDevolucao(database).EnsaiarAutorizacao(dados.id);
     const bool entregue = dados.SemSefaz() && dados.chave.length() == 44 && dados.chave[34] == '9';
     if (dados.EhNFCe()) {
         ClassNFCe::Conferir(database, nota, entregue ? dados.contingencia : wxString());
@@ -584,8 +587,7 @@ ClassEmissorNFe::Resultado ClassEmissorNFe::Consultar(Dados dados, ClassSefaz& s
         return Autorizada(dados, nfe, protocolo);
     }
     if (Um(resposta.cstat, { 101, 151, 155 })) {
-        Mudar(dados, "C", resposta);
-        return { false, L"Esta nota está cancelada na Sefaz.\n\n" + resposta.Texto() };
+        return { false, L"Esta nota está cancelada na Sefaz.\n\n" + resposta.Texto() + Cancelada(dados, resposta) };
     }
     if (Um(resposta.cstat, { 110, 205, 301, 302, 303 })) {
         return Rejeitada(dados, resposta, true);
@@ -627,9 +629,11 @@ ClassEmissorNFe::Resultado ClassEmissorNFe::Autorizada(const Dados& dados, const
     Mudar(dados, "A", resposta, ", protocolo = " + database.Escapar(numero) + ", ts_autorizacao = " + database.Escapar(quando));
     GravarXML(database, dados.id, wxString(), std::string("<?xml version=\"1.0\" encoding=\"UTF-8\"?><nfeProc xmlns=\"") + NAMESPACE + "\" versao=\"4.00\">" + nfe +
         protocolo + "</nfeProc>");
+    ClassNotaDevolucao(database).NotaAutorizada(dados.id);
     transacao.Confirmar();
     wxString mensagem = dados.Nome() + (dados.NaSVC() ? L" autorizada em contingência, pela " + ClassSefaz::NomeSVC(dados.forma == "6" ? 6 : 7) + "," :
         wxString(" autorizada")) + wxString::Format(L" em homologação, sem valor fiscal.\n\nProtocolo %s.", numero);
+    mensagem += ClassNotaDevolucao(database).Acompanhar(dados.id);
     const DataSet anteriores = dados.SemSefaz() || dados.NaSVC() ? database.Execute("SELECT id FROM nota_fiscal WHERE u_delete IS NULL AND situacao = 'E' AND id_substituta = " +
         dados.id) : DataSet();
     for (const std::vector<wxString>& linha : anteriores.linhas) {
@@ -659,6 +663,12 @@ ClassEmissorNFe::Resultado ClassEmissorNFe::Rejeitada(const Dados& dados, const 
         L"nem quem comprou." : sem_numero ?
         L"O número dela não pode mais ser usado, e ela vai receber outro quando você emitir de novo." :
         L"Clique em Editar, acerte e emita de novo. O número continua o mesmo.") };
+}
+
+wxString ClassEmissorNFe::Cancelada(const Dados& dados, const ClassSefaz::Resposta& resposta)
+{
+    Mudar(dados, "C", resposta);
+    return ClassNotaDevolucao(database).NotaCancelada(dados.id);
 }
 
 void ClassEmissorNFe::Mudar(const Dados& dados, const wxString& situacao, const ClassSefaz::Resposta& resposta, const wxString& mais)

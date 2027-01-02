@@ -76,6 +76,13 @@ static wxString Nome(const Json& item)
     return "\"" + Texto(item, "/produto/nome") + "\"";
 }
 
+// Em digitacao, ou com a nota autorizada e sem ter sido efetivada.
+static bool Aberta(const Json& registro)
+{
+    const wxString situacao = Texto(registro, "/situacao");
+    return situacao == "D" || situacao == "A";
+}
+
 static bool GeraFinanceiro(const Json& registro)
 {
     return registro.at("financeiro").at("gera_financeiro") == true;
@@ -140,7 +147,7 @@ void ClassDevolucaoCompra::LerOrigens(const wxString& compra, const wxString& de
         origens[origem.id] = origem;
     }
     for (const auto& linha : database.Execute("SELECT d.id_compra_item, SUM(d.quantidade)" + somas + " FROM devolucao_compra_item d JOIN devolucao_compra v ON "
-        "v.id = d.id_devolucao_compra JOIN compra_item i ON i.id = d.id_compra_item" + da_compra + " AND d.u_delete IS NULL AND v.u_delete IS NULL AND v.situacao <> 'D'" +
+        "v.id = d.id_devolucao_compra JOIN compra_item i ON i.id = d.id_compra_item" + da_compra + " AND d.u_delete IS NULL AND v.u_delete IS NULL AND v.situacao NOT IN ('D', 'C')" +
         (devolucao.empty() ? wxString() : " AND v.id <> " + database.Escapar(devolucao)) + " GROUP BY d.id_compra_item").linhas) {
         Origem& origem = origens.at(linha[0]);
         origem.devolvida = DoBanco(linha[1]).Arredondar(3);
@@ -236,8 +243,9 @@ void ClassDevolucaoCompra::Mostrar(ClassCadastro& cadastro, Json& item, const Or
 void ClassDevolucaoCompra::Completar(ClassCadastro& cadastro, Json& registro)
 {
     const wxString id = Texto(registro, "/id");
-    const bool aberta = Texto(registro, "/situacao") == "D";
+    const bool aberta = Aberta(registro);
     Json& itens = registro.at("itens");
+    registro["nota"] = NomeDaNota(registro).utf8_string();
     Esquecer();
     for (const wxString& compra : Compras(registro)) {
         LerOrigens(compra, id);
@@ -266,7 +274,7 @@ void ClassDevolucaoCompra::Completar(ClassCadastro& cadastro, Json& registro)
             }
         }
     }
-    if (aberta) {
+    if (Texto(registro, "/situacao") == "D") {
         for (const auto& origem : origens) {
             if (origem.second.Resta().Sinal() > 0 && std::find(presentes.begin(), presentes.end(), origem.first) == presentes.end()) {
                 Json item = cadastro.NovoItem(Caminho("/itens"));
@@ -282,10 +290,29 @@ void ClassDevolucaoCompra::Completar(ClassCadastro& cadastro, Json& registro)
     }
 }
 
+wxString ClassDevolucaoCompra::NomeDaNota(const Json& registro) const
+{
+    const DataSet dados = database.Execute("SELECT numero, situacao, id FROM nota_fiscal WHERE u_delete IS NULL AND id = " + database.Escapar(Texto(registro, "/id_nota_fiscal")));
+    if (dados.linhas.empty()) {
+        return wxString();
+    }
+    const wxString& situacao = dados.linhas[0][1];
+    return (dados.linhas[0][0].empty() ? L"Código " + dados.linhas[0][2] : "NF-e " + dados.linhas[0][0]) + (situacao == "A" ? L", autorizada" : situacao == "C" ? L", cancelada" :
+        situacao == "J" ? L", rejeitada" : situacao == "R" ? L", rascunho" : L", sem resposta da Sefaz");
+}
+
+bool ClassDevolucaoCompra::Mudou(const Json& registro) const
+{
+    const DataSet dados = database.Execute("SELECT situacao, id_nota_fiscal, falha FROM devolucao_compra WHERE u_delete IS NULL AND id = " +
+        database.Escapar(Texto(registro, "/id")));
+    return !dados.linhas.empty() && (dados.linhas[0][0] != Texto(registro, "/situacao") || dados.linhas[0][1] != Texto(registro, "/id_nota_fiscal") ||
+        dados.linhas[0][2] != Texto(registro, "/falha") || NomeDaNota(registro) != Texto(registro, "/nota"));
+}
+
 // As em aberto das compras dela e, das que foram abatidas, tambem as que nao estao mais.
 void ClassDevolucaoCompra::CompletarParcelas(ClassCadastro& cadastro, Json& registro) const
 {
-    const bool aberta = Texto(registro, "/situacao") == "D";
+    const bool aberta = Aberta(registro);
     Json& abatimentos = registro.at("financeiro").at("abatimentos");
     std::vector<wxString> gravadas;
     for (const Json& abatimento : abatimentos) {
@@ -390,8 +417,11 @@ void ClassDevolucaoCompra::Calcular(Json& registro)
     Json& financeiro = registro.at("financeiro");
     std::vector<Decimal> somas(Nomes().size());
     Decimal total, abatido;
+    const bool da_nota = Texto(registro, "/situacao") == "A"; // os valores sao os que foram para a Sefaz
     for (Json& item : registro.at("itens")) {
-        CalcularItem(item);
+        if (!da_nota) {
+            CalcularItem(item);
+        }
         for (size_t i = 0; i < Nomes().size(); i++) {
             somas[i] += Decimal::DoJson(item.at(Nomes()[i].nome));
         }
@@ -565,10 +595,25 @@ void ClassDevolucaoCompra::Conferir(const Json& registro)
 void ClassDevolucaoCompra::ConferirSituacao(const wxString& id, const wxString& acao) const
 {
     const DataSet dados = database.Execute("SELECT situacao FROM devolucao_compra WHERE id = " + database.Escapar(id));
-    if (!dados.linhas.empty() && dados.linhas[0][0] != "D") {
-        throw ERPException(acao == "efetivada" ? wxString(L"Esta devolução já foi efetivada.") :
-            wxString::Format(L"Esta devolução está efetivada, e não pode ser %s. Desfaça antes, no botão Desfazer.", acao));
+    const wxString situacao = dados.linhas.empty() ? wxString("D") : dados.linhas[0][0];
+    if (situacao == "D" || (situacao == "A" && (acao == "alterada" || acao == "efetivada"))) {
+        return;
     }
+    if (acao == "emitida" && situacao != "C") {
+        throw ERPException(situacao == "E" ? L"Esta devolução foi efetivada sem a nota. Para gerar a nota, desfaça antes, no botão Desfazer." : L"Esta devolução já tem a nota.");
+    }
+    if (situacao == "N") {
+        throw ERPException(wxString::Format(L"Esta devolução está com a nota gerada, e não pode ser %s. %s", acao, acao == "efetivada" ?
+            wxString(L"Ela é efetivada sozinha quando a Sefaz autoriza a nota.") : wxString(L"Desfaça antes, no botão Desfazer, que exclui o rascunho da nota.")));
+    }
+    if (situacao == "A") {
+        throw ERPException(wxString::Format(L"A nota desta devolução já foi autorizada, e a devolução não pode ser %s. Para voltar atrás, cancele a nota.", acao));
+    }
+    if (situacao == "C") {
+        throw ERPException(wxString::Format(L"Esta devolução foi cancelada com a nota dela, e não pode ser %s. Comece outra.", acao));
+    }
+    throw ERPException(acao == "efetivada" ? wxString(L"Esta devolução já foi efetivada.") :
+        wxString::Format(L"Esta devolução está efetivada, e não pode ser %s. Desfaça antes, no botão Desfazer.", acao));
 }
 
 // ---- Efetivar
@@ -576,7 +621,11 @@ void ClassDevolucaoCompra::ConferirSituacao(const wxString& id, const wxString& 
 std::vector<wxString> ClassDevolucaoCompra::Avisos(const Json& registro) const
 {
     std::vector<wxString> avisos;
-    for (const auto& linha : database.Execute("SELECT id, modelo, numero FROM compra WHERE id IN " + Lista(Compras(registro)) + " ORDER BY id").linhas) {
+    for (const auto& linha : database.Execute("SELECT id, modelo, numero, CASE WHEN xml IS NULL THEN 0 ELSE 1 END FROM compra WHERE id IN " + Lista(Compras(registro)) +
+            " ORDER BY id").linhas) {
+        if (Texto(registro, "/situacao") == "A") {
+            continue;
+        }
         if (linha[1] == "00") {
             avisos.push_back(wxString::Format(L"A compra %s entrou sem nota. A devolução fica só no estoque e no financeiro.", linha[0]));
         }
@@ -584,8 +633,13 @@ std::vector<wxString> ClassDevolucaoCompra::Avisos(const Json& registro) const
             avisos.push_back(wxString::Format(L"A compra %s entrou com nota em papel. A devolução fica só no estoque e no financeiro. Confirme com o contador o documento que acompanha a mercadoria.",
                 linha[0]));
         }
+        else if (linha[3] == "0") {
+            avisos.push_back(wxString::Format(L"O ERP ainda não gera a nota de devolução da nota %s, porque a compra entrou sem o XML. Efetivar mexe só no estoque e no financeiro: "
+                L"a nota precisa ser emitida à parte.", linha[2]));
+        }
         else {
-            avisos.push_back(wxString::Format(L"O ERP ainda não gera a nota de devolução da nota %s. Efetivar mexe só no estoque e no financeiro: a nota precisa ser emitida à parte.", linha[2]));
+            avisos.push_back(wxString::Format(L"A devolução da nota %s vai ficar sem nota fiscal. Para emitir a nota, cancele aqui e use o botão Gerar nota, que efetiva a devolução quando a "
+                L"Sefaz autorizar.", linha[2]));
         }
     }
     bool sem_estoque = false;
@@ -640,35 +694,47 @@ wxString ClassDevolucaoCompra::Descricao(const Json& registro) const
 
 void ClassDevolucaoCompra::Efetivar(const Previa& previa)
 {
-    const wxString id = Texto(previa.devolucao, "/id");
     Transacao transacao(database);
+    EfetivarPresa(previa);
+    transacao.Confirmar();
+}
+
+static wxString Colunas(const Json& onde, bool na_nota) // para um update
+{
+    wxString sql;
+    for (const ValorDevolvido& valor : Nomes()) {
+        sql += (na_nota ? valor.na_nota : valor.nome) + " = " + Decimal::DoJson(onde.at(na_nota ? valor.na_nota : valor.nome)).Texto(2) + ", ";
+    }
+    return sql;
+}
+
+void ClassDevolucaoCompra::GravarValores(const Json& registro)
+{
+    for (const Json& item : registro.at("itens")) {
+        database.Execute("UPDATE devolucao_compra_item SET " + Colunas(item, false) + "total = " + Numero(item, "/total").Texto(2) + " WHERE id = " +
+            database.Escapar(Texto(item, "/id")));
+    }
+    const bool gera = GeraFinanceiro(registro);
+    database.Execute("UPDATE devolucao_compra SET " + Colunas(registro.at("valores"), true) + "v_total = " + Numero(registro, "/valores/v_total").Texto(2) +
+        ", v_abatido = " + (gera ? Numero(registro, "/financeiro/v_abatido").Texto(2) : wxString("NULL")) + ", v_receber = " +
+        (gera ? Numero(registro, "/financeiro/v_receber").Texto(2) : wxString("NULL")) + " WHERE id = " + database.Escapar(Texto(registro, "/id")));
+}
+
+void ClassDevolucaoCompra::EfetivarPresa(const Previa& previa)
+{
+    const wxString id = Texto(previa.devolucao, "/id");
     Prender(id);
     const Previa agora = Preparar(id);
     if (agora.devolucao != previa.devolucao || agora.movimentos != previa.movimentos) {
         throw ERPException(L"A devolução, uma parcela ou o saldo de um lote mudou enquanto esta tela estava aberta. Clique em Efetivar de novo para conferir.");
     }
     const Json& registro = agora.devolucao;
-    const auto colunas = [](const Json& onde, bool na_nota) {
-        wxString sql;
-        for (const ValorDevolvido& valor : Nomes()) {
-            sql += (na_nota ? valor.na_nota : valor.nome) + " = " + Decimal::DoJson(onde.at(na_nota ? valor.na_nota : valor.nome)).Texto(2) + ", ";
-        }
-        return sql;
-    };
-    // Outra devolucao pode ter mudado a parte desta depois que ela foi gravada.
-    for (const Json& item : registro.at("itens")) {
-        database.Execute("UPDATE devolucao_compra_item SET " + colunas(item, false) + "total = " + Numero(item, "/total").Texto(2) + " WHERE id = " +
-            database.Escapar(Texto(item, "/id")));
-    }
+    GravarValores(registro);
     GravarEstoque(registro);
     Abater(registro);
     GravarConta(registro);
-    const bool gera = GeraFinanceiro(registro);
-    database.Execute("UPDATE devolucao_compra SET " + colunas(registro.at("valores"), true) + "v_total = " + Numero(registro, "/valores/v_total").Texto(2) +
-        ", v_abatido = " + (gera ? Numero(registro, "/financeiro/v_abatido").Texto(2) : wxString("NULL")) + ", v_receber = " +
-        (gera ? Numero(registro, "/financeiro/v_receber").Texto(2) : wxString("NULL")) + ", situacao = 'E', u_efetivacao = " + SqlUsuario() +
-        ", ts_efetivacao = " + database.SqlAgora() + " WHERE id = " + database.Escapar(id));
-    transacao.Confirmar();
+    database.Execute("UPDATE devolucao_compra SET situacao = 'E', falha = NULL, u_efetivacao = " + SqlUsuario() + ", ts_efetivacao = " + database.SqlAgora() +
+        " WHERE id = " + database.Escapar(id));
 }
 
 void ClassDevolucaoCompra::GravarEstoque(const Json& registro)
@@ -737,9 +803,25 @@ wxString ClassDevolucaoCompra::Quem(const wxString& id) const
         Dia(dados.linhas[0][1]) + dados.linhas[0][1].Mid(10, 6));
 }
 
+wxString ClassDevolucaoCompra::ConferirDesfazer(const wxString& id) const
+{
+    const DataSet dados = database.Execute("SELECT n.situacao FROM devolucao_compra v LEFT JOIN nota_fiscal n ON n.id = v.id_nota_fiscal WHERE v.id = " + database.Escapar(id));
+    const wxString nota = dados.linhas.empty() ? wxString() : dados.linhas[0][0];
+    if (!nota.empty() && nota != "C") {
+        throw ERPException(L"Esta devolução tem uma nota autorizada. Cancele a nota, e a devolução é desfeita junto.");
+    }
+    return nota == "C" ? "C" : "D";
+}
+
 void ClassDevolucaoCompra::Desfazer(const wxString& id)
 {
     Transacao transacao(database);
+    DesfazerPresa(id, ConferirDesfazer(id));
+    transacao.Confirmar();
+}
+
+void ClassDevolucaoCompra::DesfazerPresa(const wxString& id, const wxString& situacao)
+{
     Prender(id);
     const DataSet dados = database.Execute("SELECT situacao FROM devolucao_compra WHERE u_delete IS NULL AND id = " + database.Escapar(id));
     if (dados.linhas.empty() || dados.linhas[0][0] != "E") {
@@ -748,8 +830,8 @@ void ClassDevolucaoCompra::Desfazer(const wxString& id)
     ExcluirConta(id);
     VoltarParcelas(id);
     VoltarEstoque(id);
-    database.Execute("UPDATE devolucao_compra SET situacao = 'D', u_efetivacao = NULL, ts_efetivacao = NULL WHERE id = " + database.Escapar(id));
-    transacao.Confirmar();
+    database.Execute("UPDATE devolucao_compra SET situacao = " + database.Escapar(situacao) + ", falha = NULL, u_efetivacao = NULL, ts_efetivacao = NULL WHERE id = " +
+        database.Escapar(id));
 }
 
 void ClassDevolucaoCompra::ExcluirConta(const wxString& id)
@@ -827,8 +909,8 @@ void ClassDevolucaoCompra::RecusarConta(ClassDatabase& database, const wxString&
 void ClassDevolucaoCompra::RecusarEstorno(ClassDatabase& database, const wxString& compra)
 {
     const DataSet dados = database.Execute("SELECT v.id FROM devolucao_compra v JOIN devolucao_compra_item d ON d.id_devolucao_compra = v.id JOIN compra_item i ON "
-        "i.id = d.id_compra_item WHERE v.u_delete IS NULL AND d.u_delete IS NULL AND v.situacao <> 'D' AND i.id_compra = " + database.Escapar(compra) + " ORDER BY v.id LIMIT 1");
+        "i.id = d.id_compra_item WHERE v.u_delete IS NULL AND d.u_delete IS NULL AND v.situacao NOT IN ('D', 'C') AND i.id_compra = " + database.Escapar(compra) + " ORDER BY v.id LIMIT 1");
     if (!dados.linhas.empty()) {
-        throw ERPException(wxString::Format(L"Esta compra tem a devolução %s efetivada. Desfaça antes a devolução, em Operações > Compras > Devolução de compra.", dados.linhas[0][0]));
+        throw ERPException(wxString::Format(L"Esta compra tem a devolução %s, efetivada ou com a nota gerada. Desfaça antes a devolução, em Operações > Compras > Devolução de compra.", dados.linhas[0][0]));
     }
 }

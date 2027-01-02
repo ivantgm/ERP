@@ -74,8 +74,7 @@ void ClassImposto::PorAlterados(Json& item, const Alterados& alterados)
     item["alterados"] = texto;
 }
 
-// O que e um valor da operacao, e nao uma aliquota ou um codigo, pelo nome do campo na NF-e.
-static bool EhValor(const std::string& campo)
+bool ClassImposto::EhValor(const std::string& campo)
 {
     return (campo[0] == 'v' || campo[0] == 'q') && campo != "vUnid" && campo != "vAliqProd";
 }
@@ -308,7 +307,7 @@ void ClassImposto::SetNota(const Json& nota)
     };
     avisos.clear();
     pronta = false;
-    complementar = da_original = false;
+    complementar = da_original = devolucao = false;
     cobra = false;
     preco_com_ibs_cbs = false;
     empresa = ler("/empresa/id");
@@ -327,6 +326,15 @@ void ClassImposto::SetNota(const Json& nota)
     pronta = true;
     regime = Um(crt, { "1", "4" }) ? "S" : "N";
     sem_ibs_cbs_no_icms = da_empresa["icms_sem_ibs_cbs"] == "1";
+
+    const wxString id_devolucao = ler("/id_devolucao");
+    if (!id_devolucao.empty()) {
+        devolucao = true;
+        // O fornecedor os somou ao preco. Antes da cobranca, eles so estao informados.
+        cobra = Numero(Ler("SELECT COALESCE(v_ibs, 0) + COALESCE(v_cbs, 0) + COALESCE(v_is, 0) AS por_fora FROM devolucao_compra WHERE id = " +
+            database.Escapar(id_devolucao))["por_fora"]).Sinal() > 0;
+        return;
+    }
 
     Linha da_natureza = Ler("SELECT nome, tipo, finalidade FROM natureza_operacao WHERE id = " + database.Escapar(natureza));
     complementar = da_natureza["finalidade"] == "2";
@@ -398,6 +406,10 @@ void ClassImposto::Calcular(Json& item)
         return;
     }
     item["regime"] = regime.utf8_string();
+    if (devolucao) {
+        item["grupo_simples"] = "";
+        return;
+    }
     item["grupo_simples"] = reforma == Reforma::Simples || reforma == Reforma::SimplesSemIBS ? "S" : "";
     const wxString id_produto = Texto(item.at("produto"), "id");
     if (id_produto.empty()) {

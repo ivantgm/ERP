@@ -13,6 +13,11 @@
 // estoque, as parcelas em aberto da compra ficaram menores e o resto virou uma conta a receber do fornecedor. Desfazer a
 // volta para digitacao. O preco do produto nao muda.
 //
+// Com a nota fiscal (ver ClassNotaDevolucao), ela passa por N, com o rascunho gerado, e A, com a nota autorizada, e e efetivada
+// sozinha. Se nao der, fica em A, com o motivo em "falha": o local, os lotes e o financeiro podem ser mudados, e as quantidades
+// e os valores nao, porque sao os da nota. Cancelar a nota a leva para C, que so fica no historico. As outras devolucoes contam a
+// que esta em N, A e E.
+//
 // O que foi gravado aponta para ela: produto_estoque.id_devolucao_item, movimento_financeiro.id_devolucao e, em cada
 // parcela abatida, devolucao_compra_abatimento.
 //
@@ -36,6 +41,8 @@ public:
     wxString EmDigitacao(const wxString& compra) const;
     // Poe no registro lido do banco o que so existe na tela e, em digitacao, calcula tudo de novo.
     void Completar(ClassCadastro& cadastro, Json& registro);
+    // A situacao ou a nota nao e mais a deste registro, lido antes.
+    bool Mudou(const Json& registro) const;
     // Le de novo os itens da compra.
     void Esquecer(void) { origens.clear(); }
 
@@ -53,7 +60,8 @@ public:
 
     void Enxugar(Json& registro) const; // tira o que ficou zerado
     void Conferir(const Json& registro); // o que impede de gravar. Lanca CampoException
-    // Lanca ERPException se ela, como esta no banco, nao estiver em digitacao. "acao" completa a mensagem, como "alterada".
+    // Lanca ERPException se ela, como esta no banco, nao puder ser mudada. "acao" completa a mensagem, como "alterada". Com a nota
+    // autorizada, ela ainda pode ser "alterada" e "efetivada".
     void ConferirSituacao(const wxString& id, const wxString& acao) const;
 
     // ---- Efetivar e desfazer
@@ -70,6 +78,8 @@ public:
     void Efetivar(const Previa& previa);
     // Lanca ERPException se a conta a receber ja foi recebida, ou se uma parcela abatida foi paga ou remanejada.
     void Desfazer(const wxString& id);
+    // Lanca ERPException se ela tem uma nota valendo. Devolve a situacao em que ela fica.
+    wxString ConferirDesfazer(const wxString& id) const;
     wxString Quem(const wxString& id) const; // quem efetivou e quando, para a mensagem
 
     // ---- Nas outras telas
@@ -80,7 +90,14 @@ public:
     // Lanca ERPException se a compra tem uma devolucao efetivada.
     static void RecusarEstorno(ClassDatabase& database, const wxString& compra);
 
-private:
+    // ---- Para a nota fiscal (ver ClassNotaDevolucao), dentro de uma Transacao de quem chama
+
+    // As compras, os produtos e as parcelas ficam presos ate o fim da transacao.
+    void Prender(const wxString& id);
+    void GravarValores(const Json& registro); // os de agora: outra devolucao pode ter mudado a parte desta
+    void EfetivarPresa(const Previa& previa);
+    void DesfazerPresa(const wxString& id, const wxString& situacao); // em que ela fica
+
     using Valores = std::vector<Decimal>; // na ordem de Nomes(), no .cpp
     struct Origem // um item da compra
     {
@@ -93,20 +110,23 @@ private:
         Valores valores;    // do item inteiro
         Valores devolvidos; // nas outras devolucoes
         Decimal Resta(void) const { return entrou - devolvida; }
+        const Decimal& Desconto(void) const { return valores.at(1); }
     };
+    const Origem& Procurar(const Json& item) const; // de um item do registro, depois de Completar()
+    std::vector<wxString> Compras(const Json& registro) const; // dos itens dela
+
+private:
     ClassDatabase& database;
     std::map<wxString, Origem> origens; // pelo id do item da compra
 
     void LerOrigens(const wxString& compra, const wxString& devolucao); // sem contar esta devolucao
-    const Origem& Procurar(const Json& item) const;
     void Mostrar(ClassCadastro& cadastro, Json& item, const Origem& origem) const;
     void CompletarParcelas(ClassCadastro& cadastro, Json& registro) const;
-    std::vector<wxString> Compras(const Json& registro) const; // dos itens dela
+    wxString NomeDaNota(const Json& registro) const;
     void ConferirItem(const Json& item, const Json& registro) const;
     void ConferirFinanceiro(const Json& registro) const;
     std::vector<wxString> Avisos(const Json& registro) const;
 
-    void Prender(const wxString& id); // as compras, os produtos e as parcelas, ate o fim da transacao
     void GravarEstoque(const Json& registro);
     void Abater(const Json& registro);
     void GravarConta(const Json& registro);

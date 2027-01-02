@@ -1,4 +1,5 @@
 ﻿#include "FrameCadastroDevolucaoCompra.h"
+#include "ClassMenu.h"
 #include "ClassUsuario.h"
 #include "FramePesquisaCompra.h"
 #include "FramePesquisaDevolucaoCompra.h"
@@ -14,10 +15,18 @@ static const Caminho ABATIMENTOS("/financeiro/abatimentos");
 FrameCadastroDevolucaoCompra::FrameCadastroDevolucaoCompra(wxWindow* parent, std::shared_ptr<ClassDatabase> database)
     : FrameCadastro(parent, "devolucao_compra", database), devolucao(*database)
 {
+    m_btnNota = AdicionarBotao("Gerar n&ota...", wxART_NEW, [this] { GerarNota(); });
     m_btnEfetivar = AdicionarBotao("Efeti&var...", wxART_TICK_MARK, [this] { Efetivar(); });
     m_btnDesfazer = AdicionarBotao("De&sfazer...", wxART_UNDO, [this] { Desfazer(); });
+    m_btnNota->Show(ClassUsuario(*database).Pode("notas_fiscais"));
     m_btnEfetivar->Show(ClassUsuario(*database).Pode("efetivar_devolucao_compra"));
     m_btnDesfazer->Show(ClassUsuario(*database).Pode("desfazer_devolucao_compra"));
+    Bind(wxEVT_ACTIVATE, [this](wxActivateEvent& event) {
+        event.Skip();
+        if (event.GetActive()) {
+            CallAfter([this] { Atualizar(); });
+        }
+    });
     SetSize(FromDIP(wxSize(1100, 760)));
     CentreOnParent();
 }
@@ -118,8 +127,10 @@ void FrameCadastroDevolucaoCompra::AoMudarModo(void)
     if (GetModo() == Modo::Novo) {
         formulario->AdicionarBotao(ITENS, "Escol&her a compra...", wxART_FIND, [this] { EscolherCompra(); });
     }
-    formulario->AdicionarBotao(ITENS, "Devolver &tudo", wxART_TICK_MARK, [this] { Trocar([this](Json& tela) { devolucao.DevolverTudo(tela); }); });
-    formulario->AdicionarBotao(ITENS, "&Zerar", wxART_DELETE, [this] { Trocar([this](Json& tela) { devolucao.Zerar(tela); }); });
+    if (!DaNota()) {
+        formulario->AdicionarBotao(ITENS, "Devolver &tudo", wxART_TICK_MARK, [this] { Trocar([this](Json& tela) { devolucao.DevolverTudo(tela); }); });
+        formulario->AdicionarBotao(ITENS, "&Zerar", wxART_DELETE, [this] { Trocar([this](Json& tela) { devolucao.Zerar(tela); }); });
+    }
     formulario->AdicionarBotao(ABATIMENTOS, "Suge&rir", wxART_REDO, [this] {
         abatimento_digitado = false;
         Trocar(nullptr);
@@ -130,9 +141,12 @@ void FrameCadastroDevolucaoCompra::AoMudarModo(void)
         abatimento_digitado = sugerida.at(ABATIMENTOS) != Registro().at(ABATIMENTOS);
     }
     if (GetModo() == Modo::Consulta && TemRegistro()) {
-        const bool aberta = Texto(Registro(), "/situacao") == "D";
-        m_btnEfetivar->Enable(aberta);
-        m_btnDesfazer->Enable(!aberta);
+        const wxString situacao = Texto(Registro(), "/situacao");
+        const bool tem_nota = !Texto(Registro(), "/id_nota_fiscal").empty();
+        m_btnNota->SetLabel(tem_nota ? "Ver n&ota" : "Gerar n&ota...");
+        m_btnNota->Enable(tem_nota || situacao == "D");
+        m_btnEfetivar->Enable(situacao == "D" || situacao == "A");
+        m_btnDesfazer->Enable(situacao == "N" || situacao == "E");
     }
     if (GetModo() == Modo::Novo && pronta.is_null()) {
         CallAfter([this] { // depois de a tela mudar
@@ -141,6 +155,12 @@ void FrameCadastroDevolucaoCompra::AoMudarModo(void)
             }
         });
     }
+}
+
+// Com a nota autorizada, as quantidades e os valores sao os que foram para a Sefaz.
+bool FrameCadastroDevolucaoCompra::DaNota(void) const
+{
+    return GetModo() == Modo::Edicao && Texto(Registro(), "/situacao") == "A";
 }
 
 // ---- As contas, enquanto a pessoa digita
@@ -178,6 +198,9 @@ void FrameCadastroDevolucaoCompra::AbrirItem(const Caminho& lista, PanelJson& fo
         return;
     }
     formulario.BloquearLista(LOTES);
+    if (DaNota()) {
+        formulario.Bloquear(Caminho("/quantidade"));
+    }
     if (GetModo() != Modo::Consulta) {
         formulario.AoMudar([this, &formulario](const Caminho& campo) { Avisar(&formulario, [&] { AoMudarItem(formulario, campo); }); });
     }
@@ -204,12 +227,17 @@ void FrameCadastroDevolucaoCompra::AoMudarItem(PanelJson& formulario, const Cami
         for (const Json& lote : item.at("lotes")) {
             soma += Decimal::DoJson(lote.at("quantidade"));
         }
+        if (DaNota()) {
+            return; // ao gravar, a soma e conferida
+        }
         item["quantidade"] = soma.Json();
     }
     else {
         return;
     }
-    devolucao.CalcularItem(item);
+    if (!DaNota()) {
+        devolucao.CalcularItem(item);
+    }
     if (campo == Caminho("/quantidade")) {
         item[campo] = digitado; // enquanto digita, o campo fica como esta
     }
@@ -223,6 +251,9 @@ void FrameCadastroDevolucaoCompra::AntesDeGravar(Json& registro)
     registro["motivo"] = Texto(registro, "/motivo").utf8_string();
     if (GetModo() == Modo::Edicao) {
         devolucao.ConferirSituacao(Cadastro().Chave(registro), "alterada"); // outra pessoa pode te-la efetivado
+    }
+    if (DaNota()) {
+        registro["falha"] = ""; // ao efetivar, diz de novo
     }
     devolucao.Calcular(registro);
     devolucao.Enxugar(registro);
@@ -282,9 +313,49 @@ void FrameCadastroDevolucaoCompra::Efetivar(void)
     Recarregar();
 }
 
+void FrameCadastroDevolucaoCompra::GerarNota(void)
+{
+    const wxString existente = Texto(Registro(), "/id_nota_fiscal");
+    if (!existente.empty()) {
+        VerNota(existente);
+        return;
+    }
+    const wxString nota = ClassNotaDevolucao(*Database()).Gerar(Cadastro().Chave(Registro()));
+    Recarregar();
+    VerNota(nota);
+}
+
+void FrameCadastroDevolucaoCompra::VerNota(const wxString& nota)
+{
+    wxCommandEvent abrir(wxEVT_MENU, ID_NotasFiscais);
+    abrir.SetString(nota);
+    GetParent()->GetEventHandler()->ProcessEvent(abrir);
+}
+
+void FrameCadastroDevolucaoCompra::Atualizar(void)
+{
+    if (GetModo() != Modo::Consulta || !TemRegistro()) {
+        return;
+    }
+    Avisar(this, [this] {
+        if (devolucao.Mudou(Registro())) {
+            Recarregar();
+        }
+    });
+}
+
 void FrameCadastroDevolucaoCompra::Desfazer(void)
 {
     const wxString id = Cadastro().Chave(Registro()), quem = devolucao.Quem(id);
+    if (Texto(Registro(), "/situacao") == "N") {
+        if (wxMessageBox(L"Deseja excluir o rascunho da nota desta devolução?\n\nA devolução volta a ficar em digitação, e pode ser mudada. Depois, gere a nota de novo.", "Desfazer",
+                wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) == wxYES) {
+            ClassNotaDevolucao(*Database()).Descartar(id);
+            Recarregar();
+        }
+        return;
+    }
+    devolucao.ConferirDesfazer(id); // antes de perguntar
     if (wxMessageBox((quem.empty() ? wxString() : quem + "\n\n") + L"Deseja desfazer esta devolução?\n\nA mercadoria volta ao estoque, as parcelas abatidas voltam ao valor de antes "
             L"e a conta a receber é excluída. A devolução volta a ficar em digitação.", "Desfazer", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
         return;

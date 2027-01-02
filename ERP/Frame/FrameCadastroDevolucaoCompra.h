@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "ClassDevolucaoCompra.h"
+#include "ClassNotaDevolucao.h"
 #include "FrameCadastro.h"
 
 // Devolucoes de compra (ver ClassDevolucaoCompra). O Novo pede a compra, e o botao Devolver da entrada de compra ja abre
@@ -8,6 +9,8 @@
 //
 // Os valores e o abatimento das parcelas sao calculados enquanto a pessoa digita. O abatimento que ela mudar fica como
 // esta, ate o botao Sugerir.
+//
+// Gerar nota cria o rascunho da nota fiscal (ver ClassNotaDevolucao) e o abre na tela de Notas fiscais, onde ele e emitido.
 class FrameCadastroDevolucaoCompra : public FrameCadastro
 {
 public:
@@ -31,6 +34,7 @@ private:
     ClassDevolucaoCompra devolucao;
     Json pronta; // com o que o proximo Novo comeca
     bool abatimento_digitado = false;
+    wxButton* m_btnNota;
     wxButton* m_btnEfetivar;
     wxButton* m_btnDesfazer;
 
@@ -40,6 +44,10 @@ private:
     void Trocar(const std::function<void(Json&)>& acao); // muda os dados da tela, e mostra
     void AbrirItem(const Json::json_pointer& lista, PanelJson& formulario);
     void AoMudarItem(PanelJson& formulario, const Json::json_pointer& campo);
+    void GerarNota(void); // ou mostra a que ja existe
+    void VerNota(const wxString& nota);
+    void Atualizar(void); // se a nota mudou a devolucao, na outra tela
+    bool DaNota(void) const;
     void Efetivar(void);
     void Desfazer(void);
     void Avisar(wxWindow* janela, const std::function<void(void)>& acao);

@@ -145,7 +145,13 @@
     <ClCompile Include="Class\ClassNotaFiscal.cpp">
       <Filter>Class</Filter>
     </ClCompile>
+    <ClCompile Include="Class\ClassNotaDevolucao.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
     <ClCompile Include="Class\ClassImposto.cpp">
+      <Filter>Class</Filter>
+    </ClCompile>
+    <ClCompile Include="Class\ClassImpostoDevolvido.cpp">
       <Filter>Class</Filter>
     </ClCompile>
     <ClCompile Include="Class\Decimal.cpp">
@@ -678,7 +684,13 @@
     <ClInclude Include="Class\ClassNotaFiscal.h">
       <Filter>Class</Filter>
     </ClInclude>
+    <ClInclude Include="Class\ClassNotaDevolucao.h">
+      <Filter>Class</Filter>
+    </ClInclude>
     <ClInclude Include="Class\ClassImposto.h">
+      <Filter>Class</Filter>
+    </ClInclude>
+    <ClInclude Include="Class\ClassImpostoDevolvido.h">
       <Filter>Class</Filter>
     </ClInclude>
     <ClInclude Include="Class\Decimal.h">

@@ -15,6 +15,7 @@ class FrameCadastroNotaFiscal : public FrameCadastro
 public:
     FrameCadastroNotaFiscal(wxWindow* parent, std::shared_ptr<ClassDatabase> database);
 
+    void Mostrar(const wxString& id); // mostra as falhas
     void VerContingencia(void); // as notas que faltam, com o prazo. Lanca ERPException
 
 protected:
@@ -41,6 +42,7 @@ private:
     wxString empresa_do_aviso;
     void AvisarNumeros(void);
 
+    wxString DaDevolucao(void) const; // a devolucao de compra de que esta nota veio; vazio se nao for de uma
     void AtualizarBotoes(void);
     void Emitir(void);
     void EmitirSemSefaz(void);

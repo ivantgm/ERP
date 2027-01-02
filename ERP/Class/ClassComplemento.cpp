@@ -81,7 +81,7 @@ Json ClassComplemento::Criar(Json nova, const Json& original, Tipo tipo, const s
         const Json& antes = itens[i];
         const wxString nome = wxString::Format(L"No item %zu (%s)", i + 1, Texto(antes, "descricao"));
         Json item = antes;
-        item["id"] = nullptr;
+        item["id"] = item["id_devolucao_item"] = nullptr;
         item["lotes"] = Json::array();
         for (const char* campo : { "preco_final", "desconto", "frete", "seguro", "outras", "ref_item" }) {
             item[campo] = nullptr;

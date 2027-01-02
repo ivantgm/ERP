@@ -1,5 +1,6 @@
 ﻿#include "ClassNotaFiscal.h"
 #include "ClassComplemento.h"
+#include "ClassNotaDevolucao.h"
 #include "Util.h"
 #include "Vigencia.h"
 #include <algorithm>
@@ -215,7 +216,9 @@ void ClassNotaFiscal::PorPreco(Json& item) const
 void ClassNotaFiscal::CalcularItem(const Json& nota, Json& item)
 {
     impostos.SetNota(nota);
-    PorPreco(item);
+    if (!impostos.Devolucao()) {
+        PorPreco(item);
+    }
     impostos.Calcular(item);
     item["valor_liquido"] = LiquidoDoItem(item);
 }
@@ -224,14 +227,16 @@ void ClassNotaFiscal::Calcular(Json& nota)
 {
     impostos.SetNota(nota);
     Json& itens = nota.at("itens");
-    for (Json& item : itens) {
-        PorPreco(item);
-    }
     Json& totais = nota.at("totais");
-    Dividir(itens, totais.at("desconto_nota"), "desconto");
-    Dividir(itens, totais.at("outras_nota"), "outras");
-    Dividir(itens, nota.at("transporte").at("frete_nota"), "frete");
-    Dividir(itens, nota.at("transporte").at("seguro_nota"), "seguro");
+    if (!impostos.Devolucao()) { // nela, os valores de cada item ja vem prontos
+        for (Json& item : itens) {
+            PorPreco(item);
+        }
+        Dividir(itens, totais.at("desconto_nota"), "desconto");
+        Dividir(itens, totais.at("outras_nota"), "outras");
+        Dividir(itens, nota.at("transporte").at("frete_nota"), "frete");
+        Dividir(itens, nota.at("transporte").at("seguro_nota"), "seguro");
+    }
 
     std::map<std::string, Decimal> somas;
     for (const char* total : { "v_produtos", "v_desconto", "v_frete", "v_seguro", "v_outras", "v_bc_icms", "v_icms", "v_icms_deson", "v_fcp",
@@ -372,6 +377,9 @@ void ClassNotaFiscal::Conferir(const Json& nota) const
         ClassComplemento(database).Conferir(nota);
     }
     ConferirDevolucao(nota);
+    if (!Texto(nota, "id_devolucao").empty()) {
+        ClassNotaDevolucao(database).ConferirNota(nota);
+    }
     const wxString emissao = Texto(nota, "data_emissao"), saida = Texto(nota, "data_saida");
     if (!saida.empty() && saida < emissao) { // em ISO, a ordem do texto e a das datas
         throw CampoException(L"A saída não pode ser antes da emissão.", "/data_saida");

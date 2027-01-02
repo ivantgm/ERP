@@ -1,5 +1,6 @@
 {
     "id": 1,
+    "id_devolucao": 1,
     "modelo": 55,
     "situacao": "R",
     "serie": 1,
@@ -80,6 +81,7 @@
     "itens": [
         {
             "id": 1,
+            "id_devolucao_item": 1,
             "regime": "S",
             "grupo_simples": "",
             "preco_com_impostos": "",

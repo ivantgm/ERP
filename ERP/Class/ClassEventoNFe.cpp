@@ -1,5 +1,6 @@
 ﻿#include "ClassEventoNFe.h"
 #include "ClassNFe.h"
+#include "ClassNotaDevolucao.h"
 #include "ClassXmlNFe.h"
 #include "Util.h"
 #include <algorithm>
@@ -56,7 +57,21 @@ ClassEventoNFe::Dados ClassEventoNFe::Ler(const wxString& nota) const
     return { linha[0], linha[1], linha[2], linha[3], linha[4], linha[5], linha[6], linha[7] };
 }
 
+// A devolucao de compra acompanha a nota, tambem se o que se descobriu foi um cancelamento de antes.
 ClassEventoNFe::Resultado ClassEventoNFe::Enviar(const wxString& nota, Tipo tipo, const wxString& digitado)
+{
+    ClassNotaDevolucao devolucao(database);
+    if (tipo == Tipo::Cancelamento) {
+        devolucao.EnsaiarCancelamento(nota);
+    }
+    Resultado resultado = Pedir(nota, tipo, digitado);
+    if (Ler(nota).situacao == "C") {
+        resultado.mensagem += devolucao.NotaCancelada(nota);
+    }
+    return resultado;
+}
+
+ClassEventoNFe::Resultado ClassEventoNFe::Pedir(const wxString& nota, Tipo tipo, const wxString& digitado)
 {
     const wxString texto = ClassXmlNFe::Limpar(digitado);
     if (texto.length() < Minimo() || texto.length() > Maximo(tipo)) {

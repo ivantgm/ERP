@@ -2,6 +2,8 @@
     "id": 1,
     "situacao": "D",
     "data": "2027-01-01",
+    "nota": "Exemplo",
+    "id_nota_fiscal": 1,
     "empresa": {
         "id": 1,
         "nome": "Exemplo"
@@ -11,6 +13,7 @@
         "nome": "Exemplo"
     },
     "motivo": "Exemplo",
+    "falha": "Exemplo",
     "itens": [
         {
             "id": 1,

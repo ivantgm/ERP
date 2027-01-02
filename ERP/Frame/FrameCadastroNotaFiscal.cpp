@@ -4,6 +4,7 @@
 #include "ClassInutilizacao.h"
 #include "ClassNFCe.h"
 #include "ClassNFe.h"
+#include "ClassNotaDevolucao.h"
 #include "ClassRegistro.h"
 #include "ClassSefaz.h"
 #include "ClassUsuario.h"
@@ -171,6 +172,21 @@ void FrameCadastroNotaFiscal::Preencher(PanelJson& formulario, const Json& no, c
     }
 }
 
+void FrameCadastroNotaFiscal::Mostrar(const wxString& id)
+{
+    FrameCadastro::Tentar([&] {
+        if (GetModo() != Modo::Consulta) {
+            throw ERPException(L"A tela Notas fiscais está com outra nota aberta para alterar. Grave ou cancele essa antes, e tente de novo.");
+        }
+        Abrir(id);
+    });
+}
+
+wxString FrameCadastroNotaFiscal::DaDevolucao(void) const
+{
+    return GetModo() == Modo::Novo || !TemRegistro() ? wxString() : TextoDoJson(Registro().at("id_devolucao"));
+}
+
 void FrameCadastroNotaFiscal::AoMudarModo(void)
 {
     AtualizarBotoes();
@@ -199,6 +215,15 @@ void FrameCadastroNotaFiscal::AoMudarModo(void)
         }
         Recalcular(*formulario, campo);
     });
+    if (!DaDevolucao().empty()) { // o resto vem da devolucao, e so muda nela
+        for (const char* campo : { "/modelo", "/empresa", "/natureza", "/cliente", "/presenca", "/consumidor_final", "/totais/desconto_nota", "/totais/outras_nota",
+                "/transporte/frete_nota", "/transporte/seguro_nota" }) {
+            formulario->Bloquear(Json::json_pointer(campo));
+        }
+        for (const char* lista : { "/itens", "/pagamentos", "/referencias" }) {
+            formulario->BloquearLista(Json::json_pointer(lista));
+        }
+    }
 }
 
 // Ao marcar que a entrega ou a retirada e em outro endereco: quem recebe e o cliente, e quem entrega e a
@@ -336,6 +361,13 @@ void FrameCadastroNotaFiscal::AbrirItem(const Json::json_pointer& lista, PanelJs
     if (!complementar) {
         formulario.Bloquear(Json::json_pointer("/valor_total"));
     }
+    if (!DaDevolucao().empty()) {
+        for (const char* campo : { "/produto", "/unidade", "/quantidade", "/preco_final", "/valor_unitario", "/compoe_total", "/desconto", "/frete", "/seguro", "/outras", "/ref_chave",
+                "/ref_item" }) {
+            formulario.Bloquear(Json::json_pointer(campo));
+        }
+        formulario.BloquearLista(Json::json_pointer("/lotes"));
+    }
     if (!muda_impostos && GetModo() != Modo::Consulta) {
         for (const char* grupo : { "icms", "ipi", "pis", "cofins", "reforma" }) {
             for (const auto& campo : item.at(grupo).items()) {
@@ -403,7 +435,7 @@ void FrameCadastroNotaFiscal::AoMudarItem(PanelJson& formulario, const Json::jso
         }
         ClassImposto::PorAlterados(item, alterados);
         const std::string nome = campo.back();
-        if (produto || nome == "cst" || nome == "csosn" || nome == "cclasstrib") { // as aliquotas eram dos outros
+        if (DaDevolucao().empty() && (produto || nome == "cst" || nome == "csosn" || nome == "cclasstrib")) { // as aliquotas eram dos outros
             ClassImposto::Esvaziar(item);
         }
         if (campo == Json::json_pointer("/valor_unitario")) { // vale o que foi digitado por ultimo
@@ -428,6 +460,9 @@ void FrameCadastroNotaFiscal::AoMudarItem(PanelJson& formulario, const Json::jso
 // O que a pessoa apagou, ou deixou igual ao calculado, volta a acompanhar o calculo.
 void FrameCadastroNotaFiscal::AoSairDoImposto(PanelJson& formulario, const Json::json_pointer& campo)
 {
+    if (!DaDevolucao().empty()) { // nada e calculado
+        return;
+    }
     const Json item = formulario.LerTela();
     ClassImposto::Alterados alterados = ClassImposto::LerAlterados(item);
     const bool alterado = alterados.erase(ClassImposto::NomeDoCampo(campo)) > 0;
@@ -471,6 +506,7 @@ void FrameCadastroNotaFiscal::AntesDeExcluir(const Json& registro)
 
 void FrameCadastroNotaFiscal::AoExcluir(const Json& registro)
 {
+    ClassNotaDevolucao(*Database()).NotaExcluida(Cadastro().Chave(registro));
     nota.DevolverNumero(Cadastro().Chave(registro));
     nota.SoltarAnterior(Cadastro().Chave(registro));
 }
@@ -625,8 +661,9 @@ void FrameCadastroNotaFiscal::Emitir(void)
     const bool nfce = TextoDoJson(Registro().at("modelo")) == "65";
     if ((situacao == "R" || situacao == "J") && wxMessageBox(wxString::Format(L"Emitir a %s%s, no valor de R$ %s?\n\n"
             L"É uma nota de teste, em homologação, sem valor fiscal. Depois de autorizada, ela não pode mais ser alterada.", nfce ? "NFC-e" : "nota",
-            cliente.empty() ? wxString() : " para " + cliente, FormatarNumero(TextoDoJson(Registro().at("totais").at("v_total")), 2)),
-            "Emitir", wxYES_NO | wxICON_QUESTION, this) != wxYES) {
+            cliente.empty() ? wxString() : " para " + cliente, FormatarNumero(TextoDoJson(Registro().at("totais").at("v_total")), 2)) + (DaDevolucao().empty() ? wxString() :
+            wxString::Format(L"\n\nQuando a Sefaz autorizar, a devolução de compra %s é efetivada: a mercadoria sai do estoque e, se ela acerta o financeiro, ele também muda. Isso vale também em homologação.",
+                DaDevolucao())), "Emitir", wxYES_NO | wxICON_QUESTION, this) != wxYES) {
         return;
     }
     const ClassEmissorNFe::Resultado resultado = ClassEmissorNFe(*Database(), Esperar(this, "Esperando a resposta da Sefaz...")).Emitir(chave);
@@ -798,6 +835,9 @@ void FrameCadastroNotaFiscal::EnviarEvento(ClassEventoNFe::Tipo tipo)
     else {
         explicacao = L"Escreva o que está errado na nota e como é o certo. A carta não pode corrigir valores e quantidades, trocar quem vende ou quem "
             L"compra, nem mudar a data.\n\nUma carta nova substitui a anterior: o texto dela já vem aqui, e o que ainda vale precisa continuar.";
+    }
+    if (cancelar && !DaDevolucao().empty()) {
+        explicacao += wxString::Format(L"\n\nA devolução de compra %s é desfeita junto: a mercadoria volta ao estoque, e o financeiro, ao que era.", DaDevolucao());
     }
     bool mudou = false;
     FrameTexto(this, cancelar ? wxString("Cancelar a nota") : wxString(L"Carta de correção"), explicacao, ClassEventoNFe::UltimoTexto(*Database(), chave, tipo),
